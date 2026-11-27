@@ -1,0 +1,50 @@
+[
+  {
+    "q": "How many US states have an AI data center that cost $10 billion or more?",
+    "a": 8,
+    "unit": "states",
+    "icon": "computer",
+    "src": "https://epoch.ai/data/data_centers/data_centers.csv",
+    "fact": "Per Epoch AI's data center tracker: IN, TN, TX, GA, OH, WI, OK and MS. The priciest is Amazon's Anthropic campus in Indiana, about $39B."
+  },
+  {
+    "q": "How many murders were reported in Chicago in 2025?",
+    "a": 416,
+    "unit": "murders",
+    "icon": "building",
+    "src": "https://www.chicagopolice.org/wp-content/uploads/2025-in-Review.pdf",
+    "fact": "Per Chicago police data, that's down 29% from 587 in 2024 and the fewest murders in the city since 1965."
+  },
+  {
+    "q": "How much does the average American spend on Black Friday shopping?",
+    "a": 338,
+    "unit": "$",
+    "icon": "coin",
+    "src": "https://nrf.com/media-center/press-releases/thanksgiving-holiday-weekend-draws-a-record-203-million-shoppers",
+    "fact": "Per the National Retail Federation, shoppers averaged $337.86 over the Thanksgiving-to-Cyber-Monday weekend in 2025. A record 203M shopped."
+  },
+  {
+    "q": "What was Connor Wood's total judges' score, out of 90, in the Dancing with the Stars finale?",
+    "a": 82,
+    "unit": "points",
+    "icon": "trophy",
+    "src": "https://variety.com/2026/tv/news/dancing-with-the-stars-winner-season-35-ezra-frech-1236957201/",
+    "fact": "Per Variety, he and Rylee Arnold finished third, scoring 28, 25 and 29. Their \"Singin' in the Rain\"/\"Umbrella\" freestyle had a corset reveal."
+  },
+  {
+    "q": "How many international destinations can you fly to nonstop from New York's JFK airport?",
+    "a": 116,
+    "unit": "destinations",
+    "icon": "plane",
+    "src": "https://groundside.com/nonstop-flights/jfk/",
+    "fact": "Per Groundside, counting the past year of schedules (Jul 2025-Jun 2026). Plus 79 US cities; the busiest route abroad is London Heathrow."
+  },
+  {
+    "q": "How many million dollars in restitution does Theranos founder Elizabeth Holmes owe her victims?",
+    "a": 452,
+    "unit": "million $",
+    "icon": "scroll",
+    "src": "https://www.whitecollaradvice.com/elizabeth-holmes-restitution-after-prison",
+    "fact": "Per her 2022 sentencing, she owes it jointly with ex-Theranos president Sunny Balwani. At $500 a month, payoff would take 75,000+ years."
+  }
+]

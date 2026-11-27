@@ -1,0 +1,25 @@
+{
+  "name": "kytheros",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-data.mjs && vite build",
+    "verify": "node scripts/verify-questions.mjs",
+    "test": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/pixelify-sans": "^5.3.0",
+    "@fontsource/press-start-2p": "^5.3.0",
+    "@fontsource/silkscreen": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "@fontsource/vt323": "^5.3.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.0",
+    "sharp": "^0.35.5",
+    "vite": "^5.4.21"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

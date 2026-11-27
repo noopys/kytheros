@@ -1,0 +1,267 @@
+[
+ {
+  "q": "In 1945 a farmer's axe missed most of a Colorado chicken's brain stem. How many months did Mike live without a head?",
+  "a": 18,
+  "unit": "months",
+  "icon": "bird",
+  "src": "https://en.wikipedia.org/wiki/Mike_the_Headless_Chicken",
+  "src2": "https://www.guinnessworldrecords.com/world-records/74471-longest-surviving-headless-chicken",
+  "kw": "months",
+  "fact": "He was fed with an eyedropper and died in 1947, choking in an Arizona motel."
+ },
+ {
+  "q": "To the nearest billion dollars, how much did Facebook agree to pay for WhatsApp in 2014?",
+  "a": 19,
+  "unit": "billion $",
+  "icon": "phone",
+  "src": "https://about.fb.com/news/2014/02/facebook-to-acquire-whatsapp/",
+  "src2": "https://www.wsj.com/articles/SB10001424052702304914204579393452029288302",
+  "kw": "WhatsApp",
+  "fact": "About $4 billion was cash, about $12 billion Facebook stock, and $3 billion restricted stock for WhatsApp's staff.",
+  "ev": "19 billion"
+ },
+ {
+  "q": "How many levels are in the original 1985 Super Mario Bros.?",
+  "a": 32,
+  "unit": "levels",
+  "icon": "game",
+  "src": "https://en.wikipedia.org/wiki/Super_Mario_Bros.",
+  "src2": "https://nintendo.miraheze.org/wiki/Super_Mario_Bros.",
+  "kw": "levels",
+  "fact": "It has eight worlds of four levels each, and the fourth level of every world is a castle with a Bowser fight."
+ },
+ {
+  "q": "How many pounds of rock and soil did the six Apollo Moon landings bring back to Earth?",
+  "a": 842,
+  "unit": "pounds",
+  "icon": "moon",
+  "src": "https://curator.jsc.nasa.gov/lunar/",
+  "src2": "https://science.nasa.gov/moon/facts/",
+  "kw": "842",
+  "fact": "That is 382 kilograms, collected between 1969 and 1972 from six landing sites."
+ },
+ {
+  "q": "How many restrooms does the Pentagon have?",
+  "a": 284,
+  "unit": "restrooms",
+  "icon": "building",
+  "src": "https://www.defense.gov/News/Feature-Stories/story/Article/1650913/10-things-you-probably-didnt-know-about-the-pentagon/",
+  "src2": "https://www.cbsnews.com/news/being-a-pentagon-tour-guide-is-harder-than-it-looks/",
+  "kw": "restrooms",
+  "fact": "It also has 131 stairways, 19 escalators and 4,200 clocks."
+ },
+ {
+  "q": "Park ranger Roy Sullivan holds the Guinness record for surviving lightning strikes. How many times was he hit?",
+  "a": 7,
+  "unit": "times",
+  "icon": "bolt",
+  "src": "https://en.wikipedia.org/wiki/Roy_Sullivan",
+  "src2": "https://www.guinnessworldrecords.com/world-records/most-lightning-strikes-survived",
+  "kw": "seven|7",
+  "fact": "He was struck between 1942 and 1977, and his hair caught fire more than once."
+ },
+ {
+  "q": "To the nearest thousand, how many McDonald's restaurants were open worldwide at the end of 2024?",
+  "a": 43,
+  "unit": "thousand restaurants",
+  "icon": "food",
+  "src": "https://www.sec.gov/Archives/edgar/data/63908/000006390825000012/mcd-20241231.htm",
+  "src2": "https://corporate.mcdonalds.com/content/dam/sites/corp/nfl/pdf/Restaurants%20by%20Market%202024.pdf",
+  "kw": "restaurants",
+  "fact": "The company's annual report counts exactly 43,477 of them.",
+  "manual": "McDonald's 10-K (SEC) and Restaurants by Market 2024: 43,477 restaurants at 12/31/2024; confirmed by web search"
+ },
+ {
+  "q": "How many weeks did Lil Nas X's \"Old Town Road\" spend at No. 1 on the Billboard Hot 100?",
+  "a": 19,
+  "unit": "weeks",
+  "icon": "music",
+  "src": "https://www.billboard.com/pro/lil-nas-x-old-town-road-week-by-week-number-one/",
+  "src2": "https://en.wikipedia.org/wiki/Old_Town_Road",
+  "kw": "weeks",
+  "fact": "It broke the old record of 16 weeks shared by \"One Sweet Day\" and \"Despacito\".",
+  "manual": "Billboard (19 weeks, 2019) and Wikipedia; Billboard pro page is paywalled; confirmed by web search"
+ },
+ {
+  "q": "How many wooden blocks come in a classic Jenga set?",
+  "a": 54,
+  "unit": "blocks",
+  "icon": "game",
+  "src": "https://consumercare.hasbro.com/en-us/product/classic-jenga/2622533E-5056-9047-F5C4-A77AA2A86686",
+  "src2": "https://instructions.hasbro.com/en-us/instruction/JENGA-Game",
+  "kw": "blocks",
+  "fact": "Players stack them into an 18-level tower, three blocks per level."
+ },
+ {
+  "q": "How many months is a typical African elephant pregnancy, the longest of any land mammal?",
+  "a": 22,
+  "unit": "months",
+  "icon": "paw",
+  "src": "https://www.bbcearth.com/news/elephant-gestation-period-longer-than-any-living-mammal",
+  "src2": "https://www.jacksonvillezoo.org/blog/posts/world-elephant-day",
+  "kw": "months",
+  "fact": "Asian elephants carry their calves for 18 to 22 months."
+ },
+ {
+  "q": "In 2010 a programmer paid for two Papa John's pizzas in bitcoin. To the nearest thousand, how many bitcoins?",
+  "a": 10,
+  "unit": "thousand bitcoins",
+  "icon": "coin",
+  "src": "https://www.guinnessworldrecords.com/world-records/696240-first-commercial-bitcoin-transaction",
+  "src2": "https://apnews.com/article/bitcoin-pizza-day-trump-laszlo-hanyecz-crypto-9288849c8a3a9767c3b552021f32c509",
+  "kw": "bitcoin",
+  "fact": "The pizzas cost about $25, and May 22 is now celebrated as Bitcoin Pizza Day.",
+  "ev": "10,000 bitcoins"
+ },
+ {
+  "q": "How many minutes long is Avengers: Endgame?",
+  "a": 181,
+  "unit": "minutes",
+  "icon": "film",
+  "src": "https://en.wikipedia.org/wiki/Avengers:_Endgame",
+  "src2": "https://d23.com/a-to-z/avengers-endgame-film/",
+  "kw": "minutes",
+  "fact": "At 3 hours and 1 minute, it is among the longest superhero movies ever made."
+ },
+ {
+  "q": "How many passenger capsules does the London Eye have?",
+  "a": 32,
+  "unit": "capsules",
+  "icon": "globe",
+  "src": "https://www.londoneye.com/about-us/history/",
+  "src2": "https://www.londoneye.com/our-company/blog/london-eye-facts/",
+  "kw": "capsules",
+  "fact": "There is one for each of London's 32 boroughs, but they are numbered 1 to 33 and skip 13."
+ },
+ {
+  "q": "How many cards are in a classic UNO deck?",
+  "a": 108,
+  "unit": "cards",
+  "icon": "card",
+  "src": "https://service.mattel.com/us/productPopup.aspx?prodno=W2085&siteid=27",
+  "src2": "https://service.mattel.com/instruction_sheets/W2085-UNO.pdf",
+  "kw": "cards",
+  "fact": "It holds 76 number cards, 24 action cards and 8 Wild cards.",
+  "manual": "Mattel product page and instruction sheet W2085: 108 cards; confirmed by web search"
+ },
+ {
+  "q": "How many days did journalist Nellie Bly take to travel around the world in 1889–90?",
+  "a": 72,
+  "unit": "days",
+  "icon": "globe",
+  "src": "https://en.wikipedia.org/wiki/Nellie_Bly",
+  "src2": "https://www.heinzhistorycenter.org/learn/women-forging-the-way/nellie-bly-around-the-world/",
+  "kw": "72 days",
+  "fact": "She beat fictional Phileas Fogg's 80 days; the trip took 72 days, 6 hours and 11 minutes."
+ },
+ {
+  "q": "To the nearest year, how long after Apollo 11 landed on the Moon did the first iPhone go on sale?",
+  "a": 38,
+  "unit": "years",
+  "icon": "phone",
+  "src": "https://www.nasa.gov/history/july-20-1969-one-giant-leap-for-mankind/",
+  "src2": "https://www.apple.com/newsroom/2007/06/28iPhone-Premieres-This-Friday-Night-at-Apple-Retail-Stores/",
+  "kw": "1969",
+  "fact": "Apollo 11 landed on July 20, 1969. The iPhone arrived on June 29, 2007.",
+  "manual": "NASA (Apollo 11 landing July 20, 1969) and Apple newsroom (iPhone on sale June 29, 2007): 37.9 years, rounds to 38; confirmed by web search"
+ },
+ {
+  "q": "How many Academy Awards did The Lord of the Rings: The Return of the King win?",
+  "a": 11,
+  "unit": "Oscars",
+  "icon": "ring",
+  "src": "https://en.wikipedia.org/wiki/The_Lord_of_the_Rings:_The_Return_of_the_King",
+  "src2": "https://www.guinnessworldrecords.com/world-records/most-oscars-won-by-a-film",
+  "kw": "Academy Awards",
+  "fact": "It won every category it was nominated in, tying Ben-Hur and Titanic for the record.",
+  "ev": "11 Academy Awards"
+ },
+ {
+  "q": "To the nearest million, how many people in the US watched Super Bowl LIX, Chiefs versus Eagles?",
+  "a": 128,
+  "unit": "million viewers",
+  "icon": "ball",
+  "src": "https://apnews.com/article/super-bowl-ratings-fox-nielsen-eagles-chiefs-e0c22b0e956e16637870110140933cea",
+  "src2": "https://www.nielsen.com/news-center/2025/super-bowl-lix-makes-tv-history-with-over-127-million-viewers/",
+  "kw": "viewers",
+  "fact": "Nielsen counted an average of 127.7 million viewers, the most ever for a Super Bowl at the time.",
+  "ev": "127\\.7 million",
+  "manual": "AP and Nielsen: 127.7 million average US viewers for Super Bowl LIX (rounds to 128); confirmed by web search"
+ },
+ {
+  "q": "How many panels make up a traditional black-and-white soccer ball?",
+  "a": 32,
+  "unit": "panels",
+  "icon": "ball",
+  "src": "https://en.wikipedia.org/wiki/Truncated_icosahedron",
+  "src2": "https://www.americanscientist.org/article/the-topology-and-combinatorics-of-soccer-balls",
+  "kw": "32 faces|faces",
+  "fact": "Twelve are black pentagons and twenty are white hexagons.",
+  "ev": "32 faces"
+ },
+ {
+  "q": "To the nearest billion dollars, what did Disney pay to buy Lucasfilm and Star Wars in 2012?",
+  "a": 4,
+  "unit": "billion $",
+  "icon": "film",
+  "src": "https://www.npr.org/sections/thetwo-way/2012/10/30/163976651/the-force-is-strong-with-this-one-disney-buys-lucasfilm-for-4b",
+  "src2": "https://www.starwars.com/news/new-star-wars-movies-announced-as-disney-enters-agreement-to-acquire-lucasfilm-ltd",
+  "kw": "Lucasfilm",
+  "fact": "The $4.05 billion deal was announced on October 30, 2012, paid about half in cash and half in Disney stock.",
+  "ev": "4\\.05 billion|\\$4 billion"
+ },
+ {
+  "q": "How many shows were in Taylor Swift's Eras Tour, which ran from March 2023 to December 2024?",
+  "a": 149,
+  "unit": "shows",
+  "icon": "microphone",
+  "src": "https://en.wikipedia.org/wiki/The_Eras_Tour",
+  "src2": "https://www.npr.org/2024/12/09/nx-s1-5222234/taylor-swift-eras-tour-record-sales",
+  "kw": "149",
+  "fact": "It began in Glendale, Arizona, on March 17, 2023, and ended in Vancouver on December 8, 2024."
+ },
+ {
+  "q": "How many years passed between Karl Benz patenting the first practical car and Yuri Gagarin's first flight into space?",
+  "a": 75,
+  "unit": "years",
+  "icon": "car",
+  "src": "https://group.mercedes-benz.com/company/tradition/company-history/1885-1886.html",
+  "src2": "https://science.nasa.gov/resource/yuri-gagarin-first-human-in-space/",
+  "kw": "1886",
+  "fact": "Benz filed his patent on January 29, 1886. Gagarin orbited Earth for 108 minutes on April 12, 1961.",
+  "manual": "Mercedes-Benz Group (patent 37435, Jan 29 1886) and NASA/ESA (Gagarin Apr 12 1961): 1961-1886 = 75; confirmed by web search"
+ },
+ {
+  "q": "To the nearest million dollars, what did Leonardo da Vinci's Salvator Mundi sell for at auction in 2017?",
+  "a": 450,
+  "unit": "million $",
+  "icon": "paint",
+  "src": "https://www.christies.com/en/stories/leonardo-and-post-war-results-new-york-ad70dd5889e64989a76c94e4358c760d",
+  "src2": "https://www.nytimes.com/2017/11/15/arts/design/leonardo-da-vinci-salvator-mundi-christies-auction.html",
+  "kw": "450",
+  "fact": "It set the record for the most expensive painting ever sold at auction, after a 19-minute bidding battle.",
+  "ev": "450\\.3 million|450,312,500"
+ },
+ {
+  "q": "To the nearest million dollars, what did Fox charge for a 30-second Super Bowl LIX ad in 2025?",
+  "a": 8,
+  "unit": "million $",
+  "icon": "trophy",
+  "src": "https://www.cnn.com/2025/01/29/media/super-bowl-commercials-cost",
+  "src2": "https://www.adweek.com/convergent-tv/fox-8-million-super-bowl-commercials-ads/",
+  "kw": "million",
+  "fact": "It was a record price for a 30-second spot, and Fox sold more than ten at that level.",
+  "ev": "\\$8 million"
+ },
+ {
+  "q": "How many discs come in a classic Connect 4 set?",
+  "a": 42,
+  "unit": "discs",
+  "icon": "game",
+  "src": "https://www.howtoplaygames.com/games/connect-four",
+  "src2": "https://instructions.hasbro.com/en-us/instruction/Connect-4-Game",
+  "kw": "discs",
+  "fact": "Each player gets 21, enough to fill the 7-by-6 grid exactly.",
+  "ev": "42 discs|42: 21 red"
+ }
+]

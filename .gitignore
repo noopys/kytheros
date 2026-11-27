@@ -1,0 +1,19 @@
+node_modules
+dist
+.wrangler
+.deploy
+# secrets / local deploy state (never commit)
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.secrets.json
+.deploy-lock
+# large generated media: kept on the box, not in git (since 2026-11-27, GitHub move)
+marketing/
+shots/
+*.mp4
+*.webm
+# local scratch
+.review/
+dash-research/

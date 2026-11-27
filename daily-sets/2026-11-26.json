@@ -1,0 +1,50 @@
+[
+  {
+    "q": "In 102 years, the Macy's parade was never postponed. Then came wind. NYC rules ground its balloons once sustained winds top how many mph?",
+    "a": 23,
+    "unit": "mph",
+    "icon": "balloon",
+    "src": "https://www.nbcnews.com/news/us-news/macys-thanksgiving-day-parade-weather-delay-rcna611355",
+    "fact": "Gusts up to 65 mph were forecast. Its only cancellations were 1942–44, when WWII needed the balloon materials."
+  },
+  {
+    "q": "How many cards are in a standard tarot deck?",
+    "a": 78,
+    "unit": "cards",
+    "icon": "card",
+    "src": "https://en.wikipedia.org/wiki/Tarot_card_reading",
+    "fact": "Tarot began in 15th-century Italy as a card game, and was only later used for fortune telling."
+  },
+  {
+    "q": "How many tonnes did the heaviest blue whale ever recorded weigh (caught in 1947)?",
+    "a": 190,
+    "unit": "t",
+    "icon": "whale",
+    "src": "https://en.wikipedia.org/wiki/Blue_whale",
+    "fact": "The blue whale is the largest animal known to have ever existed, reaching about 30 m (98–100 ft) long."
+  },
+  {
+    "q": "How many days did the Siege of Leningrad last?",
+    "a": 872,
+    "unit": "days",
+    "icon": "castle",
+    "src": "https://en.wikipedia.org/wiki/Siege_of_Leningrad",
+    "fact": "Supplies reached the city over the frozen Lake Ladoga on the \"Road of Life\"."
+  },
+  {
+    "q": "Ray Bradbury named his novel after the temperature he was told paper catches fire. Fahrenheit what?",
+    "a": 451,
+    "unit": "°F",
+    "icon": "fire",
+    "src": "https://en.wikipedia.org/wiki/Fahrenheit_451",
+    "fact": "Scientists actually put paper's autoignition point anywhere from about 424 to 475 °F, depending on the paper."
+  },
+  {
+    "q": "How tall is Mount Everest in metres, per the 2020 China–Nepal survey?",
+    "a": 8849,
+    "unit": "m",
+    "icon": "mountain",
+    "src": "https://en.wikipedia.org/wiki/Mount_Everest",
+    "fact": "Everest grows a few millimetres a year as the Indian plate pushes into Asia."
+  }
+]

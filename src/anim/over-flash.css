@@ -1,0 +1,56 @@
+/* Over-guess callout: a single red flash + banner over the stage after the answer animation. */
+.kyi-over-flash {
+  position: absolute; inset: 0; z-index: 8; pointer-events: none;
+  background: rgba(232, 64, 58, .5);
+  animation: kyi-over-flash 1.5s ease-out forwards;
+}
+@keyframes kyi-over-flash {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  28% { opacity: .5; }
+  70% { opacity: .35; }
+  100% { opacity: 0; }
+}
+.kyi-over-banner {
+  position: absolute; left: 0; right: 0; top: 50%; z-index: 9; pointer-events: none;
+  text-align: center;
+  background: rgba(180, 18, 18, .9);
+  padding: 14px 8px 12px;
+  box-shadow: 0 4px 0 rgba(90, 10, 10, .45);
+  animation: kyi-over-banner 1.5s ease-out forwards;
+}
+.kyi-over-banner b {
+  display: block;
+  font: 28px/1 var(--pixel);
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 0 4px 0 #5a0a0a;
+}
+.kyi-over-banner span {
+  display: block;
+  margin-top: 8px;
+  font: 700 13px/1.25 var(--read);
+  color: #ffd4d4;
+}
+@keyframes kyi-over-banner {
+  0% { opacity: 0; transform: translateY(-50%) scale(1.35); }
+  10% { opacity: 1; transform: translateY(-50%) scale(.96); }
+  16% { transform: translateY(-50%) scale(1); }
+  70% { opacity: 1; transform: translateY(-50%) scale(1); }
+  100% { opacity: 0; transform: translateY(-50%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kyi-over-flash { animation: kyi-over-flash-rm 1.2s ease-out forwards; }
+  .kyi-over-banner { animation: kyi-over-banner-rm 1.2s ease-out forwards; }
+  @keyframes kyi-over-flash-rm {
+    0% { opacity: 0; }
+    15% { opacity: .5; }
+    100% { opacity: 0; }
+  }
+  @keyframes kyi-over-banner-rm {
+    0% { opacity: 0; transform: translateY(-50%); }
+    15% { opacity: 1; transform: translateY(-50%); }
+    80% { opacity: 1; transform: translateY(-50%); }
+    100% { opacity: 0; transform: translateY(-50%); }
+  }
+}

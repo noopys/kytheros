@@ -1,0 +1,211 @@
+[
+ {
+  "q": "How many years passed between the opening of Disneyland and the opening of Walt Disney World?",
+  "a": 16,
+  "unit": "years",
+  "icon": "castle",
+  "src": "https://www.history.com/this-day-in-history/july-17/disneyland-opens",
+  "src2": "https://d23.com/a-to-z/magic-kingdom-park/",
+  "kw": "1955|1971",
+  "manual": "history.com: Disneyland opens July 17 1955; D23: Magic Kingdom Park opened Oct 1 1971 (Disney fact sheets agree); 1971-1955 = 16",
+  "fact": "Disneyland opened July 17, 1955 and the Magic Kingdom on October 1, 1971. Walt Disney died in 1966."
+ },
+ {
+  "q": "How many gallons of blood does the average human heart pump in one day?",
+  "a": 2000,
+  "unit": "gallons",
+  "icon": "cup",
+  "src": "https://www.texasheart.org/heart-health/heart-information-center/topics/heart-anatomy/",
+  "src2": "https://my.clevelandclinic.org/health/articles/17060-how-does-the-blood-flow-through-your-heart",
+  "kw": "gallons",
+  "ev": "2,000 gallons",
+  "fact": "That is about 100,000 beats a day, moving roughly five quarts of blood every minute."
+ },
+ {
+  "q": "How many glass panes make up the Louvre Pyramid in Paris?",
+  "a": 673,
+  "unit": "panes",
+  "icon": "pyramid",
+  "src": "https://boutique.louvre.fr/en/products/400748-the-louvre-pyramid/",
+  "src2": "https://museedupatrimoine.fr/pyramide-du-louvre-paris-1er-louvre/32109.html",
+  "kw": "673",
+  "ev": "673",
+  "fact": "603 are rhombus-shaped and 70 are triangular. I. M. Pei's pyramid opened in 1989."
+ },
+ {
+  "q": "How many pockets are on an American roulette wheel?",
+  "a": 38,
+  "unit": "pockets",
+  "icon": "dice",
+  "src": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-13-69E-1-7",
+  "src2": "https://en.wikipedia.org/wiki/Roulette",
+  "kw": "38",
+  "ev": "38",
+  "fact": "Numbers 1 to 36 plus a 0 and a 00. The French wheel drops the 00, roughly halving the casino's edge."
+ },
+ {
+  "q": "How many years passed between the opening of the Eiffel Tower and the opening of the Golden Gate Bridge?",
+  "a": 48,
+  "unit": "years",
+  "icon": "bridge",
+  "src": "https://www.history.com/this-day-in-history/march-31/eiffel-tower-opens",
+  "src2": "https://www.loc.gov/item/today-in-history/may-27/",
+  "kw": "1889|1937",
+  "manual": "history.com: Eiffel Tower opens March 31 1889; LoC Today in History May 27: Golden Gate Bridge opened to pedestrians May 27 1937; 1937-1889 = 48",
+  "fact": "The Eiffel Tower opened March 31, 1889 and the bridge May 27, 1937. Each was a record holder when new."
+ },
+ {
+  "q": "How many different answers can a Magic 8 Ball give?",
+  "a": 20,
+  "unit": "answers",
+  "icon": "game",
+  "src": "https://en.wikipedia.org/wiki/Magic_8_Ball",
+  "src2": "https://www.core77.com/posts/80897/Toy-Design-History-How-They-Came-Up-with-the-Magic-8-Ball",
+  "kw": "20",
+  "ev": "20 (?:different |possible |)(?:answers|responses)|twenty",
+  "fact": "Ten are positive, five are non-committal and five are negative. Inside floats a 20-sided die."
+ },
+ {
+  "q": "How many peanuts does it take to make a 12-ounce jar of peanut butter?",
+  "a": 540,
+  "unit": "peanuts",
+  "icon": "food",
+  "src": "https://www.nationalpeanutboard.org/articles/fun-facts/",
+  "src2": "https://www.peanutboard.org/faq/",
+  "kw": "540",
+  "ev": "540",
+  "fact": "By US rules, peanut butter must be at least 90% peanuts."
+ },
+ {
+  "q": "How many strings does a concert pedal harp have?",
+  "a": 47,
+  "unit": "strings",
+  "icon": "violin",
+  "src": "https://en.wikipedia.org/wiki/Pedal_harp",
+  "src2": "https://mossharpservice.com/downloads/string-charts/string-chart-47.pdf",
+  "kw": "47",
+  "ev": "47 strings|47-string",
+  "fact": "It spans six and a half octaves, and seven pedals raise or lower every string of each note name."
+ },
+ {
+  "q": "How many gallons of water does an average shower use?",
+  "a": 17,
+  "unit": "gallons",
+  "icon": "wave",
+  "src": "https://www.epa.gov/sites/default/files/2017-02/documents/ws-ourwater-shower-better-learning-resource%5F0.pdf",
+  "src2": "https://moraextension.nmsu.edu/documents/waterhome.pdf",
+  "kw": "gallons",
+  "ev": "17(?:\\.\\d)? gallons",
+  "fact": "That is the EPA's math: an 8-minute shower at 2.1 gallons per minute."
+ },
+ {
+  "q": "How many oblong holes are cut into a Wiffle ball?",
+  "a": 8,
+  "unit": "holes",
+  "icon": "ball",
+  "src": "https://wiffle.com/history",
+  "src2": "https://baseballhall.org/discover/wiffle-ball",
+  "kw": "eight|8",
+  "ev": "eight oblong|8 oblong",
+  "fact": "Only one half has holes, which is why it curves. David Mullany invented it in Connecticut in 1953."
+ },
+ {
+  "q": "How many years passed between the adoption of the Declaration of Independence and the dedication of the Statue of Liberty?",
+  "a": 110,
+  "unit": "years",
+  "icon": "crown",
+  "src": "https://www.nps.gov/stli/learn/statue-of-liberty-facts.htm",
+  "src2": "https://en.wikipedia.org/wiki/Statue_of_Liberty",
+  "kw": "1886|1776",
+  "manual": "NPS Statue of Liberty facts: dedicated October 28 1886; tablet inscribed JULY IV MDCCLXXVI (July 4 1776); 1886-1776 = 110",
+  "fact": "The tablet in her hand is inscribed JULY IV MDCCLXXVI. She was dedicated on October 28, 1886."
+ },
+ {
+  "q": "On average, how many gallons of maple sap must be boiled down to make one gallon of syrup?",
+  "a": 40,
+  "unit": "gallons",
+  "icon": "leaf",
+  "src": "https://vermontmaple.org/learn/how-its-made",
+  "src2": "https://www.nps.gov/indu/learn/education/sweet-signs-of-spring.htm",
+  "kw": "40",
+  "ev": "40 gallons|40:1|40 to 1",
+  "fact": "Sap is only about 2% sugar, while finished syrup is about 66% sugar."
+ },
+ {
+  "q": "What is the fewest moves guaranteed to solve any scrambled Rubik's Cube, counting a half-turn as one move?",
+  "a": 20,
+  "unit": "moves",
+  "icon": "dice",
+  "src": "https://www.cube20.org/",
+  "src2": "https://mathworld.wolfram.com/GodsNumber.html",
+  "kw": "20",
+  "ev": "20 moves|is 20|number is 20|20 or fewer",
+  "fact": "Proven in 2010, with Google donating about 35 years of computer time to check every scramble."
+ },
+ {
+  "q": "How many years passed between Apple's founding and the release of the first iPhone?",
+  "a": 31,
+  "unit": "years",
+  "icon": "phone",
+  "src": "https://www.loc.gov/rr/business/businesshistory/April/apple.html",
+  "src2": "https://www.apple.com/newsroom/2007/06/28iPhone-Premieres-This-Friday-Night-at-Apple-Retail-Stores/",
+  "kw": "1976|2007",
+  "manual": "LoC business history: Apple Computer founded April 1 1976; Apple newsroom (June 28 2007): iPhone premieres Friday June 29 2007; 2007-1976 = 31",
+  "fact": "Apple was founded April 1, 1976 and the iPhone went on sale June 29, 2007."
+ },
+ {
+  "q": "How many steps lead up the inside of the Washington Monument to its observation level?",
+  "a": 896,
+  "unit": "steps",
+  "icon": "building",
+  "src": "https://www.nps.gov/wamo/faqs.htm",
+  "src2": "https://www.nps.gov/places/000/information-panel-washington-the-man-the-monument-the-city.htm",
+  "kw": "896",
+  "ev": "896",
+  "fact": "Today most visitors ride the elevator instead. The observation level sits about 500 feet up."
+ },
+ {
+  "q": "How many panels make up a classic black-and-white soccer ball?",
+  "a": 32,
+  "unit": "panels",
+  "icon": "ball",
+  "src": "https://en.wikipedia.org/wiki/Adidas_Telstar",
+  "src2": "https://inside.fifa.com/tournaments/mens/worldcup/1970mexico/news/telstar-story-fifa-world-cup-ball-3073424",
+  "kw": "32",
+  "ev": "32[- ]panel|32 panels",
+  "fact": "That is 12 black pentagons and 20 white hexagons, introduced by Adidas for the 1970 World Cup."
+ },
+ {
+  "q": "How many dots, including the four power pellets, must Pac-Man eat to clear a maze?",
+  "a": 244,
+  "unit": "dots",
+  "icon": "game",
+  "src": "https://www.gamedeveloper.com/design/the-pac-man-dossier",
+  "src2": "https://pacmanmuseum.com/history/pacman-scoring.php",
+  "kw": "244|240",
+  "ev": "244|240 dots",
+  "fact": "Clearing all 244 is worth 2,600 points, before any ghosts or fruit."
+ },
+ {
+  "q": "In a typical NFL game, how many minutes is the ball actually in play?",
+  "a": 11,
+  "unit": "minutes",
+  "icon": "hourglass",
+  "src": "https://www.wsj.com/articles/SB10001424052748704281204575002852055561406",
+  "src2": "https://www.npr.org/sections/talk/2010/02/football_rather_tame_really.html",
+  "kw": "11 minutes",
+  "ev": "11 minutes",
+  "fact": "The Wall Street Journal clocked four broadcasts: ads took about an hour, replays about 17 minutes."
+ },
+ {
+  "q": "How many Doric columns ring the outside of the Lincoln Memorial?",
+  "a": 36,
+  "unit": "columns",
+  "icon": "building",
+  "src": "https://www.nps.gov/linc/learn/historyculture/exterior-features.htm",
+  "src2": "https://www.nps.gov/places/000/lincoln-memorial.htm",
+  "kw": "36",
+  "ev": "36 (?:fluted |Doric |)columns|36 .{0,30}columns",
+  "fact": "One for each of the 36 states in the Union when Lincoln died in 1865."
+ }
+]

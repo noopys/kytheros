@@ -1,0 +1,50 @@
+[
+  {
+    "q": "How much did Nike pay for its swoosh logo in 1971?",
+    "a": 35,
+    "unit": "$",
+    "icon": "shoe",
+    "src": "https://en.wikipedia.org/wiki/Swoosh",
+    "fact": "A design student drew it. In 1983 Phil Knight gave her a gold Swoosh ring with a diamond and 500 shares of Nike stock."
+  },
+  {
+    "q": "How many shows were in Taylor Swift's Eras Tour, which ran from March 2023 to December 2024?",
+    "a": 149,
+    "unit": "shows",
+    "icon": "microphone",
+    "src": "https://en.wikipedia.org/wiki/The_Eras_Tour",
+    "fact": "It began in Glendale, Arizona, on March 17, 2023, and ended in Vancouver on December 8, 2024."
+  },
+  {
+    "q": "What is the frequency of household AC electricity in Europe?",
+    "a": 50,
+    "unit": "Hz",
+    "icon": "bolt",
+    "src": "https://en.wikipedia.org/wiki/Mains_electricity_by_country",
+    "fact": "Per the VDE, Germany and most other European countries use 230 volts at 50 Hz. The United States uses 60 Hz."
+  },
+  {
+    "q": "To the nearest gallon, how much water does an average shower use?",
+    "a": 17,
+    "unit": "gallons",
+    "icon": "wave",
+    "src": "https://moraextension.nmsu.edu/documents/waterhome.pdf",
+    "fact": "An average shower runs about 8 minutes at 2.1 gallons per minute. Across the US that is over a trillion gallons a year."
+  },
+  {
+    "q": "How many letters are in the Greek alphabet?",
+    "a": 24,
+    "unit": "letters",
+    "icon": "letter",
+    "src": "https://en.wikipedia.org/wiki/Greek_alphabet",
+    "fact": "\"Alphabet\" comes from its first two letters, alpha and beta."
+  },
+  {
+    "q": "How fast can a hummingbird's heart beat, in beats per minute?",
+    "a": 1260,
+    "unit": "bpm",
+    "icon": "bird",
+    "src": "https://en.wikipedia.org/wiki/Ruby-throated_hummingbird",
+    "fact": "At night they can drop into torpor, slowing the heart to as little as 50 to 180 beats a minute."
+  }
+]

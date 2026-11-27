@@ -1,0 +1,17 @@
+{
+  "name": "kytheros",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application",
+    "run_worker_first": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "kytheros", "database_id": "010a629d-c6f7-404a-baa3-84d088884dd7", "migrations_dir": "migrations" },
+    { "binding": "PAXLE_DB", "database_name": "paxle", "database_id": "263321db-74aa-4736-9cab-a7a453d0c609" }
+  ],
+  "observability": { "enabled": true },
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "loganschottland@gmail.com", "allowed_sender_addresses": ["feedback@kytheros.app"] }
+  ]
+  // Secrets (never in this file): SOURCES_KEY and PREVIEW_TOKEN are Worker secrets (`wrangler secret put NAME`).
+  // Values live in .deploy/secrets.json (gitignored) on the box.
+}

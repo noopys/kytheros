@@ -1,0 +1,3 @@
+/* Voxel tower (src/stack/voxstack.js). Only active once the voxel sprites are baked. */
+.vx-on > canvas:not(.vx) { visibility: hidden; }
+.vx-on > canvas.vx { position: absolute; display: block; pointer-events: none; image-rendering: auto; }

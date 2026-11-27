@@ -1,0 +1,24 @@
+[
+ {
+  "q": "The Sound of Music shows seven von Trapp children. How many children did the real Captain Georg von Trapp have?",
+  "a": 10,
+  "unit": "children",
+  "icon": "film",
+  "src": "https://en.wikipedia.org/wiki/Georg_von_Trapp",
+  "src2": "https://www.archives.gov/publications/prologue/2005/winter/von-trapps-html",
+  "kw": "Children",
+  "ev": "Children | 10",
+  "fact": "Seven came from his first marriage. He and Maria, the tutor played by Julie Andrews, had three more, including a son born in 1939."
+ },
+ {
+  "q": "To the nearest pound, how much trash does the average American throw away each day?",
+  "a": 5,
+  "unit": "lb",
+  "icon": "leaf",
+  "src": "https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/national-overview-facts-and-figures-materials",
+  "src2": "https://environmentamerica.org/center/resources/trash-in-america-2/",
+  "kw": "per person per day",
+  "ev": "4.9 pounds per person per day",
+  "fact": "The EPA's latest count is 4.9 pounds per person per day, up from 2.68 pounds in 1960. That's nearly 1,800 pounds a year."
+ }
+]

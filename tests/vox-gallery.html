@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>voxel gallery</title>
+<style>body{margin:0;background:#0b1030;font:10px monospace;color:#9aa3d6} .g{display:flex;flex-wrap:wrap;gap:18px 10px;padding:12px} .cell{position:relative;width:300px;height:120px}
+.cell .tower{position:absolute;inset:0} .cell b{position:absolute;left:2px;top:0}</style>
+<link rel="stylesheet" href="/src/style.css">
+<div class="g" id="g"></div>
+<script type="module">
+import { blockCanvas, blockSize, plinth, questionBlock } from '/src/pixel.js';
+import { ART } from '/src/art.js';
+import { start } from '/src/stack/voxstack.js';
+const qs = new URLSearchParams(location.search); const pts = Number(qs.get('pts') || 60);
+const icons = (qs.get('icons') || ['plinth', 'qblock', 'plane', ...Object.keys(ART)].join(',')).split(',');
+const g = document.getElementById('g');
+for (const icon of icons) {
+  const cell = document.createElement('div'); cell.className = 'cell'; const t = document.createElement('div'); t.className = 'tower'; cell.appendChild(t);
+  const lab = document.createElement('b'); lab.textContent = icon; cell.appendChild(lab); g.appendChild(cell);
+  if (icon === 'plinth') { const b = document.createElement('div'); b.className = 'plinth'; b.appendChild(plinth(252, 27)); t.appendChild(b); continue; }
+  if (icon === 'qblock') { const b = document.createElement('div'); b.className = 'qblock'; b.style.bottom = '20px'; b.style.animation = 'none'; b.appendChild(questionBlock(54)); t.appendChild(b); continue; }
+  const { w, h } = blockSize(pts, icon); const el = document.createElement('div'); el.className = 'block' + (icon === 'plane' ? ' plane' : ' art');
+  el.dataset.icon = icon; el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.bottom = '4px'; el.style.marginLeft = -w / 2 + 'px';
+  el.appendChild(blockCanvas(icon, w, h, 7)); const l = document.createElement('span'); l.className = 'lbl'; l.textContent = '+' + pts; el.appendChild(l); t.appendChild(el);
+}
+if (!qs.has('flat')) { const t0 = performance.now(); document.querySelectorAll('.tower').forEach((t) => start(t)); window.__bakeMs = performance.now() - t0; }
+window.__ready = true;
+</script>

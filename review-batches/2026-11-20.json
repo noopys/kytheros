@@ -1,0 +1,86 @@
+[
+  {
+    "qid": "18.1",
+    "day": 18,
+    "n": 1,
+    "question": "How many episodes of Breaking Bad were made?",
+    "answer": "62",
+    "unit": "episodes",
+    "vote": "yes",
+    "stars": null,
+    "reason": "",
+    "updated_at": 1795236318531
+  },
+  {
+    "qid": "18.3",
+    "day": 18,
+    "n": 3,
+    "question": "How many justices sit on the US Supreme Court?",
+    "answer": "9",
+    "unit": "justices",
+    "vote": "yes",
+    "stars": null,
+    "reason": "",
+    "updated_at": 1795236327244
+  },
+  {
+    "qid": "20.3",
+    "day": 20,
+    "n": 3,
+    "question": "What is the frequency of household AC electricity in the United States, in hertz?",
+    "answer": "60",
+    "unit": "Hz",
+    "vote": "yes",
+    "stars": null,
+    "reason": "",
+    "updated_at": 1795236374931
+  },
+  {
+    "qid": "21.5",
+    "day": 21,
+    "n": 5,
+    "question": "How many letters are in the Greek alphabet?",
+    "answer": "24",
+    "unit": "letters",
+    "vote": "yes",
+    "stars": null,
+    "reason": "",
+    "updated_at": 1795236411550
+  },
+  {
+    "qid": "18.2",
+    "day": 18,
+    "n": 2,
+    "question": "How many justices sit on the US Supreme Court?",
+    "answer": "9",
+    "unit": "justices",
+    "vote": "yes",
+    "stars": null,
+    "reason": "",
+    "updated_at": 1795236327244
+  },
+  {
+    "qid": "19.2",
+    "day": 19,
+    "n": 2,
+    "question": "What is the frequency of household AC electricity in the United States, in hertz?",
+    "answer": "60",
+    "unit": "Hz",
+    "vote": "yes",
+    "stars": null,
+    "reason": "",
+    "updated_at": 1795236374931
+  },
+  {
+    "qid": "19.4",
+    "day": 19,
+    "n": 4,
+    "question": "How many letters are in the Greek alphabet?",
+    "answer": "24",
+    "unit": "letters",
+    "vote": "yes",
+    "stars": null,
+    "reason": "",
+    "updated_at": 1795236411550
+  }
+]

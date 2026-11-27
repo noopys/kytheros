@@ -1,0 +1,33 @@
+/* Share-to-unlock archive. Everything is new classes; nothing in style.css is changed. */
+.unlockline { margin: 10px 0 0; font-size: 26.25px; line-height: 1.25; color: var(--muted); text-align: center; text-wrap: balance; }
+html.font-a .unlockline { font-size: 31.5px; }
+.unlockline.pending { color: #b8c0ff; }
+.unlockdots { white-space: nowrap; }
+.unlockline.pending .unlockdots::after { content: ''; display: inline-block; width: 1em; text-align: left; animation: arcdots 1.4s steps(4) infinite; }
+@keyframes arcdots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+@media (prefers-reduced-motion: reduce) { .unlockline.pending .unlockdots::after { animation: none; } }
+
+.tabs { position: relative; z-index: 1; display: flex; gap: 8px; justify-content: center; margin: 8px auto 0; }
+.tab { font: 10px var(--pixel); letter-spacing: 1px; text-decoration: none; padding: 9px 14px 8px; border-radius: 8px; border: 2px solid var(--edge); background: var(--panel); color: var(--lav); box-shadow: 0 3px 0 #090c26; min-width: 96px; text-align: center; }
+.tab.on { background: #4b4fc9; border-color: #7d82ff; color: #fff; box-shadow: 0 3px 0 #23257a; }
+.tab:active { transform: translateY(2px); box-shadow: none; }
+
+.toast.unlock { background: linear-gradient(#ffe27a, #ffc21a); color: #3b1f0a; border: 3px solid #fff1a0; font-weight: 700; font-size: 18px; padding: 12px 20px; box-shadow: 0 4px 0 #8a5a12; text-align: center; white-space: nowrap; }
+.toast.unlock small { display: block; font-size: 13px; font-weight: 500; opacity: .8; margin-top: 2px; }
+
+.arc .arcsub { margin: 6px 0 12px; }
+.alist { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.arow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: #121738; border: 2px solid #2d3566; color: var(--txt); text-decoration: none; box-shadow: 0 3px 0 #090c26; }
+.arow:active { transform: translateY(2px); box-shadow: none; }
+.arow:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.apill { font: 11px var(--pixel); background: var(--pink); color: #fff; padding: 6px 7px 5px; border-radius: 5px; box-shadow: 0 2px 0 #9a2048; min-width: 52px; text-align: center; }
+.arow.played .apill { background: #4b4fc9; box-shadow: 0 2px 0 #23257a; }
+.adate { flex: 1; font-size: 17px; color: #d7dbff; }
+html.font-a .adate { font-size: 21px; }
+.ascore b { font: 18px var(--pixel); color: var(--gold); text-shadow: 0 2px 0 #6b4300; }
+.ascore i { font: normal 11px var(--pixel); color: var(--muted); margin-left: 6px; }
+.aplay { font: 11px var(--pixel); color: #fff; background: linear-gradient(#5ee04a, #3fbf2e); border: 2px solid #8ef07a; border-radius: 8px; padding: 8px 10px 7px; text-shadow: 0 2px 0 #1d6b14; box-shadow: 0 3px 0 var(--green-d); }
+
+.arcres .arcdate { margin-top: 4px; }
+.arcres .go { display: flex; align-items: center; justify-content: center; text-decoration: none; margin-top: 12px; font-size: 14px; }
+.arcres .arcnote { margin-top: 12px; }
