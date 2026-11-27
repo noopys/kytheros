@@ -664,3 +664,11 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
 - Page: Paxle total card, Paxle series on "Players per day" and "Share-link plays", Referrals table column Kytheros|Paxle|Total (paxle row n/a for Paxle), then a Paxle section after Day-1 return: visitors new vs returning (new = `visitors.first_day`; returning = `visit_days` (from 2026-11-27 ~12:10 PM MT) or uids seen today), finishers new vs returning by uid, a Today/All time table (visitors, new visitors, finishers, share links made, unique share-link clicks, share-link plays, archive unlocks, uids that also finished Kytheros), finishers by area today. `/api/players` gains a `paxle` object (aggregates only).
 - Paxle side (repo /workspace/paxle, commit f60cafd1, version `261268e6`): `visit_days` table + Kytheros-identical first-touch attribution; uid cookie is the same `uid` with `Domain=kytheros.app`.
 - Built from clean worktree `/tmp/ky-paxle-stats` with `.deploy-lock` (removed after), box wrangler OAuth. **Live `f9bd7daf-8d48-4157-8040-30d09b386fb0`**, rollback `bd211be5-6a9a-412b-b4b8-3ea21bf890f9` (Paxle cross-promo; rolling back restores the old MADEOF_DB page). `tests/players.mjs` live: all ok. Client JS unchanged.
+
+## GitHub + master -> main + SOURCES_KEY secret (2026-11-27 ~1:40 PM MT)
+- Pushed to https://github.com/noopys/kytheros `main` as one fresh squashed commit `36fc4f4` (old local history = branch `master-history`, not pushed:
+  it contained SOURCES_KEY). Untracked from git (files stay on disk, now gitignored): `marketing/`, `shots/`, 4 old `.deploy/*.js` data-fix scripts (phone numbers).
+- SOURCES_KEY moved from a wrangler.jsonc plain_text var to a Worker secret (same value, so dash/sources links and hashes are unchanged), zero-gap:
+  `versions upload` (main, no var) `34900fc9` -> `versions secret put SOURCES_KEY` -> **live `1f60d2b7-9d92-44fb-8426-5eb571b786f4`**; rollback `f9bd7daf-8d48-4157-8040-30d09b386fb0`
+  (rolling back is safe: it still has the old plain_text var). Same Worker code as f9bd7daf; /api/health ok, /api/sources 200 with key / 401 without, /players 200.
+- From now on: commit to `main`, `scripts/deploy.sh`, it pushes main to GitHub.
