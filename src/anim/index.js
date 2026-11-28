@@ -58,6 +58,7 @@ const SCENES = [
   { id: 'showerwater', date: '2026-11-28', index: 3, text: /water does an average shower use/i, from: 0, load: () => import('./n28-showerwater.js') },
   { id: 'nyeball', date: '2026-11-29', index: 5, text: /Times Square New Year.s Eve ball.*Waterford crystals/i, from: 0, load: () => import('./n29-nyeball.js') },
   { id: 'crayola', date: '2026-11-29', index: 4, text: /crayons does Crayola make/i, from: 0, load: () => import('./n29-crayola.js') },
+  { id: 'daftpunk', date: '2026-11-29', index: 3, text: /Daft Punk.s .Around the World/i, from: 0, load: () => import('./n29-daftpunk.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
