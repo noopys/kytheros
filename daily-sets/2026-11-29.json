@@ -1,0 +1,50 @@
+[
+  {
+    "q": "Tom Brady met the Eagles' Thanksgiving comeback over Dallas with a squeal viewed 6 million times. How many yards was the winning kick?",
+    "a": 59,
+    "unit": "yards",
+    "icon": "ball",
+    "src": "https://www.sbnation.com/nfl/1137506/tom-bradys-call-eagles-thanksgiving-game-winning-field-goal-video",
+    "fact": "Jake Elliott's 59-yarder on the final play finished a 39-38 comeback from three touchdowns down. Brady called it a kick \"right down the pipe.\""
+  },
+  {
+    "q": "How many years passed between Karl Benz patenting the first practical car and Yuri Gagarin's first flight into space?",
+    "a": 75,
+    "unit": "years",
+    "icon": "car",
+    "src": "https://group.mercedes-benz.com/company/tradition/company-history/1885-1886.html",
+    "fact": "Benz filed his patent on January 29, 1886. Gagarin orbited Earth for 108 minutes on April 12, 1961."
+  },
+  {
+    "q": "According to Genesis, how many days and nights did it rain during the Flood?",
+    "a": 40,
+    "unit": "days",
+    "icon": "umbrella",
+    "src": "https://en.wikipedia.org/wiki/Genesis_flood_narrative",
+    "fact": "The same chapter also says the waters prevailed for 150 days before they began to go down."
+  },
+  {
+    "q": "How many cells are in a standard Sudoku grid?",
+    "a": 81,
+    "unit": "cells",
+    "icon": "game",
+    "src": "https://en.wikipedia.org/wiki/Sudoku",
+    "fact": "The minimum number of starting clues for a unique Sudoku solution is 17."
+  },
+  {
+    "q": "In what year was the Motorola DynaTAC, the first handheld cellphone sold to the public, unveiled?",
+    "a": 1983,
+    "unit": "",
+    "icon": "phone",
+    "src": "https://en.wikipedia.org/wiki/Motorola_DynaTAC",
+    "fact": "A full charge took about 10 hours and gave just 30 minutes of talk time."
+  },
+  {
+    "q": "How many Saturn V rockets were launched?",
+    "a": 13,
+    "unit": "launches",
+    "icon": "rocket",
+    "src": "https://en.wikipedia.org/wiki/Saturn_V",
+    "fact": "The last Saturn V launched Skylab, America's first space station, in 1973."
+  }
+]

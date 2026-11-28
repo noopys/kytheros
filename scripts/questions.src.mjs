@@ -178,12 +178,12 @@ export const DAYS = [
 ],
 // Day 20 — Nov 29 PT
 [
+ { "q":"Tom Brady met the Eagles' Thanksgiving comeback over Dallas with a squeal viewed 6 million times. How many yards was the winning kick?","a":59,"unit":"yards","icon":"ball","src":"https://www.sbnation.com/nfl/1137506/tom-bradys-call-eagles-thanksgiving-game-winning-field-goal-video","kw":"yard","fact":"Jake Elliott's 59-yarder on the final play finished a 39-38 comeback from three touchdowns down. Brady called it a kick \"right down the pipe.\"","src2":"https://www.bostonglobe.com/2026/11/27/lifestyle/tom-brady-viral-reaction-to-eagles-win/" },
  { q: "How many years passed between Karl Benz patenting the first practical car and Yuri Gagarin's first flight into space?", a: 75, unit: "years", icon: "car", src: "https://group.mercedes-benz.com/company/tradition/company-history/1885-1886.html", src2: "https://science.nasa.gov/resource/yuri-gagarin-first-human-in-space/", kw: "1886", manual: "Mercedes-Benz Group (patent 37435, Jan 29 1886) and NASA/ESA (Gagarin Apr 12 1961): 1961-1886 = 75; confirmed by web search", fact: "Benz filed his patent on January 29, 1886. Gagarin orbited Earth for 108 minutes on April 12, 1961." },
  { q: 'According to Genesis, how many days and nights did it rain during the Flood?', a: 40, unit: 'days', icon: 'umbrella', src: W('Genesis_flood_narrative'), kw: 'forty days', ev: 'rain fell for forty days and forty nights', fact: 'The same chapter also says the waters prevailed for 150 days before they began to go down.' },
  { q: 'How many cells are in a standard Sudoku grid?', a: 81, unit: 'cells', icon: 'game', src: W('Sudoku'), kw: 'grid', ev: 'fill a 9×9 grid', fact: 'The minimum number of starting clues for a unique Sudoku solution is 17.' },
  { q: 'In what year was the Motorola DynaTAC, the first handheld cellphone sold to the public, unveiled?', a: 1983, unit: '', icon: 'phone', src: W('Motorola_DynaTAC'), kw: 'Unveiled', fact: 'A full charge took about 10 hours and gave just 30 minutes of talk time.' },
  { q: 'How many Saturn V rockets were launched?', a: 13, unit: 'launches', icon: 'rocket', src: W('Saturn_V'), kw: 'launch|flew|flights', fact: 'The last Saturn V launched Skylab, America\'s first space station, in 1973.' },
- { q: 'How many petals do the flowers of most rose species have?', a: 5, unit: 'petals', icon: 'flower', src: W('Rose'), kw: 'petals', fact: 'A couple of wild species usually have only four. The packed florist roses we know are cultivated doubles.' },
 ],
 // Day 21 — Nov 30 PT
 [
