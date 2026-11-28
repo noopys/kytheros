@@ -1,0 +1,6 @@
+# 2026-11-25 (Day 16) Q2 (index 1): How many Space Shuttle missions were flown? (unit "missions")
+Idea: a voxel Space Shuttle stack (white orbiter, black nose/wing edges, orange tank, twin SRBs) lifts off the pad and pitches toward orbit; every tick of the count pins one colourful mission patch onto the exhaust trail, and the boosters separate when the count lands. Sky goes blue -> space with an Earth limb.
+Registry: { id: 'shuttle', date: '2026-11-25', index: 1, text: /Space Shuttle missions/i, from: 0, max: 600, load: () => import('./n25-shuttle.js') },
+Scene file: n25-shuttle.js (self-contained, exports createScene + UNIT 'MISSIONS'; imports three, jsm, ./voxel.js only).
+Tests (own copy /tmp/kyth-n25-shuttle, vite :5819, /api mocked, FAKE answer 77, swiftshader): guess 66 -> count 0..66 exact, anim 3.87 s incl. badge hold, normal result follows; guess 2 -> 2; guess 600 -> 600 (patches become a ribbon). Only console noise: 403s for external images + Canvas2D readback warning; one pageerror at the very end is the harness's 2-question bank having no Q3.
+Rough spots: swiftshader only (no real-GPU/lite check); SRB separation is at the very end so it is brief; patches beyond ~25 leave the frame bottom as they scroll.

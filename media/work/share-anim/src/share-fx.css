@@ -1,0 +1,50 @@
+/* Share-button feedback only. Animates transform/opacity, so no layout shift. */
+.sfx { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.sfx > .sfx-label, .sfx > .sfx-done { transition: opacity .16s ease-out, transform .26s cubic-bezier(.34,1.56,.64,1); }
+.sfx > .sfx-label { display: inline-block; }
+.sfx > .sfx-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .45em;
+  opacity: 0; transform: translateY(40%) scale(.85); pointer-events: none; white-space: nowrap; }
+.sfx.sfx-on > .sfx-label { opacity: 0; transform: translateY(-40%) scale(.9); }
+.sfx.sfx-on > .sfx-done { opacity: 1; transform: none; }
+
+/* press: instant (80ms) squash; release: spring overshoot */
+.sfx.sfx-press { scale: .95; transition: scale 80ms ease-out; }
+.sfx.sfx-bounce { animation: sfx-bounce 380ms cubic-bezier(.34,1.56,.64,1); }
+@keyframes sfx-bounce { 0% { scale: .95; } 45% { scale: 1.045; } 100% { scale: 1; } }
+
+/* checkmarks */
+.sfx-check { width: 1.15em; height: 1.15em; flex: none; }
+.sfx-check path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sfx.sfx-on .sfx-check path { animation: sfx-draw 260ms 60ms ease-out forwards; }
+@keyframes sfx-draw { to { stroke-dashoffset: 0; } }
+.sfx-check.px { width: 1em; height: 1em; }
+.sfx-check.px rect { fill: currentColor; opacity: 0; }
+.sfx.sfx-on .sfx-check.px rect { animation: sfx-px 1ms forwards; animation-delay: calc(40ms + var(--i) * 32ms); }
+@keyframes sfx-px { to { opacity: 1; } }
+
+/* particles */
+.sfx-p { position: fixed; z-index: 9999; pointer-events: none; display: block; will-change: transform, opacity; }
+.sfx-p.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.sfx-p.bar { width: 10px; height: 4px; border-radius: 2px; background: currentColor; }
+.sfx-p.px { width: 6px; height: 6px; background: currentColor; image-rendering: pixelated; }
+.sfx-p.star { width: 4px; height: 4px; background: currentColor;
+  box-shadow: 4px 0 0 currentColor, -4px 0 0 currentColor, 0 4px 0 currentColor, 0 -4px 0 currentColor; }
+
+/* Kytheros: keep pixel feel in the label morph */
+.sfx-kytheros > .sfx-label, .sfx-kytheros > .sfx-done { transition-timing-function: steps(4, end), steps(4, end); transition-duration: .16s, .2s; }
+
+.sfx-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sfx.sfx-press { scale: none; }
+  .sfx.sfx-bounce { animation: none; }
+  .sfx > .sfx-label, .sfx > .sfx-done { transition: none; transform: none !important; }
+  .sfx.sfx-on .sfx-check path { animation: none; stroke-dashoffset: 0; }
+  .sfx.sfx-on .sfx-check.px rect { animation: none; opacity: 1; }
+}
+
+/* Kytheros .go styles every inner span (13px, .9 opacity); keep our spans at the button's size */
+.sfx.sfx-kytheros span { font-size: inherit; }
+.sfx.sfx-kytheros > .sfx-label, .sfx.sfx-kytheros .sfx-txt { opacity: 1; }
+.sfx.sfx-kytheros.sfx-on > .sfx-label { opacity: 0; }
+.sfx-kytheros .sfx-check.px { color: #fff; filter: drop-shadow(0 3px 0 #1d6b14); }

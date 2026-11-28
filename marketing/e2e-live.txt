@@ -1,0 +1,97 @@
+day 1 answers 440, 45, 6, 4, 12, 21196
+
+== mobile (iPhone 13) ==
+  ok   help dialog opens on first visit
+  ok   shows Q1 of 6
+  ok   Q1: guess 400 vs 440 -> 91
+  ok   Q1: source link
+  ok   Q1: fun fact
+  ok   shows Q2 of 6
+  ok   Q2: guess 36 vs 45 -> 80
+  ok   Q2: source link
+  ok   Q2: fun fact
+  ok   shows Q3 of 6
+  ok   Q3: guess 4 vs 6 -> 67
+  ok   Q3: source link
+  ok   Q3: fun fact
+  ok   shows Q4 of 6
+  ok   Q4: guess 4 vs 4 -> 100
+  ok   Q4: source link
+  ok   Q4: fun fact
+  ok   shows Q5 of 6
+  ok   Q5: guess 13 vs 12 -> 0
+  ok   Q5: source link
+  ok   Q5: fun fact
+  ok   shows Q6 of 6
+  ok   Q6: guess 15261 vs 21196 -> 72
+  ok   Q6: source link
+  ok   Q6: fun fact
+  ok   total 410 == expected 410
+  ok   shows X of N today: You're the first player today!
+  ok   share text copied
+  ok   share text marks over with 💥
+      | KYTHEROS #1 · 410/600
+      | 🟨🟨🟨🟨🟨 91
+      | 🟨🟨🟨🟨⬛ 80
+      | 🟨🟨🟨⬛⬛ 67
+      | 🟨🟨🟨🟨🟨 100
+      | 💥 over
+      | 🟨🟨🟨🟨⬛ 72
+      | https://kytheros.madeofgame.workers.dev
+  ok   cross-promo links to Made Of /r/kytheros
+  ok   reload restores finished tower
+  ok   no page errors 
+  ok   no horizontal overflow
+
+== desktop ==
+  ok   help dialog opens on first visit
+  ok   shows Q1 of 6
+  ok   Q1: guess 264 vs 440 -> 60
+  ok   Q1: source link
+  ok   Q1: fun fact
+  ok   shows Q2 of 6
+  ok   Q2: guess 42 vs 45 -> 93
+  ok   Q2: source link
+  ok   Q2: fun fact
+  ok   shows Q3 of 6
+  ok   Q3: guess 3 vs 6 -> 50
+  ok   Q3: source link
+  ok   Q3: fun fact
+  ok   shows Q4 of 6
+  ok   Q4: guess 3 vs 4 -> 75
+  ok   Q4: source link
+  ok   Q4: fun fact
+  ok   shows Q5 of 6
+  ok   Q5: guess 9 vs 12 -> 75
+  ok   Q5: source link
+  ok   Q5: fun fact
+  ok   shows Q6 of 6
+  ok   Q6: guess 8478 vs 21196 -> 40
+  ok   Q6: source link
+  ok   Q6: fun fact
+  ok   total 393 == expected 393
+  ok   shows X of N today: You placed 2 of 2 players today
+  ok   share text copied
+      | KYTHEROS #1 · 393/600
+      | 🟨🟨🟨⬛⬛ 60
+      | 🟨🟨🟨🟨🟨 93
+      | 🟨🟨🟨⬛⬛ 50
+      | 🟨🟨🟨🟨⬛ 75
+      | 🟨🟨🟨🟨⬛ 75
+      | 🟨🟨⬛⬛⬛ 40
+      | https://kytheros.madeofgame.workers.dev
+  ok   cross-promo links to Made Of /r/kytheros
+  ok   reload restores finished tower
+  ok   no page errors 
+  ok   no horizontal overflow
+
+== routes ==
+  ok   /about 200
+  ok   /robots.txt 200
+  ok   /sitemap.xml 200
+  ok   /og.png 200
+  ok   /r/<channel> redirects
+  ok   /api/sources requires key
+  ok   index has OG + JSON-LD
+
+ALL PASSED

@@ -9,11 +9,13 @@ dist
 .env.*
 *.secrets.json
 .deploy-lock
-# large generated media: kept on the box, not in git (since 2026-11-27, GitHub move)
-marketing/
-shots/
-*.mp4
-*.webm
+# media (marketing/, shots/, media/) IS in git via Git LFS (see .gitattributes, scripts/deploy-notes.md); only caches stay out
+media/**/node_modules/
+media/**/.vite*/
+media/**/.wrangler/
+media/**/.deploy/
+media/**/dist/
+media/**/rec/
+media/**/rec-*/
 # local scratch
 .review/
-dash-research/

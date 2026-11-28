@@ -1,0 +1,15 @@
+loaded
+warm 8
+warm 900
+[0.03s] Q3 card, empty
+[0.63s] tap input
+[1.00s] type 2
+[1.23s] type 5
+[1.83s] tap STACK IT
+[1.83s] anim started
+[5.47s] anim ended (3.63 s)
+console Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+[7.87s] reveal shown
+[7.87s] tap NEXT
+[9.17s] end
+EXIT 0

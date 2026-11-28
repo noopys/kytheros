@@ -1,0 +1,744 @@
+--- a/scripts/boss.src.mjs
++++ b/scripts/boss.src.mjs
+@@ -0,0 +1,67 @@
++// KYTHEROS daily BOSS question bank (bonus round, added Nov 2026). One entry per day, same index as DAYS in questions.src.mjs
++// (BOSS[0] = Day 1). Same fields as the main bank: q, a, unit, icon, src, kw (verify keyword), fact.
++// Rules: every answer is a real, sourced number of at least 1,000,000, and only an EXACT guess wins the golden abacus.
++// Boss results never touch the six-question score. Answers ship only inside the Worker bundle (worker/boss.json).
++const W = (t) => 'https://en.wikipedia.org/wiki/' + t;
++export const BOSS = [
++ // Day 1 — Nov 11
++ { q: 'What resident population did the 2020 US Census count for the 50 states plus Washington, D.C.? Exact number.', a: 331449281, unit: 'people', icon: 'flag', src: W('2020_United_States_census'), kw: 'population|resident', fact: 'It was the slowest decade of US growth since the 1930s: just 7.4%.' },
++ // Day 2 — Nov 12
++ { q: 'How many different colors can a standard 24-bit "true color" screen show?', a: 16777216, unit: 'colors', icon: 'paint', src: W('Color_depth'), kw: 'colou?r', fact: 'That is 2 to the 24th power: 256 shades each of red, green and blue.' },
++ // Day 3 — Nov 12, extra puzzle
++ { q: 'How many unique addresses does the 32-bit IPv4 internet address space provide?', a: 4294967296, unit: 'addresses', icon: 'computer', src: W('IPv4'), kw: 'address', fact: 'It ran out anyway. The last free blocks were handed out in 2011, which is why IPv6 exists.' },
++ // Day 4 — Nov 13
++ { q: 'One astronomical unit, the official Earth-Sun yardstick, is defined as exactly how many metres?', a: 149597870700, unit: 'm', icon: 'sun', src: W('Astronomical_unit'), kw: 'metres|m', fact: 'The IAU fixed it as an exact number in 2012, so it no longer depends on measuring the Sun.' },
++ // Day 5 — Nov 14
++ { q: 'How many square kilometres of territory does Canada cover?', a: 9984670, unit: 'km²', icon: 'leaf', src: W('Canada'), kw: 'km|kilomet', fact: 'Canada is the second-largest country on Earth, behind only Russia.' },
++ // Day 6 — Nov 15
++ { q: 'Your odds of hitting the Powerball jackpot are 1 in how many?', a: 292201338, unit: 'to 1', icon: 'coin', src: W('Powerball'), kw: 'odds|jackpot', fact: 'Pick 5 white balls from 69 and 1 red Powerball from 26. Every ticket costs $2.' },
++ // Day 7 — Nov 16
++ { q: 'How many different 5-card poker hands can be dealt from a standard 52-card deck?', a: 2598960, unit: 'hands', icon: 'card', src: W('Poker_probability'), kw: 'hand', fact: 'Only 4 of them are royal flushes, about 1 in 649,740.' },
++ // Day 8 — Nov 17
++ { q: 'How many residents did New York City have in the 2020 census?', a: 8804190, unit: 'people', icon: 'building', src: W('New_York_City'), kw: 'census|residents', fact: 'It was the city\'s highest census count ever, more than Los Angeles and Chicago combined.' },
++ // Day 9 — Nov 18
++ { q: 'How many popular votes did Joe Biden win in the 2020 US presidential election?', a: 81283501, unit: 'votes', icon: 'flag', src: W('2020_United_States_presidential_election'), kw: 'popular_vote|votes', fact: 'It was the most votes any US presidential candidate had ever received.' },
++ // Day 10 — Nov 19
++ { q: 'The largest known prime number, 2^136,279,841 − 1, has how many digits?', a: 41024320, unit: 'digits', icon: 'scroll', src: W('Largest_known_prime_number'), kw: 'digits', fact: 'A former Nvidia engineer found it in October 2024 using cloud GPUs in 17 countries.' },
++ // Day 11 — Nov 20
++ { q: 'How many "essentially different" solved 9×9 Sudoku grids are there, once rotations, relabelings and other symmetries are removed?', a: 5472730538, unit: 'grids', icon: 'dice', src: W('Mathematics_of_Sudoku'), kw: 'essentially', fact: 'Counting every grid with no symmetries removed, the total is about 6.67 sextillion.' },
++ // Day 12 — Nov 21
++ { q: 'How many different tickets would you have to buy to guarantee the jackpot in a "pick 6 from 49" lottery?', a: 13983816, unit: 'tickets', icon: 'coin', src: W('Lottery_mathematics'), kw: 'ticket|combination', fact: 'At one ticket a second it would take you more than five months, without sleep.' },
++ // Day 13 — Nov 22
++ { q: 'What was the resident population of Texas in the 2020 census?', a: 29145505, unit: 'people', icon: 'cactus', src: W('Texas'), kw: 'census|population', fact: 'That was a 15.9% jump in ten years, the most new residents of any state.' },
++ // Day 14 — Nov 23
++ { q: 'How many possible positions does the 2×2×2 Rubik\'s Cube (the Pocket Cube) have?', a: 3674160, unit: 'positions', icon: 'game', src: W('Pocket_Cube'), kw: 'positions|permutations', fact: 'Any of them can be solved in 11 moves or fewer.' },
++ // Day 15 — Nov 24
++ { q: 'How many square kilometres does Russia cover?', a: 17098246, unit: 'km²', icon: 'globe', src: W('Russia'), kw: 'area|km', fact: 'Russia spans 11 time zones and is bigger than Pluto\'s whole surface.' },
++ // Day 16 — Nov 25
++ { q: 'Since the April 2025 rule change, the odds of winning the Mega Millions jackpot are 1 in how many?', a: 290472336, unit: 'to 1', icon: 'coin', src: W('Mega_Millions'), kw: 'odds', fact: 'The same change raised the ticket price from $2 to $5.' },
++ // Day 17 — Nov 26
++ { q: 'What was California\'s population in the 2020 census?', a: 39538223, unit: 'people', icon: 'sun', src: W('California'), kw: 'population|census|2020', fact: 'California has been the most populous US state since it passed New York in 1962.' },
++ // Day 18 — Nov 27
++ { q: 'How many different chess games are possible after 5 plies (White, Black, White, Black, White)?', a: 4865609, unit: 'games', icon: 'chess', src: W('Shannon_number'), kw: 'games|positions|\\|\\|', fact: 'One more ply and it jumps to 119,060,324.' },
++ // Day 19 — Nov 28
++ { q: 'In how many different orders can 10 people stand in a line?', a: 3628800, unit: 'orders', icon: 'target', src: W('Factorial'), kw: '10|val', fact: 'That is 10 factorial (10!). Add one more person and it is nearly 40 million.' },
++ // Day 20 — Nov 29
++ { q: 'How many people did Australia\'s 2021 census count?', a: 25422788, unit: 'people', icon: 'paw', src: W('2021_Australian_census'), kw: 'population|people', fact: 'For the first time it found more than half of Australians had a parent born overseas.' },
++ // Day 21 — Nov 30
++ { q: 'Your odds of hitting the EuroMillions jackpot are 1 in how many?', a: 139838160, unit: 'to 1', icon: 'star', src: W('EuroMillions'), kw: 'in', fact: 'Pick 5 numbers from 50 and 2 "Lucky Stars" from 12.' },
++ // Day 22 — Dec 1
++ { q: 'What population did the 2020 US census report for the city of Los Angeles?', a: 3898747, unit: 'people', icon: 'film', src: W('Los_Angeles'), kw: 'census|population', fact: 'The city\'s full name is El Pueblo de Nuestra Señora la Reina de los Ángeles.' },
++ // Day 23 — Dec 2
++ { q: 'How many popular votes did Donald Trump win in the 2024 US presidential election?', a: 77302580, unit: 'votes', icon: 'flag', src: W('2024_United_States_presidential_election'), kw: 'popular_vote|votes', fact: 'He was the first Republican to win the popular vote since 2004.' },
++ // Day 24 — Dec 3
++ { q: 'How many distinct 7-card hands (like in Texas hold \'em) can be made from a 52-card deck?', a: 133784560, unit: 'hands', icon: 'card', src: W('Poker_probability'), kw: 'hand|combination', fact: 'You are more likely to be dealt "no pair" in 5 cards than in 7.' },
++ // Day 25 — Dec 4
++ { q: 'How many people did Brazil\'s 2022 census count?', a: 203080756, unit: 'people', icon: 'ball', src: W('2022_Brazilian_census'), kw: 'population', fact: 'It was taken two years late: the 2020 count was postponed by the pandemic.' },
++ // Day 26 — Dec 5
++ { q: 'What was Florida\'s population in the 2020 census?', a: 21538187, unit: 'people', icon: 'sun', src: W('Florida'), kw: 'census|population', fact: 'Florida passed New York in 2014 to become the third most populous state.' },
++ // Day 27 — Dec 6
++ { q: 'How many people did Canada\'s 2021 census count?', a: 36991981, unit: 'people', icon: 'leaf', src: W('2021_Canadian_census'), kw: 'population', fact: 'That is fewer people than California, in a country 24 times bigger.' },
++ // Day 28 — Dec 7
++ { q: 'How many whole square kilometres does Brazil cover (drop the decimals)?', a: 8515767, unit: 'km²', icon: 'forest', src: W('Brazil'), kw: 'km|area', fact: 'Brazil borders every South American country except Chile and Ecuador.' },
++ // Day 29 — Dec 8
++ { q: 'What population did Mexico\'s 2020 census count?', a: 126014024, unit: 'people', icon: 'chili', src: W('Mexico'), kw: 'population|census', fact: 'Mexico has more Spanish speakers than any other country, Spain included.' },
++ // Day 30 — Dec 9
++ { q: 'How many different chess games are possible after 6 plies (three moves each)?', a: 119060324, unit: 'games', icon: 'chess', src: W('Shannon_number'), kw: 'games|positions|\\|\\|', fact: 'After 10 plies there are about 69 trillion.' },
++];
+--- a/scripts/build-data.mjs
++++ b/scripts/build-data.mjs
+@@ -1,5 +1,6 @@
+ // Validates the question bank and writes worker/questions.json (answers live only in the Worker bundle).
+ import { DAYS } from './questions.src.mjs';
++import { BOSS } from './boss.src.mjs';
+ import { writeFileSync } from 'node:fs';
+ const ICONS = new Set(['plane','flag','candy','trophy','moon','castle','ball','bone','music','globe','bolt','medal','fish','film','rocket','mountain','food','atom','game','clock','wave','chess','paw','scroll','star','crown','letter','planet','building','brick','ship','book','dice','bee','bridge','card','target','leaf','cup',
+   // Added Nov 2026 (category expansion)
+@@ -17,3 +18,12 @@
+ const out = DAYS.map(d => d.map(({ q, a, unit, icon, src, fact }) => ({ q, a, unit, icon, src, fact })));
+ writeFileSync(new URL('../worker/questions.json', import.meta.url), JSON.stringify(out));
+ console.log(`questions.json: ${DAYS.length} days, ${n} questions`);
++// Daily boss question (bonus round): one per day, millions-scale, exact answer only. Answers stay in the Worker bundle.
++if (BOSS.length !== DAYS.length) throw new Error(`boss bank has ${BOSS.length} entries, need ${DAYS.length} (one per day)`);
++BOSS.forEach((q, i) => {
++  if (!Number.isSafeInteger(q.a) || q.a < 1e6 || q.a > 1e15) throw new Error(`Boss D${i + 1} answer must be a whole number in the millions or more`);
++  if (!ICONS.has(q.icon)) throw new Error(`Boss D${i + 1} unknown icon ${q.icon}`);
++  if (!/^https:\/\//.test(q.src) || !q.fact || !q.q) throw new Error(`Boss D${i + 1} missing fields`);
++});
++writeFileSync(new URL('../worker/boss.json', import.meta.url), JSON.stringify(BOSS.map(({ q, a, unit, icon, src, fact }) => ({ q, a, unit, icon, src, fact }))));
++console.log(`boss.json: ${BOSS.length} boss questions`);
+--- a/scripts/verify-questions.mjs
++++ b/scripts/verify-questions.mjs
+@@ -1,6 +1,9 @@
+ // Checks every answer against its source page: the number (in digits or words) must appear
+ // near the question's keyword. Prints a context snippet for each so a human can eyeball it.
+-import { DAYS } from './questions.src.mjs';
++import { DAYS as MAIN } from './questions.src.mjs';
++import { BOSS } from './boss.src.mjs';
++// Boss questions are checked as a 7th entry per day (reported as Q7).
++const DAYS = MAIN.map((d, i) => BOSS[i] ? [...d, BOSS[i]] : d);
+ import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+ const CACHE = '/tmp/kyth-src'; mkdirSync(CACHE, { recursive: true });
+ const WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+--- a/worker/index.js
++++ b/worker/index.js
+@@ -1,5 +1,6 @@
+ // Kytheros — Cloudflare Worker: puzzle + answer API, leaderboard (D1), attribution, SEO pages, static assets.
+ import DAYS from './questions.json';
++import BOSS from './boss.json';
+ import { validDays, puzzleNumber, pointsFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL } from '../src/core.js';
+ import { handleSeo } from './seo.js';
+ 
+@@ -15,6 +16,7 @@
+ const SHARE_RE = /^[2-9A-HJ-NP-Z]{5,6}$/;
+ 
+ const questionsFor = (n) => DAYS[(n - 1) % DAYS.length];
++const bossFor = (n) => BOSS[(n - 1) % BOSS.length];
+ 
+ function checkDay(day) {
+   if (!Number.isInteger(day)) return 'day must be an integer';
+@@ -74,6 +76,23 @@
+   return json({ i, guess, answer: Q.a, unit: Q.unit, points, over: guess > Q.a, src: Q.src, fact: Q.fact });
+ }
+ 
++// Daily boss question: optional bonus round after the six. Exact guess only wins the golden abacus.
++// Never touches scores: nothing is stored, and the answer only leaves the Worker after a guess (same as /api/guess).
++function getBoss(url) {
++  const day = Number(url.searchParams.get('day'));
++  const err = checkDay(day); if (err) return bad(err);
++  const { q, unit, icon } = bossFor(day);
++  return json({ day, q, unit, icon });
++}
++async function postBoss(request) {
++  let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }
++  const { day, guess } = b || {};
++  const err = checkDay(day); if (err) return bad(err);
++  if (!isGuess(guess)) return bad('guess must be a whole number');
++  const B = bossFor(day);
++  return json({ guess, answer: B.a, unit: B.unit, exact: guess === B.a, src: B.src, fact: B.fact });
++}
++
+ const PERCENTILE_MIN = 5;
+ /** Today's stats. Higher scores are better. betterThan = share of today's players with a strictly LOWER score (ties don't count). */
+ async function todayStats(db, day, score) {
+@@ -249,6 +268,8 @@
+       try {
+         if (url.pathname === '/api/puzzle' && request.method === 'GET') return getPuzzle(url);
+         if (url.pathname === '/api/guess' && request.method === 'POST') return await postGuess(request);
++        if (url.pathname === '/api/boss' && request.method === 'GET') return getBoss(url);
++        if (url.pathname === '/api/boss' && request.method === 'POST') return await postBoss(request);
+         if (url.pathname === '/api/score' && request.method === 'POST') return await postScore(request, env);
+         if (url.pathname === '/api/today' && request.method === 'GET') return await getToday(url, env);
+         if (url.pathname === '/api/share' && request.method === 'POST') return await createShare(request, env);
+--- a/src/boss.js
++++ b/src/boss.js
+@@ -0,0 +1,244 @@
++// Daily BOSS question: pixel art (crowned skull, golden abacus) and the "boss slain" win sequence.
++// Everything is drawn with fillRect on canvases so it stays crisp and matches the block art.
++const K = '#17122b';
++const PAL = {
++  X: K, W: '#eef0ff', S: '#b8c0d8', D: '#6f7a99', E: '#0b0716', R: '#ff3b3b', r: '#a8231f',
++  Y: '#ffd23f', y: '#fff1a0', O: '#f2a900', o: '#c47800', P: '#9b6cf0',
++};
++// 22x24 crowned boss skull.
++const SKULL = [
++  '...Y......Y......Y....',
++  '...YY....YYY....YY....',
++  '...YYY..YYRYY..YYY....',
++  '...YyYYYYYYYYYYYyY....',
++  '...YYYYYYYYYYYYYYY....',
++  '...oOOOOOOOOOOOOOo....',
++  '....XXXXXXXXXXXXXX....',
++  '..XXWWWWWWWWWWWWWWXX..',
++  '.XWWWWWWWWWWWWWWWWSSX.',
++  'XWWWWWWWWWWWWWWWWWWSSX',
++  'XWWWWWWWWWWWWWWWWWWWSX',
++  'XWWEEEEEWWWWWWEEEEEWSX',
++  'XWEEEEEEEWWWWEEEEEEESX',
++  'XWEERREEEWWWWEEERREESX',
++  'XWEERREEEWWWWEEERREESX',
++  'XWWEEEEEWWWWWWEEEEEWSX',
++  '.XWWWWWWWWEEWWWWWWWSX.',
++  '..XWWWWWWEEEEWWWWWSX..',
++  '..XXWWWWWWWWWWWWWSXX..',
++  '...XWWEWWEWWEWWEWSX...',
++  '...XWEEEEEEEEEEEESX...',
++  '...XWWEWWEWWEWWEWSX...',
++  '....XWWWWWWWWWWWSX....',
++  '.....XXXXXXXXXXXX.....',
++];
++export const SKULL_W = SKULL[0].length, SKULL_H = SKULL.length;
++
++function rect(ctx, x, y, c, w = 1, h = 1) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
++
++/** Draw the skull (or the left/right half split along a jagged crack) at art scale p. */
++function drawSkull(ctx, ox, oy, p, half = 0, eyeGlow = 1) {
++  for (let r = 0; r < SKULL_H; r++) {
++    const split = 11 + ((r * 7) % 3) - 1; // jagged crack column per row
++    for (let c = 0; c < SKULL_W; c++) {
++      if (half < 0 && c >= split) continue;
++      if (half > 0 && c < split) continue;
++      const ch = SKULL[r][c]; if (ch === '.') continue;
++      let col = PAL[ch];
++      if (ch === 'R') col = eyeGlow > 0.5 ? PAL.R : PAL.r;
++      rect(ctx, ox + c * p, oy + r * p, col, p, p);
++    }
++  }
++}
++
++/** Golden abacus, 30x20 art pixels, drawn at scale p with an optional bead flick (0..1). */
++export const ABACUS_W = 30, ABACUS_H = 20;
++export function drawAbacus(ctx, ox, oy, p, flick = 0) {
++  const R = (x, y, c, w = 1, h = 1) => rect(ctx, ox + x * p, oy + y * p, c, w * p, h * p);
++  // frame: outline, gold body, highlights
++  R(0, 0, K, 30, 20);
++  R(1, 1, PAL.O, 28, 18); R(1, 1, PAL.Y, 28, 2); R(1, 1, PAL.y, 28, 1); R(1, 1, PAL.Y, 2, 18); R(27, 1, PAL.o, 2, 18); R(1, 17, PAL.o, 28, 2);
++  // inner window
++  R(3, 3, '#2a1606', 24, 14);
++  // divider beam
++  R(3, 7, K, 24, 1); R(3, 8, PAL.Y, 24, 1);
++  // rods + beads
++  const rods = [5, 9, 13, 17, 21, 25];
++  rods.forEach((x, k) => {
++    R(x, 3, '#8a6a3a', 1, 14);
++    const shift = Math.round(Math.sin(flick * Math.PI * 2 + k * 1.1) * (flick ? 1 : 0));
++    // heaven bead
++    R(x - 1, 4 + Math.max(0, shift), PAL.Y, 3, 2); R(x - 1, 4 + Math.max(0, shift), PAL.y, 3, 1);
++    // earth beads
++    const top = 10 + (k % 2) + (shift < 0 ? -1 : 0);
++    for (let b = 0; b < 3; b++) { const by = top + b * 2; if (by > 15) break; R(x - 1, by, b % 2 ? PAL.O : PAL.Y, 3, 2); R(x - 1, by, b % 2 ? PAL.Y : PAL.y, 3, 1); }
++  });
++  // feet
++  R(2, 19, K, 4, 1); R(24, 19, K, 4, 1);
++}
++
++/** Small canvas of the abacus for the tower (art px = 3 css px, like the blocks). */
++export function abacusCanvas(px = 3) {
++  const cv = document.createElement('canvas'); const dpr = Math.min(3, window.devicePixelRatio || 1);
++  cv.width = ABACUS_W * px * dpr; cv.height = ABACUS_H * px * dpr; cv.style.width = ABACUS_W * px + 'px'; cv.style.height = ABACUS_H * px + 'px';
++  const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.scale(dpr, dpr); drawAbacus(ctx, 0, 0, px);
++  return cv;
++}
++/** Small skull canvas for the boss card header / the "boss survives" reveal. */
++export function skullCanvas(px = 2) {
++  const cv = document.createElement('canvas'); const dpr = Math.min(3, window.devicePixelRatio || 1);
++  cv.width = SKULL_W * px * dpr; cv.height = SKULL_H * px * dpr; cv.style.width = SKULL_W * px + 'px'; cv.style.height = SKULL_H * px + 'px';
++  const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.scale(dpr, dpr); drawSkull(ctx, 0, 0, px);
++  return cv;
++}
++
++const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
++const seg = (t, a, b) => clamp((t - a) / (b - a));
++const easeOut = (k) => 1 - Math.pow(1 - k, 3);
++const easeIn = (k) => k * k * k;
++const easeBack = (k) => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
++
++/**
++ * Full-screen "BOSS SLAIN" sequence. Resolves when the overlay has faded out (the caller then drops
++ * the abacus onto the tower). Timeline (ms): dark 0-350, skull slam 350-900, crack 1050-1500,
++ * split + coin explosion 1500, light beam 1900, abacus rises 2150-3050, title 2500, exit 3900-4500.
++ */
++export function playBossSlain(shake) {
++  return new Promise((resolve) => {
++    const ov = document.createElement('div'); ov.className = 'bossfx'; ov.setAttribute('aria-hidden', 'true');
++    const cv = document.createElement('canvas'); ov.appendChild(cv);
++    const title = document.createElement('div'); title.className = 'bossfx-title'; title.textContent = 'BOSS SLAIN';
++    const sub = document.createElement('div'); sub.className = 'bossfx-sub'; sub.textContent = '+1 GOLDEN ABACUS';
++    ov.append(title, sub); document.body.appendChild(ov);
++    const dpr = Math.min(2, window.devicePixelRatio || 1);
++    const Wc = innerWidth, Hc = innerHeight;
++    cv.width = Wc * dpr; cv.height = Hc * dpr; cv.style.width = Wc + 'px'; cv.style.height = Hc + 'px';
++    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
++    const P = Math.max(6, Math.floor(Math.min(Wc * 0.72, Hc * 0.5) / SKULL_W)); // art pixel size (css px)
++    const cx = Wc / 2, cy = Hc * 0.42, floorY = Hc * 0.74;
++    let rnd = 1234567; const rand = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
++    const coins = [], frags = [], sparks = [];
++    let burst = false, shakeUntil = 0, shakeAmp = 0, flashAt = -1;
++    const kick = (t, amp, dur) => { shakeUntil = t + dur; shakeAmp = amp; };
++    const t0 = performance.now(); let last = t0;
++    const stars = Array.from({ length: 40 }, () => ({ x: rand() * Wc, y: rand() * Hc, s: rand() < .2 ? 3 : 2 }));
++
++    function frame(now) {
++      const t = now - t0, dt = Math.min(40, now - last) / 1000; last = now;
++      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++      ctx.clearRect(0, 0, Wc, Hc);
++      // shake offset
++      let sx = 0, sy = 0;
++      if (t < shakeUntil) { const k = (shakeUntil - t) / 400; sx = (rand() * 2 - 1) * shakeAmp * k; sy = (rand() * 2 - 1) * shakeAmp * k; }
++      // darkness
++      const exit = seg(t, 3950, 4500);
++      ctx.globalAlpha = (0.95 * easeOut(seg(t, 0, 350))) * (1 - exit);
++      ctx.fillStyle = '#04061a'; ctx.fillRect(0, 0, Wc, Hc);
++      // red vignette pulse while the boss is alive
++      if (t < 1500) { ctx.globalAlpha = 0.25 * seg(t, 350, 900) * (0.6 + 0.4 * Math.sin(t / 90)); const g = ctx.createRadialGradient(cx, cy, 20, cx, cy, Hc * 0.7); g.addColorStop(0, 'rgba(255,40,40,0)'); g.addColorStop(1, 'rgba(255,40,40,.9)'); ctx.fillStyle = g; ctx.fillRect(0, 0, Wc, Hc); }
++      ctx.globalAlpha = 1 - exit;
++      for (const s of stars) { ctx.fillStyle = (Math.floor(t / 200 + s.x) % 5) ? '#3a4378' : '#a99bff'; ctx.fillRect(s.x, s.y, s.s, s.s); }
++      ctx.save(); ctx.translate(sx, sy);
++      // light beam (behind abacus)
++      const beam = seg(t, 1900, 2400) * (1 - seg(t, 3700, 4200));
++      if (beam > 0) {
++        const bw = (P * 14) * easeOut(beam);
++        const g = ctx.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0);
++        g.addColorStop(0, 'rgba(255,210,63,0)'); g.addColorStop(.3, 'rgba(255,225,120,.55)'); g.addColorStop(.5, 'rgba(255,250,220,.95)'); g.addColorStop(.7, 'rgba(255,225,120,.55)'); g.addColorStop(1, 'rgba(255,210,63,0)');
++        ctx.globalAlpha = (1 - exit) * beam; ctx.fillStyle = g; ctx.fillRect(cx - bw / 2, 0, bw, floorY + P);
++        // pixel steps on the beam edge
++        for (let y = 0; y < floorY; y += P * 2) { const w = bw * (0.85 + 0.15 * Math.sin(y / 30 + t / 120)); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(cx - w / 2, y, w, P); }
++        ctx.globalAlpha = 1 - exit;
++      }
++      // skull: slam in, hover, crack, split
++      const sw = SKULL_W * P, sh = SKULL_H * P;
++      if (t >= 350 && t < 1500) {
++        const k = easeIn(seg(t, 350, 900)); const sc = 3.2 - 2.2 * k;
++        if (t >= 900 && !frame.slammed) { frame.slammed = true; kick(t, 16, 420); shake && shake(420, 10); }
++        const bob = t > 900 ? Math.sin((t - 900) / 70) * P * 0.25 : 0;
++        ctx.save(); ctx.translate(cx, cy + bob); ctx.scale(sc, sc); ctx.globalAlpha = (1 - exit) * clamp(k * 1.4);
++        drawSkull(ctx, -sw / 2, -sh / 2, P, 0, Math.sin(t / 60) > -0.3 ? 1 : 0);
++        // crack
++        const ck = seg(t, 1050, 1450);
++        if (ck > 0) {
++          ctx.fillStyle = '#fff6c8';
++          const rows = Math.ceil(SKULL_H * ck);
++          for (let r = 6; r < Math.max(6, rows); r++) { const split = 11 + ((r * 7) % 3) - 1; ctx.fillRect(-sw / 2 + split * P - P * 0.35, -sh / 2 + r * P, P * 0.7, P); }
++          // glow cracks leak light
++          ctx.globalAlpha = 0.35 * ck; ctx.fillStyle = '#ffd23f'; ctx.fillRect(-P * 2, -sh / 2 + 6 * P, P * 4, (rows - 6) * P);
++        }
++        ctx.restore();
++      }
++      if (t >= 1500) {
++        if (!burst) {
++          burst = true; flashAt = t; kick(t, 22, 520); shake && shake(520, 14);
++          for (let i = 0; i < 110; i++) { const a = -Math.PI / 2 + (rand() * 2 - 1) * Math.PI * 0.85, v = 380 + rand() * 720; coins.push({ x: cx + (rand() * 2 - 1) * P * 3, y: cy + (rand() * 2 - 1) * P * 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, sp: 6 + rand() * 10, ph: rand() * 6, s: Math.round(P * (0.55 + rand() * 0.5)) }); }
++          for (let i = 0; i < 46; i++) { const a = rand() * Math.PI * 2, v = 160 + rand() * 520; frags.push({ x: cx + (rand() * 2 - 1) * sw * 0.3, y: cy + (rand() * 2 - 1) * sh * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260, s: Math.round(P * (0.4 + rand() * 0.7)), c: rand() < .7 ? PAL.W : rand() < .5 ? PAL.S : PAL.D, rest: false }); }
++        }
++        // halves fly apart and fall
++        const k = seg(t, 1500, 2700);
++        for (const side of [-1, 1]) {
++          ctx.save();
++          ctx.translate(cx + side * easeOut(k) * Wc * 0.55, cy + 900 * k * k - 120 * k);
++          ctx.rotate(side * k * 1.1);
++          ctx.globalAlpha = (1 - exit) * (1 - seg(t, 2300, 2700));
++          drawSkull(ctx, -sw / 2, -sh / 2, P, side, 0);
++          ctx.restore();
++        }
++      }
++      // rubble pile on the floor
++      if (t >= 1600) {
++        ctx.globalAlpha = (1 - exit) * seg(t, 1600, 2000);
++        for (let i = 0; i < 16; i++) { const w = P * (1 + (i * 7) % 3), x = cx - P * 9 + ((i * 37) % 18) * P, y = floorY - ((i * 13) % 3) * P; ctx.fillStyle = i % 3 ? PAL.S : PAL.D; ctx.fillRect(x, y, w, P); ctx.fillStyle = K; ctx.fillRect(x, y + P, w, P * 0.4); }
++        ctx.globalAlpha = 1 - exit;
++      }
++      // fragments
++      for (const f of frags) {
++        if (!f.rest) { f.vy += 1500 * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.y > floorY && f.vy > 0) { if (Math.abs(f.vy) < 140) { f.rest = true; f.y = floorY; } else { f.vy *= -0.35; f.vx *= 0.6; f.y = floorY; } } }
++        ctx.fillStyle = K; ctx.fillRect(f.x - 1, f.y - 1, f.s + 2, f.s + 2); ctx.fillStyle = f.c; ctx.fillRect(f.x, f.y, f.s, f.s);
++      }
++      // coins (spinning: width follows |cos|)
++      for (const c of coins) {
++        c.vy += 1350 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= 0.995;
++        if (c.y > Hc + 40) continue;
++        const wv = Math.abs(Math.cos(c.ph + t / 1000 * c.sp)); const w = Math.max(2, Math.round(c.s * wv));
++        ctx.fillStyle = K; ctx.fillRect(c.x - w / 2 - 1, c.y - c.s / 2 - 1, w + 2, c.s + 2);
++        ctx.fillStyle = wv > 0.4 ? PAL.Y : PAL.O; ctx.fillRect(c.x - w / 2, c.y - c.s / 2, w, c.s);
++        if (w > 4) { ctx.fillStyle = PAL.y; ctx.fillRect(c.x - w / 2 + 1, c.y - c.s / 2 + 1, Math.max(1, w / 3), Math.max(1, c.s / 3)); ctx.fillStyle = PAL.o; ctx.fillRect(c.x - 1, c.y - c.s / 4, 2, c.s / 2); }
++      }
++      // golden abacus rises from the rubble, hovers, then shoots up to drop on the tower
++      if (t >= 2150) {
++        const AP = Math.max(4, Math.round(P * 0.62)), aw = ABACUS_W * AP, ah = ABACUS_H * AP;
++        const rise = easeBack(seg(t, 2150, 3050));
++        let ay = floorY + ah * 0.2 - rise * (floorY - cy + ah * 0.3) + Math.sin(t / 160) * AP * 0.6 * seg(t, 3050, 3300);
++        const up = easeIn(seg(t, 3700, 4100)); ay -= up * (Hc + ah * 2);
++        // halo
++        ctx.globalAlpha = (1 - exit) * 0.5 * seg(t, 2150, 2600); ctx.fillStyle = '#fff1a0';
++        const hr = aw * 0.75 + Math.sin(t / 90) * AP, hc = ay + ah / 2; // stepped pixel disc, not a smooth circle
++        for (let dy = -hr; dy < hr; dy += AP) { const hw = Math.round(Math.sqrt(Math.max(0, hr * hr - (dy + AP / 2) * (dy + AP / 2))) / AP) * AP; ctx.fillRect(cx - hw, hc + dy, hw * 2, AP); }
++        ctx.globalAlpha = 1 - exit * 0;
++        drawAbacus(ctx, cx - aw / 2, ay, AP, seg(t, 2900, 3700) > 0 ? (t / 420) % 1 : 0);
++        // sparkles
++        if (t < 3800 && Math.floor(t / 60) !== frame.lastSp) { frame.lastSp = Math.floor(t / 60); sparks.push({ x: cx + (rand() * 2 - 1) * aw * 0.8, y: ay + (rand() * 2 - 1) * ah * 0.8, b: t }); }
++      }
++      for (const s of sparks) {
++        const a = (t - s.b) / 500; if (a > 1) continue; const L = Math.round(P * 0.5 * (1 - Math.abs(a * 2 - 1)) * 3);
++        ctx.globalAlpha = 1 - a; ctx.fillStyle = '#fff'; ctx.fillRect(s.x - L, s.y - 1, L * 2 + 2, 3); ctx.fillRect(s.x - 1, s.y - L, 3, L * 2 + 2);
++      }
++      ctx.globalAlpha = 1;
++      ctx.restore();
++      // white flash on the split
++      if (flashAt >= 0 && t - flashAt < 260) { ctx.globalAlpha = 0.85 * (1 - (t - flashAt) / 260); ctx.fillStyle = '#fff8dc'; ctx.fillRect(0, 0, Wc, Hc); ctx.globalAlpha = 1; }
++      if (t < 4520) requestAnimationFrame(frame);
++      else { ov.remove(); resolve(); }
++    }
++    requestAnimationFrame(frame);
++    // HTML text (real pixel fonts)
++    title.animate([{ transform: 'translate(-50%,0) scale(3.2) rotate(-8deg)', opacity: 0 }, { transform: 'translate(-50%,0) scale(.92) rotate(-4deg)', opacity: 1, offset: .55 }, { transform: 'translate(-50%,0) scale(1) rotate(-4deg)', opacity: 1 }],
++      { duration: 420, delay: 2500, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'both' });
++    sub.animate([{ transform: 'translate(-50%,10px) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,0) scale(1.1)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,0) scale(1)', opacity: 1 }],
++      { duration: 360, delay: 3050, easing: 'ease-out', fill: 'both' });
++    for (const el of [title, sub]) el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: 3950, fill: 'forwards' });
++    setTimeout(() => shake && shake(380, 6), 2520);
++  });
++}
+--- a/src/boss.css
++++ b/src/boss.css
+@@ -0,0 +1,30 @@
++/* ---------- daily boss question (bonus round) ---------- */
++.qpill.boss { background: #a8231f; box-shadow: 0 2px 0 #4a0c08; }
++.bosshead { display: flex; align-items: center; gap: 10px; }
++.bosshead canvas { image-rendering: pixelated; flex: none; }
++.bosshead .bt { font: 13px var(--pixel); color: #ff6b6b; letter-spacing: 1px; text-shadow: 0 2px 0 #4a0c08; }
++.bossrule { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
++html.font-a .bossrule { font-size: 19px; line-height: 1.1; }
++.go.bossgo { border-color: #ff8a7a; background: linear-gradient(#ff4a3d, #c8231a); text-shadow: 0 3px 0 #5e0e08; box-shadow: 0 5px 0 #6e1109, 0 7px 0 rgba(0,0,0,.25); }
++.bossskip { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 16px; text-decoration: underline dotted; cursor: pointer; }
++html.font-a .bossskip { font-size: 20px; }
++.reveal.boss-win { border-color: #f2c46b; background: linear-gradient(#2a2108, #121738 70%); }
++.reveal.boss-lose { border-color: #6e1109; }
++.bossverdict { font: 12px var(--pixel); letter-spacing: 1px; margin-bottom: 8px; }
++html.font-a .bossverdict { font-family: var(--label); font-weight: 700; font-size: 16px; }
++.boss-win .bossverdict { color: var(--gold); text-shadow: 0 2px 0 #6b4300; } .boss-lose .bossverdict { color: #ff6b6b; text-shadow: 0 2px 0 #4a0c08; }
++.bossverdict canvas { image-rendering: pixelated; vertical-align: middle; margin-right: 8px; }
++.bossline { margin: 4px auto 10px; font-size: 16px; color: var(--muted); }
++html.font-a .bossline { font-size: 20px; }
++.bossline.win { color: var(--gold); }
++.bossbtn { display: block; margin: 0 auto 10px; padding: 8px 12px; border: 2px solid #6e1109; border-radius: 10px; background: #2a0f1a; color: #ff8a7a; font: 12px var(--pixel); letter-spacing: 1px; cursor: pointer; box-shadow: 0 3px 0 #090c26; }
++html.font-a .bossbtn { font-family: var(--label); font-weight: 700; font-size: 15px; }
++.abacus { position: absolute; left: 50%; z-index: 60; filter: drop-shadow(0 0 8px rgba(255,210,63,.55)); }
++.abacus canvas { image-rendering: pixelated; display: block; }
++.coinfx { position: absolute; width: 6px; height: 6px; background: #ffd23f; box-shadow: 0 0 0 1px #17122b; z-index: 70; }
++.bossfx { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
++.bossfx canvas { position: absolute; inset: 0; image-rendering: pixelated; }
++.bossfx-title, .bossfx-sub { position: absolute; left: 50%; white-space: nowrap; font-family: 'Press Start 2P', monospace; opacity: 0; }
++.bossfx-title { top: 11%; font-size: clamp(26px, 8.6vw, 48px); color: #ffd23f; text-shadow: 0 4px 0 #6b4300, 0 0 24px rgba(255,210,63,.8), 4px 0 0 #17122b, -4px 0 0 #17122b, 0 -4px 0 #17122b; }
++.bossfx-sub { top: calc(11% + clamp(46px, 13vw, 76px)); font-size: clamp(13px, 4vw, 20px); color: #fff1a0; text-shadow: 0 3px 0 #6b4300, 0 0 12px rgba(255,210,63,.7); }
++.bossans b { font-size: 17px; overflow-wrap: anywhere; }
+--- a/src/main.js
++++ b/src/main.js
+@@ -6,6 +6,8 @@
+ import { puzzleNumber, bar, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover } from './core.js';
+ import { blockCanvas, questionBlock, plinth, themeColors, blockSize } from './pixel.js';
+ import { shareFx } from './share-fx.js';
++import './boss.css';
++import { abacusCanvas, skullCanvas, playBossSlain, ABACUS_W, ABACUS_H } from './boss.js';
+ 
+ const SITE = 'https://kytheros.madeofgame.workers.dev';
+ const MADEOF = 'https://made-of.madeofgame.workers.dev/r/kytheros';
+@@ -51,6 +53,9 @@
+ const day = store.days[DAY] = store.days[DAY] || { results: [], done: false };
+ let puzzle = null;
+ let busy = false;
++let view = 'play'; // 'play' | 'boss' | 'results'
++let lastRank = null;
++store.abacus = store.abacus || 0; // lifetime golden abacus tally (local only)
+ 
+ // ---------- layout ----------
+ const app = $('#app');
+@@ -84,6 +89,7 @@
+     <li>Go over and that block <b>crumbles</b> for 0.</li>
+     <li>Get it exact and you get <b>150</b>.</li>
+     <li>Bigger scores drop bigger blocks. Max score: <b>900</b>.</li>
++    <li>Bonus: a daily <b>boss question</b>. Hit it <b>exactly</b> to win the golden abacus. It never changes your score.</li>
+   </ul>
+   <form method="dialog"><button class="go">LET'S STACK</button></form>
+ </div></dialog>`;
+@@ -256,18 +262,131 @@
+   if (fresh) setTimeout(() => $('#next')?.focus({ preventScroll: true }), 50);
+ }
+ 
+-async function finish() {
++async function finish(resume = false) {
+   day.done = true; save(); updateScale(true);
+   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+-  renderResults(null);
++  if (!day.boss && !resume) renderBoss(); else showResults(null);
+   try {
+     const a = store.attribution || {};
+     const r = await api('/api/score', { day: DAY, playerId: store.playerId, guesses: day.results.map(x => x.guess), source: a.source || '', referrer: a.referrer || '', shareCode: a.shareCode || '' });
+     day.rank = pickStats(r); save();
+-    renderResults(day.rank);
+-  } catch { renderResults({ error: true }); }
++    showResults(day.rank, true);
++  } catch { showResults({ error: true }, true); }
++}
++/** Results render, but never yank the player out of the boss round when the score API answers. */
++function showResults(rank, background = false) {
++  lastRank = rank;
++  if (background && view !== 'results') return;
++  view = 'results'; renderResults(rank);
++}
++
++// ---------- daily boss question (bonus; never affects the score) ----------
++let boss = null;
++async function renderBoss() {
++  view = 'boss';
++  card.innerHTML = '<p class="qtext small">The boss approaches…</p>';
++  try { boss = boss || await api(`/api/boss?day=${DAY}`); }
++  catch { day.boss = { skipped: true }; save(); showResults(lastRank); return; }
++  if (view !== 'boss') return;
++  card.innerHTML = `
++  <div class="bosshead"><span class="sk"></span><div><div class="bt">BOSS QUESTION</div><div class="bossrule">Bonus round. Exact answer only. Win the golden abacus. Your score won't change.</div></div></div>
++  <p class="qtext">${esc(boss.q)}</p>
++  <form class="guess" id="gform" autocomplete="off">
++    <label class="inbox"><span class="hash" aria-hidden="true">#</span>
++      <input id="gin" inputmode="numeric" enterkeyhint="go" aria-label="Your exact guess${boss.unit ? ' in ' + esc(boss.unit) : ''}" placeholder="0" maxlength="19" />
++      ${boss.unit ? `<span class="unit">${esc(boss.unit)}</span>` : ''}</label>
++    <div class="steps"><button type="button" class="step" data-d="1" aria-label="Increase">▲</button><button type="button" class="step" data-d="-1" aria-label="Decrease">▼</button></div>
++    <button class="go stack bossgo" id="gobtn" type="submit"><span aria-hidden="true">☠</span> FIGHT <span aria-hidden="true">☠</span></button>
++  </form>
++  <button class="bossskip" id="bossskip" type="button">Skip it, show my tower ▸</button>`;
++  card.querySelector('.sk').appendChild(skullCanvas(2));
++  const inp = $('#gin');
++  const val = () => Number((inp.value || '').replace(/\D/g, '') || NaN);
++  inp.addEventListener('input', () => { const d = inp.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 15); inp.value = d ? fmt(Number(d)) : ''; });
++  card.querySelectorAll('.step').forEach(b => b.onclick = () => { const v = Number.isFinite(val()) ? val() : 0; inp.value = fmt(Math.max(0, v + Number(b.dataset.d))); });
++  $('#bossskip').onclick = () => { day.boss = { skipped: true }; save(); showResults(lastRank); };
++  $('#gform').onsubmit = (e) => { e.preventDefault(); const g = val(); if (!Number.isFinite(g)) { inp.closest('.inbox').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 240 }); inp.focus(); return; } submitBoss(g); };
++  card.animate([{ opacity: 0.4, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
++  if (matchMedia('(pointer:fine)').matches) inp.focus();
++}
++
++async function submitBoss(guess) {
++  if (busy) return; busy = true; $('#gobtn').disabled = true;
++  try {
++    const r = await api('/api/boss', { day: DAY, guess });
++    if (!day.boss || day.boss.skipped) {
++      day.boss = { guess, answer: r.answer, exact: !!r.exact, unit: r.unit, src: r.src, fact: r.fact, q: boss.q };
++      if (r.exact) store.abacus = (store.abacus || 0) + 1;
++      save();
++    }
++    window.scrollTo({ top: 0, behavior: 'auto' });
++    if (day.boss.exact) {
++      if (!reduceMotion) { card.style.visibility = 'hidden'; await playBossSlain(shakeApp); card.style.visibility = ''; }
++      placeAbacus(!reduceMotion);
++    }
++    renderBossReveal(true);
++  } catch { toast('Network hiccup. Try again.'); const b = $('#gobtn'); if (b) b.disabled = false; }
++  busy = false;
+ }
+ 
++function renderBossReveal(fresh) {
++  const b = day.boss, win = b.exact;
++  const off = Math.abs(b.guess - b.answer);
++  card.innerHTML = `
++  <div class="reveal ${win ? 'boss-win' : 'boss-lose'}">
++    <div class="bossverdict"><span class="vi"></span>${win ? 'BOSS SLAIN!' : 'THE BOSS SURVIVES'}</div>
++    <p class="qtext small">${esc(b.q || '')}</p>
++    <div class="ans bossans"><span class="k">ANSWER</span><b>${fmt(b.answer)}</b>${b.unit ? ' ' + esc(b.unit) : ''}</div>
++    <div class="you">You said ${fmt(b.guess)} → ${win ? '<b class="good">EXACT!</b>' : `<b class="bad">off by ${fmt(off)}</b>`}</div>
++    <p class="fact">${esc(b.fact || '')}</p>
++    ${b.src ? `<a class="src" href="${esc(b.src)}" target="_blank" rel="noopener">Source: ${esc(host(b.src))} ↗</a>` : ''}
++  </div>
++  ${win ? `<div class="bossline win">🧮 Golden abacus x${store.abacus || 1}</div>` : ''}
++  <button class="go" id="next">SEE MY TOWER ▸</button>`;
++  card.querySelector('.vi').appendChild(win ? abacusCanvas(1) : skullCanvas(1));
++  $('#next').onclick = () => { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); showResults(lastRank); };
++  if (fresh && !reduceMotion) {
++    if (win) card.animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'scale(1.03)', opacity: 1, offset: .6 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
++    else {
++      // brief "the boss survives": the skull laughs, the card flashes red
++      card.querySelector('.vi canvas').animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-3px) rotate(-8deg)' }, { transform: 'translateY(0) rotate(8deg)' }, { transform: 'translateY(-3px) rotate(-8deg)' }, { transform: 'none' }], { duration: 600 });
++      card.animate([{ boxShadow: '0 0 0 3px #ff3b3b, 0 5px 0 #090c26' }, { boxShadow: '0 5px 0 #090c26' }], { duration: 650, easing: 'ease-out' });
++      card.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 320 });
++    }
++  }
++  if (fresh) setTimeout(() => $('#next')?.focus({ preventScroll: true }), 50);
++}
++
++function shakeApp(ms = 400, amp = 8) {
++  if (reduceMotion) return;
++  const kf = []; for (let i = 0; i <= 8; i++) { const k = 1 - i / 8; kf.push({ transform: i === 8 ? 'none' : `translate(${((i % 2 ? 1 : -1) * amp * k).toFixed(1)}px, ${((i % 3 - 1) * amp * 0.6 * k).toFixed(1)}px)` }); }
++  app.animate(kf, { duration: ms, easing: 'linear' });
++}
++
++/** The golden abacus sits on top of the tower for the rest of the day. */
++function placeAbacus(animate) {
++  if ($('.abacus', tower)) return;
++  const w = ABACUS_W * 3, h = ABACUS_H * 3;
++  const el = document.createElement('div'); el.className = 'abacus'; el.title = 'Golden abacus: boss slain';
++  el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.bottom = stackH + 'px'; el.style.marginLeft = -w / 2 + 'px';
++  el.appendChild(abacusCanvas(3)); tower.appendChild(el);
++  const y = stackH; stackH += h; updateScale(animate);
++  if (!animate) return;
++  const drop = stage.clientHeight + 160;
++  el.animate([{ transform: `translateY(${-drop}px)` }, { transform: 'translateY(0)', offset: 0.7 }, { transform: 'translateY(0) scale(1.18,.72)', offset: 0.8 }, { transform: 'translateY(-10px) scale(.94,1.08)', offset: 0.9 }, { transform: 'none' }],
++    { duration: 820, easing: 'cubic-bezier(.55,0,.8,.35)' });
++  setTimeout(() => {
++    shakeApp(520, 12); dust(el, w); dust(el, w);
++    for (let k = 0; k < 14; k++) {
++      const c = document.createElement('i'); c.className = 'coinfx'; c.style.bottom = y + h / 2 + 'px'; c.style.left = `calc(50% + ${(Math.random() * 2 - 1) * w / 3}px)`; tower.appendChild(c);
++      const dx = (Math.random() * 2 - 1) * 120, up = 40 + Math.random() * 90;
++      c.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dx * 0.5}px, ${-up}px)`, opacity: 1, offset: .4 }, { transform: `translate(${dx}px, ${60}px)`, opacity: 0 }], { duration: 900 + Math.random() * 300, easing: 'ease-out' }).onfinish = () => c.remove();
++    }
++    $('#badge').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 400 });
++  }, 820 * 0.7);
++}
++
++
+ const pickStats = (r) => ({ place: r.place, total: r.total, avg: r.avg, average: r.average, counts: r.counts, betterThan: r.betterThan, lower: r.lower, enough: r.enough });
+ const placeLabel = (s) => s && s.total && Number.isInteger(s.place) ? `#${fmt(s.place)} of ${fmt(s.total)} today` : '';
+ const avgText = (s) => s.average == null ? '-' : fmt(Math.round(s.average));
+@@ -284,7 +403,8 @@
+ function shareText(url = SITE) {
+   const t = day.results.reduce((a, r) => a + r.points, 0);
+   const cats = day.results.map((r, i) => `${ICON_EMOJI[puzzle.questions[i].icon] || '🧱'} ${r.points}`).join(' · ');
+-  return [`KYTHEROS #${DAY}`, cats, `Total ${t}/${MAX_TOTAL}`, url].join('\n');
++  const abacus = day.boss && day.boss.exact ? [`🧮 Boss slain! Golden abacus x${store.abacus || 1}`] : [];
++  return [`KYTHEROS #${DAY}`, cats, `Total ${t}/${MAX_TOTAL}`, ...abacus, url].join('\n');
+ }
+ const fallbackShareUrl = () => SITE + '/r/share';
+ async function resolveShareUrl() {
+@@ -334,6 +454,12 @@
+     ${showMin ? `<text x="${pl}" y="${H - 6}" fill="#9aa3d6" font-size="11" font-weight="700">${min}</text>` : ''}${showMax ? `<text x="${W - pr}" y="${H - 6}" text-anchor="end" fill="#9aa3d6" font-size="11" font-weight="700">${max}</text>` : ''}</svg></div>`;
+ }
+ 
++function bossResultHtml() {
++  const b = day.boss;
++  if (b && b.exact) return `<div class="bossline win">🧮 Boss slain · golden abacus x${store.abacus || 1}</div>`;
++  if (b && !b.skipped) return `<div class="bossline">☠ The boss survived (${fmt(b.answer)})</div>`;
++  return '<button class="bossbtn" id="bossgo" type="button">☠ TODAY\'S BOSS QUESTION ▸</button>';
++}
+ function renderResults(rank) {
+   const t = day.results.reduce((a, r) => a + r.points, 0);
+   const overs = day.results.filter(r => r.over).length;
+@@ -345,12 +471,14 @@
+     <div class="place cmp">${compareHtml(rank)}</div>
+     ${curve}
+     <ol class="recap">${day.results.map((r, i) => `<li><span class="qn">Q${i + 1}</span><span class="bar">${bar(r.points, r.over)}</span><span class="pts ${r.over ? 'bad' : ''}">${r.over ? 'over' : '+' + r.points}</span><span class="aa">${fmt(r.guess)} / ${fmt(r.answer)}</span></li>`).join('')}</ol>
++    ${bossResultHtml()}
+     <button class="go" id="share">SHARE MY TOWER</button>
+     <div class="next">Next tower in <b id="cd">--:--:--</b></div>
+     ${overs === 0 ? '<div class="muted small">No crumbles today. Nice.</div>' : ''}
+   </div>`;
+   const sfx = shareFx($('#share'), { theme: 'kytheros', copiedLabel: 'COPIED!', sharedLabel: 'SHARED!' });
+   $('#share').onclick = async () => { const kind = await share(); if (kind) sfx.done(kind); };
++  $('#bossgo')?.addEventListener('click', () => { day.boss = null; save(); renderBoss(); });
+   tick();
+ }
+ 
+@@ -398,10 +526,12 @@
+   catch { card.innerHTML = `<p class="qtext">Couldn't load today's questions. Check your connection and refresh.</p>`; return; }
+   day.results.forEach((r, i) => addBlock(puzzle.questions[i], r, false));
+   setTotal(false); updateScale(false);
++  if (day.boss && day.boss.exact) placeAbacus(false);
+   if (day.done) {
++    view = 'results'; lastRank = day.rank || null;
+     renderResults(day.rank || null);
+-    if (!day.rank || day.rank.error) finish();
+-    else api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {});
++    if (!day.rank || day.rank.error) finish(true);
++    else api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}`).then(r => { day.rank = pickStats(r); save(); showResults(day.rank, true); }).catch(() => {});
+   } else if (day.results.length === QUESTIONS_PER_DAY) finish();
+   else if (day.results.length) renderReveal(day.results.length - 1, false);
+   else renderQuestion();
+--- a/tests/e2e.mjs
++++ b/tests/e2e.mjs
+@@ -44,6 +44,10 @@
+     if (i === 2) await page.screenshot({ path: `${OUT}/${tag}-reveal.png` });
+     await page.click('#next');
+   }
++  // Daily boss question (bonus) appears after Q6; skipping it must lead to the normal results.
++  await page.waitForSelector('.bosshead');
++  check((await page.textContent('.bosshead')).includes('BOSS QUESTION'), 'boss question shown after Q6');
++  await page.click('#bossskip');
+   await page.waitForFunction(() => /Better than|first players|average is/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 });
+   await page.waitForTimeout(900);
+   const total = Number(await page.textContent('#bigt'));
+--- a/tests/boss.mjs
++++ b/tests/boss.mjs
+@@ -0,0 +1,75 @@
++// Boss question preview + checks (local only). Seeds today's six answered questions, then plays the boss round:
++// a forced WIN (the test learns the exact answer from the local API first) and a MISS. Records phone-size video + PNGs.
++// Usage: BASE=http://127.0.0.1:8788 DAY=6 OUT=/workspace/kytheros-boss-preview node tests/boss.mjs
++import { chromium } from 'playwright-core';
++import fs from 'node:fs';
++import { pointsFor } from '../src/core.js';
++const BASE = process.env.BASE || 'http://127.0.0.1:8788';
++const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
++const OUT = process.env.OUT || '/workspace/kytheros-boss-preview';
++const DAY = Number(process.env.DAY);
++fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(OUT + '/raw', { recursive: true });
++let fails = 0; const check = (c, m) => { console.log((c ? '  ok  ' : '  FAIL') + ' ' + m); if (!c) fails++; };
++const post = (p, b) => fetch(BASE + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
++
++const bossGet = await fetch(`${BASE}/api/boss?day=${DAY}`).then(r => r.json());
++check(bossGet.q && !('a' in bossGet) && !('answer' in bossGet) && !JSON.stringify(bossGet).match(/\d{6,}/), 'GET /api/boss hides the answer');
++const answer = (await post('/api/boss', { day: DAY, guess: 0 })).answer; // test override: learn the exact answer
++check(answer >= 1e6, `boss answer is millions-scale (${answer.toLocaleString('en-US')})`);
++const main = []; for (let i = 0; i < 6; i++) main.push(await post('/api/guess', { day: DAY, i, guess: 0 }));
++const puzzle = await fetch(`${BASE}/api/puzzle?day=${DAY}`).then(r => r.json());
++const results = main.map((r, i) => { const g = Math.max(1, Math.floor(r.answer * [0.91, 0.82, 0.67, 1, 1.2, 0.72][i])); return { guess: g, answer: r.answer, points: pointsFor(g, r.answer), over: g > r.answer, src: r.src, fact: r.fact }; });
++const total = results.reduce((a, r) => a + r.points, 0);
++
++async function session(tag, guess, shots, abacusBefore = 0) {
++  const browser = await chromium.launch({ executablePath: CHROME, args: ['--font-render-hinting=none'] });
++  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
++    timezoneId: 'America/Los_Angeles', locale: 'en-US', permissions: ['clipboard-read', 'clipboard-write'],
++    recordVideo: { dir: OUT + '/raw', size: { width: 390, height: 844 } } });
++  await ctx.addInitScript(([day, results, abacus]) => {
++    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
++    localStorage.setItem('kytheros:v1', JSON.stringify({ playerId: 'bosspreview-' + Math.random().toString(36).slice(2, 14) + 'xxxxxx', seenHelp: 1, abacus,
++      attribution: { source: 'e2etest', referrer: '', shareCode: '', at: Date.now() }, days: { [day]: { results, done: false } } }));
++  }, [DAY, results, abacusBefore]);
++  const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
++  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
++  await page.waitForSelector('.bosshead'); await page.waitForTimeout(1200);
++  await page.screenshot({ path: `${OUT}/${tag}-01-boss-prompt.png` });
++  check((await page.textContent('#total')) === String(total), `${tag}: score badge unchanged before boss (${total})`);
++  await page.click('#gin'); await page.keyboard.type(String(guess), { delay: 70 }); await page.waitForTimeout(500);
++  await page.screenshot({ path: `${OUT}/${tag}-02-guess-typed.png` });
++  await page.click('#gobtn');
++  for (const [ms, name] of shots) { await page.waitForTimeout(ms); await page.screenshot({ path: `${OUT}/${tag}-${name}.png` }); }
++  await page.waitForSelector('.bossverdict'); await page.waitForTimeout(1600);
++  await page.screenshot({ path: `${OUT}/${tag}-09-reveal.png` });
++  const verdict = await page.textContent('.bossverdict');
++  await page.click('#next');
++  await page.waitForFunction(() => /Better than|first players|average is/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 });
++  await page.waitForTimeout(900);
++  check(Number(await page.textContent('#bigt')) === total, `${tag}: results total still ${total} (boss never changes score)`);
++  await page.click('#share'); await page.waitForTimeout(400);
++  const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
++  await page.screenshot({ path: `${OUT}/${tag}-10-results.png` });
++  await page.waitForTimeout(1200);
++  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('kytheros:v1')));
++  await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.res'); await page.waitForTimeout(500);
++  const abacusOnTower = await page.locator('.abacus').count();
++  check(errs.length === 0, `${tag}: no page errors ${errs.join(' | ')}`);
++  await ctx.close(); await browser.close();
++  return { verdict, clip, st, abacusOnTower };
++}
++
++console.log('\n== win (exact guess) ==');
++const win = await session('win', answer, [[350, '03-dark'], [500, '04-skull-slam'], [400, '05-crack'], [300, '06-coins'], [650, '07-beam-abacus'], [800, '08-title'], [1500, '08b-drop-thud']], 2);
++check(/BOSS SLAIN/.test(win.verdict), 'win: verdict BOSS SLAIN');
++check(win.clip.includes('🧮 Boss slain! Golden abacus x3') && win.clip.includes(`Total ${total}/900`), 'win: share text has golden abacus badge + lifetime tally (2 -> 3)');
++check(win.st.abacus === 3, 'win: lifetime tally stored locally');
++check(win.abacusOnTower === 1, 'win: abacus stays on tower after reload');
++console.log(win.clip.split('\n').map(l => '      | ' + l).join('\n'));
++
++console.log('\n== miss ==');
++const miss = await session('miss', answer - 1234567, [[700, '03-miss-reveal']]);
++check(/BOSS SURVIVES/.test(miss.verdict), 'miss: verdict THE BOSS SURVIVES');
++check(!miss.clip.includes('🧮') && miss.clip.split('\n').length === 4, 'miss: share text unchanged (4 lines, no abacus)');
++check(miss.st.abacus === 0 && miss.abacusOnTower === 0, 'miss: no abacus');
++console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);

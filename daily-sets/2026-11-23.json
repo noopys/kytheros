@@ -1,0 +1,50 @@
+[
+  {
+    "q": "GTA VI's first-day sales beat the entire $2.5 billion theatrical run of 2026's biggest movie. How many dollars did it make on day one?",
+    "a": 3790000000,
+    "unit": "$",
+    "icon": "game",
+    "src": "https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records",
+    "fact": "Per Take-Two, day-one retail sales hit $3.79 billion, a record across any medium. Spider-Man: Brand New Day made $2.5 billion in theaters (BBC)."
+  },
+  {
+    "q": "In the longest tennis match ever played (Isner vs Mahut, Wimbledon 2010), how many games were played in the final set alone?",
+    "a": 138,
+    "unit": "games",
+    "icon": "ball",
+    "src": "https://en.wikipedia.org/wiki/Isner%E2%80%93Mahut_match_at_the_2010_Wimbledon_Championships",
+    "fact": "Isner won it 70–68. The match took 11 hours 5 minutes over three days, and the scoreboard broke at 47–47."
+  },
+  {
+    "q": "How many dollars did the United States pay Russia for Alaska in 1867?",
+    "a": 7200000,
+    "unit": "$",
+    "icon": "map",
+    "src": "https://en.wikipedia.org/wiki/Alaska_Purchase",
+    "fact": "That works out to about 2 cents an acre. Critics called it \"Seward's Folly.\""
+  },
+  {
+    "q": "How tall was Robert Wadlow, the tallest person ever recorded, in inches (rounded down)?",
+    "a": 107,
+    "unit": "in",
+    "icon": "shoe",
+    "src": "https://en.wikipedia.org/wiki/Robert_Wadlow",
+    "fact": "He measured 8 ft 11.1 in, weighed 439 lb, and was still growing when he died at 22."
+  },
+  {
+    "q": "How many years did the Hundred Years' War actually last?",
+    "a": 116,
+    "unit": "years",
+    "icon": "castle",
+    "src": "https://en.wikipedia.org/wiki/Hundred_Years%27_War",
+    "fact": "It ran from 1337 to 1453, with long truces in between."
+  },
+  {
+    "q": "How many valves does a standard modern trumpet have?",
+    "a": 3,
+    "unit": "valves",
+    "icon": "trumpet",
+    "src": "https://en.wikipedia.org/wiki/Trumpet",
+    "fact": "Early trumpets had no way to change the length of their tubing."
+  }
+]

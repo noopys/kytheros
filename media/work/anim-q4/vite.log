@@ -1,0 +1,9 @@
+Re-optimizing dependencies because vite config has changed
+
+  VITE v5.4.21  ready in 126 ms
+
+  ➜  Local:   http://127.0.0.1:5304/
+12:01:53 PM [vite] page reload src/anim/models-q4.js
+12:01:53 PM [vite] page reload src/anim/q4-hotdogs.js
+12:02:32 PM [vite] page reload src/anim/models-q4.js
+12:03:09 PM [vite] page reload src/anim/models-q4.js

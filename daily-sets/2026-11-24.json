@@ -1,0 +1,50 @@
+[
+  {
+    "q": "Nvidia forgave Jensen Huang's affair with an alleged Chinese spy and rehired him. To the nearest billion, how much market value did it add that day?",
+    "a": 952,
+    "unit": "billion $",
+    "icon": "computer",
+    "src": "https://www.theguardian.com/business/live/2026/nov/23/tech-sell-off-ai-stock-market-support-measures-deployed-south-korea-taiwan-china-ftse-nasdaq-latest-news-updates",
+    "fact": "The biggest one-day gain ever, more than double Microsoft's old $450 billion record. Trump called Huang a \"Great Patriot and National Treasure.\""
+  },
+  {
+    "q": "How many herbs and spices are in KFC's Original Recipe, according to KFC?",
+    "a": 11,
+    "unit": "herbs & spices",
+    "icon": "food",
+    "src": "https://en.wikipedia.org/wiki/KFC_Original_Recipe",
+    "fact": "Colonel Sanders' handwritten recipe is reportedly kept in a vault at KFC's Louisville HQ."
+  },
+  {
+    "q": "What is the atomic number of gold?",
+    "a": 79,
+    "unit": "",
+    "icon": "atom",
+    "src": "https://en.wikipedia.org/wiki/Gold",
+    "fact": "All the gold ever mined would fit in a cube about 22 m on each side."
+  },
+  {
+    "q": "Officially, no one ever escaped Alcatraz. How many prisoners tried?",
+    "a": 36,
+    "unit": "prisoners",
+    "icon": "key",
+    "src": "https://en.wikipedia.org/wiki/Alcatraz_Federal_Penitentiary",
+    "fact": "They made 14 attempts. Five men were never found, including the three from the famous 1962 spoon-dug escape."
+  },
+  {
+    "q": "How many teeth does an adult dog have?",
+    "a": 42,
+    "unit": "teeth",
+    "icon": "paw",
+    "src": "https://en.wikipedia.org/wiki/Dog",
+    "fact": "Puppies have 28 baby teeth, which fall out by about six months old."
+  },
+  {
+    "q": "To the nearest million, how many bricks are in the Empire State Building, according to its official fact sheets?",
+    "a": 10,
+    "unit": "million bricks",
+    "icon": "brick",
+    "src": "https://en.wikipedia.org/wiki/Empire_State_Building",
+    "fact": "The building also has 6,514 windows."
+  }
+]

@@ -1,0 +1,23 @@
+C 30 frame 0 4s
+C 30 frame 30 107s
+C 30 frame 60 216s
+C 30 frame 90 326s
+C 30 frame 120 430s
+C 30 frame 150 576s
+C 30 frame 180 678s
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+    at shot (/workspace/magellan-anim/record.mjs:26:92)
+    at /workspace/magellan-anim/record.mjs:35:118 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

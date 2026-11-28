@@ -1,0 +1,8 @@
+<!doctype html><body style="margin:0;background:#0b1030"><canvas id=c></canvas>
+<script type=module>
+import { createScene } from '/src/anim/n25-disneyoscars.js';
+const q=new URLSearchParams(location.search); const W=+q.get('w')||1320,H=+q.get('h')||1530; const c=document.getElementById('c'); c.width=W;c.height=H; c.style.width=(W/3)+'px';
+const s=createScene({canvas:c,W,H,from:0,to:+q.get('to')||22,lite:q.get('lite')==='1'});
+window.shot=(t)=>{const r=s.update(t);s.render();return r.count;};
+window.ready=1;
+</script>

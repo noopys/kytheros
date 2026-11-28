@@ -1,0 +1,713 @@
+--- a/scripts/bonus.src.mjs
++++ b/scripts/bonus.src.mjs
+@@ -0,0 +1,68 @@
++// KYTHEROS daily bonus question bank (Q7, added Nov 2026). One entry per day, same index as DAYS in questions.src.mjs
++// (BONUS[0] = Day 1). Same fields as the main bank: q, a, unit, icon, src, kw (verify keyword), fact.
++// Rules: every answer is a real, sourced number of at least 1,000,000 (really hard), and only an EXACT guess wins the
++// golden abacus, which is never mentioned in the game until someone wins it. Bonus results never touch the six-question
++// score. Answers ship only inside the Worker bundle (worker/bonus.json).
++const W = (t) => 'https://en.wikipedia.org/wiki/' + t;
++export const BONUS = [
++ // Day 1 — Nov 11
++ { q: 'What resident population did the 2020 US Census count for the 50 states plus Washington, D.C.? Exact number.', a: 331449281, unit: 'people', icon: 'flag', src: W('2020_United_States_census'), kw: 'population|resident', fact: 'It was the slowest decade of US growth since the 1930s: just 7.4%.' },
++ // Day 2 — Nov 12
++ { q: 'How many different colors can a standard 24-bit "true color" screen show?', a: 16777216, unit: 'colors', icon: 'paint', src: W('Color_depth'), kw: 'colou?r', fact: 'That is 2 to the 24th power: 256 shades each of red, green and blue.' },
++ // Day 3 — Nov 12, extra puzzle
++ { q: 'How many unique addresses does the 32-bit IPv4 internet address space provide?', a: 4294967296, unit: 'addresses', icon: 'computer', src: W('IPv4'), kw: 'address', fact: 'It ran out anyway. The last free blocks were handed out in 2011, which is why IPv6 exists.' },
++ // Day 4 — Nov 13
++ { q: 'One astronomical unit, the official Earth-Sun yardstick, is defined as exactly how many metres?', a: 149597870700, unit: 'm', icon: 'sun', src: W('Astronomical_unit'), kw: 'metres|m', fact: 'The IAU fixed it as an exact number in 2012, so it no longer depends on measuring the Sun.' },
++ // Day 5 — Nov 14
++ { q: 'How many square kilometres of territory does Canada cover?', a: 9984670, unit: 'km²', icon: 'leaf', src: W('Canada'), kw: 'km|kilomet', fact: 'Canada is the second-largest country on Earth, behind only Russia.' },
++ // Day 6 — Nov 15
++ { q: 'Your odds of hitting the Powerball jackpot are 1 in how many?', a: 292201338, unit: 'to 1', icon: 'coin', src: W('Powerball'), kw: 'odds|jackpot', fact: 'Pick 5 white balls from 69 and 1 red Powerball from 26. Every ticket costs $2.' },
++ // Day 7 — Nov 16
++ { q: 'How many different 5-card poker hands can be dealt from a standard 52-card deck?', a: 2598960, unit: 'hands', icon: 'card', src: W('Poker_probability'), kw: 'hand', fact: 'Only 4 of them are royal flushes, about 1 in 649,740.' },
++ // Day 8 — Nov 17
++ { q: 'How many residents did New York City have in the 2020 census?', a: 8804190, unit: 'people', icon: 'building', src: W('New_York_City'), kw: 'census|residents', fact: 'It was the city\'s highest census count ever, more than Los Angeles and Chicago combined.' },
++ // Day 9 — Nov 18
++ { q: 'How many popular votes did Joe Biden win in the 2020 US presidential election?', a: 81283501, unit: 'votes', icon: 'flag', src: W('2020_United_States_presidential_election'), kw: 'popular_vote|votes', fact: 'It was the most votes any US presidential candidate had ever received.' },
++ // Day 10 — Nov 19
++ { q: 'The largest known prime number, 2^136,279,841 − 1, has how many digits?', a: 41024320, unit: 'digits', icon: 'scroll', src: W('Largest_known_prime_number'), kw: 'digits', fact: 'A former Nvidia engineer found it in October 2024 using cloud GPUs in 17 countries.' },
++ // Day 11 — Nov 20
++ { q: 'How many "essentially different" solved 9×9 Sudoku grids are there, once rotations, relabelings and other symmetries are removed?', a: 5472730538, unit: 'grids', icon: 'dice', src: W('Mathematics_of_Sudoku'), kw: 'essentially', fact: 'Counting every grid with no symmetries removed, the total is about 6.67 sextillion.' },
++ // Day 12 — Nov 21
++ { q: 'How many different tickets would you have to buy to guarantee the jackpot in a "pick 6 from 49" lottery?', a: 13983816, unit: 'tickets', icon: 'coin', src: W('Lottery_mathematics'), kw: 'ticket|combination', fact: 'At one ticket a second it would take you more than five months, without sleep.' },
++ // Day 13 — Nov 22
++ { q: 'What was the resident population of Texas in the 2020 census?', a: 29145505, unit: 'people', icon: 'cactus', src: W('Texas'), kw: 'census|population', fact: 'That was a 15.9% jump in ten years, the most new residents of any state.' },
++ // Day 14 — Nov 23
++ { q: 'How many possible positions does the 2×2×2 Rubik\'s Cube (the Pocket Cube) have?', a: 3674160, unit: 'positions', icon: 'game', src: W('Pocket_Cube'), kw: 'positions|permutations', fact: 'Any of them can be solved in 11 moves or fewer.' },
++ // Day 15 — Nov 24
++ { q: 'How many square kilometres does Russia cover?', a: 17098246, unit: 'km²', icon: 'globe', src: W('Russia'), kw: 'area|km', fact: 'Russia spans 11 time zones and is bigger than Pluto\'s whole surface.' },
++ // Day 16 — Nov 25
++ { q: 'Since the April 2025 rule change, the odds of winning the Mega Millions jackpot are 1 in how many?', a: 290472336, unit: 'to 1', icon: 'coin', src: W('Mega_Millions'), kw: 'odds', fact: 'The same change raised the ticket price from $2 to $5.' },
++ // Day 17 — Nov 26
++ { q: 'What was California\'s population in the 2020 census?', a: 39538223, unit: 'people', icon: 'sun', src: W('California'), kw: 'population|census|2020', fact: 'California has been the most populous US state since it passed New York in 1962.' },
++ // Day 18 — Nov 27
++ { q: 'How many different chess games are possible after 5 plies (White, Black, White, Black, White)?', a: 4865609, unit: 'games', icon: 'chess', src: W('Shannon_number'), kw: 'games|positions|\\|\\|', fact: 'One more ply and it jumps to 119,060,324.' },
++ // Day 19 — Nov 28
++ { q: 'In how many different orders can 10 people stand in a line?', a: 3628800, unit: 'orders', icon: 'target', src: W('Factorial'), kw: '10|val', fact: 'That is 10 factorial (10!). Add one more person and it is nearly 40 million.' },
++ // Day 20 — Nov 29
++ { q: 'How many people did Australia\'s 2021 census count?', a: 25422788, unit: 'people', icon: 'paw', src: W('2021_Australian_census'), kw: 'population|people', fact: 'For the first time it found more than half of Australians had a parent born overseas.' },
++ // Day 21 — Nov 30
++ { q: 'Your odds of hitting the EuroMillions jackpot are 1 in how many?', a: 139838160, unit: 'to 1', icon: 'star', src: W('EuroMillions'), kw: 'in', fact: 'Pick 5 numbers from 50 and 2 "Lucky Stars" from 12.' },
++ // Day 22 — Dec 1
++ { q: 'What population did the 2020 US census report for the city of Los Angeles?', a: 3898747, unit: 'people', icon: 'film', src: W('Los_Angeles'), kw: 'census|population', fact: 'The city\'s full name is El Pueblo de Nuestra Señora la Reina de los Ángeles.' },
++ // Day 23 — Dec 2
++ { q: 'How many popular votes did Donald Trump win in the 2024 US presidential election?', a: 77302580, unit: 'votes', icon: 'flag', src: W('2024_United_States_presidential_election'), kw: 'popular_vote|votes', fact: 'He was the first Republican to win the popular vote since 2004.' },
++ // Day 24 — Dec 3
++ { q: 'How many distinct 7-card hands (like in Texas hold \'em) can be made from a 52-card deck?', a: 133784560, unit: 'hands', icon: 'card', src: W('Poker_probability'), kw: 'hand|combination', fact: 'You are more likely to be dealt "no pair" in 5 cards than in 7.' },
++ // Day 25 — Dec 4
++ { q: 'How many people did Brazil\'s 2022 census count?', a: 203080756, unit: 'people', icon: 'ball', src: W('2022_Brazilian_census'), kw: 'population', fact: 'It was taken two years late: the 2020 count was postponed by the pandemic.' },
++ // Day 26 — Dec 5
++ { q: 'What was Florida\'s population in the 2020 census?', a: 21538187, unit: 'people', icon: 'sun', src: W('Florida'), kw: 'census|population', fact: 'Florida passed New York in 2014 to become the third most populous state.' },
++ // Day 27 — Dec 6
++ { q: 'How many people did Canada\'s 2021 census count?', a: 36991981, unit: 'people', icon: 'leaf', src: W('2021_Canadian_census'), kw: 'population', fact: 'That is fewer people than California, in a country 24 times bigger.' },
++ // Day 28 — Dec 7
++ { q: 'How many whole square kilometres does Brazil cover (drop the decimals)?', a: 8515767, unit: 'km²', icon: 'forest', src: W('Brazil'), kw: 'km|area', fact: 'Brazil borders every South American country except Chile and Ecuador.' },
++ // Day 29 — Dec 8
++ { q: 'What population did Mexico\'s 2020 census count?', a: 126014024, unit: 'people', icon: 'chili', src: W('Mexico'), kw: 'population|census', fact: 'Mexico has more Spanish speakers than any other country, Spain included.' },
++ // Day 30 — Dec 9
++ { q: 'How many different chess games are possible after 6 plies (three moves each)?', a: 119060324, unit: 'games', icon: 'chess', src: W('Shannon_number'), kw: 'games|positions|\\|\\|', fact: 'After 10 plies there are about 69 trillion.' },
++];
+--- a/scripts/build-data.mjs
++++ b/scripts/build-data.mjs
+@@ -1,5 +1,6 @@
+ // Validates the question bank and writes worker/questions.json (answers live only in the Worker bundle).
+ import { DAYS } from './questions.src.mjs';
++import { BONUS } from './bonus.src.mjs';
+ import { writeFileSync } from 'node:fs';
+ const ICONS = new Set(['plane','flag','candy','trophy','moon','castle','ball','bone','music','globe','bolt','medal','fish','film','rocket','mountain','food','atom','game','clock','wave','chess','paw','scroll','star','crown','letter','planet','building','brick','ship','book','dice','bee','bridge','card','target','leaf','cup',
+   // Added Nov 2026 (category expansion)
+@@ -17,3 +18,12 @@
+ const out = DAYS.map(d => d.map(({ q, a, unit, icon, src, fact }) => ({ q, a, unit, icon, src, fact })));
+ writeFileSync(new URL('../worker/questions.json', import.meta.url), JSON.stringify(out));
+ console.log(`questions.json: ${DAYS.length} days, ${n} questions`);
++// Daily bonus question (Q7): one per day, millions-scale, exact answer only. Answers stay in the Worker bundle.
++if (BONUS.length !== DAYS.length) throw new Error(`bonus bank has ${BONUS.length} entries, need ${DAYS.length} (one per day)`);
++BONUS.forEach((q, i) => {
++  if (!Number.isSafeInteger(q.a) || q.a < 1e6 || q.a > 1e15) throw new Error(`Bonus D${i + 1} answer must be a whole number in the millions or more`);
++  if (!ICONS.has(q.icon)) throw new Error(`Bonus D${i + 1} unknown icon ${q.icon}`);
++  if (!/^https:\/\//.test(q.src) || !q.fact || !q.q) throw new Error(`Bonus D${i + 1} missing fields`);
++});
++writeFileSync(new URL('../worker/bonus.json', import.meta.url), JSON.stringify(BONUS.map(({ q, a, unit, icon, src, fact }) => ({ q, a, unit, icon, src, fact }))));
++console.log(`bonus.json: ${BONUS.length} bonus questions`);
+--- a/scripts/verify-questions.mjs
++++ b/scripts/verify-questions.mjs
+@@ -1,6 +1,9 @@
+ // Checks every answer against its source page: the number (in digits or words) must appear
+ // near the question's keyword. Prints a context snippet for each so a human can eyeball it.
+-import { DAYS } from './questions.src.mjs';
++import { DAYS as MAIN } from './questions.src.mjs';
++import { BONUS } from './bonus.src.mjs';
++// Bonus questions are checked as a 7th entry per day (reported as Q7).
++const DAYS = MAIN.map((d, i) => BONUS[i] ? [...d, BONUS[i]] : d);
+ import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+ const CACHE = '/tmp/kyth-src'; mkdirSync(CACHE, { recursive: true });
+ const WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+--- a/worker/index.js
++++ b/worker/index.js
+@@ -1,5 +1,6 @@
+ // Kytheros — Cloudflare Worker: puzzle + answer API, leaderboard (D1), attribution, SEO pages, static assets.
+ import DAYS from './questions.json';
++import BONUS from './bonus.json';
+ import { validDays, puzzleNumber, pointsFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL } from '../src/core.js';
+ import { handleSeo } from './seo.js';
+ 
+@@ -15,6 +16,7 @@
+ const SHARE_RE = /^[2-9A-HJ-NP-Z]{5,6}$/;
+ 
+ const questionsFor = (n) => DAYS[(n - 1) % DAYS.length];
++const bonusFor = (n) => BONUS[(n - 1) % BONUS.length];
+ 
+ function checkDay(day) {
+   if (!Number.isInteger(day)) return 'day must be an integer';
+@@ -74,6 +76,23 @@
+   return json({ i, guess, answer: Q.a, unit: Q.unit, points, over: guess > Q.a, src: Q.src, fact: Q.fact });
+ }
+ 
++// Daily bonus question (Q7): optional, after the six. Only an exact guess wins (the golden abacus, shown client-side).
++// Never touches scores: nothing is stored, and the answer only leaves the Worker after a guess (same as /api/guess).
++function getBonus(url) {
++  const day = Number(url.searchParams.get('day'));
++  const err = checkDay(day); if (err) return bad(err);
++  const { q, unit, icon } = bonusFor(day);
++  return json({ day, q, unit, icon });
++}
++async function postBonus(request) {
++  let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }
++  const { day, guess } = b || {};
++  const err = checkDay(day); if (err) return bad(err);
++  if (!isGuess(guess)) return bad('guess must be a whole number');
++  const B = bonusFor(day);
++  return json({ guess, answer: B.a, unit: B.unit, exact: guess === B.a, src: B.src, fact: B.fact });
++}
++
+ const PERCENTILE_MIN = 5;
+ /** Today's stats. Higher scores are better. betterThan = share of today's players with a strictly LOWER score (ties don't count). */
+ async function todayStats(db, day, score) {
+@@ -249,6 +268,8 @@
+       try {
+         if (url.pathname === '/api/puzzle' && request.method === 'GET') return getPuzzle(url);
+         if (url.pathname === '/api/guess' && request.method === 'POST') return await postGuess(request);
++        if (url.pathname === '/api/bonus' && request.method === 'GET') return getBonus(url);
++        if (url.pathname === '/api/bonus' && request.method === 'POST') return await postBonus(request);
+         if (url.pathname === '/api/score' && request.method === 'POST') return await postScore(request, env);
+         if (url.pathname === '/api/today' && request.method === 'GET') return await getToday(url, env);
+         if (url.pathname === '/api/share' && request.method === 'POST') return await createShare(request, env);
+--- a/src/abacus.js
++++ b/src/abacus.js
+@@ -0,0 +1,167 @@
++// Golden abacus pixel art (reward for an exact answer on the daily bonus question). Drawn with fillRect so it stays crisp.
++const K = '#17122b';
++const PAL = { Y: '#ffd23f', y: '#fff1a0', O: '#f2a900', o: '#c47800' };
++function rect(ctx, x, y, c, w = 1, h = 1) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
++
++/** Golden abacus, 30x20 art pixels, drawn at scale p. Optional phase (ms) clacks the beads. */
++export const ABACUS_W = 30, ABACUS_H = 20;
++export function drawAbacus(ctx, ox, oy, p, phase = 0) {
++  const R = (x, y, c, w = 1, h = 1) => rect(ctx, ox + x * p, oy + y * p, c, w * p, h * p);
++  // frame: outline, gold body, highlights
++  R(0, 0, K, 30, 20);
++  R(1, 1, PAL.O, 28, 18); R(1, 1, PAL.Y, 28, 2); R(1, 1, PAL.y, 28, 1); R(1, 1, PAL.Y, 2, 18); R(27, 1, PAL.o, 2, 18); R(1, 17, PAL.o, 28, 2);
++  // inner window
++  R(3, 3, '#2a1606', 24, 14);
++  // divider beam
++  R(3, 7, K, 24, 1); R(3, 8, PAL.Y, 24, 1);
++  // rods + beads (phase steps them so they "clack" instead of sliding smoothly)
++  const rods = [5, 9, 13, 17, 21, 25];
++  rods.forEach((x, k) => {
++    R(x, 3, '#8a6a3a', 1, 14);
++    const tick = Math.sin((phase || 0) * 0.022 + k * 1.15);
++    const spin = ((phase || 0) * 0.012 + k) % (Math.PI * 2);
++    const heavenY = 4 + (tick > 0.25 ? 1 : 0);
++    const squash = Math.abs(Math.sin(spin)) > 0.82;
++    R(x - 1, heavenY, PAL.Y, 3, squash ? 1 : 2); R(x - 1, heavenY, PAL.y, 3, 1);
++    const earthShift = tick < -0.35 ? 1 : 0;
++    const top = 10 + (k % 2) + earthShift;
++    for (let b = 0; b < 3; b++) {
++      const by = top + b * 2; if (by > 15) break;
++      const flip = ((spin + b) % (Math.PI * 2)) > Math.PI;
++      const c1 = flip ? PAL.O : PAL.Y, c2 = flip ? PAL.Y : PAL.y;
++      const bh = (squash && b === 0) ? 1 : 2;
++      R(x - 1, by, c1, 3, bh); R(x - 1, by, c2, 3, 1);
++    }
++  });
++  // feet
++  R(2, 19, K, 4, 1); R(24, 19, K, 4, 1);
++}
++
++/** Small canvas of the abacus for the tower (art px = 3 css px, like the blocks). */
++export function abacusCanvas(px = 3) {
++  const cv = document.createElement('canvas'); const dpr = Math.min(3, window.devicePixelRatio || 1);
++  cv.width = ABACUS_W * px * dpr; cv.height = ABACUS_H * px * dpr; cv.style.width = ABACUS_W * px + 'px'; cv.style.height = ABACUS_H * px + 'px';
++  const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.scale(dpr, dpr); drawAbacus(ctx, 0, 0, px);
++  return cv;
++}
++
++const BITS = ['#ffd23f', '#fff1a0', '#f2a900', '#ffc21a', '#ffe680', '#fff', '#c47800', '#ffec9a'];
++
++function paintHero(cv, phase) {
++  const dpr = Math.min(3, window.devicePixelRatio || 1);
++  const cap = Math.min(window.innerWidth * 0.86, window.innerHeight * 0.46, 520);
++  const p = Math.max(8, Math.floor(cap / ABACUS_W));
++  const w = ABACUS_W * p, h = ABACUS_H * p;
++  if (cv.width !== w * dpr || cv.height !== h * dpr) {
++    cv.width = w * dpr; cv.height = h * dpr;
++    cv.style.width = w + 'px'; cv.style.height = h + 'px';
++  }
++  const ctx = cv.getContext('2d');
++  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++  ctx.imageSmoothingEnabled = false;
++  ctx.clearRect(0, 0, w, h);
++  drawAbacus(ctx, 0, 0, p, phase);
++}
++
++function spawnBits(layer, burst) {
++  const n = burst ? 72 : 36;
++  const cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
++  for (let i = 0; i < n; i++) {
++    const el = document.createElement('i');
++    const coin = i % 3 === 0;
++    el.className = coin ? 'abacusfx-coin' : 'abacusfx-bit';
++    if (!coin) el.style.background = BITS[i % BITS.length];
++    const size = coin ? 12 + (i % 3) * 4 : 5 + (i % 4) * 3;
++    el.style.width = size + 'px'; el.style.height = (coin ? size : 4 + (i % 5) * 2) + 'px';
++    layer.appendChild(el);
++    const rain = !burst || i % 5 === 0;
++    const ang = Math.random() * Math.PI * 2;
++    const dist = 80 + Math.random() * (rain ? 220 : 280);
++    const x0 = rain && burst === false ? Math.random() * window.innerWidth : cx;
++    const y0 = rain && burst === false ? -20 : cy;
++    const x1 = rain ? x0 + (Math.random() - 0.5) * 120 : cx + Math.cos(ang) * dist;
++    const y1 = rain ? window.innerHeight + 30 : cy + Math.sin(ang) * dist + 80;
++    const rot = (Math.random() * 720 - 360) + 'deg';
++    const dur = (rain ? 1400 : 900) + Math.random() * 1100;
++    el.style.left = '0'; el.style.top = '0';
++    el.animate([
++      { transform: `translate(${x0}px, ${y0}px) rotate(0deg) scale(1)`, opacity: 1 },
++      { transform: `translate(${(x0 + x1) / 2}px, ${(y0 + y1) / 2 - (rain ? 0 : 40)}px) rotate(${rot}) scale(${coin ? 1.15 : 1})`, opacity: 1, offset: 0.45 },
++      { transform: `translate(${x1}px, ${y1}px) rotate(${rot}) scale(${rain ? 0.8 : 0.4})`, opacity: 0 },
++    ], { duration: dur, easing: 'cubic-bezier(.2,.5,.3,1)', delay: Math.random() * (burst ? 180 : 500), fill: 'forwards' });
++  }
++}
++
++/**
++ * Full-viewport, over-the-top exact-win celebration. Resolves after tap or auto-dismiss.
++ * Reduced-motion: static abacus + title, short gold flash, no shake/particles/long drop.
++ */
++export function playAbacusFanfare(reduceMotion) {
++  return new Promise((resolve) => {
++    if (document.querySelector('.abacusfx')) { resolve(); return; }
++    const root = document.createElement('div');
++    root.className = 'abacusfx' + (reduceMotion ? ' abacusfx-rm' : '');
++    root.setAttribute('role', 'dialog');
++    root.setAttribute('aria-modal', 'true');
++    root.setAttribute('aria-label', 'Exact!');
++    root.tabIndex = -1;
++    root.innerHTML = `
++      <div class="abacusfx-dim"></div>
++      <div class="abacusfx-flash" aria-hidden="true"></div>
++      <div class="abacusfx-rays" aria-hidden="true"></div>
++      <div class="abacusfx-bits" aria-hidden="true"></div>
++      <div class="abacusfx-stage">
++        <div class="abacusfx-hero">
++          <div class="abacusfx-glow"></div>
++          <canvas class="abacusfx-cv" aria-hidden="true"></canvas>
++        </div>
++        <div class="abacusfx-title">EXACT!</div>
++        <div class="abacusfx-hint">tap to continue</div>
++      </div>`;
++    document.body.appendChild(root);
++    document.documentElement.classList.add('abacusfx-on');
++    const cv = root.querySelector('.abacusfx-cv');
++    const bits = root.querySelector('.abacusfx-bits');
++    const t0 = performance.now();
++    let raf = 0, done = false;
++    const paint = (now) => {
++      paintHero(cv, now - t0);
++      if (!done) raf = requestAnimationFrame(paint);
++    };
++    paintHero(cv, 0);
++    if (!reduceMotion) raf = requestAnimationFrame(paint);
++    try { root.focus({ preventScroll: true }); } catch {}
++
++    const landAt = reduceMotion ? 40 : 1700;
++    const autoAt = reduceMotion ? 1300 : 4800;
++    const landTimer = setTimeout(() => {
++      root.classList.add('abacusfx-land');
++      if (!reduceMotion) {
++        spawnBits(bits, true);
++        setTimeout(() => { if (!done) spawnBits(bits, false); }, 420);
++      }
++    }, landAt);
++
++    const finish = () => {
++      if (done) return;
++      done = true;
++      clearTimeout(landTimer); clearTimeout(autoTimer);
++      cancelAnimationFrame(raf);
++      root.removeEventListener('pointerdown', onPtr);
++      root.removeEventListener('keydown', onKey);
++      root.classList.add('abacusfx-out');
++      const wrap = () => {
++        root.remove();
++        document.documentElement.classList.remove('abacusfx-on');
++        resolve();
++      };
++      if (reduceMotion) wrap();
++      else setTimeout(wrap, 360);
++    };
++    const autoTimer = setTimeout(finish, autoAt);
++    const onPtr = () => { if (performance.now() - t0 > 280) finish(); };
++    const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); } };
++    root.addEventListener('pointerdown', onPtr);
++    root.addEventListener('keydown', onKey);
++  });
++}
+--- a/src/abacus.css
++++ b/src/abacus.css
+@@ -0,0 +1,91 @@
++/* ---------- daily bonus question (Q7) + golden abacus ---------- */
++.q7skip { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 16px; cursor: pointer; }
++html.font-a .q7skip { font-size: 20px; }
++.q7ans b { font-size: 17px; overflow-wrap: anywhere; }
++.abacusline { margin: 8px 0 4px; font-size: 16px; color: var(--gold); }
++html.font-a .abacusline { font-size: 20px; }
++.res .abacusline { margin: 0 auto 10px; }
++.abacus { position: absolute; left: 50%; z-index: 60; filter: drop-shadow(0 0 8px rgba(255,210,63,.55)); }
++.abacus canvas { image-rendering: pixelated; display: block; }
++
++/* Full-screen exact-win takeover */
++html.abacusfx-on, html.abacusfx-on body { overflow: hidden; }
++.abacusfx { position: fixed; inset: 0; z-index: 400; overflow: hidden; cursor: pointer; color: #fff1a0; background: #07091c; -webkit-tap-highlight-color: transparent; }
++.abacusfx-dim { position: absolute; inset: 0; background:
++  radial-gradient(ellipse at 50% 40%, rgba(255,194,26,.32) 0%, rgba(11,16,48,.5) 38%, rgba(5,7,20,.94) 100%);
++  animation: abacusfx-dim .35s ease-out both; }
++.abacusfx-flash { position: absolute; inset: 0; background: #ffe680; opacity: 0; pointer-events: none; z-index: 6; }
++.abacusfx-rays { position: absolute; left: 50%; top: 40%; width: 180vmax; height: 180vmax; margin: -90vmax; pointer-events: none;
++  background: repeating-conic-gradient(from 0deg, rgba(255,210,63,0) 0 11deg, rgba(255,210,63,.24) 11deg 17deg);
++  -webkit-mask-image: radial-gradient(circle, #000 0%, #000 16%, transparent 64%);
++  mask-image: radial-gradient(circle, #000 0%, #000 16%, transparent 64%);
++  opacity: 0; }
++.abacusfx-bits { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
++.abacusfx-coin, .abacusfx-bit { position: absolute; left: 0; top: 0; image-rendering: pixelated; will-change: transform, opacity; }
++.abacusfx-coin { background: #ffd23f; box-shadow: inset 0 0 0 2px #c47800, inset 2px 2px 0 #fff1a0, 0 0 10px rgba(255,210,63,.65); }
++.abacusfx-stage { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
++  gap: clamp(12px, 3vh, 28px); padding: 8vh 12px 10vh; text-align: center; }
++.abacusfx-hero { position: relative; display: grid; place-items: center; animation: abacusfx-drop 1.7s cubic-bezier(.2,.7,.15,1) both;
++  filter: drop-shadow(0 0 18px rgba(255,210,63,.85)) drop-shadow(0 12px 0 rgba(0,0,0,.35)); }
++.abacusfx-glow { position: absolute; width: 120%; height: 140%; border-radius: 50%; pointer-events: none;
++  background: radial-gradient(circle, rgba(255,210,63,.62) 0%, rgba(255,194,26,.2) 42%, transparent 70%);
++  animation: abacusfx-glow 1.05s ease-in-out infinite; }
++.abacusfx-cv { position: relative; image-rendering: pixelated; image-rendering: crisp-edges; display: block; max-width: 86vw; height: auto; }
++.abacusfx-title { font: 700 clamp(40px, 13vw, 80px)/1 'Press Start 2P', monospace; color: #ffd23f; letter-spacing: 2px;
++  text-shadow: 0 6px 0 #6b4300, 5px 0 #3b1f0a, -5px 0 #3b1f0a, 0 5px #3b1f0a, 0 -5px #3b1f0a, 0 0 22px rgba(255,210,63,.9);
++  opacity: 0; transform: scale(2.4); }
++.abacusfx-hint { font: 700 16px 'Silkscreen', 'VT323', monospace; color: #ffe680; letter-spacing: 2px; text-transform: uppercase;
++  opacity: 0; text-shadow: 0 2px 0 #6b4300; }
++.abacusfx-land .abacusfx-flash { animation: abacusfx-flash .6s steps(2) 2; }
++.abacusfx-land .abacusfx-rays { opacity: 1; animation: abacusfx-rays 7s linear infinite; }
++.abacusfx-land .abacusfx-stage { animation: abacusfx-shake .45s steps(3) 1; }
++.abacusfx-land .abacusfx-hero { animation: abacusfx-pulse 1.15s ease-in-out infinite; filter: drop-shadow(0 0 28px rgba(255,225,120,1)) drop-shadow(0 12px 0 rgba(0,0,0,.35)); }
++.abacusfx-land .abacusfx-title { animation: abacusfx-slam .55s cubic-bezier(.15,1.35,.4,1) forwards; }
++.abacusfx-land .abacusfx-hint { animation: abacusfx-hint .4s ease-out .55s forwards; }
++.abacusfx-out { animation: abacusfx-out .36s ease-in forwards; pointer-events: none; }
++
++@keyframes abacusfx-dim { from { opacity: 0; } to { opacity: 1; } }
++@keyframes abacusfx-drop {
++  0% { transform: translateY(-120vh) rotate(-8deg); opacity: 0; }
++  10% { opacity: 1; }
++  38% { transform: translateY(-46vh) rotate(6deg); }
++  62% { transform: translateY(-16vh) rotate(-4deg); }
++  84% { transform: translateY(10px) rotate(2deg); }
++  93% { transform: translateY(-6px) rotate(-1deg); }
++  100% { transform: translateY(0) rotate(0); opacity: 1; }
++}
++@keyframes abacusfx-flash { 0%, 100% { opacity: 0; } 35% { opacity: .62; } 70% { opacity: .18; } }
++@keyframes abacusfx-rays { to { transform: rotate(360deg); } }
++@keyframes abacusfx-glow { 50% { opacity: .65; transform: scale(1.12); } }
++@keyframes abacusfx-pulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.04); } }
++@keyframes abacusfx-shake {
++  0%, 100% { transform: translate(0, 0); }
++  20% { transform: translate(-10px, 6px); }
++  40% { transform: translate(9px, -5px); }
++  60% { transform: translate(-7px, -4px); }
++  80% { transform: translate(6px, 5px); }
++}
++@keyframes abacusfx-slam {
++  0% { opacity: 0; transform: scale(3.1) rotate(-8deg); }
++  58% { opacity: 1; transform: scale(.9) rotate(2deg); }
++  78% { transform: scale(1.1) rotate(-1deg); }
++  100% { opacity: 1; transform: scale(1) rotate(0); }
++}
++@keyframes abacusfx-hint { from { opacity: 0; } to { opacity: .85; } }
++@keyframes abacusfx-out { to { opacity: 0; } }
++
++@media (prefers-reduced-motion: reduce) {
++  .abacusfx-dim, .abacusfx-hero, .abacusfx-glow, .abacusfx-out { animation: none !important; }
++  .abacusfx-hero { transform: none; opacity: 1; filter: drop-shadow(0 0 16px rgba(255,210,63,.7)); }
++  .abacusfx-land .abacusfx-flash { animation: abacusfx-flash .45s steps(2) 1; }
++  .abacusfx-land .abacusfx-rays { animation: none; opacity: .55; }
++  .abacusfx-land .abacusfx-stage { animation: none; }
++  .abacusfx-land .abacusfx-hero { animation: none; }
++  .abacusfx-land .abacusfx-title { animation: none; opacity: 1; transform: none; }
++  .abacusfx-land .abacusfx-hint { animation: none; opacity: .85; }
++}
++.abacusfx-rm .abacusfx-hero { animation: none !important; transform: none; opacity: 1; filter: drop-shadow(0 0 16px rgba(255,210,63,.7)); }
++.abacusfx-rm.abacusfx-land .abacusfx-rays { animation: none; opacity: .55; }
++.abacusfx-rm.abacusfx-land .abacusfx-stage, .abacusfx-rm.abacusfx-land .abacusfx-hero { animation: none; }
++.abacusfx-rm.abacusfx-land .abacusfx-title { animation: none; opacity: 1; transform: none; }
++.abacusfx-rm.abacusfx-land .abacusfx-hint { animation: none; opacity: .85; }
+--- a/src/main.js
++++ b/src/main.js
+@@ -6,6 +6,8 @@
+ import { puzzleNumber, bar, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover } from './core.js';
+ import { blockCanvas, questionBlock, plinth, themeColors, blockSize } from './pixel.js';
+ import { shareFx } from './share-fx.js';
++import './abacus.css';
++import { abacusCanvas, ABACUS_W, ABACUS_H, playAbacusFanfare } from './abacus.js';
+ 
+ const SITE = 'https://kytheros.madeofgame.workers.dev';
+ const MADEOF = 'https://made-of.madeofgame.workers.dev/r/kytheros';
+@@ -51,6 +53,9 @@
+ const day = store.days[DAY] = store.days[DAY] || { results: [], done: false };
+ let puzzle = null;
+ let busy = false;
++let view = 'play'; // 'play' | 'bonus' | 'results'
++let lastRank = null;
++store.abacus = store.abacus || 0; // lifetime golden abacus tally (local only)
+ 
+ // ---------- layout ----------
+ const app = $('#app');
+@@ -256,16 +261,115 @@
+   if (fresh) setTimeout(() => $('#next')?.focus({ preventScroll: true }), 50);
+ }
+ 
+-async function finish() {
++async function finish(resume = false) {
+   day.done = true; save(); updateScale(true);
+   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+-  renderResults(null);
++  if (!day.bonus && !resume) renderBonus(); else showResults(null);
+   try {
+     const a = store.attribution || {};
+     const r = await api('/api/score', { day: DAY, playerId: store.playerId, guesses: day.results.map(x => x.guess), source: a.source || '', referrer: a.referrer || '', shareCode: a.shareCode || '' });
+     day.rank = pickStats(r); save();
+-    renderResults(day.rank);
+-  } catch { renderResults({ error: true }); }
++    showResults(day.rank, true);
++  } catch { showResults({ error: true }, true); }
++}
++/** Results render, but never yank the player out of the bonus question when the score API answers. */
++function showResults(rank, background = false) {
++  lastRank = rank;
++  if (background && view !== 'results') return;
++  view = 'results'; renderResults(rank);
++}
++
++// ---------- daily bonus question (Q7; never affects the score) ----------
++// Looks like a normal question. Only an EXACT answer reveals the reward: a fullscreen golden-abacus celebration, then the abacus sits on the tower.
++let bonus = null;
++async function renderBonus() {
++  view = 'bonus';
++  card.innerHTML = '<p class="qtext small">Loading…</p>';
++  try { bonus = bonus || await api(`/api/bonus?day=${DAY}`); }
++  catch { day.bonus = { skipped: true }; save(); showResults(lastRank); return; }
++  if (view !== 'bonus') return;
++  card.innerHTML = `
++  <div class="qhead"><span class="qpill">Q7</span> Bonus:</div>
++  <p class="qtext">${esc(bonus.q)}</p>
++  <form class="guess" id="gform" autocomplete="off">
++    <label class="inbox"><span class="hash" aria-hidden="true">#</span>
++      <input id="gin" inputmode="numeric" enterkeyhint="go" aria-label="Your guess${bonus.unit ? ' in ' + esc(bonus.unit) : ''}" placeholder="0" maxlength="19" />
++      ${bonus.unit ? `<span class="unit">${esc(bonus.unit)}</span>` : ''}</label>
++    <div class="steps"><button type="button" class="step" data-d="1" aria-label="Increase">▲</button><button type="button" class="step" data-d="-1" aria-label="Decrease">▼</button></div>
++    <button class="go stack" id="gobtn" type="submit"><span aria-hidden="true">✦</span> LOCK IT IN <span aria-hidden="true">✦</span></button>
++  </form>
++  <button class="q7skip" id="q7skip" type="button">Skip ▸</button>`;
++  const inp = $('#gin');
++  const val = () => Number((inp.value || '').replace(/\D/g, '') || NaN);
++  inp.addEventListener('input', () => { const d = inp.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 15); inp.value = d ? fmt(Number(d)) : ''; });
++  card.querySelectorAll('.step').forEach(b => b.onclick = () => { const v = Number.isFinite(val()) ? val() : 0; inp.value = fmt(Math.max(0, v + Number(b.dataset.d))); });
++  $('#q7skip').onclick = () => { day.bonus = { skipped: true }; save(); showResults(lastRank); };
++  $('#gform').onsubmit = (e) => { e.preventDefault(); const g = val(); if (!Number.isFinite(g)) { inp.closest('.inbox').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 240 }); inp.focus(); return; } submitBonus(g); };
++  card.animate([{ opacity: 0.4, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
++  if (matchMedia('(pointer:fine)').matches) inp.focus();
++}
++
++async function submitBonus(guess) {
++  if (busy) return; busy = true; $('#gobtn').disabled = true;
++  try {
++    const r = await api('/api/bonus', { day: DAY, guess });
++    if (!day.bonus || day.bonus.skipped) {
++      day.bonus = { guess, answer: r.answer, exact: !!r.exact, unit: r.unit, src: r.src, fact: r.fact, q: bonus.q };
++      if (r.exact) store.abacus = (store.abacus || 0) + 1;
++      save();
++    }
++    if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
++    if (day.bonus.exact) {
++      placeAbacus(false);
++      await playAbacusFanfare(reduceMotion);
++    }
++    renderBonusReveal(true);
++  } catch { toast('Network hiccup. Try again.'); const b = $('#gobtn'); if (b) b.disabled = false; }
++  busy = false;
++}
++
++/** Same layout as a normal reveal. Only an exact answer mentions the golden abacus. */
++function renderBonusReveal(fresh) {
++  const b = day.bonus, win = b.exact;
++  card.innerHTML = `
++  <div class="qhead"><span class="qpill">Q7</span> Bonus</div>
++  <p class="qtext small">${esc(b.q || '')}</p>
++  <div class="reveal">
++    <div class="ans q7ans"><span class="k">ANSWER</span><b>${fmt(b.answer)}</b>${b.unit ? ' ' + esc(b.unit) : ''}</div>
++    <div class="you">You said ${fmt(b.guess)}${win ? ' → <b class="good">exact!</b>' : ''}</div>
++    ${win ? `<div class="abacusline">🧮 Golden abacus x${store.abacus || 1}</div>` : ''}
++    <p class="fact">${esc(b.fact || '')}</p>
++    ${b.src ? `<a class="src" href="${esc(b.src)}" target="_blank" rel="noopener">Source: ${esc(host(b.src))} ↗</a>` : ''}
++  </div>
++  <button class="go" id="next">SEE MY TOWER ▸</button>`;
++  $('#next').onclick = () => { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); showResults(lastRank); };
++  if (fresh) card.animate([{ opacity: 0.4, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
++  if (fresh) setTimeout(() => $('#next')?.focus({ preventScroll: true }), 50);
++}
++
++/** The golden abacus gently floats down from above and settles on top of the tower (and stays there for the day). */
++function placeAbacus(animate) {
++  if ($('.abacus', tower)) return;
++  const w = ABACUS_W * 3, h = ABACUS_H * 3;
++  const el = document.createElement('div'); el.className = 'abacus'; el.title = 'Golden abacus';
++  el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.bottom = stackH + 'px'; el.style.marginLeft = -w / 2 + 'px';
++  el.appendChild(abacusCanvas(3)); tower.appendChild(el);
++  stackH += h; updateScale(animate && !reduceMotion);
++  if (!animate || reduceMotion) return;
++  const from = stage.clientHeight + 60;
++  // slow, feather-like descent with a gentle side-to-side sway, then a soft settle
++  el.animate([
++    { transform: `translate(0, ${-from}px) rotate(-6deg)`, opacity: 0 },
++    { transform: `translate(14px, ${-from * 0.72}px) rotate(5deg)`, opacity: 1, offset: 0.18 },
++    { transform: `translate(-12px, ${-from * 0.44}px) rotate(-4deg)`, offset: 0.42 },
++    { transform: `translate(8px, ${-from * 0.2}px) rotate(3deg)`, offset: 0.66 },
++    { transform: `translate(-3px, ${-from * 0.05}px) rotate(-1deg)`, offset: 0.86 },
++    { transform: 'translate(0, 0) rotate(0)', offset: 0.95 },
++    { transform: 'translate(0, -2px)', offset: 0.975 },
++    { transform: 'translate(0, 0)' },
++  ], { duration: 3200, easing: 'cubic-bezier(.25,.1,.3,1)' });
++  // a soft glow pulse once it lands
++  setTimeout(() => el.animate([{ filter: 'drop-shadow(0 0 8px rgba(255,210,63,.55))' }, { filter: 'drop-shadow(0 0 22px rgba(255,225,120,1))' }, { filter: 'drop-shadow(0 0 8px rgba(255,210,63,.55))' }], { duration: 900, easing: 'ease-out' }), 3050);
+ }
+ 
+ const pickStats = (r) => ({ place: r.place, total: r.total, avg: r.avg, average: r.average, counts: r.counts, betterThan: r.betterThan, lower: r.lower, enough: r.enough });
+@@ -284,7 +388,8 @@
+ function shareText(url = SITE) {
+   const t = day.results.reduce((a, r) => a + r.points, 0);
+   const cats = day.results.map((r, i) => `${ICON_EMOJI[puzzle.questions[i].icon] || '🧱'} ${r.points}`).join(' · ');
+-  return [`KYTHEROS #${DAY}`, cats, `Total ${t}/${MAX_TOTAL}`, url].join('\n');
++  const abacus = day.bonus && day.bonus.exact ? [`🧮 Golden abacus x${store.abacus || 1}`] : [];
++  return [`KYTHEROS #${DAY}`, cats, `Total ${t}/${MAX_TOTAL}`, ...abacus, url].join('\n');
+ }
+ const fallbackShareUrl = () => SITE + '/r/share';
+ async function resolveShareUrl() {
+@@ -334,6 +439,9 @@
+     ${showMin ? `<text x="${pl}" y="${H - 6}" fill="#9aa3d6" font-size="11" font-weight="700">${min}</text>` : ''}${showMax ? `<text x="${W - pr}" y="${H - 6}" text-anchor="end" fill="#9aa3d6" font-size="11" font-weight="700">${max}</text>` : ''}</svg></div>`;
+ }
+ 
++function abacusResultHtml() {
++  return day.bonus && day.bonus.exact ? `<div class="abacusline">🧮 Golden abacus x${store.abacus || 1}</div>` : '';
++}
+ function renderResults(rank) {
+   const t = day.results.reduce((a, r) => a + r.points, 0);
+   const overs = day.results.filter(r => r.over).length;
+@@ -345,6 +453,7 @@
+     <div class="place cmp">${compareHtml(rank)}</div>
+     ${curve}
+     <ol class="recap">${day.results.map((r, i) => `<li><span class="qn">Q${i + 1}</span><span class="bar">${bar(r.points, r.over)}</span><span class="pts ${r.over ? 'bad' : ''}">${r.over ? 'over' : '+' + r.points}</span><span class="aa">${fmt(r.guess)} / ${fmt(r.answer)}</span></li>`).join('')}</ol>
++    ${abacusResultHtml()}
+     <button class="go" id="share">SHARE MY TOWER</button>
+     <div class="next">Next tower in <b id="cd">--:--:--</b></div>
+     ${overs === 0 ? '<div class="muted small">No crumbles today. Nice.</div>' : ''}
+@@ -398,10 +507,12 @@
+   catch { card.innerHTML = `<p class="qtext">Couldn't load today's questions. Check your connection and refresh.</p>`; return; }
+   day.results.forEach((r, i) => addBlock(puzzle.questions[i], r, false));
+   setTotal(false); updateScale(false);
++  if (day.bonus && day.bonus.exact) placeAbacus(false);
+   if (day.done) {
++    view = 'results'; lastRank = day.rank || null;
+     renderResults(day.rank || null);
+-    if (!day.rank || day.rank.error) finish();
+-    else api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {});
++    if (!day.rank || day.rank.error) finish(true);
++    else api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}`).then(r => { day.rank = pickStats(r); save(); showResults(day.rank, true); }).catch(() => {});
+   } else if (day.results.length === QUESTIONS_PER_DAY) finish();
+   else if (day.results.length) renderReveal(day.results.length - 1, false);
+   else renderQuestion();
+--- a/tests/e2e.mjs
++++ b/tests/e2e.mjs
+@@ -44,6 +44,10 @@
+     if (i === 2) await page.screenshot({ path: `${OUT}/${tag}-reveal.png` });
+     await page.click('#next');
+   }
++  // Daily bonus question (Q7) appears after Q6; skipping it must lead to the normal results.
++  await page.waitForSelector('#q7skip');
++  check((await page.textContent('.qhead')).includes('Q7') && !/boss|abacus/i.test(await page.textContent('#card')), 'bonus Q7 shown after Q6 (no reward mentioned)');
++  await page.click('#q7skip');
+   await page.waitForFunction(() => /Better than|first players|average is/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 });
+   await page.waitForTimeout(900);
+   const total = Number(await page.textContent('#bigt'));
+--- a/tests/bonus.mjs
++++ b/tests/bonus.mjs
+@@ -0,0 +1,93 @@
++// Bonus question (Q7) preview + checks (local only). Seeds today's six answered questions, then plays Q7:
++// an EXACT answer (the test learns it from the local API first) and a miss. Records phone-size video + PNGs.
++// Usage: BASE=http://127.0.0.1:8788 DAY=6 OUT=/workspace/kytheros-boss-preview/v3 node tests/bonus.mjs
++import { chromium } from 'playwright-core';
++import fs from 'node:fs';
++import { pointsFor } from '../src/core.js';
++const BASE = process.env.BASE || 'http://127.0.0.1:8788';
++const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
++const OUT = process.env.OUT || '/workspace/kytheros-boss-preview/v3';
++const DAY = Number(process.env.DAY);
++fs.mkdirSync(OUT + '/raw', { recursive: true });
++let fails = 0; const check = (c, m) => { console.log((c ? '  ok  ' : '  FAIL') + ' ' + m); if (!c) fails++; };
++const post = (p, b) => fetch(BASE + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
++const SECRET = /boss|abacus|golden|🧮|☠|fight|slain|surviv/i;
++
++const q7 = await fetch(`${BASE}/api/bonus?day=${DAY}`).then(r => r.json());
++check(q7.q && !('a' in q7) && !('answer' in q7) && !JSON.stringify(q7).match(/\d{6,}/), 'GET /api/bonus hides the answer');
++const answer = (await post('/api/bonus', { day: DAY, guess: 0 })).answer; // test override: learn the exact answer
++check(answer >= 1e6, `bonus answer is millions-scale (${answer.toLocaleString('en-US')})`);
++const main = []; for (let i = 0; i < 6; i++) main.push(await post('/api/guess', { day: DAY, i, guess: 0 }));
++const results = main.map((r, i) => { const g = Math.max(1, Math.floor(r.answer * [0.91, 0.82, 0.67, 1, 0.75, 0.72][i])); return { guess: g, answer: r.answer, points: pointsFor(g, r.answer), over: g > r.answer, src: r.src, fact: r.fact }; });
++const total = results.reduce((a, r) => a + r.points, 0);
++
++async function session(tag, guess, { overlayShots = [], expectOverlay = false } = {}, abacusBefore = 0) {
++  const browser = await chromium.launch({ executablePath: CHROME, args: ['--font-render-hinting=none'] });
++  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
++    timezoneId: 'America/Los_Angeles', locale: 'en-US', permissions: ['clipboard-read', 'clipboard-write'],
++    recordVideo: { dir: OUT + '/raw/' + tag, size: { width: 390, height: 844 } } });
++  await ctx.addInitScript(([day, results, abacus]) => {
++    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
++    localStorage.setItem('kytheros:v1', JSON.stringify({ playerId: 'bonuspreview-' + Math.random().toString(36).slice(2, 14) + 'xxxxxx', seenHelp: 1, abacus,
++      attribution: { source: 'e2etest', referrer: '', shareCode: '', at: Date.now() }, days: { [day]: { results, done: false } } }));
++  }, [DAY, results, abacusBefore]);
++  const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
++  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
++  await page.waitForSelector('#q7skip'); await page.waitForTimeout(1200);
++  const help = await page.evaluate(() => document.querySelector('#helpdlg').textContent);
++  check(!SECRET.test(help), `${tag}: how-to-play doesn't mention the reward`);
++  check(!SECRET.test(await page.textContent('#card')) && (await page.textContent('.qhead')).includes('Q7'), `${tag}: Q7 prompt looks like a normal question, no reward/boss wording`);
++  await page.screenshot({ path: `${OUT}/${tag}-01-q7-prompt.png` });
++  check((await page.textContent('#total')) === String(total), `${tag}: score badge unchanged (${total})`);
++  await page.click('#gin'); await page.keyboard.type(String(guess), { delay: 70 }); await page.waitForTimeout(500);
++  await page.screenshot({ path: `${OUT}/${tag}-02-guess-typed.png` });
++  await page.click('#gobtn');
++  if (expectOverlay) {
++    await page.waitForSelector('.abacusfx', { timeout: 8000 });
++    check((await page.locator('.bossfx').count()) === 0, `${tag}: no boss overlay`);
++    check((await page.locator('.abacusfx').count()) === 1, `${tag}: fullscreen abacus takeover appears`);
++    check(/EXACT!/.test(await page.locator('.abacusfx-title').textContent()), `${tag}: overlay title is EXACT!`);
++    check(!/slain|boss/i.test(await page.locator('.abacusfx').innerText()), `${tag}: overlay has no boss/slain wording`);
++    for (const [ms, name] of overlayShots) { await page.waitForTimeout(ms); await page.screenshot({ path: `${OUT}/${tag}-${name}.png` }); }
++    await page.waitForSelector('#next', { timeout: 10000 });
++    await page.waitForTimeout(500);
++    check((await page.locator('.abacusfx').count()) === 0, `${tag}: overlay dismissed before reveal`);
++  } else {
++    await page.waitForSelector('#next');
++    await page.waitForTimeout(700);
++    check((await page.locator('.bossfx').count()) === 0 && (await page.locator('.abacusfx').count()) === 0, `${tag}: no full-screen overlay`);
++  }
++  await page.screenshot({ path: `${OUT}/${tag}-04-reveal.png` });
++  const revealText = await page.textContent('#card');
++  await page.click('#next');
++  await page.waitForFunction(() => /Better than|first players|average is/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 });
++  await page.waitForTimeout(900);
++  check(Number(await page.textContent('#bigt')) === total, `${tag}: results total still ${total} (Q7 never changes score)`);
++  const resText = await page.textContent('.res');
++  await page.click('#share'); await page.waitForTimeout(400);
++  const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
++  await page.screenshot({ path: `${OUT}/${tag}-05-results.png` });
++  await page.waitForTimeout(1200);
++  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('kytheros:v1')));
++  await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.res'); await page.waitForTimeout(500);
++  const abacusOnTower = await page.locator('.abacus').count();
++  check(errs.length === 0, `${tag}: no page errors ${errs.join(' | ')}`);
++  await ctx.close(); await browser.close();
++  return { revealText, resText, clip, st, abacusOnTower };
++}
++
++console.log('\n== exact (win) ==');
++const win = await session('win', answer, { expectOverlay: true, overlayShots: [[800, '03a-abacus-falling'], [1000, '03b-peak'], [800, '03c-peak']] }, 2);
++check(/Golden abacus x3/.test(win.revealText) && !/boss|slain/i.test(win.revealText), 'win: reveal mentions golden abacus x3, no boss wording');
++check(win.clip.split('\n')[3] === '🧮 Golden abacus x3' && win.clip.includes(`Total ${total}/900`) && !/boss|slain/i.test(win.clip), 'win: share line "🧮 Golden abacus x3"');
++check(win.st.abacus === 3, 'win: lifetime tally stored locally (2 -> 3)');
++check(win.abacusOnTower === 1, 'win: abacus stays on tower after reload');
++console.log(win.clip.split('\n').map(l => '      | ' + l).join('\n'));
++
++console.log('\n== miss ==');
++const miss = await session('miss', answer - 1234567, { expectOverlay: false });
++check(!SECRET.test(miss.revealText) && miss.revealText.includes(answer.toLocaleString('en-US')), 'miss: reveal shows the real answer, no reward/boss wording');
++check(!SECRET.test(miss.resText), 'miss: results screen adds nothing');
++check(!SECRET.test(miss.clip) && miss.clip.split('\n').length === 4, 'miss: share text unchanged (4 lines)');
++check(miss.st.abacus === 0 && miss.abacusOnTower === 0, 'miss: no abacus');
++console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);

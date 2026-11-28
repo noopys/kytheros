@@ -1,0 +1,50 @@
+[
+  {
+    "q": "The new Hunger Games film opened to $120 million in North America. To the nearest million, how many dollars did it make overseas that weekend?",
+    "a": 105,
+    "unit": "million $",
+    "icon": "film",
+    "src": "https://deadline.com/2026/11/box-office-global-hunger-games-sunrise-on-the-reaping-1237230714/",
+    "fact": "That made $225 million worldwide, Lionsgate's biggest opening of 2026, from 84 overseas markets, despite GTA VI launching the same week."
+  },
+  {
+    "q": "How many Space Shuttle missions were flown?",
+    "a": 135,
+    "unit": "missions",
+    "icon": "rocket",
+    "src": "https://en.wikipedia.org/wiki/Space_Shuttle_program",
+    "fact": "The shuttle program ran for 30 years, from 1981 to 2011."
+  },
+  {
+    "q": "How many days does it take a fertile chicken egg to hatch?",
+    "a": 21,
+    "unit": "days",
+    "icon": "egg",
+    "src": "https://en.wikipedia.org/wiki/Chicken",
+    "fact": "The chick breaks out of the shell using a tiny \"egg tooth\" on its beak."
+  },
+  {
+    "q": "How many players per team are on the field in rugby union?",
+    "a": 15,
+    "unit": "players",
+    "icon": "ball",
+    "src": "https://en.wikipedia.org/wiki/Rugby_union",
+    "fact": "Rugby league uses 13 players and rugby sevens uses 7."
+  },
+  {
+    "q": "In what year did Thomas Edison file the patent for his practical carbon-filament light bulb?",
+    "a": 1879,
+    "unit": "",
+    "icon": "lamp",
+    "src": "https://en.wikipedia.org/wiki/Thomas_Edison",
+    "fact": "He filed U.S. patent 223,898 on November 4, 1879. It was granted the following January."
+  },
+  {
+    "q": "Walt Disney holds the record for the most Academy Awards won by one person. How many did he win?",
+    "a": 22,
+    "unit": "Oscars",
+    "icon": "trophy",
+    "src": "https://en.wikipedia.org/wiki/Walt_Disney",
+    "fact": "He also has the most nominations ever: 59."
+  }
+]

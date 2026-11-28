@@ -1,0 +1,6 @@
+  { id: 'maglev', date: '2026-11-22', index: 3, text: /L0 Series maglev/i, from: 0, max: 1500, load: () => import('./q4-maglev.js') },
+{ id: 'calment', date: '2026-11-22', index: 2, text: /Jeanne Calment/i, from: 0, max: 200, load: () => import('./q3-calment.js') },
+{ id: 'memecoin', date: '2026-11-22', index: 0, text: /memecoin/i, from: 0, load: () => import('./q1-memecoin.js') },
+{ id: 'mayflower', date: '2026-11-22', index: 1, text: /passengers.*Mayflower/i, from: 0, max: 1000, load: () => import('./q2-mayflower.js') },
+{ id: 'sherman', date: '2026-11-22', index: 5, text: /General Sherman/i, from: 0, max: 1500, load: () => import('./q6-sherman.js') },
+{ id: 'starfish', date: '2026-11-22', index: 4, text: /starfish|sea star/i, from: 0, max: 200, load: () => import('./q5-starfish.js') },

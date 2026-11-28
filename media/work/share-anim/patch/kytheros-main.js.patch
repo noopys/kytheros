@@ -1,0 +1,29 @@
+--- a/src/main.js
++++ b/src/main.js
+@@ -5,6 +5,7 @@
+ import './fonts.js';
+ import { puzzleNumber, bar, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover } from './core.js';
+ import { blockCanvas, questionBlock, plinth, themeColors, blockSize } from './pixel.js';
++import { shareFx } from './share-fx.js';
+ 
+ const SITE = 'https://kytheros.madeofgame.workers.dev';
+ const MADEOF = 'https://made-of.madeofgame.workers.dev/r/kytheros';
+@@ -348,14 +349,15 @@
+     <div class="next">Next tower in <b id="cd">--:--:--</b></div>
+     ${overs === 0 ? '<div class="muted small">No crumbles today. Nice.</div>' : ''}
+   </div>`;
+-  $('#share').onclick = share;
++  const sfx = shareFx($('#share'), { theme: 'kytheros', copiedLabel: 'COPIED!', sharedLabel: 'SHARED!' });
++  $('#share').onclick = async () => { const kind = await share(); if (kind) sfx.done(kind); };
+   tick();
+ }
+ 
+ async function share() {
+   const text = shareText(await resolveShareUrl());
+-  try { await navigator.clipboard.writeText(text); toast('Copied! Paste it anywhere.'); }
+-  catch { if (navigator.share) { try { await navigator.share({ text }); } catch {} } else { prompt('Copy your result:', text); } }
++  try { await navigator.clipboard.writeText(text); toast('Copied! Paste it anywhere.'); return 'copied'; }
++  catch { if (navigator.share) { try { await navigator.share({ text }); return 'shared'; } catch {} } else { prompt('Copy your result:', text); } }
+ }
+ 
+ let cdTimer;

@@ -1,0 +1,8 @@
+<!doctype html><body style="margin:0;background:#0b1030"><canvas id="c" width="440" height="520" style="width:440px;height:520px"></canvas>
+<script type="module">
+import { createScene } from '/src/anim/n26-fahrenheit.js';
+const q = new URLSearchParams(location.search); const to = +q.get('to') || 213; const lite = q.get('lite') === '1';
+const c = document.getElementById('c'); const s = createScene({ canvas: c, W: 440, H: 520, from: 0, to, lite });
+window.shot = (t) => { const r = s.update(t); s.render(); return r.count; };
+window.ready = true;
+</script>

@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#141a3e;} #w{position:relative;width:390px;height:420px;background:radial-gradient(#1d2552,#0f1433);}
+canvas{width:390px;height:420px;display:block} #c{position:absolute;top:6px;left:0;right:0;text-align:center;font:bold 40px monospace;color:#ffc21a}
+</style></head><body><div id="w"><canvas id="cv"></canvas><div id="c"></div></div>
+<script type="module">
+import { createScene } from './src/anim/q1-memecoin.js';
+const q = new URLSearchParams(location.search); const g = Number(q.get('g') ?? 100), t = Number(q.get('t') ?? 1.5);
+const cv = document.getElementById('cv'); const W = 390*3, H = 420*3; cv.width = W; cv.height = H;
+const sc = createScene({ canvas: cv, W, H, from: 0, to: g, lite: q.has('lite') });
+const s = sc.update(t); sc.render(); document.getElementById('c').textContent = s.count + ' WALLETS';
+window.__ready = true;
+</script></body></html>

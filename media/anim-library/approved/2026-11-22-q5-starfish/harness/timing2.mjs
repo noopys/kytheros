@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const mod = process.argv[2];
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage(); p.on('pageerror', e => console.log('pageerror', e.message));
+await p.goto('http://127.0.0.1:5425/');
+const r = await p.evaluate(async (mod) => { const m = await import(mod); const cv = document.createElement('canvas'); cv.width = 780; cv.height = 838; document.body.appendChild(cv);
+  const sc = m.createScene({ canvas: cv, W: 780, H: 838, from: 0, to: 6, lite: true }); sc.update(1); sc.render();
+  const gl = cv.getContext('webgl2'); const px = new Uint8Array(4);
+  const a = performance.now(); for (let i = 0; i < 8; i++) { sc.update(1 + i * 0.03); sc.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } const ms = (performance.now() - a) / 8; sc.dispose(); return ms.toFixed(1); }, mod);
+console.log(mod, 'lite frame ms', r); await b.close();

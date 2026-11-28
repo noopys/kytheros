@@ -1,0 +1,9 @@
+<!doctype html><body style="margin:0;background:#0b1030"><canvas id="c" style="width:362px;height:420px"></canvas>
+<script type="module">
+const mod = await import('/src/anim/n24-dogteeth.js');
+let sc = null, cv = document.getElementById('c');
+window.go = (guess, ts, lite = false) => { if (sc) sc.dispose(); const c2 = cv.cloneNode(); cv.replaceWith(c2); cv = c2; const K = +(new URLSearchParams(location.search).get('k') || 2); cv.width = 362 * K; cv.height = 420 * K;
+  sc = mod.createScene({ canvas: cv, W: cv.width, H: cv.height, from: 0, to: guess, lite }); const out = [];
+  for (const t of ts) { const r = sc.update(t); sc.render(); out.push({ count: r.count, url: cv.toDataURL('image/png') }); } return out; };
+window.ready = true;
+</script>

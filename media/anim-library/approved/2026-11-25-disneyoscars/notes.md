@@ -1,0 +1,6 @@
+# 2026-11-25 (Kytheros Day 16) Q6 (index 5): Walt Disney's Academy Awards (unit "Oscars")
+Idea: Walt Disney (slicked dark side-parted hair, pencil moustache, navy suit, red tie) holds a golden statuette aloft on a spotlit stage in front of a red velvet curtain; a gold display case fills with Oscar statuettes, one dropping in with a spin per count up to the guess; end cheer + confetti. Count UP from 0. No Mickey.
+Registry: { id: 'disneyoscars', date: '2026-11-25', index: 5, text: /Walt Disney.*Academy Award/i, from: 0, max: 100, load: () => import('./n25-disneyoscars.js') }
+Checks: real local UI (390x844@3x, fake answer 31, guess 17): 0 -> 17 monotonic, green check, measured 3.90 s incl. badge hold (scene D 3.6); scene-only harness: guess 1 and 3 and 100 land exactly (edge-guess*.png); full turn frame set in mp4. Only console noise: unrelated 403 external images + Canvas2D warnings. Over-guess X badge is the shared one (not separately recorded). Lite path not run on a phone.
+Shelf grid auto-scales (guess<=~100 fits; beyond max the scene is skipped). Far arm briefly crosses the lower-left slot during the cheer for tiny guesses.
+Harness: harness/run.mjs (rec/still, needs registered scene + vite port), quick.mjs/quick.html (scene only).

@@ -1,0 +1,66 @@
+--- a/src/main.js
++++ b/src/main.js
+@@ -12,6 +12,7 @@
+ import { puzzleNumber, square, tier, UNRANKED, nextRollover } from './core.js';
+ import { createMap } from './map.js';
+ import { hubFromTimezone } from './hub.js';
++import { shareFx } from './share-fx.js';
+ 
+ const CONFIG = Object.assign({ apiBase: '', shareUrl: '' }, window.MADEOF_CONFIG || {});
+ const API = (CONFIG.apiBase ?? '').replace(/\/$/, '') || (import.meta.env.VITE_API_BASE || '');
+@@ -492,7 +493,12 @@
+   const jm = createMap($('#mapslot'), { countries: COUNTRIES, interactive: false });
+   const hub = hubFromTimezone(sources.map(s => s.lp));
+   setTimeout(() => jm.journey(sources, hub.coords, hub.label), 60);
+-  $('#share').onclick = async () => share(shareText(e, e.today, await resolveShareUrl(e)));
++  const sfx = shareFx($('#share'), { theme: 'madeof', announce: false }); // #toast (role=status) already announces
++  // Always copy (no share sheet). The clipboard call starts synchronously inside the tap so iOS Safari keeps the user gesture.
++  $('#share').onclick = () => {
++    const textP = e.shareUrl ? Promise.resolve(shareText(e, e.today, e.shareUrl)) : resolveShareUrl(e).then(url => shareText(e, e.today, url));
++    share(textP).then(kind => { if (kind) sfx.done(kind); });
++  };
+   $('#stats2').onclick = openStats;
+   startCountdown();
+   syncLeaderboard(e).then(updatePreview);
+@@ -556,14 +562,34 @@
+   } finally { clearTimeout(to); }
+ }
+ 
+-async function share(text) {
+-  const mobile = matchMedia('(pointer: coarse)').matches && navigator.share;
+-  if (mobile) { try { await navigator.share({ text }); return; } catch (err) { if (err?.name === 'AbortError') return; } }
+-  try { await navigator.clipboard.writeText(text); toast('Copied to clipboard!'); }
+-  catch {
+-    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+-    try { document.execCommand('copy'); toast('Copied to clipboard!'); } catch { toast('Copy failed'); } ta.remove();
++// Copies the share text. Order: ClipboardItem with a pending blob (keeps the tap's user activation on iOS Safari
++// while the short link resolves) -> clipboard.writeText -> hidden-textarea execCommand fallback (iOS-safe selection).
++async function share(textP) {
++  textP = Promise.resolve(textP);
++  if (window.ClipboardItem && navigator.clipboard?.write) {
++    try {
++      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': textP.then(t => new Blob([t], { type: 'text/plain' })) })]);
++      toast('Copied to clipboard!'); return 'copied';
++    } catch {}
+   }
++  const text = await textP;
++  try { await navigator.clipboard.writeText(text); toast('Copied to clipboard!'); return 'copied'; } catch {}
++  const btn = document.activeElement;
++  const ta = document.createElement('textarea');
++  ta.value = text; ta.setAttribute('readonly', ''); ta.contentEditable = 'true';
++  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;';
++  document.body.appendChild(ta);
++  let ok = false;
++  try {
++    ta.focus({ preventScroll: true }); ta.select();
++    const range = document.createRange(); range.selectNodeContents(ta);
++    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
++    ta.setSelectionRange(0, text.length);
++    ok = document.execCommand('copy');
++  } catch {}
++  ta.remove(); getSelection()?.removeAllRanges(); btn?.focus?.({ preventScroll: true });
++  toast(ok ? 'Copied to clipboard!' : 'Copy failed');
++  return ok ? 'copied' : undefined;
+ }
+ 
+ function startCountdown() {

@@ -1,0 +1,25 @@
+loaded
+warm 8
+warm 900
+[0.03s] Q3 card, empty
+[0.63s] tap input
+[1.00s] type 2
+[1.23s] type 5
+[1.83s] tap STACK IT
+[1.83s] anim started
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.screenshot: Target page, context or browser has been closed
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+    at shot (/workspace/magellan-anim/record-turn.mjs:31:89)
+    at async step (/workspace/magellan-anim/record-turn.mjs:32:207)
+    at async file:///workspace/magellan-anim/record-turn.mjs:42:66
+
+Node.js v24.22.1
+EXIT 124

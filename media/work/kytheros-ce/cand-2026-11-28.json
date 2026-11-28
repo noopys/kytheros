@@ -1,0 +1,12 @@
+[
+  {
+    "q": "Elon Musk, America's new rich uncle, pledged two SpaceX shares to every US kid. To the nearest billion dollars, what is the gift worth?",
+    "a": 18,
+    "unit": "billion $",
+    "icon": "rocket",
+    "src": "https://www.axios.com/2026/11/26/musk-spacex-shares-trump-accounts",
+    "kw": "billion",
+    "ev": "18 billion",
+    "fact": "Axios: about 72 million US kids at SpaceX's Wednesday price, roughly triple Michael Dell's gift. Musk says he'll add a share every year."
+  }
+]

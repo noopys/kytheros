@@ -1,0 +1,6800 @@
+[
+{
+"country": "Afghanistan",
+"post": "Supreme Leader",
+"name": "Hibatullah Akhundzada",
+"href": "/wiki/Hibatullah_Akhundzada",
+"small": false,
+"title": "Hibatullah Akhundzada",
+"qid": "Q24237654",
+"births": [
+[
+"+1967-10-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1967
+]
+},
+{
+"country": "Afghanistan",
+"post": "Prime Minister",
+"name": "Hasan Akhund",
+"href": "/wiki/Hasan_Akhund",
+"small": false,
+"title": "Hasan Akhund",
+"qid": "Q108444479",
+"births": [
+[
+"+1945-00-00T00:00:00Z",
+9,
+"normal"
+],
+[
+"+2000-00-00T00:00:00Z",
+7,
+"preferred"
+]
+],
+"years": [
+1945,
+2000
+]
+},
+{
+"country": "Albania",
+"post": "President",
+"name": "Bajram Begaj",
+"href": "/wiki/Bajram_Begaj",
+"small": false,
+"title": "Bajram Begaj",
+"qid": "Q107422711",
+"births": [
+[
+"+1967-03-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1967
+]
+},
+{
+"country": "Albania",
+"post": "Prime Minister",
+"name": "Edi Rama",
+"href": "/wiki/Edi_Rama",
+"small": false,
+"title": "Edi Rama",
+"qid": "Q316901",
+"births": [
+[
+"+1964-07-04T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1964
+]
+},
+{
+"country": "Algeria",
+"post": "President",
+"name": "Abdelmadjid Tebboune",
+"href": "/wiki/Abdelmadjid_Tebboune",
+"small": false,
+"title": "Abdelmadjid Tebboune",
+"qid": "Q2821166",
+"births": [
+[
+"+1945-11-17T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1945
+]
+},
+{
+"country": "Algeria",
+"post": "Prime Minister",
+"name": "Sifi Ghrieb",
+"href": "/wiki/Sifi_Ghrieb",
+"small": false,
+"title": "Sifi Ghrieb",
+"qid": "Q133540883",
+"births": [
+[
+"+1971-01-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1971
+]
+},
+{
+"country": "Andorra",
+"post": "Episcopal Co-Prince",
+"name": "Josep-Lluís Serrano Pentinat",
+"href": "/wiki/Josep-Llu%C3%ADs_Serrano_Pentinat",
+"small": false,
+"title": "Josep-Lluís Serrano Pentinat",
+"qid": "Q93244592",
+"births": [
+[
+"+1977-03-19T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1977-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1977
+]
+},
+{
+"country": "Andorra",
+"post": "Prime Minister",
+"name": "Xavier Espot Zamora",
+"href": "/wiki/Xavier_Espot_Zamora",
+"small": false,
+"title": "Xavier Espot Zamora",
+"qid": "Q21001195",
+"births": [
+[
+"+1979-10-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1979
+]
+},
+{
+"country": "Andorra",
+"post": "Episcopal Personal Representative",
+"name": "Eduard Ibáñez",
+"href": "/wiki/Eduard_Ib%C3%A1%C3%B1ez",
+"small": true,
+"title": "Eduard Ibáñez",
+"qid": "Q135683462",
+"births": [
+[
+"+1969-05-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1969
+]
+},
+{
+"country": "Andorra",
+"post": "French Co-Prince",
+"name": "Emmanuel Macron",
+"href": "/wiki/Emmanuel_Macron",
+"small": false,
+"title": "Emmanuel Macron",
+"qid": "Q3052772",
+"births": [
+[
+"+1977-12-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1977
+]
+},
+{
+"country": "Andorra",
+"post": "French Personal Representative",
+"name": "Frédéric Rose [ fr ]",
+"href": "https://fr.wikipedia.org/wiki/Fr%C3%A9d%C3%A9ric_Rose",
+"small": true,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Angola",
+"post": "President",
+"name": "João Lourenço",
+"href": "/wiki/Jo%C3%A3o_Louren%C3%A7o",
+"small": false,
+"title": "João Lourenço",
+"qid": "Q28650390",
+"births": [
+[
+"+1954-03-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Antigua and Barbuda",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Antigua and Barbuda",
+"post": "Prime Minister",
+"name": "Gaston Browne",
+"href": "/wiki/Gaston_Browne",
+"small": false,
+"title": "Gaston Browne",
+"qid": "Q17177542",
+"births": [
+[
+"+1967-02-09T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1967
+]
+},
+{
+"country": "Antigua and Barbuda",
+"post": "Governor-General",
+"name": "Rodney Williams",
+"href": "/wiki/Rodney_Williams",
+"small": true,
+"title": "Rodney Williams",
+"qid": "Q17566330",
+"births": [
+[
+"+1947-11-02T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1947
+]
+},
+{
+"country": "Argentina",
+"post": "President",
+"name": "Javier Milei",
+"href": "/wiki/Javier_Milei",
+"small": false,
+"title": "Javier Milei",
+"qid": "Q52395487",
+"births": [
+[
+"+1970-10-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1970
+]
+},
+{
+"country": "Armenia",
+"post": "President",
+"name": "Vahagn Khachaturyan",
+"href": "/wiki/Vahagn_Khachaturyan",
+"small": false,
+"title": "Vahagn Khachaturyan",
+"qid": "Q3553274",
+"births": [
+[
+"+1959-04-22T00:00:00Z",
+11,
+"normal"
+],
+[
+"+1959-07-22T00:00:00Z",
+11,
+"deprecated"
+]
+],
+"years": [
+1959
+]
+},
+{
+"country": "Armenia",
+"post": "Prime Minister",
+"name": "Nikol Pashinyan",
+"href": "/wiki/Nikol_Pashinyan",
+"small": false,
+"title": "Nikol Pashinyan",
+"qid": "Q7035479",
+"births": [
+[
+"+1975-06-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1975
+]
+},
+{
+"country": "Australia",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Australia",
+"post": "Prime Minister",
+"name": "Anthony Albanese",
+"href": "/wiki/Anthony_Albanese",
+"small": false,
+"title": "Anthony Albanese",
+"qid": "Q335697",
+"births": [
+[
+"+1963-03-02T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Australia",
+"post": "Governor-General",
+"name": "Sam Mostyn",
+"href": "/wiki/Sam_Mostyn",
+"small": true,
+"title": "Sam Mostyn",
+"qid": "Q105100733",
+"births": [
+[
+"+1965-09-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1965
+]
+},
+{
+"country": "Austria",
+"post": "President",
+"name": "Alexander Van der Bellen",
+"href": "/wiki/Alexander_Van_der_Bellen",
+"small": false,
+"title": "Alexander Van der Bellen",
+"qid": "Q78869",
+"births": [
+[
+"+1944-01-18T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1944
+]
+},
+{
+"country": "Austria",
+"post": "Chancellor",
+"name": "Christian Stocker",
+"href": "/wiki/Christian_Stocker",
+"small": false,
+"title": "Christian Stocker",
+"qid": "Q64576653",
+"births": [
+[
+"+1960-03-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Azerbaijan",
+"post": "President",
+"name": "Ilham Aliyev",
+"href": "/wiki/Ilham_Aliyev",
+"small": false,
+"title": "Ilham Aliyev",
+"qid": "Q57371",
+"births": [
+[
+"+1961-12-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Azerbaijan",
+"post": "Prime Minister",
+"name": "Ali Asadov",
+"href": "/wiki/Ali_Asadov",
+"small": false,
+"title": "Ali Asadov",
+"qid": "Q12850075",
+"births": [
+[
+"+1956-11-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1956
+]
+},
+{
+"country": "Bahamas, The",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Bahamas, The",
+"post": "Prime Minister",
+"name": "Philip Davis",
+"href": "/wiki/Philip_Davis_(Bahamian_politician)",
+"small": false,
+"title": "Philip Davis (Bahamian politician)",
+"qid": "Q7183082",
+"births": [
+[
+"+1951-06-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1951
+]
+},
+{
+"country": "Bahamas, The",
+"post": "Governor-General",
+"name": "Cynthia A. Pratt",
+"href": "/wiki/Cynthia_A._Pratt",
+"small": true,
+"title": "Cynthia A. Pratt",
+"qid": "Q4376482",
+"births": [
+[
+"+1945-11-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1945
+]
+},
+{
+"country": "Bahrain",
+"post": "King",
+"name": "Hamad bin Isa Al Khalifa",
+"href": "/wiki/Hamad_bin_Isa_Al_Khalifa",
+"small": false,
+"title": "Hamad bin Isa Al Khalifa",
+"qid": "Q57352",
+"births": [
+[
+"+1950-01-28T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1950-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1950
+]
+},
+{
+"country": "Bahrain",
+"post": "Prime Minister",
+"name": "Salman bin Hamad Al Khalifa",
+"href": "/wiki/Salman_bin_Hamad_Al_Khalifa",
+"small": false,
+"title": "Salman bin Hamad Al Khalifa",
+"qid": "Q58140",
+"births": [
+[
+"+1969-10-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1969
+]
+},
+{
+"country": "Bangladesh",
+"post": "President",
+"name": "Mirza Fakhrul Islam Alamgir",
+"href": "/wiki/Mirza_Fakhrul_Islam_Alamgir",
+"small": false,
+"title": "Mirza Fakhrul Islam Alamgir",
+"qid": "Q6874839",
+"births": [
+[
+"+1948-01-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Bangladesh",
+"post": "Prime Minister",
+"name": "Tarique Rahman",
+"href": "/wiki/Tarique_Rahman",
+"small": false,
+"title": "Tarique Rahman",
+"qid": "Q7686199",
+"births": [
+[
+"+1968-11-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Barbados",
+"post": "President",
+"name": "Jeffrey Bostic",
+"href": "/wiki/Jeffrey_Bostic",
+"small": false,
+"title": "Jeffrey Bostic",
+"qid": "Q107718230",
+"births": [
+[
+"+1960-10-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Barbados",
+"post": "Prime Minister",
+"name": "Mia Mottley",
+"href": "/wiki/Mia_Mottley",
+"small": false,
+"title": "Mia Mottley",
+"qid": "Q6827147",
+"births": [
+[
+"+1965-10-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1965
+]
+},
+{
+"country": "Belarus",
+"post": "Chairman of the All-Belarusian People's Assembly",
+"name": "Alexander Lukashenko",
+"href": "/wiki/Alexander_Lukashenko",
+"small": false,
+"title": "Alexander Lukashenko",
+"qid": "Q2866",
+"births": [
+[
+"+1954-08-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Belarus",
+"post": "President",
+"name": "Alexander Lukashenko",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Belarus",
+"post": "Prime Minister",
+"name": "Alexander Turchin",
+"href": "/wiki/Alexander_Turchin",
+"small": false,
+"title": "Alexander Turchin",
+"qid": "Q56235580",
+"births": [
+[
+"+1975-07-02T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1975
+]
+},
+{
+"country": "Belgium",
+"post": "King",
+"name": "Philippe",
+"href": "/wiki/Philippe_of_Belgium",
+"small": false,
+"title": "Philippe of Belgium",
+"qid": "Q155004",
+"births": [
+[
+"+1960-04-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Belgium",
+"post": "Prime Minister",
+"name": "Bart De Wever",
+"href": "/wiki/Bart_De_Wever",
+"small": false,
+"title": "Bart De Wever",
+"qid": "Q336599",
+"births": [
+[
+"+1970-12-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1970
+]
+},
+{
+"country": "Belize",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Belize",
+"post": "Prime Minister",
+"name": "Johnny Briceño",
+"href": "/wiki/Johnny_Brice%C3%B1o",
+"small": false,
+"title": "Johnny Briceño",
+"qid": "Q6266369",
+"births": [
+[
+"+1960-07-17T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Belize",
+"post": "Governor-General",
+"name": "Froyla Tzalam",
+"href": "/wiki/Froyla_Tzalam",
+"small": true,
+"title": "Froyla Tzalam",
+"qid": "Q106601151",
+"births": [
+[
+"+1971-07-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1971
+]
+},
+{
+"country": "Benin",
+"post": "President",
+"name": "Romuald Wadagni",
+"href": "/wiki/Romuald_Wadagni",
+"small": false,
+"title": "Romuald Wadagni",
+"qid": "Q24951128",
+"births": [
+[
+"+1976-06-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1976
+]
+},
+{
+"country": "Bhutan",
+"post": "King",
+"name": "Jigme Khesar Namgyel Wangchuck",
+"href": "/wiki/Jigme_Khesar_Namgyel_Wangchuck",
+"small": false,
+"title": "Jigme Khesar Namgyel Wangchuck",
+"qid": "Q57376",
+"births": [
+[
+"+1980-02-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1980
+]
+},
+{
+"country": "Bhutan",
+"post": "Prime Minister",
+"name": "Tshering Tobgay",
+"href": "/wiki/Tshering_Tobgay",
+"small": false,
+"title": "Tshering Tobgay",
+"qid": "Q7849613",
+"births": [
+[
+"+1965-09-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1965
+]
+},
+{
+"country": "Bolivia",
+"post": "President",
+"name": "Rodrigo Paz",
+"href": "/wiki/Rodrigo_Paz",
+"small": false,
+"title": "Rodrigo Paz",
+"qid": "Q110520817",
+"births": [
+[
+"+1967-09-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1967
+]
+},
+{
+"country": "Bosnia and Herzegovina",
+"post": "Acting High Representative",
+"name": "Louis Crishock",
+"href": "/wiki/Louis_Crishock",
+"small": true,
+"title": "Louis Crishock",
+"qid": "Q129024018",
+"births": [
+[
+"+1971-02-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1971
+]
+},
+{
+"country": "Bosnia and Herzegovina",
+"post": "Chairwoman of the Council of Ministers",
+"name": "Borjana Krišto",
+"href": "/wiki/Borjana_Kri%C5%A1to",
+"small": false,
+"title": "Borjana Krišto",
+"qid": "Q387491",
+"births": [
+[
+"+1961-08-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Botswana",
+"post": "President",
+"name": "Duma Boko",
+"href": "/wiki/Duma_Boko",
+"small": false,
+"title": "Duma Boko",
+"qid": "Q18618881",
+"births": [
+[
+"+1969-12-31T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1969
+]
+},
+{
+"country": "Brazil",
+"post": "President",
+"name": "Luiz Inácio Lula da Silva",
+"href": "/wiki/Luiz_In%C3%A1cio_Lula_da_Silva",
+"small": false,
+"title": "Luiz Inácio Lula da Silva",
+"qid": "Q37181",
+"births": [
+[
+"+1945-10-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1945
+]
+},
+{
+"country": "Brunei",
+"post": "Sultan",
+"name": "Hassanal Bolkiah",
+"href": "/wiki/Hassanal_Bolkiah",
+"small": false,
+"title": "Hassanal Bolkiah",
+"qid": "Q57327",
+"births": [
+[
+"+1946-07-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1946
+]
+},
+{
+"country": "Brunei",
+"post": "Prime Minister",
+"name": "Hassanal Bolkiah",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Bulgaria",
+"post": "President",
+"name": "Iliana Iotova",
+"href": "/wiki/Iliana_Iotova",
+"small": false,
+"title": "Iliana Iotova",
+"qid": "Q433338",
+"births": [
+[
+"+1964-10-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1964
+]
+},
+{
+"country": "Bulgaria",
+"post": "Prime Minister",
+"name": "Rumen Radev",
+"href": "/wiki/Rumen_Radev",
+"small": false,
+"title": "Rumen Radev",
+"qid": "Q26257557",
+"births": [
+[
+"+1963-06-18T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Burkina Faso",
+"post": "President of the Patriotic Movement for Safeguard and Restoration",
+"name": "Ibrahim Traoré",
+"href": "/wiki/Ibrahim_Traor%C3%A9",
+"small": true,
+"title": "Ibrahim Traoré",
+"qid": "Q114341246",
+"births": [
+[
+"+1988-03-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1988
+]
+},
+{
+"country": "Burkina Faso",
+"post": "Interim President",
+"name": "Ibrahim Traoré",
+"href": null,
+"small": true,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Burkina Faso",
+"post": "Interim Prime Minister",
+"name": "Jean Emmanuel Ouédraogo",
+"href": "/wiki/Jean_Emmanuel_Ou%C3%A9draogo",
+"small": true,
+"title": "Jean Emmanuel Ouédraogo",
+"qid": "Q116056730",
+"births": [
+[
+"+1980-12-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1980
+]
+},
+{
+"country": "Burundi",
+"post": "President",
+"name": "Évariste Ndayishimiye",
+"href": "/wiki/%C3%89variste_Ndayishimiye",
+"small": false,
+"title": "Évariste Ndayishimiye",
+"qid": "Q27329764",
+"births": [
+[
+"+1968-06-17T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Burundi",
+"post": "Prime Minister",
+"name": "Nestor Ntahontuye",
+"href": "/wiki/Nestor_Ntahontuye",
+"small": false,
+"title": "Nestor Ntahontuye",
+"qid": "Q135650664",
+"births": [
+[
+"+1978-01-01T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1978
+]
+},
+{
+"country": "Cambodia",
+"post": "President of the People's Party",
+"name": "Hun Sen",
+"href": "/wiki/Hun_Sen",
+"small": false,
+"title": "Hun Sen",
+"qid": "Q57788",
+"births": [
+[
+"+1952-08-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Cambodia",
+"post": "King",
+"name": "Norodom Sihamoni",
+"href": "/wiki/Norodom_Sihamoni",
+"small": false,
+"title": "Norodom Sihamoni",
+"qid": "Q57319",
+"births": [
+[
+"+1953-05-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1953
+]
+},
+{
+"country": "Cambodia",
+"post": "Prime Minister",
+"name": "Hun Manet",
+"href": "/wiki/Hun_Manet",
+"small": false,
+"title": "Hun Manet",
+"qid": "Q13024351",
+"births": [
+[
+"+1977-10-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1977
+]
+},
+{
+"country": "Cameroon",
+"post": "President",
+"name": "Paul Biya",
+"href": "/wiki/Paul_Biya",
+"small": false,
+"title": "Paul Biya",
+"qid": "Q57272",
+"births": [
+[
+"+1933-02-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1933
+]
+},
+{
+"country": "Cameroon",
+"post": "Prime Minister",
+"name": "Joseph Ngute",
+"href": "/wiki/Joseph_Ngute",
+"small": false,
+"title": "Joseph Ngute",
+"qid": "Q60441515",
+"births": [
+[
+"+1954-03-12T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Canada",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Canada",
+"post": "Prime Minister",
+"name": "Mark Carney",
+"href": "/wiki/Mark_Carney",
+"small": false,
+"title": "Mark Carney",
+"qid": "Q192533",
+"births": [
+[
+"+1965-03-16T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1965
+]
+},
+{
+"country": "Canada",
+"post": "Governor General",
+"name": "Louise Arbour",
+"href": "/wiki/Louise_Arbour",
+"small": true,
+"title": "Louise Arbour",
+"qid": "Q239235",
+"births": [
+[
+"+1947-02-10T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1947
+]
+},
+{
+"country": "Cape Verde",
+"post": "President",
+"name": "José Maria Neves",
+"href": "/wiki/Jos%C3%A9_Maria_Neves",
+"small": false,
+"title": "José Maria Neves",
+"qid": "Q57649",
+"births": [
+[
+"+1960-03-28T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Cape Verde",
+"post": "Prime Minister",
+"name": "Francisco Carvalho",
+"href": "/wiki/Francisco_Carvalho",
+"small": false,
+"title": "Francisco Carvalho",
+"qid": "Q139594211",
+"births": [
+[
+"+1970-12-04T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1970
+]
+},
+{
+"country": "Central African Republic",
+"post": "President",
+"name": "Faustin-Archange Touadéra",
+"href": "/wiki/Faustin-Archange_Touad%C3%A9ra",
+"small": false,
+"title": "Faustin-Archange Touadéra",
+"qid": "Q57758",
+"births": [
+[
+"+1957-04-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1957
+]
+},
+{
+"country": "Central African Republic",
+"post": "Prime Minister",
+"name": "Félix Moloua",
+"href": "/wiki/F%C3%A9lix_Moloua",
+"small": false,
+"title": "Félix Moloua",
+"qid": "Q88310768",
+"births": [
+[
+"+1957-06-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1957
+]
+},
+{
+"country": "Chad",
+"post": "President",
+"name": "Mahamat Déby",
+"href": "/wiki/Mahamat_D%C3%A9by",
+"small": false,
+"title": "Mahamat Déby",
+"qid": "Q16206405",
+"births": [
+[
+"+1984-04-04T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1984
+]
+},
+{
+"country": "Chad",
+"post": "Prime Minister",
+"name": "Allamaye Halina",
+"href": "/wiki/Allamaye_Halina",
+"small": false,
+"title": "Allamaye Halina",
+"qid": "Q126086566",
+"births": [
+[
+"+1967-01-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1967
+]
+},
+{
+"country": "Chile",
+"post": "President",
+"name": "José Antonio Kast",
+"href": "/wiki/Jos%C3%A9_Antonio_Kast",
+"small": false,
+"title": "José Antonio Kast",
+"qid": "Q5937916",
+"births": [
+[
+"+1966-01-18T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "China",
+"post": "General Secretary of the Communist Party",
+"name": "Xi Jinping",
+"href": "/wiki/Xi_Jinping",
+"small": false,
+"title": "Xi Jinping",
+"qid": "Q15031",
+"births": [
+[
+"+1953-06-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1953
+]
+},
+{
+"country": "China",
+"post": "President",
+"name": "Xi Jinping",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "China",
+"post": "Premier",
+"name": "Li Qiang",
+"href": "/wiki/Li_Qiang",
+"small": false,
+"title": "Li Qiang",
+"qid": "Q4414390",
+"births": [
+[
+"+1959-07-23T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1959
+]
+},
+{
+"country": "Colombia",
+"post": "President",
+"name": "Abelardo de la Espriella",
+"href": "/wiki/Abelardo_de_la_Espriella",
+"small": false,
+"title": "Abelardo de la Espriella",
+"qid": "Q137204778",
+"births": [
+[
+"+1978-07-31T00:00:00Z",
+11,
+"preferred"
+]
+],
+"years": [
+1978
+]
+},
+{
+"country": "Comoros",
+"post": "President",
+"name": "Azali Assoumani",
+"href": "/wiki/Azali_Assoumani",
+"small": false,
+"title": "Azali Assoumani",
+"qid": "Q515602",
+"births": [
+[
+"+1959-01-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1959
+]
+},
+{
+"country": "Congo, Democratic Republic of the",
+"post": "President",
+"name": "Félix Tshisekedi",
+"href": "/wiki/F%C3%A9lix_Tshisekedi",
+"small": false,
+"title": "Félix Tshisekedi",
+"qid": "Q29032770",
+"births": [
+[
+"+1963-06-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Congo, Democratic Republic of the",
+"post": "Prime Minister",
+"name": "Judith Suminwa",
+"href": "/wiki/Judith_Suminwa",
+"small": false,
+"title": "Judith Suminwa",
+"qid": "Q117472023",
+"births": [
+[
+"+1967-10-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1967
+]
+},
+{
+"country": "Congo, Republic of the",
+"post": "President",
+"name": "Denis Sassou Nguesso",
+"href": "/wiki/Denis_Sassou_Nguesso",
+"small": false,
+"title": "Denis Sassou Nguesso",
+"qid": "Q57418",
+"births": [
+[
+"+1943-11-23T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1943
+]
+},
+{
+"country": "Congo, Republic of the",
+"post": "Prime Minister",
+"name": "Anatole Collinet Makosso",
+"href": "/wiki/Anatole_Collinet_Makosso",
+"small": false,
+"title": "Anatole Collinet Makosso",
+"qid": "Q4752077",
+"births": [
+[
+"+1965-03-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1965
+]
+},
+{
+"country": "Costa Rica",
+"post": "President",
+"name": "Laura Fernández",
+"href": "/wiki/Laura_Fern%C3%A1ndez",
+"small": false,
+"title": "Laura Fernández",
+"qid": "Q114705150",
+"births": [
+[
+"+1986-07-04T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1986
+]
+},
+{
+"country": "Croatia",
+"post": "President",
+"name": "Zoran Milanović",
+"href": "/wiki/Zoran_Milanovi%C4%87",
+"small": false,
+"title": "Zoran Milanović",
+"qid": "Q57687",
+"births": [
+[
+"+1966-10-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "Croatia",
+"post": "Prime Minister",
+"name": "Andrej Plenković",
+"href": "/wiki/Andrej_Plenkovi%C4%87",
+"small": false,
+"title": "Andrej Plenković",
+"qid": "Q11685764",
+"births": [
+[
+"+1970-04-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1970
+]
+},
+{
+"country": "Cuba",
+"post": "First Secretary of the Communist Party",
+"name": "Miguel Díaz-Canel",
+"href": "/wiki/Miguel_D%C3%ADaz-Canel",
+"small": false,
+"title": "Miguel Díaz-Canel",
+"qid": "Q1932603",
+"births": [
+[
+"+1960-04-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Cuba",
+"post": "President",
+"name": "Miguel Díaz-Canel",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Cuba",
+"post": "Prime Minister",
+"name": "Manuel Marrero Cruz",
+"href": "/wiki/Manuel_Marrero_Cruz",
+"small": false,
+"title": "Manuel Marrero Cruz",
+"qid": "Q79358625",
+"births": [
+[
+"+1963-07-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Cyprus",
+"post": "President",
+"name": "Nikos Christodoulides",
+"href": "/wiki/Nikos_Christodoulides",
+"small": false,
+"title": "Nikos Christodoulides",
+"qid": "Q48905549",
+"births": [
+[
+"+1973-12-06T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1973
+]
+},
+{
+"country": "Czech Republic",
+"post": "President",
+"name": "Petr Pavel",
+"href": "/wiki/Petr_Pavel",
+"small": false,
+"title": "Petr Pavel",
+"qid": "Q2080040",
+"births": [
+[
+"+1961-11-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Czech Republic",
+"post": "Prime Minister",
+"name": "Andrej Babiš",
+"href": "/wiki/Andrej_Babi%C5%A1",
+"small": false,
+"title": "Andrej Babiš",
+"qid": "Q10819807",
+"births": [
+[
+"+1954-09-02T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Denmark",
+"post": "King",
+"name": "Frederik X",
+"href": "/wiki/Frederik_X",
+"small": false,
+"title": "Frederik X",
+"qid": "Q1004037",
+"births": [
+[
+"+1968-05-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Denmark",
+"post": "Prime Minister",
+"name": "Mette Frederiksen",
+"href": "/wiki/Mette_Frederiksen",
+"small": false,
+"title": "Mette Frederiksen",
+"qid": "Q5015",
+"births": [
+[
+"+1977-11-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1977
+]
+},
+{
+"country": "Djibouti",
+"post": "President",
+"name": "Ismaïl Omar Guelleh",
+"href": "/wiki/Isma%C3%AFl_Omar_Guelleh",
+"small": false,
+"title": "Ismaïl Omar Guelleh",
+"qid": "Q57390",
+"births": [
+[
+"+1947-11-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1947
+]
+},
+{
+"country": "Dominica",
+"post": "President",
+"name": "Sylvanie Burton",
+"href": "/wiki/Sylvanie_Burton",
+"small": false,
+"title": "Sylvanie Burton",
+"qid": "Q122208779",
+"births": [
+[
+"+1956-00-00T00:00:00Z",
+9,
+"preferred"
+],
+[
+"+1964-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1956,
+1964
+]
+},
+{
+"country": "Dominica",
+"post": "Prime Minister",
+"name": "Roosevelt Skerrit",
+"href": "/wiki/Roosevelt_Skerrit",
+"small": false,
+"title": "Roosevelt Skerrit",
+"qid": "Q57823",
+"births": [
+[
+"+1972-06-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1972
+]
+},
+{
+"country": "Dominican Republic",
+"post": "President",
+"name": "Luis Abinader",
+"href": "/wiki/Luis_Abinader",
+"small": false,
+"title": "Luis Abinader",
+"qid": "Q16594097",
+"births": [
+[
+"+1967-07-12T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1967
+]
+},
+{
+"country": "Ecuador",
+"post": "President",
+"name": "Daniel Noboa",
+"href": "/wiki/Daniel_Noboa",
+"small": false,
+"title": "Daniel Noboa",
+"qid": "Q112075625",
+"births": [
+[
+"+1987-11-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1987
+]
+},
+{
+"country": "Egypt",
+"post": "President",
+"name": "Abdel Fattah el-Sisi",
+"href": "/wiki/Abdel_Fattah_el-Sisi",
+"small": false,
+"title": "Abdel Fattah el-Sisi",
+"qid": "Q307871",
+"births": [
+[
+"+1954-11-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Egypt",
+"post": "Prime Minister",
+"name": "Mostafa Madbouly",
+"href": "/wiki/Mostafa_Madbouly",
+"small": false,
+"title": "Mostafa Madbouly",
+"qid": "Q54901515",
+"births": [
+[
+"+1966-04-28T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "El Salvador",
+"post": "President",
+"name": "Nayib Bukele",
+"href": "/wiki/Nayib_Bukele",
+"small": false,
+"title": "Nayib Bukele",
+"qid": "Q17712353",
+"births": [
+[
+"+1981-07-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1981
+]
+},
+{
+"country": "Equatorial Guinea",
+"post": "President",
+"name": "Teodoro Obiang Nguema Mbasogo",
+"href": "/wiki/Teodoro_Obiang_Nguema_Mbasogo",
+"small": false,
+"title": "Teodoro Obiang Nguema Mbasogo",
+"qid": "Q57385",
+"births": [
+[
+"+1942-06-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1942
+]
+},
+{
+"country": "Equatorial Guinea",
+"post": "Prime Minister",
+"name": "Manuel Osa Nsue Nsua",
+"href": "/wiki/Manuel_Osa_Nsue_Nsua",
+"small": false,
+"title": "Manuel Osa Nsue Nsua",
+"qid": "Q129263796",
+"births": [
+[
+"+1976-07-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1976
+]
+},
+{
+"country": "Eritrea",
+"post": "President",
+"name": "Isaias Afwerki",
+"href": "/wiki/Isaias_Afwerki",
+"small": false,
+"title": "Isaias Afwerki",
+"qid": "Q57348",
+"births": [
+[
+"+1946-02-02T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1946
+]
+},
+{
+"country": "Estonia",
+"post": "President",
+"name": "Ülle Madise",
+"href": "/wiki/%C3%9Clle_Madise",
+"small": false,
+"title": "Ülle Madise",
+"qid": "Q16407395",
+"births": [
+[
+"+1974-12-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1974
+]
+},
+{
+"country": "Estonia",
+"post": "Prime Minister",
+"name": "Kristen Michal",
+"href": "/wiki/Kristen_Michal",
+"small": false,
+"title": "Kristen Michal",
+"qid": "Q1789192",
+"births": [
+[
+"+1975-07-12T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1975
+]
+},
+{
+"country": "Eswatini",
+"post": "King",
+"name": "Mswati III",
+"href": "/wiki/Mswati_III",
+"small": false,
+"title": "Mswati III",
+"qid": "Q57340",
+"births": [
+[
+"+1968-04-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Eswatini",
+"post": "Prime Minister",
+"name": "Russell Dlamini",
+"href": "/wiki/Russell_Dlamini",
+"small": false,
+"title": "Russell Dlamini",
+"qid": "Q123342092",
+"births": [
+[
+"+1973-10-23T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1973
+]
+},
+{
+"country": "Eswatini",
+"post": "Queen Mother",
+"name": "Ntfombi",
+"href": "/wiki/Ntfombi",
+"small": false,
+"title": "Ntfombi",
+"qid": "Q444261",
+"births": [
+[
+"+1949-12-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1949
+]
+},
+{
+"country": "Ethiopia",
+"post": "President",
+"name": "Taye Atske Selassie",
+"href": "/wiki/Taye_Atske_Selassie",
+"small": false,
+"title": "Taye Atske Selassie",
+"qid": "Q124831090",
+"births": [
+[
+"+1956-01-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1956
+]
+},
+{
+"country": "Ethiopia",
+"post": "Prime Minister",
+"name": "Abiy Ahmed",
+"href": "/wiki/Abiy_Ahmed",
+"small": false,
+"title": "Abiy Ahmed",
+"qid": "Q50365049",
+"births": [
+[
+"+1976-08-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1976
+]
+},
+{
+"country": "Fiji",
+"post": "President",
+"name": "Naiqama Lalabalavu",
+"href": "/wiki/Naiqama_Lalabalavu",
+"small": false,
+"title": "Naiqama Lalabalavu",
+"qid": "Q6959729",
+"births": [
+[
+"+1953-12-23T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1953
+]
+},
+{
+"country": "Fiji",
+"post": "Prime Minister",
+"name": "Sitiveni Rabuka",
+"href": "/wiki/Sitiveni_Rabuka",
+"small": false,
+"title": "Sitiveni Rabuka",
+"qid": "Q981549",
+"births": [
+[
+"+1948-09-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Finland",
+"post": "President",
+"name": "Alexander Stubb",
+"href": "/wiki/Alexander_Stubb",
+"small": false,
+"title": "Alexander Stubb",
+"qid": "Q503143",
+"births": [
+[
+"+1968-04-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Finland",
+"post": "Prime Minister",
+"name": "Petteri Orpo",
+"href": "/wiki/Petteri_Orpo",
+"small": false,
+"title": "Petteri Orpo",
+"qid": "Q6029546",
+"births": [
+[
+"+1969-11-03T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1969
+]
+},
+{
+"country": "France",
+"post": "President",
+"name": "Emmanuel Macron",
+"href": "/wiki/Emmanuel_Macron",
+"small": false,
+"title": "Emmanuel Macron",
+"qid": "Q3052772",
+"births": [
+[
+"+1977-12-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1977
+]
+},
+{
+"country": "France",
+"post": "Prime Minister",
+"name": "Sébastien Lecornu",
+"href": "/wiki/S%C3%A9bastien_Lecornu",
+"small": false,
+"title": "Sébastien Lecornu",
+"qid": "Q20089181",
+"births": [
+[
+"+1986-06-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1986
+]
+},
+{
+"country": "Gabon",
+"post": "President",
+"name": "Brice Oligui Nguema",
+"href": "/wiki/Brice_Oligui_Nguema",
+"small": false,
+"title": "Brice Oligui Nguema",
+"qid": "Q122067521",
+"births": [
+[
+"+1975-03-03T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1975
+]
+},
+{
+"country": "Gambia, The",
+"post": "President",
+"name": "Adama Barrow",
+"href": "/wiki/Adama_Barrow",
+"small": false,
+"title": "Adama Barrow",
+"qid": "Q27917049",
+"births": [
+[
+"+1965-02-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1965
+]
+},
+{
+"country": "Georgia",
+"post": "Honorary Chairman of Georgian Dream",
+"name": "Bidzina Ivanishvili",
+"href": "/wiki/Bidzina_Ivanishvili",
+"small": false,
+"title": "Bidzina Ivanishvili",
+"qid": "Q57794",
+"births": [
+[
+"+1956-02-18T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1956
+]
+},
+{
+"country": "Georgia",
+"post": "President",
+"name": "Mikheil Kavelashvili",
+"href": "/wiki/Mikheil_Kavelashvili",
+"small": false,
+"title": "Mikheil Kavelashvili",
+"qid": "Q711893",
+"births": [
+[
+"+1971-07-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1971
+]
+},
+{
+"country": "Georgia",
+"post": "Prime Minister",
+"name": "Irakli Kobakhidze",
+"href": "/wiki/Irakli_Kobakhidze",
+"small": false,
+"title": "Irakli Kobakhidze",
+"qid": "Q27885302",
+"births": [
+[
+"+1978-09-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1978
+]
+},
+{
+"country": "Germany",
+"post": "President",
+"name": "Frank-Walter Steinmeier",
+"href": "/wiki/Frank-Walter_Steinmeier",
+"small": false,
+"title": "Frank-Walter Steinmeier",
+"qid": "Q76658",
+"births": [
+[
+"+1956-01-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1956
+]
+},
+{
+"country": "Germany",
+"post": "Chancellor",
+"name": "Friedrich Merz",
+"href": "/wiki/Friedrich_Merz",
+"small": false,
+"title": "Friedrich Merz",
+"qid": "Q566257",
+"births": [
+[
+"+1955-11-11T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1955-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1955
+]
+},
+{
+"country": "Ghana",
+"post": "President",
+"name": "John Mahama",
+"href": "/wiki/John_Mahama",
+"small": false,
+"title": "John Mahama",
+"qid": "Q50678",
+"births": [
+[
+"+1958-11-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Greece",
+"post": "President",
+"name": "Konstantinos Tasoulas",
+"href": "/wiki/Konstantinos_Tasoulas",
+"small": false,
+"title": "Konstantinos Tasoulas",
+"qid": "Q20995518",
+"births": [
+[
+"+1959-07-17T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1959
+]
+},
+{
+"country": "Greece",
+"post": "Prime Minister",
+"name": "Kyriakos Mitsotakis",
+"href": "/wiki/Kyriakos_Mitsotakis",
+"small": false,
+"title": "Kyriakos Mitsotakis",
+"qid": "Q552751",
+"births": [
+[
+"+1968-03-04T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Grenada",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Grenada",
+"post": "Prime Minister",
+"name": "Dickon Mitchell",
+"href": "/wiki/Dickon_Mitchell",
+"small": false,
+"title": "Dickon Mitchell",
+"qid": "Q112679881",
+"births": [
+[
+"+1978-10-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1978
+]
+},
+{
+"country": "Grenada",
+"post": "Governor-General",
+"name": "Cécile La Grenade",
+"href": "/wiki/C%C3%A9cile_La_Grenade",
+"small": true,
+"title": "Cécile La Grenade",
+"qid": "Q11964294",
+"births": [
+[
+"+1952-12-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Guatemala",
+"post": "President",
+"name": "Bernardo Arévalo",
+"href": "/wiki/Bernardo_Ar%C3%A9valo",
+"small": false,
+"title": "Bernardo Arévalo",
+"qid": "Q107254030",
+"births": [
+[
+"+1958-10-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Guinea",
+"post": "President",
+"name": "Mamady Doumbouya",
+"href": "/wiki/Mamady_Doumbouya",
+"small": false,
+"title": "Mamady Doumbouya",
+"qid": "Q108418519",
+"births": [
+[
+"+1984-12-05T00:00:00Z",
+11,
+"normal"
+],
+[
+"+1980-03-04T00:00:00Z",
+11,
+"deprecated"
+],
+[
+"+1980-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1980,
+1984
+]
+},
+{
+"country": "Guinea",
+"post": "Prime Minister",
+"name": "Bah Oury",
+"href": "/wiki/Bah_Oury",
+"small": false,
+"title": "Bah Oury",
+"qid": "Q22209348",
+"births": [
+[
+"+1958-03-00T00:00:00Z",
+10,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Guinea-Bissau",
+"post": "Chief of the High Command",
+"name": "Horta Inta-A Na Man",
+"href": "/wiki/Horta_Inta-A_Na_Man",
+"small": true,
+"title": "Horta Inta-A Na Man",
+"qid": "Q137049690",
+"births": [
+[
+"+1960-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Guinea-Bissau",
+"post": "Transitional President",
+"name": "Horta Inta-A Na Man",
+"href": null,
+"small": true,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Guinea-Bissau",
+"post": "Prime Minister",
+"name": "Ilídio Vieira Té",
+"href": "/wiki/Il%C3%ADdio_Vieira_T%C3%A9",
+"small": false,
+"title": "Ilídio Vieira Té",
+"qid": "Q96966766",
+"births": [
+[
+"+1983-05-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1983
+]
+},
+{
+"country": "Guyana",
+"post": "President",
+"name": "Irfaan Ali",
+"href": "/wiki/Irfaan_Ali",
+"small": false,
+"title": "Irfaan Ali",
+"qid": "Q64840184",
+"births": [
+[
+"+1980-04-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1980
+]
+},
+{
+"country": "Haiti",
+"post": "President",
+"name": "Vacant",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Haiti",
+"post": "Acting Prime Minister",
+"name": "Alix Didier Fils-Aimé",
+"href": "/wiki/Alix_Didier_Fils-Aim%C3%A9",
+"small": true,
+"title": "Alix Didier Fils-Aimé",
+"qid": "Q131140314",
+"births": [
+[
+"+1971-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1971
+]
+},
+{
+"country": "Honduras",
+"post": "President",
+"name": "Nasry Asfura",
+"href": "/wiki/Nasry_Asfura",
+"small": false,
+"title": "Nasry Asfura",
+"qid": "Q16146159",
+"births": [
+[
+"+1958-06-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Hungary",
+"post": "President",
+"name": "András Baka",
+"href": "/wiki/Andr%C3%A1s_Baka",
+"small": false,
+"title": "András Baka",
+"qid": "Q788903",
+"births": [
+[
+"+1952-12-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Hungary",
+"post": "Prime Minister",
+"name": "Péter Magyar",
+"href": "/wiki/P%C3%A9ter_Magyar",
+"small": false,
+"title": "Péter Magyar",
+"qid": "Q124488292",
+"births": [
+[
+"+1981-03-16T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1981-01-01T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1981
+]
+},
+{
+"country": "Iceland",
+"post": "President",
+"name": "Halla Tómasdóttir",
+"href": "/wiki/Halla_T%C3%B3masd%C3%B3ttir",
+"small": false,
+"title": "Halla Tómasdóttir",
+"qid": "Q24494577",
+"births": [
+[
+"+1968-10-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Iceland",
+"post": "Prime Minister",
+"name": "Kristrún Frostadóttir",
+"href": "/wiki/Kristr%C3%BAn_Frostad%C3%B3ttir",
+"small": false,
+"title": "Kristrún Frostadóttir",
+"qid": "Q108856371",
+"births": [
+[
+"+1988-05-12T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1988
+]
+},
+{
+"country": "India",
+"post": "President",
+"name": "Droupadi Murmu",
+"href": "/wiki/Droupadi_Murmu",
+"small": false,
+"title": "Droupadi Murmu",
+"qid": "Q19901232",
+"births": [
+[
+"+1958-06-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "India",
+"post": "Prime Minister",
+"name": "Narendra Modi",
+"href": "/wiki/Narendra_Modi",
+"small": false,
+"title": "Narendra Modi",
+"qid": "Q1058",
+"births": [
+[
+"+1950-09-17T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1950
+]
+},
+{
+"country": "Indonesia",
+"post": "President",
+"name": "Prabowo Subianto",
+"href": "/wiki/Prabowo_Subianto",
+"small": false,
+"title": "Prabowo Subianto",
+"qid": "Q2107268",
+"births": [
+[
+"+1951-10-17T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1951
+]
+},
+{
+"country": "Iran",
+"post": "Supreme Leader",
+"name": "Mojtaba Khamenei",
+"href": "/wiki/Mojtaba_Khamenei",
+"small": false,
+"title": "Mojtaba Khamenei",
+"qid": "Q2919350",
+"births": [
+[
+"+1969-09-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1969
+]
+},
+{
+"country": "Iran",
+"post": "President",
+"name": "Masoud Pezeshkian",
+"href": "/wiki/Masoud_Pezeshkian",
+"small": false,
+"title": "Masoud Pezeshkian",
+"qid": "Q5933752",
+"births": [
+[
+"+1954-09-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Iraq",
+"post": "President",
+"name": "Nizar Amidi",
+"href": "/wiki/Nizar_Amidi",
+"small": false,
+"title": "Nizar Amidi",
+"qid": "Q115579547",
+"births": [
+[
+"+1968-02-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Iraq",
+"post": "Prime Minister",
+"name": "Ali al-Zaidi",
+"href": "/wiki/Ali_al-Zaidi",
+"small": false,
+"title": "Ali al-Zaidi",
+"qid": "Q139573306",
+"births": [
+[
+"+1985-05-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1985
+]
+},
+{
+"country": "Ireland",
+"post": "President",
+"name": "Catherine Connolly",
+"href": "/wiki/Catherine_Connolly",
+"small": false,
+"title": "Catherine Connolly",
+"qid": "Q5052598",
+"births": [
+[
+"+1955-11-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1955
+]
+},
+{
+"country": "Ireland",
+"post": "Taoiseach",
+"name": "Micheál Martin",
+"href": "/wiki/Miche%C3%A1l_Martin",
+"small": false,
+"title": "Micheál Martin",
+"qid": "Q920403",
+"births": [
+[
+"+1960-08-16T00:00:00Z",
+11,
+"normal"
+],
+[
+"+1960-08-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Israel",
+"post": "President",
+"name": "Isaac Herzog",
+"href": "/wiki/Isaac_Herzog",
+"small": false,
+"title": "Isaac Herzog",
+"qid": "Q983258",
+"births": [
+[
+"+1960-09-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Israel",
+"post": "Caretaker Prime Minister",
+"name": "Benjamin Netanyahu",
+"href": "/wiki/Benjamin_Netanyahu",
+"small": true,
+"title": "Benjamin Netanyahu",
+"qid": "Q43723",
+"births": [
+[
+"+1949-10-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1949
+]
+},
+{
+"country": "Italy",
+"post": "President",
+"name": "Sergio Mattarella",
+"href": "/wiki/Sergio_Mattarella",
+"small": false,
+"title": "Sergio Mattarella",
+"qid": "Q3956186",
+"births": [
+[
+"+1941-07-23T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1941
+]
+},
+{
+"country": "Italy",
+"post": "Prime Minister",
+"name": "Giorgia Meloni",
+"href": "/wiki/Giorgia_Meloni",
+"small": false,
+"title": "Giorgia Meloni",
+"qid": "Q451791",
+"births": [
+[
+"+1977-01-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1977
+]
+},
+{
+"country": "Ivory Coast",
+"post": "President",
+"name": "Alassane Ouattara",
+"href": "/wiki/Alassane_Ouattara",
+"small": false,
+"title": "Alassane Ouattara",
+"qid": "Q57413",
+"births": [
+[
+"+1942-01-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1942
+]
+},
+{
+"country": "Ivory Coast",
+"post": "Prime Minister",
+"name": "Robert Beugré Mambé",
+"href": "/wiki/Robert_Beugr%C3%A9_Mamb%C3%A9",
+"small": false,
+"title": "Robert Beugré Mambé",
+"qid": "Q3434569",
+"births": [
+[
+"+1952-01-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Jamaica",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Jamaica",
+"post": "Prime Minister",
+"name": "Andrew Holness",
+"href": "/wiki/Andrew_Holness",
+"small": false,
+"title": "Andrew Holness",
+"qid": "Q505200",
+"births": [
+[
+"+1972-07-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1972
+]
+},
+{
+"country": "Jamaica",
+"post": "Governor-General",
+"name": "Patrick Allen",
+"href": "/wiki/Patrick_Allen_(governor-general)",
+"small": true,
+"title": "Patrick Allen (governor-general)",
+"qid": "Q109147",
+"births": [
+[
+"+1951-02-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1951
+]
+},
+{
+"country": "Japan",
+"post": "Emperor",
+"name": "Naruhito",
+"href": "/wiki/Naruhito",
+"small": false,
+"title": "Naruhito",
+"qid": "Q217096",
+"births": [
+[
+"+1960-02-23T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Japan",
+"post": "Prime Minister",
+"name": "Sanae Takaichi",
+"href": "/wiki/Sanae_Takaichi",
+"small": false,
+"title": "Sanae Takaichi",
+"qid": "Q1705028",
+"births": [
+[
+"+1961-03-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Jordan",
+"post": "King",
+"name": "Abdullah II",
+"href": "/wiki/Abdullah_II",
+"small": false,
+"title": "Abdullah II",
+"qid": "Q57464",
+"births": [
+[
+"+1962-01-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1962
+]
+},
+{
+"country": "Jordan",
+"post": "Prime Minister",
+"name": "Jafar Hassan",
+"href": "/wiki/Jafar_Hassan",
+"small": false,
+"title": "Jafar Hassan",
+"qid": "Q97011032",
+"births": [
+[
+"+1968-01-01T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Kazakhstan",
+"post": "President",
+"name": "Kassym-Jomart Tokayev",
+"href": "/wiki/Kassym-Jomart_Tokayev",
+"small": false,
+"title": "Kassym-Jomart Tokayev",
+"qid": "Q200881",
+"births": [
+[
+"+1953-05-17T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1953
+]
+},
+{
+"country": "Kazakhstan",
+"post": "Prime Minister",
+"name": "Oljas Bektenov",
+"href": "/wiki/Oljas_Bektenov",
+"small": false,
+"title": "Oljas Bektenov",
+"qid": "Q124436646",
+"births": [
+[
+"+1980-12-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1980
+]
+},
+{
+"country": "Kenya",
+"post": "President",
+"name": "William Ruto",
+"href": "/wiki/William_Ruto",
+"small": false,
+"title": "William Ruto",
+"qid": "Q195725",
+"births": [
+[
+"+1966-12-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "Kiribati",
+"post": "President",
+"name": "Taneti Maamau",
+"href": "/wiki/Taneti_Maamau",
+"small": false,
+"title": "Taneti Maamau",
+"qid": "Q23034482",
+"births": [
+[
+"+1960-09-16T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Kuwait",
+"post": "Emir",
+"name": "Mishal Al-Ahmad Al-Jaber Al-Sabah",
+"href": "/wiki/Mishal_Al-Ahmad_Al-Jaber_Al-Sabah",
+"small": false,
+"title": "Mishal Al-Ahmad Al-Jaber Al-Sabah",
+"qid": "Q12243161",
+"births": [
+[
+"+1940-09-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1940
+]
+},
+{
+"country": "Kuwait",
+"post": "Prime Minister",
+"name": "Ahmad Al-Abdullah Al-Sabah",
+"href": "/wiki/Ahmad_Al-Abdullah_Al-Sabah",
+"small": false,
+"title": "Ahmad Al-Abdullah Al-Sabah",
+"qid": "Q16151955",
+"births": [
+[
+"+1952-09-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Kyrgyzstan",
+"post": "President",
+"name": "Sadyr Japarov",
+"href": "/wiki/Sadyr_Japarov",
+"small": false,
+"title": "Sadyr Japarov",
+"qid": "Q25597826",
+"births": [
+[
+"+1968-12-06T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Laos",
+"post": "General Secretary of the People's Revolutionary Party",
+"name": "Thongloun Sisoulith",
+"href": "/wiki/Thongloun_Sisoulith",
+"small": false,
+"title": "Thongloun Sisoulith",
+"qid": "Q58323",
+"births": [
+[
+"+1945-11-10T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1945
+]
+},
+{
+"country": "Laos",
+"post": "President",
+"name": "Thongloun Sisoulith",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Laos",
+"post": "Prime Minister",
+"name": "Saleumxay Kommasith",
+"href": "/wiki/Saleumxay_Kommasith",
+"small": false,
+"title": "Saleumxay Kommasith",
+"qid": "Q25999464",
+"births": [
+[
+"+1968-10-31T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Latvia",
+"post": "President",
+"name": "Edgars Rinkēvičs",
+"href": "/wiki/Edgars_Rink%C4%93vi%C4%8Ds",
+"small": false,
+"title": "Edgars Rinkēvičs",
+"qid": "Q3047551",
+"births": [
+[
+"+1973-09-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1973
+]
+},
+{
+"country": "Latvia",
+"post": "Prime Minister",
+"name": "Andris Kulbergs",
+"href": "/wiki/Andris_Kulbergs",
+"small": false,
+"title": "Andris Kulbergs",
+"qid": "Q115604300",
+"births": [
+[
+"+1979-05-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1979
+]
+},
+{
+"country": "Lebanon",
+"post": "President",
+"name": "Joseph Aoun",
+"href": "/wiki/Joseph_Aoun",
+"small": false,
+"title": "Joseph Aoun",
+"qid": "Q29033962",
+"births": [
+[
+"+1964-01-10T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1964
+]
+},
+{
+"country": "Lebanon",
+"post": "Prime Minister",
+"name": "Nawaf Salam",
+"href": "/wiki/Nawaf_Salam",
+"small": false,
+"title": "Nawaf Salam",
+"qid": "Q638463",
+"births": [
+[
+"+1953-12-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1953
+]
+},
+{
+"country": "Lesotho",
+"post": "King",
+"name": "Letsie III",
+"href": "/wiki/Letsie_III",
+"small": false,
+"title": "Letsie III",
+"qid": "Q57537",
+"births": [
+[
+"+1963-07-17T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Lesotho",
+"post": "Prime Minister",
+"name": "Sam Matekane",
+"href": "/wiki/Sam_Matekane",
+"small": false,
+"title": "Sam Matekane",
+"qid": "Q114588964",
+"births": [
+[
+"+1958-03-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Liberia",
+"post": "President",
+"name": "Joseph Boakai",
+"href": "/wiki/Joseph_Boakai",
+"small": false,
+"title": "Joseph Boakai",
+"qid": "Q2630483",
+"births": [
+[
+"+1944-11-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1944
+]
+},
+{
+"country": "Libya",
+"post": "Chairman of the Presidential Council",
+"name": "Mohamed al-Menfi",
+"href": "/wiki/Mohamed_al-Menfi",
+"small": false,
+"title": "Mohamed al-Menfi",
+"qid": "Q105319610",
+"births": [
+[
+"+1976-03-03T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1976
+]
+},
+{
+"country": "Libya",
+"post": "Prime Minister",
+"name": "Abdul Hamid Dbeibeh",
+"href": "/wiki/Abdul_Hamid_Dbeibeh",
+"small": false,
+"title": "Abdul Hamid Dbeibeh",
+"qid": "Q105319569",
+"births": [
+[
+"+1959-02-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1959
+]
+},
+{
+"country": "Liechtenstein",
+"post": "Prince",
+"name": "Hans-Adam II",
+"href": "/wiki/Hans-Adam_II",
+"small": false,
+"title": "Hans-Adam II",
+"qid": "Q57454",
+"births": [
+[
+"+1945-02-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1945
+]
+},
+{
+"country": "Liechtenstein",
+"post": "Prime Minister",
+"name": "Brigitte Haas",
+"href": "/wiki/Brigitte_Haas",
+"small": false,
+"title": "Brigitte Haas",
+"qid": "Q129676165",
+"births": [
+[
+"+1964-12-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1964
+]
+},
+{
+"country": "Liechtenstein",
+"post": "Regent",
+"name": "Alois",
+"href": "/wiki/Alois,_Hereditary_Prince_of_Liechtenstein",
+"small": true,
+"title": "Alois, Hereditary Prince of Liechtenstein",
+"qid": "Q311308",
+"births": [
+[
+"+1968-06-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Lithuania",
+"post": "President",
+"name": "Gitanas Nausėda",
+"href": "/wiki/Gitanas_Naus%C4%97da",
+"small": false,
+"title": "Gitanas Nausėda",
+"qid": "Q9268379",
+"births": [
+[
+"+1964-05-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1964
+]
+},
+{
+"country": "Lithuania",
+"post": "Prime Minister",
+"name": "Mindaugas Sinkevičius",
+"href": "/wiki/Mindaugas_Sinkevi%C4%8Dius",
+"small": false,
+"title": "Mindaugas Sinkevičius",
+"qid": "Q1936326",
+"births": [
+[
+"+1984-06-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1984
+]
+},
+{
+"country": "Luxembourg",
+"post": "Grand Duke",
+"name": "Guillaume V",
+"href": "/wiki/Guillaume_V_of_Luxembourg",
+"small": false,
+"title": "Guillaume V of Luxembourg",
+"qid": "Q161319",
+"births": [
+[
+"+1981-11-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1981
+]
+},
+{
+"country": "Luxembourg",
+"post": "Prime Minister",
+"name": "Luc Frieden",
+"href": "/wiki/Luc_Frieden",
+"small": false,
+"title": "Luc Frieden",
+"qid": "Q592101",
+"births": [
+[
+"+1963-09-16T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Madagascar",
+"post": "President of the Council of the Presidency for the Re-Foundation of the Republic",
+"name": "Michael Randrianirina",
+"href": "/wiki/Michael_Randrianirina",
+"small": true,
+"title": "Michael Randrianirina",
+"qid": "Q136500275",
+"births": [
+[
+"+1973-08-23T00:00:00Z",
+11,
+"deprecated"
+],
+[
+"+1974-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1973,
+1974
+]
+},
+{
+"country": "Madagascar",
+"post": "President",
+"name": "Michael Randrianirina",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Madagascar",
+"post": "Prime Minister",
+"name": "Mamitiana Rajaonarison",
+"href": "/wiki/Mamitiana_Rajaonarison",
+"small": false,
+"title": "Mamitiana Rajaonarison",
+"qid": "Q138678989",
+"births": [
+[
+"+1973-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1973
+]
+},
+{
+"country": "Malawi",
+"post": "President",
+"name": "Peter Mutharika",
+"href": "/wiki/Peter_Mutharika",
+"small": false,
+"title": "Peter Mutharika",
+"qid": "Q7176020",
+"births": [
+[
+"+1940-07-18T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1940
+]
+},
+{
+"country": "Malaysia",
+"post": "King",
+"name": "Ibrahim Iskandar",
+"href": "/wiki/Ibrahim_Iskandar",
+"small": false,
+"title": "Ibrahim Iskandar",
+"qid": "Q2657043",
+"births": [
+[
+"+1958-11-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Malaysia",
+"post": "Prime Minister",
+"name": "Anwar Ibrahim",
+"href": "/wiki/Anwar_Ibrahim",
+"small": false,
+"title": "Anwar Ibrahim",
+"qid": "Q299574",
+"births": [
+[
+"+1947-08-10T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1947
+]
+},
+{
+"country": "Maldives",
+"post": "President",
+"name": "Mohamed Muizzu",
+"href": "/wiki/Mohamed_Muizzu",
+"small": false,
+"title": "Mohamed Muizzu",
+"qid": "Q116293030",
+"births": [
+[
+"+1978-06-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1978
+]
+},
+{
+"country": "Mali",
+"post": "President",
+"name": "Assimi Goita",
+"href": "/wiki/Assimi_Goita",
+"small": false,
+"title": "Assimi Goita",
+"qid": "Q98497406",
+"births": [
+[
+"+1983-11-09T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1983
+]
+},
+{
+"country": "Malta",
+"post": "President",
+"name": "Myriam Spiteri Debono",
+"href": "/wiki/Myriam_Spiteri_Debono",
+"small": false,
+"title": "Myriam Spiteri Debono",
+"qid": "Q1647394",
+"births": [
+[
+"+1952-10-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Malta",
+"post": "Prime Minister",
+"name": "Robert Abela",
+"href": "/wiki/Robert_Abela",
+"small": false,
+"title": "Robert Abela",
+"qid": "Q37860840",
+"births": [
+[
+"+1977-12-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1977
+]
+},
+{
+"country": "Marshall Islands",
+"post": "President",
+"name": "Hilda Heine",
+"href": "/wiki/Hilda_Heine",
+"small": false,
+"title": "Hilda Heine",
+"qid": "Q20090884",
+"births": [
+[
+"+1951-04-06T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1951
+]
+},
+{
+"country": "Mauritania",
+"post": "President",
+"name": "Mohamed Ould Ghazouani",
+"href": "/wiki/Mohamed_Ould_Ghazouani",
+"small": false,
+"title": "Mohamed Ould Ghazouani",
+"qid": "Q12241106",
+"births": [
+[
+"+1956-12-31T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1956
+]
+},
+{
+"country": "Mauritania",
+"post": "Prime Minister",
+"name": "Mokhtar Ould Djay",
+"href": "/wiki/Mokhtar_Ould_Djay",
+"small": false,
+"title": "Mokhtar Ould Djay",
+"qid": "Q66793577",
+"births": [
+[
+"+1973-12-28T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1973
+]
+},
+{
+"country": "Mauritius",
+"post": "President",
+"name": "Dharam Gokhool",
+"href": "/wiki/Dharam_Gokhool",
+"small": false,
+"title": "Dharam Gokhool",
+"qid": "Q131403499",
+"births": [
+[
+"+1949-10-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1949
+]
+},
+{
+"country": "Mauritius",
+"post": "Prime Minister",
+"name": "Navin Ramgoolam",
+"href": "/wiki/Navin_Ramgoolam",
+"small": false,
+"title": "Navin Ramgoolam",
+"qid": "Q57836",
+"births": [
+[
+"+1947-07-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1947
+]
+},
+{
+"country": "Mexico",
+"post": "President",
+"name": "Claudia Sheinbaum",
+"href": "/wiki/Claudia_Sheinbaum",
+"small": false,
+"title": "Claudia Sheinbaum",
+"qid": "Q5771800",
+"births": [
+[
+"+1962-06-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1962
+]
+},
+{
+"country": "Micronesia, Federated States of",
+"post": "President",
+"name": "Wesley Simina",
+"href": "/wiki/Wesley_Simina",
+"small": false,
+"title": "Wesley Simina",
+"qid": "Q7984081",
+"births": [
+[
+"+1961-09-10T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Moldova",
+"post": "President",
+"name": "Maia Sandu",
+"href": "/wiki/Maia_Sandu",
+"small": false,
+"title": "Maia Sandu",
+"qid": "Q15071069",
+"births": [
+[
+"+1972-05-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1972
+]
+},
+{
+"country": "Moldova",
+"post": "Prime Minister",
+"name": "Vasile Tofan",
+"href": "/wiki/Vasile_Tofan",
+"small": false,
+"title": "Vasile Tofan",
+"qid": "Q140480413",
+"births": [
+[
+"+1982-07-12T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1982
+]
+},
+{
+"country": "Monaco",
+"post": "Sovereign Prince",
+"name": "Albert II",
+"href": "/wiki/Albert_II_of_Monaco",
+"small": false,
+"title": "Albert II of Monaco",
+"qid": "Q3910",
+"births": [
+[
+"+1958-03-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Monaco",
+"post": "Minister of State",
+"name": "Christophe Mirmand",
+"href": "/wiki/Christophe_Mirmand",
+"small": false,
+"title": "Christophe Mirmand",
+"qid": "Q29934395",
+"births": [
+[
+"+1961-07-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Mongolia",
+"post": "Acting President",
+"name": "Sandagiin Byambatsogt",
+"href": "/wiki/Sandagiin_Byambatsogt",
+"small": true,
+"title": "Sandagiin Byambatsogt",
+"qid": "Q30951236",
+"births": [
+[
+"+1974-01-01T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1974
+]
+},
+{
+"country": "Mongolia",
+"post": "Prime Minister",
+"name": "Nyam-Osoryn Uchral",
+"href": "/wiki/Nyam-Osoryn_Uchral",
+"small": false,
+"title": "Nyam-Osoryn Uchral",
+"qid": "Q110962738",
+"births": [
+[
+"+1987-01-02T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1987
+]
+},
+{
+"country": "Montenegro",
+"post": "President",
+"name": "Jakov Milatović",
+"href": "/wiki/Jakov_Milatovi%C4%87",
+"small": false,
+"title": "Jakov Milatović",
+"qid": "Q104417661",
+"births": [
+[
+"+1986-12-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1986
+]
+},
+{
+"country": "Montenegro",
+"post": "Prime Minister",
+"name": "Milojko Spajić",
+"href": "/wiki/Milojko_Spaji%C4%87",
+"small": false,
+"title": "Milojko Spajić",
+"qid": "Q101225458",
+"births": [
+[
+"+1987-09-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1987
+]
+},
+{
+"country": "Morocco",
+"post": "King",
+"name": "Mohammed VI",
+"href": "/wiki/Mohammed_VI_of_Morocco",
+"small": false,
+"title": "Mohammed VI of Morocco",
+"qid": "Q57553",
+"births": [
+[
+"+1963-08-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Morocco",
+"post": "Prime Minister",
+"name": "Fatima Ezzahra El Mansouri",
+"href": "/wiki/Fatima_Ezzahra_El_Mansouri",
+"small": false,
+"title": "Fatima Ezzahra El Mansouri",
+"qid": "Q3067221",
+"births": [
+[
+"+1976-01-03T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1976
+]
+},
+{
+"country": "Mozambique",
+"post": "President",
+"name": "Daniel Chapo",
+"href": "/wiki/Daniel_Chapo",
+"small": false,
+"title": "Daniel Chapo",
+"qid": "Q97058466",
+"births": [
+[
+"+1977-01-06T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1977
+]
+},
+{
+"country": "Myanmar",
+"post": "President",
+"name": "Min Aung Hlaing",
+"href": "/wiki/Min_Aung_Hlaing",
+"small": false,
+"title": "Min Aung Hlaing",
+"qid": "Q3462649",
+"births": [
+[
+"+1956-07-03T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1956
+]
+},
+{
+"country": "Namibia",
+"post": "President",
+"name": "Netumbo Nandi-Ndaitwah",
+"href": "/wiki/Netumbo_Nandi-Ndaitwah",
+"small": false,
+"title": "Netumbo Nandi-Ndaitwah",
+"qid": "Q527020",
+"births": [
+[
+"+1952-10-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Nauru",
+"post": "President",
+"name": "David Adeang",
+"href": "/wiki/David_Adeang",
+"small": false,
+"title": "David Adeang",
+"qid": "Q58096",
+"births": [
+[
+"+1969-11-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1969
+]
+},
+{
+"country": "Nepal",
+"post": "President",
+"name": "Ram Chandra Paudel",
+"href": "/wiki/Ram_Chandra_Paudel",
+"small": false,
+"title": "Ram Chandra Paudel",
+"qid": "Q3183124",
+"births": [
+[
+"+1944-10-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1944
+]
+},
+{
+"country": "Nepal",
+"post": "Prime Minister",
+"name": "Balen Shah",
+"href": "/wiki/Balen_Shah",
+"small": false,
+"title": "Balen Shah",
+"qid": "Q111772343",
+"births": [
+[
+"+1990-04-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1990
+]
+},
+{
+"country": "Netherlands",
+"post": "King",
+"name": "Willem-Alexander",
+"href": "/wiki/Willem-Alexander",
+"small": false,
+"title": "Willem-Alexander",
+"qid": "Q154952",
+"births": [
+[
+"+1967-04-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1967
+]
+},
+{
+"country": "Netherlands",
+"post": "Prime Minister",
+"name": "Rob Jetten",
+"href": "/wiki/Rob_Jetten",
+"small": false,
+"title": "Rob Jetten",
+"qid": "Q28860866",
+"births": [
+[
+"+1987-03-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1987
+]
+},
+{
+"country": "New Zealand",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "New Zealand",
+"post": "Prime Minister",
+"name": "Christopher Luxon",
+"href": "/wiki/Christopher_Luxon",
+"small": false,
+"title": "Christopher Luxon",
+"qid": "Q74370310",
+"births": [
+[
+"+1970-07-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1970
+]
+},
+{
+"country": "New Zealand",
+"post": "Governor-General",
+"name": "Cindy Kiro",
+"href": "/wiki/Cindy_Kiro",
+"small": true,
+"title": "Cindy Kiro",
+"qid": "Q17180701",
+"births": [
+[
+"+1958-07-02T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Nicaragua",
+"post": "Co-Presidents",
+"name": "Daniel Ortega and Rosario Murillo",
+"href": "/wiki/Rosario_Murillo",
+"small": false,
+"title": "Rosario Murillo",
+"qid": "Q3034382",
+"births": [
+[
+"+1951-06-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1951
+]
+},
+{
+"country": "Niger",
+"post": "President of the National Council for the Safeguard of the Homeland",
+"name": "Abdourahamane Tiani",
+"href": "/wiki/Abdourahamane_Tiani",
+"small": true,
+"title": "Abdourahamane Tiani",
+"qid": "Q120965176",
+"births": [
+[
+"+1961-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Niger",
+"post": "Transitional President",
+"name": "Abdourahamane Tiani",
+"href": null,
+"small": true,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Niger",
+"post": "Prime Minister",
+"name": "Ali Lamine Zeine",
+"href": "/wiki/Ali_Lamine_Zeine",
+"small": false,
+"title": "Ali Lamine Zeine",
+"qid": "Q2646711",
+"births": [
+[
+"+1965-01-01T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1965
+]
+},
+{
+"country": "Nigeria",
+"post": "President",
+"name": "Bola Tinubu",
+"href": "/wiki/Bola_Tinubu",
+"small": false,
+"title": "Bola Tinubu",
+"qid": "Q3510872",
+"births": [
+[
+"+1952-03-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "North Korea",
+"post": "General Secretary of the Workers' Party",
+"name": "Kim Jong Un",
+"href": "/wiki/Kim_Jong_Un",
+"small": false,
+"title": "Kim Jong Un",
+"qid": "Q56226",
+"births": [
+[
+"+1984-01-08T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1983-01-08T00:00:00Z",
+11,
+"normal"
+],
+[
+"+1982-01-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1982,
+1983,
+1984
+]
+},
+{
+"country": "North Korea",
+"post": "President of the State Affairs Commission",
+"name": "Kim Jong Un",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "North Korea",
+"post": "Premier",
+"name": "Pak Thae-song",
+"href": "/wiki/Pak_Thae-song",
+"small": false,
+"title": "Pak Thae-song",
+"qid": "Q16905281",
+"births": [
+[
+"+1955-09-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1955
+]
+},
+{
+"country": "North Macedonia",
+"post": "President",
+"name": "Gordana Siljanovska-Davkova",
+"href": "/wiki/Gordana_Siljanovska-Davkova",
+"small": false,
+"title": "Gordana Siljanovska-Davkova",
+"qid": "Q12277168",
+"births": [
+[
+"+1953-05-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1953
+]
+},
+{
+"country": "North Macedonia",
+"post": "Prime Minister",
+"name": "Hristijan Mickoski",
+"href": "/wiki/Hristijan_Mickoski",
+"small": false,
+"title": "Hristijan Mickoski",
+"qid": "Q46675558",
+"births": [
+[
+"+1977-09-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1977
+]
+},
+{
+"country": "Norway",
+"post": "King",
+"name": "Haakon VIII",
+"href": "/wiki/Haakon_VIII",
+"small": false,
+"title": "Haakon VIII",
+"qid": "Q165241",
+"births": [
+[
+"+1973-07-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1973
+]
+},
+{
+"country": "Norway",
+"post": "Prime Minister",
+"name": "Jonas Gahr Støre",
+"href": "/wiki/Jonas_Gahr_St%C3%B8re",
+"small": false,
+"title": "Jonas Gahr Støre",
+"qid": "Q467948",
+"births": [
+[
+"+1960-08-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Oman",
+"post": "Sultan",
+"name": "Haitham bin Tariq",
+"href": "/wiki/Haitham_bin_Tariq",
+"small": false,
+"title": "Haitham bin Tariq",
+"qid": "Q12250314",
+"births": [
+[
+"+1955-10-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1955
+]
+},
+{
+"country": "Oman",
+"post": "Prime Minister",
+"name": "Haitham bin Tariq",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Pakistan",
+"post": "President",
+"name": "Asif Ali Zardari",
+"href": "/wiki/Asif_Ali_Zardari",
+"small": false,
+"title": "Asif Ali Zardari",
+"qid": "Q57373",
+"births": [
+[
+"+1955-07-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1955
+]
+},
+{
+"country": "Pakistan",
+"post": "Prime Minister",
+"name": "Shehbaz Sharif",
+"href": "/wiki/Shehbaz_Sharif",
+"small": false,
+"title": "Shehbaz Sharif",
+"qid": "Q2096387",
+"births": [
+[
+"+1951-09-23T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1951
+]
+},
+{
+"country": "Palau",
+"post": "President",
+"name": "Surangel Whipps Jr.",
+"href": "/wiki/Surangel_Whipps_Jr.",
+"small": false,
+"title": "Surangel Whipps Jr.",
+"qid": "Q26703072",
+"births": [
+[
+"+1968-08-09T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Palestine",
+"post": "President",
+"name": "Mahmoud Abbas",
+"href": "/wiki/Mahmoud_Abbas",
+"small": false,
+"title": "Mahmoud Abbas",
+"qid": "Q127998",
+"births": [
+[
+"+1935-11-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1935
+]
+},
+{
+"country": "Palestine",
+"post": "Prime Minister",
+"name": "Mohammad Mustafa",
+"href": "/wiki/Mohammad_Mustafa_(politician)",
+"small": false,
+"title": "Mohammad Mustafa (politician)",
+"qid": "Q20423278",
+"births": [
+[
+"+1954-08-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Panama",
+"post": "President",
+"name": "José Raúl Mulino",
+"href": "/wiki/Jos%C3%A9_Ra%C3%BAl_Mulino",
+"small": false,
+"title": "José Raúl Mulino",
+"qid": "Q108454869",
+"births": [
+[
+"+1959-06-13T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1959-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1959
+]
+},
+{
+"country": "Papua New Guinea",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Papua New Guinea",
+"post": "Prime Minister",
+"name": "James Marape",
+"href": "/wiki/James_Marape",
+"small": false,
+"title": "James Marape",
+"qid": "Q6138903",
+"births": [
+[
+"+1971-04-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1971
+]
+},
+{
+"country": "Papua New Guinea",
+"post": "Governor-General",
+"name": "Bob Dadae",
+"href": "/wiki/Bob_Dadae",
+"small": true,
+"title": "Bob Dadae",
+"qid": "Q28647870",
+"births": [
+[
+"+1961-03-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Paraguay",
+"post": "President",
+"name": "Pedro Alliana",
+"href": "/wiki/Pedro_Alliana",
+"small": false,
+"title": "Pedro Alliana",
+"qid": "Q51885479",
+"births": [
+[
+"+1974-02-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1974
+]
+},
+{
+"country": "Peru",
+"post": "President",
+"name": "Keiko Fujimori",
+"href": "/wiki/Keiko_Fujimori",
+"small": false,
+"title": "Keiko Fujimori",
+"qid": "Q235137",
+"births": [
+[
+"+1975-05-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1975
+]
+},
+{
+"country": "Philippines",
+"post": "President",
+"name": "Bongbong Marcos",
+"href": "/wiki/Bongbong_Marcos",
+"small": false,
+"title": "Bongbong Marcos",
+"qid": "Q983324",
+"births": [
+[
+"+1957-09-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1957
+]
+},
+{
+"country": "Poland",
+"post": "President",
+"name": "Karol Nawrocki",
+"href": "/wiki/Karol_Nawrocki",
+"small": false,
+"title": "Karol Nawrocki",
+"qid": "Q17704749",
+"births": [
+[
+"+1983-03-03T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1983
+]
+},
+{
+"country": "Poland",
+"post": "Prime Minister",
+"name": "Donald Tusk",
+"href": "/wiki/Donald_Tusk",
+"small": false,
+"title": "Donald Tusk",
+"qid": "Q946",
+"births": [
+[
+"+1957-04-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1957
+]
+},
+{
+"country": "Portugal",
+"post": "President",
+"name": "António José Seguro",
+"href": "/wiki/Ant%C3%B3nio_Jos%C3%A9_Seguro",
+"small": false,
+"title": "António José Seguro",
+"qid": "Q1580316",
+"births": [
+[
+"+1962-03-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1962
+]
+},
+{
+"country": "Portugal",
+"post": "Prime Minister",
+"name": "Luís Montenegro",
+"href": "/wiki/Lu%C3%ADs_Montenegro",
+"small": false,
+"title": "Luís Montenegro",
+"qid": "Q11764394",
+"births": [
+[
+"+1973-02-16T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1973
+]
+},
+{
+"country": "Qatar",
+"post": "Emir",
+"name": "Tamim bin Hamad Al Thani",
+"href": "/wiki/Tamim_bin_Hamad_Al_Thani",
+"small": false,
+"title": "Tamim bin Hamad Al Thani",
+"qid": "Q1855372",
+"births": [
+[
+"+1980-03-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1980
+]
+},
+{
+"country": "Qatar",
+"post": "Prime Minister",
+"name": "Mohammed bin Abdulrahman bin Jassim Al Thani",
+"href": "/wiki/Mohammed_bin_Abdulrahman_bin_Jassim_Al_Thani",
+"small": false,
+"title": "Mohammed bin Abdulrahman bin Jassim Al Thani",
+"qid": "Q23020336",
+"births": [
+[
+"+1980-11-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1980
+]
+},
+{
+"country": "Romania",
+"post": "President",
+"name": "Nicușor Dan",
+"href": "/wiki/Nicu%C8%99or_Dan",
+"small": false,
+"title": "Nicușor Dan",
+"qid": "Q11163124",
+"births": [
+[
+"+1969-12-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1969
+]
+},
+{
+"country": "Romania",
+"post": "Prime Minister",
+"name": "Luca Niculescu",
+"href": "/wiki/Luca_Niculescu",
+"small": false,
+"title": "Luca Niculescu",
+"qid": "Q121140873",
+"births": [
+[
+"+1971-04-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1971
+]
+},
+{
+"country": "Russia",
+"post": "President",
+"name": "Vladimir Putin",
+"href": "/wiki/Vladimir_Putin",
+"small": false,
+"title": "Vladimir Putin",
+"qid": "Q7747",
+"births": [
+[
+"+1952-10-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Russia",
+"post": "Prime Minister",
+"name": "Mikhail Mishustin",
+"href": "/wiki/Mikhail_Mishustin",
+"small": false,
+"title": "Mikhail Mishustin",
+"qid": "Q4298520",
+"births": [
+[
+"+1966-03-03T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "Rwanda",
+"post": "President",
+"name": "Paul Kagame",
+"href": "/wiki/Paul_Kagame",
+"small": false,
+"title": "Paul Kagame",
+"qid": "Q1231345",
+"births": [
+[
+"+1957-10-23T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1957
+]
+},
+{
+"country": "Rwanda",
+"post": "Prime Minister",
+"name": "Justin Nsengiyumva",
+"href": "/wiki/Justin_Nsengiyumva",
+"small": false,
+"title": "Justin Nsengiyumva",
+"qid": "Q135454730",
+"births": [
+[
+"+1971-00-00T00:00:00Z",
+9,
+"normal"
+],
+[
+"+1971-10-00T00:00:00Z",
+10,
+"normal"
+],
+[
+"+1971-10-10T00:00:00Z",
+11,
+"preferred"
+]
+],
+"years": [
+1971
+]
+},
+{
+"country": "Saint Kitts and Nevis",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Saint Kitts and Nevis",
+"post": "Prime Minister",
+"name": "Terrance Drew",
+"href": "/wiki/Terrance_Drew",
+"small": false,
+"title": "Terrance Drew",
+"qid": "Q113443525",
+"births": [
+[
+"+1976-11-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1976
+]
+},
+{
+"country": "Saint Kitts and Nevis",
+"post": "Governor-General",
+"name": "Marcella Liburd",
+"href": "/wiki/Marcella_Liburd",
+"small": true,
+"title": "Marcella Liburd",
+"qid": "Q26716216",
+"births": [
+[
+"+1953-07-10T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1953
+]
+},
+{
+"country": "Saint Lucia",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Saint Lucia",
+"post": "Prime Minister",
+"name": "Philip J. Pierre",
+"href": "/wiki/Philip_J._Pierre",
+"small": false,
+"title": "Philip J. Pierre",
+"qid": "Q7184214",
+"births": [
+[
+"+1954-09-18T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Saint Lucia",
+"post": "Acting Governor-General",
+"name": "Felix Finisterre",
+"href": "/wiki/Felix_Finisterre",
+"small": true,
+"title": "Felix Finisterre",
+"qid": "Q5442205",
+"births": [],
+"years": []
+},
+{
+"country": "Saint Vincent and the Grenadines",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Saint Vincent and the Grenadines",
+"post": "Prime Minister",
+"name": "Godwin Friday",
+"href": "/wiki/Godwin_Friday",
+"small": false,
+"title": "Godwin Friday",
+"qid": "Q28319076",
+"births": [
+[
+"+1959-09-28T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1959
+]
+},
+{
+"country": "Saint Vincent and the Grenadines",
+"post": "Governor-General",
+"name": "Stanley John",
+"href": "/wiki/Stanley_John_(politician)",
+"small": true,
+"title": "Stanley John (politician)",
+"qid": "Q137710131",
+"births": [
+[
+"+1951-06-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1951
+]
+},
+{
+"country": "Samoa",
+"post": "O le Ao o le Malo",
+"name": "Tuimalealiʻifano Vaʻaletoʻa Sualauvi II",
+"href": "/wiki/Tuimaleali%CA%BBifano_Va%CA%BBaleto%CA%BBa_Sualauvi_II",
+"small": false,
+"title": "Tuimalealiʻifano Vaʻaletoʻa Sualauvi II",
+"qid": "Q32014514",
+"births": [
+[
+"+1947-04-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1947
+]
+},
+{
+"country": "Samoa",
+"post": "Prime Minister",
+"name": "Laʻauli Leuatea Schmidt",
+"href": "/wiki/La%CA%BBauli_Leuatea_Schmidt",
+"small": false,
+"title": "Laʻauli Leuatea Schmidt",
+"qid": "Q16734600",
+"births": [
+[
+"+1966-04-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "San Marino",
+"post": "Captains Regent",
+"name": "Gerardo Giovagnoli and William Casali",
+"href": "/wiki/William_Casali",
+"small": false,
+"title": "William Casali",
+"qid": "Q141531158",
+"births": [
+[
+"+1976-11-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1976
+]
+},
+{
+"country": "São Tomé and Príncipe",
+"post": "President",
+"name": "Carlos Vila Nova",
+"href": "/wiki/Carlos_Vila_Nova",
+"small": false,
+"title": "Carlos Vila Nova",
+"qid": "Q27982047",
+"births": [
+[
+"+1959-07-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1959
+]
+},
+{
+"country": "São Tomé and Príncipe",
+"post": "Prime Minister",
+"name": "Américo Ramos",
+"href": "/wiki/Am%C3%A9rico_Ramos",
+"small": false,
+"title": "Américo Ramos",
+"qid": "Q131749390",
+"births": [
+[
+"+1966-07-21T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "Saudi Arabia",
+"post": "Crown Prince",
+"name": "Mohammed bin Salman",
+"href": "/wiki/Mohammed_bin_Salman",
+"small": false,
+"title": "Mohammed bin Salman",
+"qid": "Q6892571",
+"births": [
+[
+"+1985-08-31T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1985
+]
+},
+{
+"country": "Saudi Arabia",
+"post": "King",
+"name": "Salman",
+"href": "/wiki/Salman_of_Saudi_Arabia",
+"small": false,
+"title": "Salman of Saudi Arabia",
+"qid": "Q367825",
+"births": [
+[
+"+1935-12-31T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1935
+]
+},
+{
+"country": "Saudi Arabia",
+"post": "Prime Minister",
+"name": "Mohammed bin Salman",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Senegal",
+"post": "President",
+"name": "Bassirou Diomaye Faye",
+"href": "/wiki/Bassirou_Diomaye_Faye",
+"small": false,
+"title": "Bassirou Diomaye Faye",
+"qid": "Q124382437",
+"births": [
+[
+"+1980-03-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1980
+]
+},
+{
+"country": "Senegal",
+"post": "Prime Minister",
+"name": "Ahmadou Al Aminou Lo",
+"href": "/wiki/Ahmadou_Al_Aminou_Lo",
+"small": false,
+"title": "Ahmadou Al Aminou Lo",
+"qid": "Q139921464",
+"births": [
+[
+"+1966-03-28T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "Serbia",
+"post": "Acting President",
+"name": "Aleksandar Čupić",
+"href": "/wiki/Aleksandar_%C4%8Cupi%C4%87",
+"small": true,
+"title": "Aleksandar Čupić",
+"qid": "Q142195374",
+"births": [
+[
+"+1978-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1978
+]
+},
+{
+"country": "Serbia",
+"post": "Prime Minister",
+"name": "Đuro Macut",
+"href": "/wiki/%C4%90uro_Macut",
+"small": false,
+"title": "Đuro Macut",
+"qid": "Q42478807",
+"births": [
+[
+"+1963-11-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Seychelles",
+"post": "President",
+"name": "Patrick Herminie",
+"href": "/wiki/Patrick_Herminie",
+"small": false,
+"title": "Patrick Herminie",
+"qid": "Q16190544",
+"births": [
+[
+"+1963-09-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Sierra Leone",
+"post": "President",
+"name": "Julius Maada Bio",
+"href": "/wiki/Julius_Maada_Bio",
+"small": false,
+"title": "Julius Maada Bio",
+"qid": "Q283829",
+"births": [
+[
+"+1964-05-12T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1964
+]
+},
+{
+"country": "Singapore",
+"post": "President",
+"name": "Tharman Shanmugaratnam",
+"href": "/wiki/Tharman_Shanmugaratnam",
+"small": false,
+"title": "Tharman Shanmugaratnam",
+"qid": "Q983752",
+"births": [
+[
+"+1957-01-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1957
+]
+},
+{
+"country": "Singapore",
+"post": "Prime Minister",
+"name": "Lawrence Wong",
+"href": "/wiki/Lawrence_Wong",
+"small": false,
+"title": "Lawrence Wong",
+"qid": "Q6504758",
+"births": [
+[
+"+1972-12-18T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1972
+]
+},
+{
+"country": "Slovakia",
+"post": "President",
+"name": "Peter Pellegrini",
+"href": "/wiki/Peter_Pellegrini",
+"small": false,
+"title": "Peter Pellegrini",
+"qid": "Q17330556",
+"births": [
+[
+"+1975-10-06T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1975
+]
+},
+{
+"country": "Slovakia",
+"post": "Prime Minister",
+"name": "Robert Fico",
+"href": "/wiki/Robert_Fico",
+"small": false,
+"title": "Robert Fico",
+"qid": "Q57606",
+"births": [
+[
+"+1964-09-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1964
+]
+},
+{
+"country": "Slovenia",
+"post": "President",
+"name": "Nataša Pirc Musar",
+"href": "/wiki/Nata%C5%A1a_Pirc_Musar",
+"small": false,
+"title": "Nataša Pirc Musar",
+"qid": "Q12797332",
+"births": [
+[
+"+1968-05-09T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Slovenia",
+"post": "Prime Minister",
+"name": "Janez Janša",
+"href": "/wiki/Janez_Jan%C5%A1a",
+"small": false,
+"title": "Janez Janša",
+"qid": "Q57627",
+"births": [
+[
+"+1958-09-17T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1958-01-01T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Solomon Islands",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Solomon Islands",
+"post": "Prime Minister",
+"name": "Matthew Wale",
+"href": "/wiki/Matthew_Wale",
+"small": false,
+"title": "Matthew Wale",
+"qid": "Q6791373",
+"births": [
+[
+"+1968-06-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Solomon Islands",
+"post": "Governor-General",
+"name": "David Tiva Kapu",
+"href": "/wiki/David_Tiva_Kapu",
+"small": true,
+"title": "David Tiva Kapu",
+"qid": "Q126719605",
+"births": [],
+"years": []
+},
+{
+"country": "Somalia",
+"post": "President",
+"name": "Hassan Sheikh Mohamud",
+"href": "/wiki/Hassan_Sheikh_Mohamud",
+"small": false,
+"title": "Hassan Sheikh Mohamud",
+"qid": "Q319153",
+"births": [
+[
+"+1955-11-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1955
+]
+},
+{
+"country": "Somalia",
+"post": "Prime Minister",
+"name": "Hamza Abdi Barre",
+"href": "/wiki/Hamza_Abdi_Barre",
+"small": false,
+"title": "Hamza Abdi Barre",
+"qid": "Q112598575",
+"births": [
+[
+"+1972-00-00T00:00:00Z",
+9,
+"normal"
+],
+[
+"+1973-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1972,
+1973
+]
+},
+{
+"country": "South Africa",
+"post": "President",
+"name": "Cyril Ramaphosa",
+"href": "/wiki/Cyril_Ramaphosa",
+"small": false,
+"title": "Cyril Ramaphosa",
+"qid": "Q1148669",
+"births": [
+[
+"+1952-11-17T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "South Korea",
+"post": "President",
+"name": "Lee Jae Myung",
+"href": "/wiki/Lee_Jae_Myung",
+"small": false,
+"title": "Lee Jae Myung",
+"qid": "Q12612463",
+"births": [
+[
+"+1963-12-08T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1964-12-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963,
+1964
+]
+},
+{
+"country": "South Sudan",
+"post": "President",
+"name": "Salva Kiir",
+"href": "/wiki/Salva_Kiir",
+"small": false,
+"title": "Salva Kiir",
+"qid": "Q57315",
+"births": [
+[
+"+1951-09-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1951
+]
+},
+{
+"country": "Spain",
+"post": "King",
+"name": "Felipe VI",
+"href": "/wiki/Felipe_VI",
+"small": false,
+"title": "Felipe VI",
+"qid": "Q191045",
+"births": [
+[
+"+1968-01-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Spain",
+"post": "Prime Minister",
+"name": "Pedro Sánchez",
+"href": "/wiki/Pedro_S%C3%A1nchez",
+"small": false,
+"title": "Pedro Sánchez",
+"qid": "Q6070218",
+"births": [
+[
+"+1972-02-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1972
+]
+},
+{
+"country": "Sri Lanka",
+"post": "President",
+"name": "Anura Kumara Dissanayake",
+"href": "/wiki/Anura_Kumara_Dissanayake",
+"small": false,
+"title": "Anura Kumara Dissanayake",
+"qid": "Q4777855",
+"births": [
+[
+"+1968-11-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1968
+]
+},
+{
+"country": "Sudan",
+"post": "Prime Minister",
+"name": "Kamil Idris",
+"href": "/wiki/Kamil_Idris",
+"small": false,
+"title": "Kamil Idris",
+"qid": "Q6357939",
+"births": [
+[
+"+1954-08-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Suriname",
+"post": "President",
+"name": "Jennifer Geerlings-Simons",
+"href": "/wiki/Jennifer_Geerlings-Simons",
+"small": false,
+"title": "Jennifer Geerlings-Simons",
+"qid": "Q440403",
+"births": [
+[
+"+1953-09-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1953
+]
+},
+{
+"country": "Sweden",
+"post": "King",
+"name": "Carl XVI Gustaf",
+"href": "/wiki/Carl_XVI_Gustaf",
+"small": false,
+"title": "Carl XVI Gustaf",
+"qid": "Q45068",
+"births": [
+[
+"+1946-04-30T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1946
+]
+},
+{
+"country": "Sweden",
+"post": "Caretaker Prime Minister",
+"name": "Ulf Kristersson",
+"href": "/wiki/Ulf_Kristersson",
+"small": true,
+"title": "Ulf Kristersson",
+"qid": "Q1780398",
+"births": [
+[
+"+1963-12-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Syria",
+"post": "President",
+"name": "Ahmed al-Sharaa",
+"href": "/wiki/Ahmed_al-Sharaa",
+"small": false,
+"title": "Ahmed al-Sharaa",
+"qid": "Q7934206",
+"births": [
+[
+"+1982-10-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1982
+]
+},
+{
+"country": "Tajikistan",
+"post": "President",
+"name": "Emomali Rahmon",
+"href": "/wiki/Emomali_Rahmon",
+"small": false,
+"title": "Emomali Rahmon",
+"qid": "Q57366",
+"births": [
+[
+"+1952-10-05T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Tajikistan",
+"post": "Prime Minister",
+"name": "Qohir Rasulzoda",
+"href": "/wiki/Qohir_Rasulzoda",
+"small": false,
+"title": "Qohir Rasulzoda",
+"qid": "Q15222839",
+"births": [
+[
+"+1961-03-08T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Tanzania",
+"post": "President",
+"name": "Samia Suluhu Hassan",
+"href": "/wiki/Samia_Suluhu_Hassan",
+"small": false,
+"title": "Samia Suluhu Hassan",
+"qid": "Q16193885",
+"births": [
+[
+"+1960-01-27T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1960
+]
+},
+{
+"country": "Thailand",
+"post": "King",
+"name": "Vajiralongkorn",
+"href": "/wiki/Vajiralongkorn",
+"small": false,
+"title": "Vajiralongkorn",
+"qid": "Q548733",
+"births": [
+[
+"+1952-07-28T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Thailand",
+"post": "Prime Minister",
+"name": "Anutin Charnvirakul",
+"href": "/wiki/Anutin_Charnvirakul",
+"small": false,
+"title": "Anutin Charnvirakul",
+"qid": "Q16139757",
+"births": [
+[
+"+1966-09-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "Timor-Leste",
+"post": "President",
+"name": "José Ramos-Horta",
+"href": "/wiki/Jos%C3%A9_Ramos-Horta",
+"small": false,
+"title": "José Ramos-Horta",
+"qid": "Q11665",
+"births": [
+[
+"+1949-12-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1949
+]
+},
+{
+"country": "Timor-Leste",
+"post": "Prime Minister",
+"name": "Xanana Gusmão",
+"href": "/wiki/Xanana_Gusm%C3%A3o",
+"small": false,
+"title": "Xanana Gusmão",
+"qid": "Q11509",
+"births": [
+[
+"+1946-06-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1946
+]
+},
+{
+"country": "Togo",
+"post": "President",
+"name": "Jean-Lucien Savi de Tové",
+"href": "/wiki/Jean-Lucien_Savi_de_Tov%C3%A9",
+"small": false,
+"title": "Jean-Lucien Savi de Tové",
+"qid": "Q6169516",
+"births": [
+[
+"+1939-05-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1939
+]
+},
+{
+"country": "Togo",
+"post": "Prime Minister",
+"name": "Faure Gnassingbé",
+"href": "/wiki/Faure_Gnassingb%C3%A9",
+"small": false,
+"title": "Faure Gnassingbé",
+"qid": "Q4414",
+"births": [
+[
+"+1966-06-06T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1966
+]
+},
+{
+"country": "Tonga",
+"post": "King",
+"name": "Tupou VI",
+"href": "/wiki/Tupou_VI",
+"small": false,
+"title": "Tupou VI",
+"qid": "Q208497",
+"births": [
+[
+"+1959-07-12T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1959
+]
+},
+{
+"country": "Tonga",
+"post": "Prime Minister",
+"name": "Fatafehi Fakafānua",
+"href": "/wiki/Fatafehi_Fakaf%C4%81nua",
+"small": false,
+"title": "Fatafehi Fakafānua",
+"qid": "Q5437258",
+"births": [
+[
+"+1985-03-20T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1985
+]
+},
+{
+"country": "Trinidad and Tobago",
+"post": "President",
+"name": "Christine Kangaloo",
+"href": "/wiki/Christine_Kangaloo",
+"small": false,
+"title": "Christine Kangaloo",
+"qid": "Q97400315",
+"births": [
+[
+"+1961-12-01T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Trinidad and Tobago",
+"post": "Prime Minister",
+"name": "Kamla Persad-Bissessar",
+"href": "/wiki/Kamla_Persad-Bissessar",
+"small": false,
+"title": "Kamla Persad-Bissessar",
+"qid": "Q57712",
+"births": [
+[
+"+1952-04-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1952
+]
+},
+{
+"country": "Tunisia",
+"post": "President",
+"name": "Kais Saied",
+"href": "/wiki/Kais_Saied",
+"small": false,
+"title": "Kais Saied",
+"qid": "Q16120878",
+"births": [
+[
+"+1958-02-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1958
+]
+},
+{
+"country": "Tunisia",
+"post": "Prime Minister",
+"name": "Sara Zaafarani",
+"href": "/wiki/Sara_Zaafarani",
+"small": false,
+"title": "Sara Zaafarani",
+"qid": "Q108892374",
+"births": [
+[
+"+1963-01-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1963
+]
+},
+{
+"country": "Turkey",
+"post": "President",
+"name": "Recep Tayyip Erdoğan",
+"href": "/wiki/Recep_Tayyip_Erdo%C4%9Fan",
+"small": false,
+"title": "Recep Tayyip Erdoğan",
+"qid": "Q39259",
+"births": [
+[
+"+1954-02-26T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Turkmenistan",
+"post": "Chairman of the People's Council",
+"name": "Gurbanguly Berdimuhamedow",
+"href": "/wiki/Gurbanguly_Berdimuhamedow",
+"small": false,
+"title": "Gurbanguly Berdimuhamedow",
+"qid": "Q57530",
+"births": [
+[
+"+1957-06-29T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1957
+]
+},
+{
+"country": "Turkmenistan",
+"post": "President",
+"name": "Serdar Berdimuhamedow",
+"href": "/wiki/Serdar_Berdimuhamedow",
+"small": false,
+"title": "Serdar Berdimuhamedow",
+"qid": "Q51874548",
+"births": [
+[
+"+1981-09-22T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1981
+]
+},
+{
+"country": "Tuvalu",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "Tuvalu",
+"post": "Prime Minister",
+"name": "Feleti Teo",
+"href": "/wiki/Feleti_Teo",
+"small": false,
+"title": "Feleti Teo",
+"qid": "Q5441662",
+"births": [
+[
+"+1962-10-09T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1962
+]
+},
+{
+"country": "Tuvalu",
+"post": "Governor-General",
+"name": "Temukisa Auina Penehuro Hauma",
+"href": "/wiki/Temukisa_Auina_Penehuro_Hauma",
+"small": true,
+"title": "Temukisa Auina Penehuro Hauma",
+"qid": "Q141611139",
+"births": [
+[
+"+1955-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1955
+]
+},
+{
+"country": "Uganda",
+"post": "President",
+"name": "Yoweri Museveni",
+"href": "/wiki/Yoweri_Museveni",
+"small": false,
+"title": "Yoweri Museveni",
+"qid": "Q57274",
+"births": [
+[
+"+1944-09-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1944
+]
+},
+{
+"country": "Ukraine",
+"post": "President",
+"name": "Volodymyr Zelenskyy",
+"href": "/wiki/Volodymyr_Zelenskyy",
+"small": false,
+"title": "Volodymyr Zelenskyy",
+"qid": "Q3874799",
+"births": [
+[
+"+1978-01-25T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1978
+]
+},
+{
+"country": "Ukraine",
+"post": "Prime Minister",
+"name": "Serhii Koretskyi",
+"href": "/wiki/Serhii_Koretskyi",
+"small": false,
+"title": "Serhii Koretskyi",
+"qid": "Q124101558",
+"births": [
+[
+"+1978-03-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1978
+]
+},
+{
+"country": "United Arab Emirates",
+"post": "President",
+"name": "Mohamed bin Zayed Al Nahyan",
+"href": "/wiki/Mohamed_bin_Zayed_Al_Nahyan",
+"small": false,
+"title": "Mohamed bin Zayed Al Nahyan",
+"qid": "Q1951896",
+"births": [
+[
+"+1961-03-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "United Arab Emirates",
+"post": "Prime Minister",
+"name": "Mohammed bin Rashid Al Maktoum",
+"href": "/wiki/Mohammed_bin_Rashid_Al_Maktoum",
+"small": false,
+"title": "Mohammed bin Rashid Al Maktoum",
+"qid": "Q57655",
+"births": [
+[
+"+1949-07-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1949
+]
+},
+{
+"country": "United Kingdom",
+"post": "King",
+"name": "Charles III",
+"href": "/wiki/Charles_III",
+"small": false,
+"title": "Charles III",
+"qid": "Q43274",
+"births": [
+[
+"+1948-11-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1948
+]
+},
+{
+"country": "United Kingdom",
+"post": "Prime Minister",
+"name": "Andy Burnham",
+"href": "/wiki/Andy_Burnham",
+"small": false,
+"title": "Andy Burnham",
+"qid": "Q269909",
+"births": [
+[
+"+1970-01-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1970
+]
+},
+{
+"country": "United States",
+"post": "President",
+"name": "Donald Trump",
+"href": "/wiki/Donald_Trump",
+"small": false,
+"title": "Donald Trump",
+"qid": "Q22686",
+"births": [
+[
+"+1946-06-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1946
+]
+},
+{
+"country": "Uruguay",
+"post": "President",
+"name": "Yamandú Orsi",
+"href": "/wiki/Yamand%C3%BA_Orsi",
+"small": false,
+"title": "Yamandú Orsi",
+"qid": "Q19946921",
+"births": [
+[
+"+1967-06-13T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1967
+]
+},
+{
+"country": "Uzbekistan",
+"post": "President",
+"name": "Shavkat Mirziyoyev",
+"href": "/wiki/Shavkat_Mirziyoyev",
+"small": false,
+"title": "Shavkat Mirziyoyev",
+"qid": "Q57808",
+"births": [
+[
+"+1957-07-24T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1957-00-00T00:00:00Z",
+9,
+"normal"
+]
+],
+"years": [
+1957
+]
+},
+{
+"country": "Uzbekistan",
+"post": "Prime Minister",
+"name": "Abdulla Aripov",
+"href": "/wiki/Abdulla_Aripov",
+"small": false,
+"title": "Abdulla Aripov",
+"qid": "Q28002959",
+"births": [
+[
+"+1961-05-24T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1961
+]
+},
+{
+"country": "Vanuatu",
+"post": "President",
+"name": "Nikenike Vurobaravu",
+"href": "/wiki/Nikenike_Vurobaravu",
+"small": false,
+"title": "Nikenike Vurobaravu",
+"qid": "Q113239716",
+"births": [
+[
+"+1951-12-03T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1951
+]
+},
+{
+"country": "Vanuatu",
+"post": "Prime Minister",
+"name": "Jotham Napat",
+"href": "/wiki/Jotham_Napat",
+"small": false,
+"title": "Jotham Napat",
+"qid": "Q115252004",
+"births": [
+[
+"+1972-08-07T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1972
+]
+},
+{
+"country": "Vatican City",
+"post": "Pope",
+"name": "Leo XIV",
+"href": "/wiki/Leo_XIV",
+"small": false,
+"title": "Leo XIV",
+"qid": "Q6109517",
+"births": [
+[
+"+1955-09-14T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1955
+]
+},
+{
+"country": "Vatican City",
+"post": "President of the Governorate",
+"name": "Raffaella Petrini",
+"href": "/wiki/Raffaella_Petrini",
+"small": false,
+"title": "Raffaella Petrini",
+"qid": "Q109385659",
+"births": [
+[
+"+1969-01-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1969
+]
+},
+{
+"country": "Venezuela",
+"post": "Acting President",
+"name": "Delcy Rodríguez",
+"href": "/wiki/Delcy_Rodr%C3%ADguez",
+"small": true,
+"title": "Delcy Rodríguez",
+"qid": "Q15081116",
+"births": [
+[
+"+1969-05-18T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1969
+]
+},
+{
+"country": "Venezuela",
+"post": "President",
+"name": "Nicolás Maduro",
+"href": "/wiki/Nicol%C3%A1s_Maduro",
+"small": false,
+"title": "Nicolás Maduro",
+"qid": "Q58132",
+"births": [
+[
+"+1962-11-23T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1962
+]
+},
+{
+"country": "Vietnam",
+"post": "General Secretary of the Communist Party",
+"name": "Tô Lâm",
+"href": "/wiki/T%C3%B4_L%C3%A2m",
+"small": false,
+"title": "Tô Lâm",
+"qid": "Q10831196",
+"births": [
+[
+"+1957-07-10T00:00:00Z",
+11,
+"preferred"
+],
+[
+"+1957-07-19T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1957
+]
+},
+{
+"country": "Vietnam",
+"post": "President",
+"name": "Tô Lâm",
+"href": null,
+"small": false,
+"title": null,
+"qid": null,
+"births": null,
+"years": []
+},
+{
+"country": "Vietnam",
+"post": "Prime Minister",
+"name": "Lê Minh Hưng",
+"href": "/wiki/L%C3%AA_Minh_H%C6%B0ng",
+"small": false,
+"title": "Lê Minh Hưng",
+"qid": "Q24254499",
+"births": [
+[
+"+1970-12-11T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1970
+]
+},
+{
+"country": "Yemen",
+"post": "President of the Presidential Leadership Council",
+"name": "Rashad al-Alimi",
+"href": "/wiki/Rashad_al-Alimi",
+"small": true,
+"title": "Rashad al-Alimi",
+"qid": "Q12213376",
+"births": [
+[
+"+1954-01-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Yemen",
+"post": "Prime Minister",
+"name": "Shaya al-Zindani",
+"href": "/wiki/Shaya_al-Zindani",
+"small": false,
+"title": "Shaya al-Zindani",
+"qid": "Q7460973",
+"births": [
+[
+"+1954-09-16T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1954
+]
+},
+{
+"country": "Zambia",
+"post": "President",
+"name": "Hakainde Hichilema",
+"href": "/wiki/Hakainde_Hichilema",
+"small": false,
+"title": "Hakainde Hichilema",
+"qid": "Q717185",
+"births": [
+[
+"+1962-06-04T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1962
+]
+},
+{
+"country": "Zimbabwe",
+"post": "President",
+"name": "Emmerson Mnangagwa",
+"href": "/wiki/Emmerson_Mnangagwa",
+"small": false,
+"title": "Emmerson Mnangagwa",
+"qid": "Q510523",
+"births": [
+[
+"+1942-09-15T00:00:00Z",
+11,
+"normal"
+]
+],
+"years": [
+1942
+]
+}
+]

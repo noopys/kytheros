@@ -1,0 +1,134 @@
+### D18 Q1 n27-datacenter
+  ok   Q1: animation starts
+  FAIL Q1: anim length 5.25 s 
+  ok   Q1: result badge check (got check at 292,79,54,54)
+  ok   Q1: count 0 -> 5 (5 steps: 0,2,3,4...5)
+  ok   no console errors
+  ok   Q1: animation starts
+  FAIL Q1: anim length 5.57 s 
+  ok   Q1: result badge x (got x at 310,87,54,54)
+  ok   Q1: count 0 -> 11 (5 steps: 0,8,9,10...11)
+  ok   no console errors
+  ok   Q1: animation starts
+  FAIL count visible on screen while playing (top NaN px)
+  FAIL Q1: anim length 4.98 s 
+  ok   Q1: result badge star (got star at 292,79,54,54)
+  ok   Q1: count 0 -> 8 (5 steps: 0,3,5,7...8)
+  ok   no console errors
+4 FAIL
+### D18 Q2 n27-chicago
+  ok   Q2: animation starts
+  FAIL Q2: anim length 4.61 s 
+  ok   Q2: result badge check (got check at 310,79,54,54)
+  ok   Q2: count 0 -> 275 (13 steps: 0,15,39,94...275)
+  ok   no console errors
+  ok   Q2: animation starts
+  FAIL Q2: anim length 5.28 s 
+  ok   Q2: result badge x (got x at 324,80,54,54)
+  ok   Q2: count 0 -> 582 (9 steps: 0,114,125,233...582)
+  ok   no console errors
+  ok   Q2: animation starts
+  FAIL count visible on screen while playing (top NaN px)
+  FAIL Q2: anim length 5.16 s 
+  ok   Q2: result badge star (got star at 310,79,54,54)
+  ok   Q2: count 0 -> 416 (8 steps: 0,22,175,306...416)
+  ok   no console errors
+4 FAIL
+### D18 Q3 n27-blackfriday
+  ok   Q3: animation starts
+  FAIL count visible on screen while playing (top NaN px)
+  FAIL Q3: anim length 4.80 s 
+  ok   Q3: result badge check (got check at 302,79,54,54)
+  FAIL Q3: count 0 -> 223 (5 steps: $0,$89,$214,$221...$223)
+  ok   no console errors
+  ok   Q3: animation starts
+  FAIL Q3: anim length 5.15 s 
+  ok   Q3: result badge x (got x at 303,79,54,54)
+  FAIL Q3: count 0 -> 473 (8 steps: $0,$119,$367,$369...$473)
+  ok   no console errors
+  ok   Q3: animation starts
+  FAIL count visible on screen while playing (top NaN px)
+  FAIL Q3: anim length 4.68 s 
+  ok   Q3: result badge star (got star at 314,79,54,54)
+  FAIL Q3: count 0 -> 338 (7 steps: $0,$150,$285,$287...$338)
+  ok   no console errors
+8 FAIL
+### D18 Q4 n27-dwts
+  ok   Q4: animation starts
+  FAIL Q4: anim length 4.84 s 
+  ok   Q4: result badge check (got check at 310,79,54,54)
+  ok   Q4: count 0 -> 54 (8 steps: 0,21,33,40...54)
+  ok   no console errors
+  FAIL Q4: animation starts
+  FAIL Q4: anim length 0.00 s 
+  FAIL Q4: result badge x (got none)
+  FAIL Q4: count 0 -> 115 (0 steps: ...undefined)
+  ok   no console errors
+  ok   Q4: animation starts
+  FAIL Q4: anim length 4.92 s 
+  ok   Q4: result badge star (got star at 324,79,54,54)
+  ok   Q4: count 0 -> 82 (8 steps: 0,9,11,52...82)
+  ok   no console errors
+6 FAIL
+### D18 Q5 n27-jfk
+  ok   Q5: animation starts
+  ok   Q5: result badge check (got check at 324,80,54,54)
+  ok   Q5: count 0 -> 77 (10 steps: 0,10,30,55...77)
+  ok   no console errors
+  ok   Q5: animation starts
+  FAIL Q5: anim length 5.54 s 
+  ok   Q5: result badge x (got x at 316,79,48,48)
+  ok   Q5: count 0 -> 162 (10 steps: 0,44,45,77...162)
+  ok   no console errors
+  ok   Q5: animation starts
+  ok   Q5: result badge star (got star at 326,80,48,48)
+  ok   Q5: count 0 -> 116 (11 steps: 0,28,64,82...116)
+  ok   no console errors
+1 FAIL
+### D18 Q6 n27-holmes
+  ok   Q6: animation starts
+  FAIL Q6: anim length 4.62 s 
+  ok   Q6: result badge check (got check at 311,79,54,54)
+  ok   Q6: count 0 -> 298 (6 steps: 0,246,247,249...298)
+  ok   no console errors
+  ok   Q6: animation starts
+  FAIL Q6: anim length 5.80 s 
+  ok   Q6: result badge x (got x at 309,79,54,54)
+  ok   Q6: count 0 -> 633 (7 steps: 0,183,204,256...633)
+  ok   no console errors
+  ok   Q6: animation starts
+  FAIL Q6: anim length 4.89 s 
+  ok   Q6: result badge star (got star at 310,79,54,54)
+  ok   Q6: count 0 -> 452 (9 steps: 0,152,155,209...452)
+  ok   no console errors
+3 FAIL
+### D17 Q1 n26-parade
+  ok   Q1: animation starts
+  ok   Q1: result badge check (got check at 291,79,54,54)
+  ok   Q1: count 0 -> 15 (9 steps: 0,2,6,7...15)
+  ok   no console errors
+  ok   Q1: animation starts
+  FAIL Q1: anim length 5.68 s 
+  ok   Q1: result badge x (got x at 300,79,54,54)
+  ok   Q1: count 0 -> 32 (8 steps: 0,10,21,24...32)
+  ok   no console errors
+  ok   Q1: animation starts
+  ok   Q1: result badge star (got star at 304,79,54,54)
+  ok   Q1: count 0 -> 23 (11 steps: 0,4,7,11...23)
+  ok   no console errors
+1 FAIL
+### D17 Q2 n26-tarotspread
+  ok   Q2: animation starts
+  ok   Q2: result badge check (got check at 307,79,54,54)
+  ok   Q2: count 0 -> 51 (15 steps: 0,13,14,21...51)
+  ok   no console errors
+  ok   Q2: animation starts
+  FAIL Q2: anim length 5.45 s 
+  ok   Q2: result badge x (got x at 310,79,54,54)
+  ok   Q2: count 0 -> 109 (15 steps: 0,11,13,36...109)
+  ok   no console errors
+  ok   Q2: animation starts
+  ok   Q2: result badge star (got star at 313,79,54,54)
+  ok   Q2: count 0 -> 78 (13 steps: 0,2,4,17...78)
+  ok   no console errors
+1 FAIL

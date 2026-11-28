@@ -1,0 +1,66 @@
+### D18 Q1 n27-datacenter
+  ok   Q1: animation starts
+  FAIL Q1: anim length 4.63 s 
+  ok   Q1: result badge check (got check at 292,79,54,54)
+  ok   Q1: count 0 -> 5 (3 steps: 0,3,5...5)
+  ok   no console errors
+  ok   Q1: animation starts
+  FAIL Q1: anim length 5.91 s 
+  ok   Q1: result badge x (got x at 324,79,54,54)
+  ok   Q1: count 0 -> 11 (6 steps: 0,3,6,9...11)
+  ok   no console errors
+  ok   Q1: animation starts
+  ok   Q1: result badge star (got star at 297,79,54,54)
+  ok   Q1: count 0 -> 8 (7 steps: 0,1,3,4...8)
+  ok   no console errors
+2 FAIL
+### D18 Q3 n27-blackfriday
+  ok   Q3: animation starts
+  ok   Q3: result badge check (got check at 315,79,54,54)
+  FAIL Q3: count 0 -> 223 (9 steps: $0,$93,$186,$190...$223)
+  ok   no console errors
+  ok   Q3: animation starts
+  FAIL Q3: anim length 5.13 s 
+  ok   Q3: result badge x (got x at 314,79,54,54)
+  FAIL Q3: count 0 -> 473 (9 steps: $0,$110,$285,$290...$473)
+  ok   no console errors
+  ok   Q3: animation starts
+  FAIL count visible on screen while playing (top NaN px)
+  FAIL Q3: anim length 5.37 s 
+  ok   Q3: result badge star (got star at 302,79,54,54)
+  FAIL Q3: count 0 -> 338 (3 steps: $0,$239,$338...$338)
+  ok   no console errors
+6 FAIL
+### D18 Q6 n27-holmes
+  ok   Q6: animation starts
+  FAIL Q6: anim length 4.76 s 
+  ok   Q6: result badge check (got check at 309,79,54,54)
+  ok   Q6: count 0 -> 298 (7 steps: 0,169,189,262...298)
+  ok   no console errors
+  ok   Q6: animation starts
+  FAIL Q6: anim length 5.42 s 
+  ok   Q6: result badge x (got x at 310,79,54,54)
+  ok   Q6: count 0 -> 633 (9 steps: 0,239,253,453...633)
+  ok   no console errors
+  ok   Q6: animation starts
+  FAIL Q6: anim length 5.06 s 
+  ok   Q6: result badge star (got star at 323,80,54,54)
+  ok   Q6: count 0 -> 452 (9 steps: 0,134,147,172...452)
+  ok   no console errors
+3 FAIL
+### D17 Q1 n26-parade
+  ok   Q1: animation starts
+  ok   Q1: result badge check (got check at 298,79,54,54)
+  ok   Q1: count 0 -> 15 (9 steps: 0,4,6,9...15)
+  ok   no console errors
+  ok   Q1: animation starts
+  FAIL Q1: anim length 5.38 s 
+  ok   Q1: result badge x (got x at 303,79,54,54)
+  ok   Q1: count 0 -> 32 (16 steps: 0,2,6,10...32)
+  ok   no console errors
+  ok   Q1: animation starts
+  ok   Q1: result badge star (got star at 291,79,54,54)
+  ok   Q1: count 0 -> 23 (9 steps: 0,2,6,13...23)
+  ok   no console errors
+1 FAIL
+DONE
