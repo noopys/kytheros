@@ -56,7 +56,7 @@ async function run(label, ctxOpts, plan, tag) {
   const shareLine = (clip.split('\n')[3] || '').trim();
   check(clip.includes(`KYTHEROS #${day}`) && clip.includes(`Total ${total}/900`) && clip.split('\n').length === 4 && clip.split('\n')[1].split(' · ').length === 6 && (/\/s\/[2-9A-HJ-NP-Z]{5,6}$/.test(shareLine) || /\/r\/share$/.test(shareLine)), 'share text copied (emoji scores + total + short link)');
   console.log(clip.split('\n').map(l => '      | ' + l).join('\n'));
-  check(await page.getAttribute('.promo', 'href') === 'https://madeof.kytheros.app/?utm_source=kytheros', 'cross-promo links to Made Of with utm_source');
+  check(await page.getAttribute('.promo', 'href') === 'https://paxle.kytheros.app/?utm_source=kytheros', 'cross-promo links to Paxle with utm_source');
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/${tag}-results.png` });
   await page.screenshot({ path: `${OUT}/${tag}-results-full.png`, fullPage: true });

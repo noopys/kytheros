@@ -57,7 +57,7 @@ test_tree() {  # test_tree <dir>: build + local wrangler dev + unit + e2e + smok
   for _ in $(seq 1 60); do sleep 1; curl -fs "$B/api/health" >/dev/null 2>&1 && break; done
   if ! curl -fs "$B/api/health" >/dev/null 2>&1; then log "local dev did not start: $(tail -3 "$LOGDIR/autodeploy-dev.log" | tr '\n' ' ')"; rc=1
   else
-    day=$(curl -fs "$B/api/puzzle?day=0" | grep -o 'open: [0-9]*-[0-9]*' | grep -o '[0-9]*$')
+    day=$(curl -s "$B/api/puzzle?day=0" | grep -o 'open: [0-9]*-[0-9]*' | grep -o '[0-9]*$')
     ( cd "$d" && env -u GITHUB_TOKEN_PAXLE -u GITHUB_TOKEN_KYTHEROS BASE="$B" DAY="$day" OUT="$LOGDIR/shots" timeout 300 node tests/e2e.mjs ) > "$LOGDIR/autodeploy-test-e2e.log" 2>&1 \
       || { rc=1; log "e2e FAILED (day $day): $(grep -m3 -E 'FAIL|Error' "$LOGDIR/autodeploy-test-e2e.log" | tr '\n' ' ')"; }
     if [ $rc = 0 ]; then
