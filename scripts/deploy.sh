@@ -6,21 +6,29 @@ cd "$(dirname "$0")/.."
 WR=${WR:-/tmp/wr/node_modules/.bin/wrangler}
 [ -x "$WR" ] || { mkdir -p /tmp/wr && (cd /tmp/wr && npm i wrangler@4 >/dev/null); }
 [ "$(git branch --show-current)" = main ] || { echo "deploy from main only (Logan's rule)"; exit 1; }
-[ ! -e .deploy-lock ] || { echo ".deploy-lock exists: another deploy is running ($(cat .deploy-lock))"; exit 1; }
-echo "$(whoami) scripts/deploy.sh $(date -Is) main $(git rev-parse --short HEAD)" > .deploy-lock
-trap 'rm -f .deploy-lock' EXIT
+# ONE lock for every deploy path (this script, the auto-deployer scripts/autodeploy-watch.sh, daily build/animation routines): flock on .deploy-lock
+# (the file always exists; the flock is the lock, so a crash never leaves a stale lock). The auto-deployer holds it and sets KYTHEROS_LOCK_HELD=1.
+if [ "${KYTHEROS_LOCK_HELD:-}" != 1 ]; then exec 9>.deploy-lock; flock -n 9 || { echo "another Kytheros deploy is running (.deploy-lock held)"; exit 1; }; fi
+export GIT_LFS_SKIP_SMUDGE=1   # the repo holds ~1.3 GB of media in Git LFS; deploy worktrees only need the code (pointer files for media are fine)
 . scripts/git-origin.sh
-origin_pull || exit 2
-SHA=$(git rev-parse --short HEAD); WT=/tmp/ky-deploy-$SHA
+# SKIP_ORIGIN_PULL=1 (auto-deployer, which already merged + tested origin/main): do not merge again
+if [ "${SKIP_ORIGIN_PULL:-}" != 1 ]; then origin_pull || exit 2; fi
+FULL=$(git rev-parse HEAD); SHA=$(git rev-parse --short HEAD); WT=/tmp/ky-deploy-$SHA
 rm -rf "$WT"; git worktree prune; git worktree add -q --detach "$WT" HEAD
-cleanup() { cd /workspace/kytheros; git worktree remove --force "$WT" 2>/dev/null; rm -f .deploy-lock; }
+cleanup() { cd /workspace/kytheros; git worktree remove --force "$WT" 2>/dev/null; }
 trap cleanup EXIT
 cd "$WT"; ln -s /workspace/kytheros/node_modules node_modules
-npm run build >/dev/null
+env -u GITHUB_TOKEN_PAXLE -u GITHUB_TOKEN_KYTHEROS npm run build >/dev/null   # build runs repo code (may be a contributor's): keep the GitHub tokens out of its env
 rm node_modules; mkdir -p node_modules/.cache
 "$WR" d1 migrations list kytheros --remote 2>/dev/null | grep -q "No migrations to apply" || echo "WARN: pending D1 migrations; apply them deliberately (deploy-notes), not applied here"
 PREV=$("$WR" deployments list --name kytheros 2>/dev/null | grep -o '(100%) [0-9a-f-]*' | tail -1 | cut -c8-)
 "$WR" deploy 2>&1 | grep -v -i -E "token|secret|SOURCES_KEY" | tee /tmp/ky-deploy-$SHA.log
 VER=$(grep -o 'Current Version ID: [0-9a-f-]*' /tmp/ky-deploy-$SHA.log | cut -d' ' -f4)
 echo "deployed main $SHA: live $VER, rollback $PREV"
+# record what is live (the auto-deployer idles when origin/main is already live)
+python3 - "$FULL" "$VER" "$PREV" <<'PY'
+import json, sys, datetime
+json.dump({"kytheros_commit": sys.argv[1], "version": sys.argv[2], "rollback_version": sys.argv[3], "deployed_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds")},
+          open('/home/box/claude-inbox/kytheros-sync-state.json', 'w'), indent=1)
+PY
 cd /workspace/kytheros; origin_push
