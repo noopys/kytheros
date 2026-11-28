@@ -55,6 +55,7 @@ const SCENES = [
   { id: 'greekletters', date: '2026-11-28', index: 4, text: /letters.*Greek alphabet/i, from: 0, load: () => import('./n28-greekletters.js') },
   { id: 'erastour', date: '2026-11-28', index: 1, text: /shows were in Taylor Swift.s Eras Tour/i, from: 0, load: () => import('./n28-erastour.js') },
   { id: 'nikeswoosh', date: '2026-11-28', index: 0, text: /Nike pay for its swoosh/i, from: 0, load: () => import('./n28-nikeswoosh.js') },
+  { id: 'starmind', date: '2026-11-29', index: 0, text: /FCC.*SpaceX.*AI data centers in orbit|thousand satellites does the approval allow/i, from: 0, load: () => import('./n29-starmind.js') },
   { id: 'showerwater', date: '2026-11-28', index: 3, text: /water does an average shower use/i, from: 0, load: () => import('./n28-showerwater.js') },
   { id: 'nyeball', date: '2026-11-29', index: 5, text: /Times Square New Year.s Eve ball.*Waterford crystals/i, from: 0, load: () => import('./n29-nyeball.js') },
   { id: 'crayola', date: '2026-11-29', index: 4, text: /crayons does Crayola make/i, from: 0, load: () => import('./n29-crayola.js') },
