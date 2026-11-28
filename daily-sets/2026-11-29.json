@@ -1,50 +1,50 @@
 [
   {
-    "q": "Tom Brady met the Eagles' Thanksgiving comeback over Dallas with a squeal viewed 6 million times. How many yards was the winning kick?",
-    "a": 59,
-    "unit": "yards",
+    "q": "The FCC just cleared SpaceX to put AI data centers in orbit. How many thousand satellites does the approval allow?",
+    "a": 1000,
+    "unit": "thousand satellites",
+    "icon": "satellite",
+    "src": "https://www.cbsnews.com/news/spacex-fcc-approval-data-centers-space/",
+    "fact": "On Nov. 25, the FCC conditionally approved SpaceX's Starmind plan for up to 1 million satellites. The first must be flying by 2033."
+  },
+  {
+    "q": "Every golf ball is covered in dimples. How many are on a Titleist Pro V1?",
+    "a": 388,
+    "unit": "dimples",
     "icon": "ball",
-    "src": "https://www.sbnation.com/nfl/1137506/tom-bradys-call-eagles-thanksgiving-game-winning-field-goal-video",
-    "fact": "Jake Elliott's 59-yarder on the final play finished a 39-38 comeback from three touchdowns down. Brady called it a kick \"right down the pipe.\""
+    "src": "https://mediacenter.titleist.com/en-US/245600-titleist-introduces-new-pro-v1-and-pro-v1x-golf-balls/",
+    "fact": "The 2025 Pro V1 uses 388 dimples; its higher-flying sister ball, the Pro V1x, uses 348."
   },
   {
-    "q": "How many years passed between Karl Benz patenting the first practical car and Yuri Gagarin's first flight into space?",
-    "a": 75,
-    "unit": "years",
-    "icon": "car",
-    "src": "https://group.mercedes-benz.com/company/tradition/company-history/1885-1886.html",
-    "fact": "Benz filed his patent on January 29, 1886. Gagarin orbited Earth for 108 minutes on April 12, 1961."
+    "q": "How many times can you fold a U.S. dollar bill back and forth before it tears?",
+    "a": 4000,
+    "unit": "folds",
+    "icon": "coin",
+    "src": "https://www.uscurrency.gov/about-us/currency-facts",
+    "fact": "It takes 4,000 double folds, forward then back, per the U.S. Currency Education Program. Bills are 75% cotton and 25% linen."
   },
   {
-    "q": "According to Genesis, how many days and nights did it rain during the Flood?",
-    "a": 40,
-    "unit": "days",
-    "icon": "umbrella",
-    "src": "https://en.wikipedia.org/wiki/Genesis_flood_narrative",
-    "fact": "The same chapter also says the waters prevailed for 150 days before they began to go down."
+    "q": "In the album version of Daft Punk's \"Around the World,\" how many times is the phrase \"around the world\" sung?",
+    "a": 144,
+    "unit": "times",
+    "icon": "music",
+    "src": "https://en.wikipedia.org/wiki/Around_the_World_(Daft_Punk_song)",
+    "fact": "That phrase is the song's entire lyric. The shorter radio edit uses it 80 times."
   },
   {
-    "q": "How many cells are in a standard Sudoku grid?",
-    "a": 81,
-    "unit": "cells",
-    "icon": "game",
-    "src": "https://en.wikipedia.org/wiki/Sudoku",
-    "fact": "The minimum number of starting clues for a unique Sudoku solution is 17."
+    "q": "How many million crayons does Crayola make in a day?",
+    "a": 12,
+    "unit": "million crayons",
+    "icon": "paint",
+    "src": "https://www.crayola.com/faqs/how-many-crayons-do-you-manufacture-per-year-faq",
+    "fact": "Crayola's Easton, Pennsylvania factory makes 12 million crayons a day, in 120 colors."
   },
   {
-    "q": "In what year was the Motorola DynaTAC, the first handheld cellphone sold to the public, unveiled?",
-    "a": 1983,
-    "unit": "",
-    "icon": "phone",
-    "src": "https://en.wikipedia.org/wiki/Motorola_DynaTAC",
-    "fact": "A full charge took about 10 hours and gave just 30 minutes of talk time."
-  },
-  {
-    "q": "How many Saturn V rockets were launched?",
-    "a": 13,
-    "unit": "launches",
-    "icon": "rocket",
-    "src": "https://en.wikipedia.org/wiki/Saturn_V",
-    "fact": "The last Saturn V launched Skylab, America's first space station, in 1973."
+    "q": "The Times Square New Year's Eve ball is covered in how many Waterford crystals?",
+    "a": 5280,
+    "unit": "crystals",
+    "icon": "gem",
+    "src": "https://onetimessquare.com/press-release/one-times-square-unveils-new-times-square-new-years-eve-ball",
+    "fact": "That's exactly the number of feet in a mile. The ball is 12.5 feet wide and weighs 12,350 pounds."
   }
 ]
