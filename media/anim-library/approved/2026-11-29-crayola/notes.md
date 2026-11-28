@@ -1,0 +1,10 @@
+# 2026-11-29 (Kytheros Day 20) Q5 (index 4): "How many million crayons does Crayola make in a day?" (unit million crayons, label MILLION)
+Slug: crayola. File: src/anim/n29-crayola.js (self-contained rig; imports three + three/examples/jsm + ./voxel.js only).
+Idea: night shift on the Crayola line. A riveted steel hopper heaped with crayons (Crayola oval logo) rides an overhead I-beam L->R over a roller conveyor of classic yellow-and-green Crayola boxes (green chevron, tilted Crayola oval with rainbow smile, green "1 MILLION" band); crayons tumble from the spout and drop one by one into each box until its rainbow of tips stands up, the box hops and the count ticks one million. Red-brick factory wall with arched windows onto the starry sky; a crayon molding machine with glowing wax vats at the left. On the guess the hopper stops, its lamp turns green, the last box's band glows gold with a quick crayon-confetti burst, and the camera pulls back over the row (clean hold frame for keep mode).
+Never hints: one box per million up to CAP=10 boxes (build cap); past 10 the boxes fill over the first 72% of the count, then the last box overflows and a crayon mound grows on the floor (size 0.32+0.2*log10(guess/10)) while the counter runs to the real guess. 0 = idle hopper, one empty box.
+Registry: { id: 'crayola', date: '2026-11-29', index: 4, text: /crayons does Crayola make/i, from: 0 } (no max; plays for any guess 0..1e15).
+Timeline D 3.45 (count 0.3-2.6 ease-out, <=3: 1.7; pull-back 2.62-3.15; fade 3.15-3.45).
+Real-UI full turn (FAKE answer 20, guess 9, DPR 3): anim 4.20 s incl. hold to result, lands on 9, 45/100 box, 0 console errors (turn-crayola.mp4).
+Edge cases (edge-cases.png, t=1.4/3.0): 0, 1, 3, 13, 1000, 999,999,999,999,999, lite 120 all land exactly, no errors.
+tests/anim.mjs (DAY=20 QI=4 QUICK BADGES, local preview): animation starts, count 0->guess (8, 17, 12), chunk lazy, no console errors. The badge / stage-restored / anim-length checks fail for every scene since 98e17df (keep mode holds the last frame with the x/100 box, no badge) - test is stale, not the scene.
+Chunk 18 KB.

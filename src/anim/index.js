@@ -57,6 +57,7 @@ const SCENES = [
   { id: 'nikeswoosh', date: '2026-11-28', index: 0, text: /Nike pay for its swoosh/i, from: 0, load: () => import('./n28-nikeswoosh.js') },
   { id: 'showerwater', date: '2026-11-28', index: 3, text: /water does an average shower use/i, from: 0, load: () => import('./n28-showerwater.js') },
   { id: 'nyeball', date: '2026-11-29', index: 5, text: /Times Square New Year.s Eve ball.*Waterford crystals/i, from: 0, load: () => import('./n29-nyeball.js') },
+  { id: 'crayola', date: '2026-11-29', index: 4, text: /crayons does Crayola make/i, from: 0, load: () => import('./n29-crayola.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;

@@ -1,0 +1,104 @@
+
+== scoring ==
+  ok   Q1: normal result (400 vs 1000 -> 40)
+  ok   Q1: stage restored
+  ok   Q1: no animation
+       turn took 0.5 s
+  ok   Q2: normal result (40 vs 388 -> 10)
+  ok   Q2: stage restored
+  ok   Q2: no animation
+       turn took 0.4 s
+  ok   Q3: normal result (12 vs 4000 -> 0)
+  ok   Q3: stage restored
+  ok   Q3: no animation
+       turn took 0.5 s
+  ok   Q4: normal result (70 vs 144 -> 49)
+  ok   Q4: stage restored
+  ok   Q4: no animation
+       turn took 0.5 s
+  ok   Q5: animation starts
+  ok   count visible on screen while playing (top 95 px)
+  FAIL Q5: check badge popped
+  ok   Q5: normal result (8 vs 12 -> 67)
+  FAIL Q5: stage restored
+  FAIL Q5: anim length 0.00 s 
+  FAIL Q5: result badge check (got none)
+  ok   Q5: count 0 -> 8 (4 steps: 0,4,7,8...8)
+       turn took 17.5 s
+  ok   Q6: normal result (200 vs 5280 -> 4)
+  ok   Q6: stage restored
+  ok   Q6: no animation
+       turn took 0.2 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: n29-crayola-O5fdzIEa.js
+  ok   no console errors
+
+== over ==
+  ok   Q1: normal result (1 vs 1000 -> 0)
+  ok   Q1: stage restored
+  ok   Q1: no animation
+       turn took 0.1 s
+  ok   Q2: normal result (1 vs 388 -> 0)
+  ok   Q2: stage restored
+  ok   Q2: no animation
+       turn took 0.4 s
+  ok   Q3: normal result (1 vs 4000 -> 0)
+  ok   Q3: stage restored
+  ok   Q3: no animation
+       turn took 0.4 s
+  ok   Q4: normal result (1 vs 144 -> 1)
+  ok   Q4: stage restored
+  ok   Q4: no animation
+       turn took 0.4 s
+  ok   Q5: animation starts
+  ok   count visible on screen while playing (top 95 px)
+  FAIL Q5: x badge popped
+  ok   Q5: normal result (17 vs 12 -> 0)
+  FAIL Q5: stage restored
+  FAIL Q5: anim length 0.00 s 
+  FAIL Q5: result badge x (got none)
+  ok   Q5: count 0 -> 17 (5 steps: 0,4,5,12...17)
+       turn took 18.3 s
+  ok   Q6: normal result (1 vs 5280 -> 0)
+  ok   Q6: stage restored
+  ok   Q6: no animation
+       turn took 0.2 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: n29-crayola-O5fdzIEa.js
+  ok   no console errors
+
+== exact ==
+  ok   Q1: normal result (1 vs 1000 -> 0)
+  ok   Q1: stage restored
+  ok   Q1: no animation
+       turn took 0.1 s
+  ok   Q2: normal result (1 vs 388 -> 0)
+  ok   Q2: stage restored
+  ok   Q2: no animation
+       turn took 0.5 s
+  ok   Q3: normal result (1 vs 4000 -> 0)
+  ok   Q3: stage restored
+  ok   Q3: no animation
+       turn took 0.5 s
+  ok   Q4: normal result (1 vs 144 -> 1)
+  ok   Q4: stage restored
+  ok   Q4: no animation
+       turn took 0.3 s
+  ok   Q5: animation starts
+  ok   count visible on screen while playing (top 95 px)
+  FAIL Q5: star badge popped
+  ok   Q5: normal result (12 vs 12 -> 150)
+  FAIL Q5: stage restored
+  FAIL Q5: anim length 0.00 s 
+  FAIL Q5: result badge star (got none)
+  ok   Q5: count 0 -> 12 (3 steps: 0,11,12...12)
+       turn took 17.4 s
+  ok   Q6: normal result (1 vs 5280 -> 0)
+  ok   Q6: stage restored
+  ok   Q6: no animation
+       turn took 0.1 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: n29-crayola-O5fdzIEa.js
+  ok   no console errors
+
+12 FAIL
