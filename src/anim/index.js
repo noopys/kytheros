@@ -59,6 +59,7 @@ const SCENES = [
   { id: 'nyeball', date: '2026-11-29', index: 5, text: /Times Square New Year.s Eve ball.*Waterford crystals/i, from: 0, load: () => import('./n29-nyeball.js') },
   { id: 'crayola', date: '2026-11-29', index: 4, text: /crayons does Crayola make/i, from: 0, load: () => import('./n29-crayola.js') },
   { id: 'daftpunk', date: '2026-11-29', index: 3, text: /Daft Punk.s .Around the World/i, from: 0, load: () => import('./n29-daftpunk.js') },
+  { id: 'dollarfold', date: '2026-11-29', index: 2, text: /fold a U\.?S\.? dollar bill/i, from: 0, load: () => import('./n29-dollarfold.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
