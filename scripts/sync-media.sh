@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 EX=(--exclude=node_modules --exclude=.deploy --exclude=.wrangler --exclude='.env*' --exclude='*.secrets.json' --exclude=.git --exclude=.dev.vars
-    --exclude='.vite*' --exclude=dist --exclude=.cache --exclude='*.map' --exclude=.preview-keys --exclude=./rec --exclude='./rec-*' --exclude=./app --exclude=./voxel-app --exclude='*.pre-lfs')
+    --exclude='.vite*' --exclude=dist --exclude=.cache --exclude='*.map' --exclude=.preview-keys --exclude=./rec --exclude='./rec-*' --exclude=./app --exclude=./voxel-app --exclude='*.pre-lfs' --exclude=./work --exclude=./obsolete --exclude='*.lock')
 sync_dir() { local src=$1 dst=$2; [ -d "$src" ] || return 0; mkdir -p "$dst"; tar -C "$src" -cf - "${EX[@]}" . | tar -C "$dst" --keep-newer-files -xf - 2>/dev/null || true; }
 sync_dir /workspace/kytheros-anim-library media/anim-library
 for f in /workspace/kytheros-reel-* /workspace/kytheros-daily-dash-reel*.mp4 /workspace/kytheros-meme-*.mp4 /workspace/kytheros-vs-krillion-reel*.mp4; do
