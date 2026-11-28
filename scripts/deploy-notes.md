@@ -690,3 +690,4 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
   `versions upload` (main, no var) `34900fc9` -> `versions secret put SOURCES_KEY` -> **live `1f60d2b7-9d92-44fb-8426-5eb571b786f4`**; rollback `f9bd7daf-8d48-4157-8040-30d09b386fb0`
   (rolling back is safe: it still has the old plain_text var). Same Worker code as f9bd7daf; /api/health ok, /api/sources 200 with key / 401 without, /players 200.
 - From now on: commit to `main`, `scripts/deploy.sh`, it pushes main to GitHub.
+- 2026-11-27 19:23 PT: auto-deploy test push (no-op docs commit from a separate clone) flowed GitHub main -> tests -> live.
