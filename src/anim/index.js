@@ -124,7 +124,8 @@ export function speculateAnswerAnim(q, ctx, guess) {
 export function skipAnswerAnim() { try { cache.forEach((p) => p.then(([inline]) => inline.skipActive?.()).catch(() => {})); } catch {} }
 
 /** Plays the answer animation for q in the tower stage (if it has one). `result` may be the /api/guess result or a promise of it
- *  (then pass ctx.guess): the scene starts at once and the result badge joins when the result arrives. Resolves when done/skipped/failed; never throws. */
+ *  (then pass ctx.guess): the scene starts at once and the result badge joins when the result arrives. Resolves when done/skipped/failed; never throws.
+ *  ctx.keep: the scene stays on screen and the promise resolves with a release() function (undefined if nothing played). */
 export async function playAnswerAnim(q, result, ctx = {}) {
   submitted = true; clearTimeout(specTimer);
   const mine = spec; spec = null;   // a scene pre-built for this guess (ownership passes to playInline)
@@ -140,7 +141,7 @@ export async function playAnswerAnim(q, result, ctx = {}) {
     if (!mods) return;   // too slow: skip silently (chunk keeps loading for next time)
     const [inline, scene] = mods;
     const prep = mine && mine.sid === s.id && mine.to === guess ? mine.prep : null; used = !!prep;
-    await inline.playInline(scene, { q, from: s.from, to: guess, res: result, prep });
+    return await inline.playInline(scene, { q, from: s.from, to: guess, res: result, prep, keep: !!ctx.keep });   // keep: resolves with release()
   } catch (e) { console.warn('answer anim skipped', e); }
   finally { if (!used) try { mine?.prep?.dispose(); } catch {} }
 }

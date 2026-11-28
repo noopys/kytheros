@@ -85,7 +85,11 @@ let activeSkip = null;
 /** Ends the animation that is playing right now (used when the guess request fails mid-scene). */
 export function skipActive() { try { activeSkip?.(); } catch {} }
 
-export async function playInline(mod, { q, from, to, cap = null, res: resIn, prep = null }) {
+// keep: true -> the scene stays on its last fully visible frame after it plays (no fade back) and playInline resolves with a
+// release() function that clears it (main.js calls it when the next question opens). No result badge in that mode:
+// main.js shows the x/100 score box instead.
+export async function playInline(mod, { q, from, to, cap = null, res: resIn, prep = null, keep = false }) {
+  let held = null;
   to = Math.max(0, Math.round(Number(to) || 0)); const vto = visTo(to, cap);
   performance.mark('ky:play');
   // res may still be in flight (the scene starts the instant the player submits); resv holds it once it is here
@@ -134,7 +138,7 @@ export async function playInline(mod, { q, from, to, cap = null, res: resIn, pre
     };
     // result badge (badge.js): pops when the count lands on the guess; skipped (never shown) on tap-skip / errors.
     // Created as soon as the result is known (usually before the first frame is out).
-    const makeBadge = () => { try { const kind = outcome(resv); if (kind && !badge) { badgeSprite(kind); badge = createBadge(box, kind); } } catch { badge = null; } };
+    const makeBadge = () => { if (keep) return; try { const kind = outcome(resv); if (kind && !badge) { badgeSprite(kind); badge = createBadge(box, kind); } } catch { badge = null; } };
     if (resDone) makeBadge(); else resP.then(() => { if (resFail) skip?.(); else makeBadge(); });
     frame(0); sc.render(); performance.mark('ky:render0');
     await new Promise((resolve) => {
@@ -164,6 +168,7 @@ export async function playInline(mod, { q, from, to, cap = null, res: resIn, pre
           badge?.frame(now, f.grow, f.cs);
           sc.render();
           if (!firstOut) { firstOut = true; performance.mark('ky:first'); requestAnimationFrame(() => performance.mark('ky:paint')); }
+          if (keep && st > sc.D * 0.5 && (f.s.fadeOut ?? 0) > 0.02) return end();   // hold before the fade back
           if (st >= sc.D) return end();
         } catch (e) { console.warn('answer anim frame failed', e); return end(); }
         requestAnimationFrame(loop);
@@ -172,18 +177,26 @@ export async function playInline(mod, { q, from, to, cap = null, res: resIn, pre
       hardT = setTimeout(end, (sc.D + HOLD) * 1000 + 800);   // hard stop (slow device, or rAF throttled in a background tab)
     });
     await resP;   // a very late result: the player's turn can't continue without it
-    if (resv?.over) {
+    if (resv?.over || keep) {
       try { holdVisibleFrame(sc, frame); } catch {}
       stage.removeEventListener('pointerdown', onSkip); window.removeEventListener('keydown', onSkip);
-      try { await playOverFlash(box); } catch {}
+      if (resv?.over) try { await playOverFlash(box); } catch {}
+    }
+    if (keep && !resFail) {
+      stage.classList.remove('kyi-on'); stage.classList.add('kyi-held');
+      held = () => cleanup();
+      return held;
     }
   } finally {
+    if (!held) cleanup();
+  }
+  function cleanup() {
     stage.removeEventListener('pointerdown', onSkip); window.removeEventListener('keydown', onSkip);
     try { sc?.dispose(); } catch {}
     prep?.dispose(); if (activeSkip === skip) activeSkip = null;
     try { const c = box.querySelector('canvas'); if (c) loseGL(c); } catch {}
     box.remove(); stage.classList.remove('kyi-on'); tw.style.opacity = '';
     stage.style.height = h0 + 'px'; stage.style.overflow = prevOv;
-    stage.offsetHeight; stage.style.transition = prevTrans;
+    stage.offsetHeight; stage.style.transition = prevTrans; stage.classList.remove('kyi-held');
   }
 }

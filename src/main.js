@@ -4,7 +4,6 @@ import '@fontsource/pixelify-sans/700.css';
 import './style.css';
 import './fonts.js';
 import { puzzleNumber, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover, dateForPuzzle } from './core.js';
-import { blockCanvas, questionBlock, plinth, themeColors, blockSize } from './pixel.js';
 import { shareFx } from './share-fx.js';
 import { isDashPath, dashSign, dashPage } from './dash.js';
 import { qToggleHead, bindQToggle } from './qtoggle.js';
@@ -83,11 +82,11 @@ app.innerHTML = `
 <header class="top">
   <button class="iconbtn" id="help" aria-label="How to play">?</button>
   <h1 class="wordmark" aria-label="Kytheros">${wordmarkSvg()}</h1>
-  <div class="badge" id="badge" aria-label="Points so far"><span class="st">★</span><span id="total">0</span></div>
+  <span class="hdr-spacer" aria-hidden="true"></span>
 </header>
 <div class="rule" aria-hidden="true"><i class="d gold"></i><span></span><i class="d blue"></i><span></span><i class="d pink"></i></div>
 <div class="sub" id="sub">Daily #${DAY}</div>
-<section class="stage" id="stage" aria-label="Your tower">
+<section class="stage" id="stage" aria-label="Answer scene">
   <div class="towerwrap" id="towerwrap"><div class="tower" id="tower"></div></div>
 </section>
 <section class="card" id="card" aria-live="polite"></section>
@@ -103,7 +102,7 @@ app.innerHTML = `
       <span class="ld-stars" aria-hidden="true">★★★★★</span>
     </a>
   </div>
-  <nav class="links"><a href="/how-to-play" id="howto">How to play</a> · <a href="#feedback" id="leavefb">Leave feedback</a> · <span>New tower every day at midnight PT</span></nav>
+  <nav class="links"><a href="/how-to-play" id="howto">How to play</a> · <a href="#feedback" id="leavefb">Leave feedback</a> · <span>New questions every day at midnight PT</span></nav>
 </footer>
 <dialog id="helpdlg"><div class="dlg">
   <h2>HOW TO PLAY</h2>
@@ -111,12 +110,12 @@ app.innerHTML = `
   <ul>
     <li>Guess as close as you can <b>without going over</b>.</li>
     <li>Score = guess ÷ answer × 100.</li>
-    <li>Go over and that block <b>crumbles</b> for 0.</li>
+    <li>Go over and you score <b>0</b>.</li>
     <li>Get it exact and you get <b>150</b>.</li>
-    <li>Bigger scores drop bigger blocks. Max score: <b>900</b>.</li>
+    <li>Max score: <b>900</b>.</li>
   </ul>
   <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game.</p>
-  <form method="dialog"><button class="go">LET'S STACK</button></form>
+  <form method="dialog"><button class="go">LET'S PLAY</button></form>
 </div></dialog>
 <dialog id="fbdlg" aria-labelledby="fb-h"><div class="dlg">
   <h2 id="fb-h">LEAVE FEEDBACK</h2>
@@ -141,12 +140,10 @@ app.innerHTML = `
   for (let i = 0; i < 46; i++) { const s = document.createElement('i'); s.style.left = (r() * 100).toFixed(2) + '%'; s.style.top = (r() * 92).toFixed(2) + '%'; if (i % 9 === 0) { s.className = 't'; s.style.animationDelay = (r() * 3).toFixed(2) + 's'; } else if (i % 3 === 0) s.className = 'd'; sky.appendChild(s); }
 })();
 const tower = $('#tower'), towerwrap = $('#towerwrap'), stage = $('#stage'), card = $('#card');
-const base = document.createElement('div'); base.className = 'plinth'; base.appendChild(plinth(252, 27)); tower.appendChild(base);
-const qb = document.createElement('div'); qb.className = 'qblock'; qb.appendChild(questionBlock(54)); tower.appendChild(qb);
-let stackH = 27; // px above the tower floor
-// Voxel tower: three.js re-renders every piece as voxels; loads right after first paint, pixel art stays if WebGL fails.
-if (!OG && !(ARC && ARC.mode === 'list')) requestAnimationFrame(() => setTimeout(() => import('./stack/voxstack.js').then((m) => m.start(tower)).catch(() => {}), 0));
-let blockIdx = 0;
+// No tower: after each answer the stage keeps that question's voxel scene on screen with an x/100 score box (src/anim, keep mode).
+// `qb` is never drawn; it stays as the "game in progress" flag the Daily Dash sign follows (dash.js: sign hidden <=> qb.hidden).
+const qb = document.createElement('div'); qb.className = 'qblock';
+let releaseScene = null; // clears the answer scene held in the stage
 
 $('#help').onclick = () => $('#helpdlg').showModal();
 $('#howto').onclick = (e) => { e.preventDefault(); $('#helpdlg').showModal(); };
@@ -200,100 +197,35 @@ function wordmarkSvg() {
   <text x="165" y="41" text-anchor="middle" class="wm-fill">KYTHEROS</text></svg>`;
 }
 
-// ---------- tower ----------
-// The stage is only as tall as the tower needs (base + blocks + headroom), so there's no empty sky on first load;
-// it grows and pushes the card down as blocks stack, up to the CSS max-height, after which the tower scales down.
-function updateScale(animate = true) {
-  const availW = stage.clientWidth - 8, sW = Math.min(1, availW / 300);
-  const done = DASH ? false : day.done;
-  const need = stackH + (done ? 18 : 104);
-  let avail = stage.clientHeight - 14;
-  if (!OG) {
-    const maxH = parseFloat(getComputedStyle(stage).maxHeight) || 520;
-    const h = Math.round(Math.min(maxH, need * sW + 14));
-    stage.classList.toggle('grow', animate && !reduceMotion);
-    stage.style.height = h + 'px'; avail = h - 14;
-  }
-  const s = Math.min(1, avail / need, sW);
-  towerwrap.style.transition = animate && !reduceMotion ? 'transform .6s cubic-bezier(.2,.8,.2,1)' : 'none';
-  towerwrap.style.transform = `scale(${s.toFixed(3)})`;
-  qb.style.bottom = stackH + 30 + 'px';
-  qb.hidden = DASH ? dashCtx.dashHideQ : done;
+// ---------- stage: answer scene + score box ----------
+// Empty until the first answer (just tall enough for the Daily Dash sign when it shows). While a scene plays or is held,
+// src/anim/inline.js owns the stage height.
+function updateScale() {
+  qb.hidden = DASH ? dashCtx.dashHideQ : day.done;
   if (syncDashSign) syncDashSign();
+  if (OG || DASH || stage.classList.contains('kyi-on') || stage.classList.contains('kyi-held')) return;
+  const sign = stage.querySelector('.dashsign');
+  stage.style.height = (stage.querySelector('.scorebox') ? 112 : sign && !sign.hidden ? 72 : 0) + 'px';
 }
 
-function addBlock(q, r, animate) {
-  const i = blockIdx++;
-  if (r.over) return crumble(q, r, animate, i);
-  const { w, h } = blockSize(r.points, q.icon);
-  const el = document.createElement('div'); el.className = 'block' + (q.icon === 'plane' ? ' plane' : ' art');
-  el.dataset.icon = q.icon; el._kq = q; // read by the voxel tower (src/stack)
-  el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.bottom = stackH + 'px'; el.style.marginLeft = -w / 2 + 'px';
-  el.style.zIndex = 10 + i;
-  const cv = blockCanvas(q.icon, w, h, DAY * 7 + i); el.appendChild(cv);
-  const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = '+' + r.points; el.appendChild(lbl);
-  // hand-drawn objects: put the score beside the drawing when there's room, otherwise on its slab
-  const objR = Number(cv.dataset.objRight || 0); if (objR && w - objR >= 58) { lbl.classList.add('side'); lbl.style.left = objR + 4 + 'px'; }
-  tower.appendChild(el);
-  stackH += h - (q.icon === 'plane' ? 2 : 0);
-  updateScale(animate);
-  if (animate && !reduceMotion) {
-    const drop = stage.clientHeight + 120;
-    el.animate([{ transform: `translateY(${-drop}px)` }, { transform: 'translateY(0)', offset: 0.78 }, { transform: 'translateY(0) scale(1.06,.88)', offset: 0.88 }, { transform: 'translateY(0) scale(1,1)' }],
-      { duration: 620, easing: 'cubic-bezier(.5,0,.75,.4)' });
-    setTimeout(() => dust(el, w), 480);
-  }
+function clearStage() {
+  try { releaseScene?.(); } catch {}
+  releaseScene = null;
+  stage.querySelector('.scorebox')?.remove();
+  updateScale();
 }
 
-function dust(el, w) {
-  const y = parseFloat(el.style.bottom);
-  for (let k = 0; k < 8; k++) {
-    const d = document.createElement('i'); d.className = 'dust';
-    const side = k % 2 ? 1 : -1; d.style.bottom = y + 'px'; d.style.left = `calc(50% + ${side * (w / 2 - 4)}px)`;
-    tower.appendChild(d);
-    d.animate([{ transform: 'translate(0,0)', opacity: 0.9 }, { transform: `translate(${side * (14 + Math.random() * 26)}px, ${-6 - Math.random() * 16}px)`, opacity: 0 }],
-      { duration: 500 + Math.random() * 300, easing: 'ease-out' }).onfinish = () => d.remove();
-  }
-}
-
-function crumble(q, r, animate, i) {
-  const { w, h } = blockSize(55, q.icon);
-  const y = stackH;
-  const chip = document.createElement('div'); chip.className = 'rubble'; chip.style.bottom = y + 'px'; chip.title = `Q${i + 1}: over`;
-  const tag = document.createElement('div'); tag.className = 'overtag'; tag.textContent = '0 · over!'; tag.style.bottom = y + 6 + 'px';
-  const finish = () => { tower.appendChild(chip); tower.appendChild(tag); if (animate && !reduceMotion) tag.animate([{ transform: 'scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'scale(1.12) rotate(-6deg)', opacity: 1, offset: .6 }, { transform: 'scale(1) rotate(-6deg)', opacity: 1 }], { duration: 380, easing: 'ease-out' }); };
-  if (!animate || reduceMotion) { finish(); return; }
-  const el = document.createElement('div'); el.className = 'block vx-crumble'; el.dataset.icon = q.icon; el._kq = q; el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.bottom = y + 'px'; el.style.marginLeft = -w / 2 + 'px'; el.style.zIndex = 40;
-  const cv = blockCanvas(q.icon === 'plane' ? 'castle' : q.icon, w, h, DAY * 7 + i); el.appendChild(cv); tower.appendChild(el);
-  const drop = stage.clientHeight + 120;
-  el.animate([{ transform: `translateY(${-drop}px)` }, { transform: 'translateY(0)', offset: .8 }, { transform: 'translateY(0) rotate(0)' }], { duration: 560, easing: 'cubic-bezier(.5,0,.75,.4)' }).onfinish = () => {
-    el.animate([{ transform: 'rotate(0) translateX(0)' }, { transform: 'rotate(3deg) translateX(4px)', offset: .3 }, { transform: 'rotate(-2deg) translateX(-2px)', offset: .6 }, { transform: 'rotate(9deg) translateX(14px)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
-      shatter(el, cv, w, h, y, q.icon); el.remove(); finish();
-    };
-  };
-}
-
-function shatter(el, cv, w, h, y, icon) {
-  const cols = 8, rows = 4, cs = w / cols, rs = h / rows; const ctx = cv.getContext('2d'); const pal = themeColors(icon);
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    let col = pal[(r + c) % pal.length];
-    try { const d = ctx.getImageData(Math.floor((c + .5) * cv.width / cols), Math.floor((r + .5) * cv.height / rows), 1, 1).data; if (d[3] > 0) col = `rgb(${d[0]},${d[1]},${d[2]})`; } catch {}
-    const f = document.createElement('i'); f.className = 'frag'; const sz = Math.max(6, Math.round(Math.min(cs, rs) * (0.55 + Math.random() * 0.45)));
-    f.style.width = f.style.height = sz + 'px'; f.style.background = col;
-    f.style.left = `calc(50% + ${-w / 2 + c * cs + 14}px)`; f.style.bottom = y + (rows - 1 - r) * rs + 'px';
-    tower.appendChild(f);
-    const dx = 30 + Math.random() * 120 + c * 6, dy = 160 + Math.random() * 260, rot = (Math.random() * 2 - 1) * 260;
-    f.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx * 0.45}px, ${-18 - Math.random() * 20}px) rotate(${rot * 0.3}deg)`, opacity: 1, offset: .25 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.3,.1,.8,.6)' }).onfinish = () => f.remove();
-  }
-}
-
-function setTotal(animate) {
-  const t = day.results.reduce((a, r) => a + r.points, 0);
-  const el = $('#total'); const from = Number(el.textContent) || 0;
-  if (!animate || reduceMotion || from === t) { el.textContent = t; return; }
-  const t0 = performance.now(); const step = (now) => { const k = Math.min(1, (now - t0) / 600); el.textContent = Math.round(from + (t - from) * k); if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step); $('#badge').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 400 });
+/** The x/100 box for one answer (exact answers score 150). Sits over the bottom of the held scene, or alone when there's no scene. */
+function showScore(r, animate) {
+  stage.querySelector('.scorebox')?.remove();
+  const exact = !r.over && r.guess === r.answer;
+  const el = document.createElement('div');
+  el.className = 'scorebox' + (r.over ? ' over' : exact ? ' exact' : '');
+  el.setAttribute('aria-label', `${r.points} out of 100`);
+  el.innerHTML = `${exact ? '<span class="sb-tag">EXACT</span>' : r.over ? '<span class="sb-tag">OVER</span>' : ''}<b>${r.points}</b><span class="sb-of">/100</span>`;
+  stage.appendChild(el);
+  updateScale();
+  if (animate && !reduceMotion) el.animate([{ transform: 'translateX(-50%) scale(.4)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.12)', opacity: 1, offset: .65 }, { transform: 'translateX(-50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'ease-out' });
 }
 
 // ---------- cards ----------
@@ -302,6 +234,7 @@ const host = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catc
 
 function renderQuestion() {
   const i = day.results.length, q = puzzle.questions[i];
+  clearStage();
   prefetchAnswerAnim(q, { index: i, date: puzzle.date });
   card.innerHTML = `
   <div class="qhead"><span class="qpill">Q${i + 1}</span> of ${QUESTIONS_PER_DAY}:</div>
@@ -310,14 +243,12 @@ function renderQuestion() {
     <label class="inbox"><span class="hash" aria-hidden="true">#</span>
       <input id="gin" inputmode="numeric" enterkeyhint="go" aria-label="Your guess${q.unit ? ' in ' + esc(q.unit) : ''}" placeholder="0" maxlength="19" />
       ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</label>
-    <div class="steps"><button type="button" class="step" data-d="1" aria-label="Increase">▲</button><button type="button" class="step" data-d="-1" aria-label="Decrease">▼</button></div>
-    <button class="go stack" id="gobtn" type="submit"><span aria-hidden="true">✦</span> STACK IT <span aria-hidden="true">✦</span></button>
+    <button class="go stack" id="gobtn" type="submit"><span aria-hidden="true">✦</span> LOCK IT IN <span aria-hidden="true">✦</span></button>
   </form>`;
   const inp = $('#gin');
   const val = () => Number((inp.value || '').replace(/\D/g, '') || NaN);
   const spec = () => speculateAnswerAnim(q, { index: i, date: puzzle.date }, val());   // pre-builds this guess's animation once the player pauses
   inp.addEventListener('input', () => { const d = inp.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 15); inp.value = d ? fmt(Number(d)) : ''; spec(); });
-  card.querySelectorAll('.step').forEach(b => b.onclick = () => { const v = Number.isFinite(val()) ? val() : 0; inp.value = fmt(Math.max(0, v + Number(b.dataset.d))); spec(); });
   $('#gform').onsubmit = (e) => { e.preventDefault(); const g = val(); if (!Number.isFinite(g)) { inp.closest('.inbox').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 240 }); inp.focus(); return; } showStage(); submitGuess(i, g); };
   if (matchMedia('(pointer:fine)').matches) inp.focus();
 }
@@ -328,10 +259,11 @@ async function submitGuess(i, guess) {
     // The animation starts the instant the player submits, in parallel with the request (it only needs the result for the badge).
     const resP = api('/api/guess', { day: DAY, i, guess }).then((r) => ({ guess, answer: r.answer, points: r.points, over: r.over, src: r.src, fact: r.fact }));
     resP.catch(() => {});
-    const anim = playAnswerAnim(puzzle.questions[i], resP, { index: i, date: puzzle.date, guess }); // plays only if this question has a scene; never throws
+    clearStage();
+    const anim = playAnswerAnim(puzzle.questions[i], resP, { index: i, date: puzzle.date, guess, keep: true }); // plays only if this question has a scene; never throws
     let res; try { res = await resP; } catch (e) { skipAnswerAnim(); await anim; throw e; }
     day.results.push(res); save();
-    await anim;
+    releaseScene = (await anim) || null; // the scene stays on screen until the next question
     if (res.over) {
       try {
         const { playOverFlash, overFlashPlayed, resetOverFlash } = await import('./anim/over-flash.js');
@@ -340,7 +272,7 @@ async function submitGuess(i, guess) {
       } catch {}
     }
     if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-    addBlock(puzzle.questions[i], res, true); setTotal(true);
+    showScore(res, true);
     renderReveal(i, true);
   } catch (e) { toast('Network hiccup. Try again.'); $('#gobtn').disabled = false; }
   busy = false;
@@ -357,7 +289,7 @@ function renderReveal(i, fresh) {
     <p class="fact">${esc(r.fact)}</p>
     <a class="src" href="${esc(r.src)}" target="_blank" rel="noopener">Source: ${esc(host(r.src))} ↗</a>
   </div>
-  <button class="go" id="next">${last ? 'SEE MY TOWER ▸' : 'NEXT QUESTION ▸'}</button>`;
+  <button class="go" id="next">${last ? 'SEE MY SCORE ▸' : 'NEXT QUESTION ▸'}</button>`;
   bindQToggle(card);
   $('#next').onclick = () => last ? finish() : renderQuestion();
   if (fresh) card.animate([{ opacity: 0.4, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
@@ -365,7 +297,7 @@ function renderReveal(i, fresh) {
 }
 
 async function finish() {
-  day.done = true; save(); updateScale(true);
+  day.done = true; save(); clearStage();
   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   renderResults(null);
   if (PREVIEW) return;
@@ -415,7 +347,7 @@ function resolveShareUrl() {
 }
 function compareHtml(s) {
   if (!s) return '<span class="muted">Counting today\'s players…</span>';
-  if (s.error) return '<span class="muted">Couldn\'t reach the leaderboard. Your tower is saved.</span>';
+  if (s.error) return '<span class="muted">Couldn\'t reach the leaderboard. Your score is saved.</span>';
   if (!s.total) return 'You\'re the <b>first</b> player today!';
   const place = `<small><b>#${fmt(s.place)}</b> of ${fmt(s.total)} today</small>`;
   const local = s.area && Number.isInteger(s.areaPlace) && s.areaTotal ? `<small class="arearank"><b>#${fmt(s.areaPlace)}</b> of ${fmt(s.areaTotal)} in ${esc(s.area)} today</small>` : '';
@@ -476,8 +408,7 @@ async function archiveInit() {
   arcRefreshLine();
 }
 async function archiveList() {
-  stage.hidden = true; qb.hidden = true; $('#sub').textContent = 'Archive'; $('#total').textContent = '';
-  $('#badge').style.visibility = 'hidden';
+  stage.hidden = true; qb.hidden = true; $('#sub').textContent = 'Archive';
   card.innerHTML = '<p class="muted" style="text-align:center">Loading the archive…</p>';
   try {
     const r = await api('/api/archive/days');
@@ -490,7 +421,7 @@ function renderArchiveResults(rank) {
   const top = ok && rank.enough && rank.betterThan > 0 ? Math.max(1, 100 - rank.betterThan) : 0;
   const curve = ok && rank.total && rank.counts ? curveHtml(rank.counts, t, rank.average, top ? `You'd be top ${top}%` : 'You') : '';
   card.innerHTML = archiveResultsHtml({ day: DAY, date: puzzle && puzzle.date, total: t, stats: ok ? rank : null, curve });
-  if (rank && rank.error) card.querySelector('.cmp').innerHTML = '<span class="muted">Couldn\'t reach that day\'s stats. Your tower is saved.</span>';
+  if (rank && rank.error) card.querySelector('.cmp').innerHTML = '<span class="muted">Couldn\'t reach that day\'s stats. Your score is saved.</span>';
 }
 
 function renderResults(rank) {
@@ -500,13 +431,13 @@ function renderResults(rank) {
   const curve = rank && !rank.error && rank.total && rank.counts ? curveHtml(rank.counts, t, rank.average, youLabel(rank)) : '';
   card.innerHTML = `
   <div class="res">
-    <div class="restitle">TOWER COMPLETE</div>
+    <div class="restitle">ALL DONE</div>
     <div class="big"><b id="bigt">${t}</b><span>/ ${MAX_TOTAL}</span></div>
     <div class="place cmp">${compareHtml(rank)}</div>
     ${curve}
     <button class="go" id="share">SHARE</button>${arcShareLine()}
-    <div class="next">Next tower in <b id="cd">--:--:--</b></div>
-    ${overs === 0 ? '<div class="muted small">No crumbles today. Nice.</div>' : ''}
+    <div class="next">Next questions in <b id="cd">--:--:--</b></div>
+    ${overs === 0 ? '<div class="muted small">Never went over today. Nice.</div>' : ''}
   </div>`;
   const sfx = shareFx($('#share'), { theme: 'kytheros', copiedLabel: 'COPIED!', sharedLabel: 'SHARED!' });
   // The clipboard call starts synchronously inside the tap (no await before it) so iOS Safari keeps the user gesture.
@@ -619,26 +550,21 @@ async function boot() {
   updateScale(false);
   try { puzzle = await api(`/api/puzzle?day=${DAY}`); }
   catch { card.innerHTML = `<p class="qtext">Couldn't load today's questions. Check your connection and refresh.</p>`; return; }
-  day.results.forEach((r, i) => addBlock(puzzle.questions[i], r, false));
-  setTotal(false); updateScale(false);
+  updateScale();
   if (day.done) {
     renderResults(day.rank || null);
     if (!day.rank || day.rank.error) finish();
     else api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}&playerId=${encodeURIComponent(store.playerId || '')}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {});
   } else if (day.results.length === QUESTIONS_PER_DAY) finish();
-  else if (day.results.length) renderReveal(day.results.length - 1, false);
+  else if (day.results.length) { renderReveal(day.results.length - 1, false); showScore(day.results[day.results.length - 1], false); }
   else renderQuestion();
 }
 
-// Social-card mode (used by scripts/gen-og.mjs): a static showcase tower.
+// Social-card mode (used by scripts/gen-og.mjs): a static showcase score.
 function og() {
   document.body.classList.add('og');
-  const demo = [['globe', 71], ['trophy', 64], ['plane', 96], ['candy', 82]];
-  demo.forEach(([icon, p], i) => addBlock({ icon }, { points: p }, false));
-  blockIdx = 5; crumble({ icon: 'castle' }, { over: true }, false, 4);
-  card.innerHTML = `<div class="ogtag">How close can you get<br/><b>without going over?</b></div><div class="ogsub">6 number questions a day · stack the tallest tower</div><div class="ogurl">kytheros.app</div>`;
-  qb.hidden = false; qb.style.bottom = stackH + 26 + 'px';
-  $('#total').textContent = '313'; towerwrap.style.transform = 'scale(1.22)';
+  card.innerHTML = `<div class="ogtag">How close can you get<br/><b>without going over?</b></div><div class="ogsub">6 number questions a day</div><div class="ogurl">kytheros.app</div>`;
+  showScore({ points: 96, guess: 96, answer: 100 }, false);
 }
 if (OG) og();
 else if (DASH) {
