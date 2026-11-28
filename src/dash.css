@@ -189,8 +189,13 @@ html.font-a .dashinvite .helper { font-size: 16px; }
 #dashdlg .confirm .dashinvite p.flab { font-size: 10px; line-height: 1.5; margin: 0 0 6px; }
 #dashdlg .confirm .dashinvite p.helper { font-size: 13px; line-height: 1.25; margin: 6px 0 0; }
 html.font-a #dashdlg .confirm .dashinvite p.helper { font-size: 16px; }
-.dashreveal { font-size: 14px; color: var(--muted); line-height: 1.3; margin-top: 4px; }
+.dashreveal { font-size: 14px; color: var(--muted); line-height: 1.45; margin: 8px 0 4px; text-align: left; overflow: visible; white-space: normal; }
 html.font-a .dashreveal { font-size: 17px; }
+ol.dashreveal { list-style: decimal; padding-left: 1.5em; margin: 8px 0 6px; }
+ol.dashreveal li { margin: 0 0 6px; overflow-wrap: anywhere; }
+.reveal .dashreveal { margin-top: 8px; }
+.src-text { display: block; margin-top: 8px; color: #8fd3ff; font-size: 13px; line-height: 1.35; text-align: left; overflow-wrap: anywhere; }
+html.font-a .src-text { font-size: 16px; }
 /* win + late screens, decluttered (2026-11-21) */
 .dashwin-host { position: absolute; inset: 0; z-index: 85; pointer-events: none; overflow: visible; }
 .dashwin-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 0 rgba(0,0,0,.25)); }

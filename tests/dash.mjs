@@ -47,7 +47,7 @@ ok((await req('/api/dash/answer', { token: 'x'.repeat(24), answer: 389, deviceId
 ok((await req('/api/dash/me?t=' + TOKS[p10(A)])).j.name === 'Racer A', 'personal link resolves to the player (/api/dash/me)');
 u = await req('/api/dash/answer', { phone: '2025550177', name: 'Newbie', consent: true, answer: 1, deviceId: dev('new') });
 ok(u.status === 200 && u.j.result === 'wrong' && u.j.token && u.j.name === 'Newbie', 'new visitor: phone + name signs up and plays in one step, gets a personal token');
-let w = await req('/api/dash/answer', { phone: C, answer: 388, deviceId: dev('c') }); ok(w.j.result === 'wrong' && w.j.answer === undefined, 'wrong answer, answer not revealed');
+let w = await req('/api/dash/answer', { phone: C, answer: 388, deviceId: dev('c') }); ok(w.j.result === 'wrong' && w.j.answer === 389, 'wrong answer still returns the answer and reveal after the one shot is used');
 w = await req('/api/dash/answer', { phone: C, answer: 389, deviceId: dev('c2') }); ok(w.j.result === 'already', 'second attempt by same phone refused');
 w = await req('/api/dash/answer', { phone: NOPE.replace('99', '98'), answer: 389, deviceId: dev('c') }); ok(w.status === 400 || w.status === 403 || w.j.result === 'already', 'device reuse blocked/unenrolled');
 // Race: A, B and 6 more enrolled racers all send the correct answer at the same moment.

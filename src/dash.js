@@ -145,13 +145,31 @@ export async function dashPage(ctx) {
   const bindPlay = () => { const b = $('#dash-play'); if (b) b.onclick = () => { location.href = '/'; }; };
   const enrolledLine = () => (store.dash.token || store.dash.phone) ? `<p class="winnote">You're enrolled as <b>${esc(store.dash.name || '')}</b> (•••-${esc(String(store.dash.last4 || store.dash.phone || '').slice(-4))}).</p>` : '';
 
+  const sourceEl = (source) => {
+    if (!source) return '';
+    if (/^https?:\/\//i.test(source)) return `<a class="src" href="${esc(source)}" target="_blank" rel="noopener">Source ↗</a>`;
+    return `<div class="src src-text">${esc(source)}</div>`;
+  };
+  /** Multi-line Dash explanation (e.g. a numbered chain) must be fully visible, not a single wrapped line. */
+  const formatReveal = (text) => {
+    const lines = String(text || '').split(/\n/).map((s) => s.trim()).filter(Boolean);
+    if (!lines.length) return '';
+    const numbered = lines.filter((l) => /^\d+\.\s/.test(l)).length >= 2;
+    if (numbered) {
+      return `<ol class="dashreveal">${lines.map((l) => `<li>${esc(l.replace(/^\d+\.\s*/, ''))}</li>`).join('')}</ol>`;
+    }
+    if (lines.length > 1) return `<div class="dashreveal">${lines.map((l) => esc(l)).join('<br>')}</div>`;
+    return `<div class="dashreveal">${esc(lines[0])}</div>`;
+  };
+
   const compare = (mine, answer) => `<div class="wincmp">${mine != null ? `<div><span class="k">YOUR ANSWER</span><b>${fmt(mine)}</b></div>` : ''}<div><span class="k">${D && D.range ? 'ANSWER' : 'EXACT ANSWER'}</span><b>${answer != null ? fmt(answer) : '?'}</b></div></div>`;
-  function answerReveal(answer, source, winner) {
+  function answerReveal(answer, source, winner, reveal) {
+    const text = reveal != null ? reveal : (D && D.reveal) || '';
     return `<div class="reveal"><div class="ans"><span class="k">ANSWER</span><b>${fmt(answer)}</b>${D.unit ? ' ' + esc(D.unit) : ''}</div>
       ${D.range ? `<div class="you small">Accepted ${fmt(D.range.min)}–${fmt(D.range.max)}</div>` : ''}
-      ${D.reveal ? `<div class="you dashreveal">${esc(D.reveal)}</div>` : ''}
+      ${formatReveal(text)}
       ${winner ? `<div class="you">Won by <b class="good">${esc(winner.name)}</b> in ${esc(winner.elapsed)}</div>` : ''}
-      ${source ? `<a class="src" href="${esc(source)}" target="_blank" rel="noopener">Source ↗</a>` : ''}</div>`;
+      ${sourceEl(source)}</div>`;
   }
 
   function render() {
@@ -186,9 +204,10 @@ export async function dashPage(ctx) {
         ${mine && Number.isFinite(mine.guess) ? `<div class="verdict ${right2 ? 'good' : 'bad'}">${right2 ? '✓ RIGHT!' : '✗ NOT QUITE'}</div>` : `<div class="verdict">GOLD IS TAKEN</div>`}
         ${msg ? `<p class="dashmsg dashlate">${msg}</p>` : `<p class="dashmsg dashlate">Won by <b>${w}</b>${D.winner ? ` in ${esc(D.winner.elapsed)}` : ''}.</p>`}
         ${compare(mine && Number.isFinite(mine.guess) ? mine.guess : null, D.answer)}
+        ${answerReveal(D.answer, D.source, D.winner, (D && D.reveal) || (mine && mine.reveal) || '')}
         ${goGame}
-        <details class="dashmore"><summary>Question &amp; explanation</summary>
-          <p class="qtext small">${esc(D.question)}</p>${answerReveal(D.answer, D.source, D.winner)}
+        <details class="dashmore"><summary>Question</summary>
+          <p class="qtext small">${esc(D.question)}</p>
         </details></div>`;
       if (!store.dash.token && !store.dash.phone) dashPromo({ ...ctx, onEnrolled: () => render() }, card.querySelector('.dashres'), 'dashpage');
       return done();
@@ -196,9 +215,14 @@ export async function dashPage(ctx) {
     // open
     if (D.state === 'open') ctx.setSub('Daily Dash · first correct answer wins');
     if (mine && D.state === 'open') {
-      card.innerHTML = `${qToggleHead('<span class="qpill">DASH</span>', ' first correct answer wins')}<p class="qtext small" id="qbody" hidden>${esc(D.question)}</p>
+      const shown = { ...D, range: mine.range || D.range || null };
+      const prevD = D; D = shown;
+      const body = `${qToggleHead('<span class="qpill">DASH</span>', ' first correct answer wins')}<p class="qtext small" id="qbody" hidden>${esc(prevD.question)}</p>
         <p class="qtext dashmsg">${mine.result === 'wrong' ? "That's not it. One shot per Dash." : "You've already answered today's Dash."}</p>
+        ${(mine.answer != null || mine.reveal) ? answerReveal(mine.answer, mine.source, mine.winner, mine.reveal || '') : ''}
         <p class="winnote">Watch for tomorrow's text.</p>${goGame}`;
+      D = prevD;
+      card.innerHTML = body;
       bindQToggle(card);
       return done();
     }
@@ -270,12 +294,11 @@ export async function dashPage(ctx) {
     card.innerHTML = `<div class="res dashcard dashwincard">
       <div class="wintitle">YOU WON<b>KYTHEROS GOLD</b></div>
       ${compare(Number.isFinite(mine.guess) ? mine.guess : null, answer)}
+      ${formatReveal(reveal)}
+      ${sourceEl(mine.source || (D && D.source) || '')}
+      <p class="winnote">You answered in ${esc(mine.elapsed || '')}. Your name is on today's Dash.</p>
       <button class="go" type="button" id="dash-share">SHARE MY WIN ▸</button>
-      <details class="dashmore"><summary>Details</summary>
-        <p class="winnote">You answered in ${esc(mine.elapsed || '')}. Your name is on today's Dash.</p>
-        ${reveal ? `<p class="dashreveal">${esc(reveal)}</p>` : ''}
-        ${goGame}
-      </details></div>`;
+      ${goGame}</div>`;
     const sh = $('#dash-share');
     sh.onclick = async () => {
       const text = `I won Kytheros gold in today's Daily Dash! Think you're faster? ${location.origin}/dash`;

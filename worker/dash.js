@@ -184,8 +184,9 @@ async function answer(request, env) {
   }
   const att = await env.DB.prepare('INSERT OR IGNORE INTO dash_attempts (dash_id, phone, device_id, answer, correct, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
     .bind(row.id, phone, deviceId, guess, correct, now).run();
-  if (!att.meta || att.meta.changes !== 1) return json({ result: 'already', ...who }, 409);
-  if (!correct) return json({ result: 'wrong', ...who });
+  if (!att.meta || att.meta.changes !== 1) return json({ result: 'already', ...info, ...who }, 409);
+  // After the one shot is used, the player may see the answer and explanation. GET /api/dash still never leaks them.
+  if (!correct) return json({ result: 'wrong', ...info, ...who });
   const elapsed = Math.max(0, now - row.released_at);
   const win = await env.DB.prepare('INSERT OR IGNORE INTO dash_winners (dash_id, phone, name, answer, won_at, elapsed_ms) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
     .bind(row.id, phone, enr.name, guess, now, elapsed).run();
