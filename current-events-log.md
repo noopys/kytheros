@@ -460,3 +460,19 @@ One entry per time a current-events question is inserted or replaced.
 - **Animations:** n28-achertz still matches Q3 via "frequency of household AC electricity". Day 19 Q4 needs a shower scene (Game bot). `daily-sets/2026-11-28.json` regenerated.
 - **Deployed version:** `dce03891-cc54-45c6-866f-b7b792865b6d` (deployment `1ca638d7-b4aa-4691-93ac-af3ba248676e`, wrangler OAuth from clean worktree of `69c0bb0` with .deploy-lock; 17:20:25Z = 10:20 AM MT). **Rollback version:** `cc9241c9-851a-4258-b0b2-3eb2b6049dfb` (Day 19 Q5 Greek letters anim).
 - **Verified:** /api/health ok (30 days); /api/puzzle?day=18 identical to the pre-deploy snapshot; day=19 "not open (open: 18-18)"; homepage and client unchanged (`index-C11anRBS.js` / `index-CngAJu1y.css`); "No updated asset files to upload"; no CSS/scoring/results-screen changes. Uncommitted marketing/shot files were left in the main tree and were not deployed.
+
+## 2026-11-28, ~9:25 AM MT — Day 20 Q1 current events: Tom Brady squeal / Eagles 59-yard kick
+
+- **Target:** Day 20, live midnight PT Sun Nov 29, 2026. New Q1 (index 0); old Q1–Q5 shifted to Q2–Q6; dropped old Q6. Pre-edit copy: `.deploy/questions.src.before-day20-brady.mjs`.
+- **Before:** Q1 Benz-to-Gagarin 75; Q2 Genesis Flood 40; Q3 Sudoku cells 81; Q4 DynaTAC 1983; Q5 Saturn V launches 13; Q6 rose petals 5.
+- **After:** Q1 Brady/Eagles kick 59; Q2 Benz-to-Gagarin 75; Q3 Genesis Flood 40; Q4 Sudoku 81; Q5 DynaTAC 1983; Q6 Saturn V 13.
+- **Dropped (restore if needed):** "How many petals do the flowers of most rose species have?" (5 petals, icon flower, src W('Rose')).
+- **Question (exact):** Tom Brady met the Eagles' Thanksgiving comeback over Dallas with a squeal viewed 6 million times. How many yards was the winning kick? (23 words)
+- **Answer:** 59 (`yards`, icon ball)
+- **Fact:** Jake Elliott's 59-yarder on the final play finished a 39-38 comeback from three touchdowns down. Brady called it a kick "right down the pipe."
+- **Sources:** https://www.sbnation.com/nfl/1137506/tom-bradys-call-eagles-thanksgiving-game-winning-field-goal-video ("Jake Elliott kicked a game-winning 59-yard field goal"); src2: https://www.bostonglobe.com/2026/11/27/lifestyle/tom-brady-viral-reaction-to-eagles-win/ ("Jake Elliott's 59-yard game-winning kick"; clip "more than six million views by late Thursday night").
+- **Why this story:** X post counts since Nov 26 12:00Z: "Joe Milton" ~120k, "Hunting Wives" ~17k (Netflix "Thanksgiving plate" post / Don Jr.), Brady call ~4.5k; Iran ship ~0.3k. Musk SpaceX shares skipped (Musk variety rule + Day 19 repeat guard); Huang return (D15) and Macy's parade wind (D17) already used.
+- **Gate:** check-candidates 0 failures, 2 warnings (src2 added; names Eagles/Thanksgiving also in log, different stories: unvoted Super Bowl LIX viewers, Macy's parade). Taste: hook (Brady squeal) PASS; estimable (field-goal length) and hard PASS; not too easy PASS; mainstream (Thanksgiving NFL) PASS; one iconic moment, not a career stat (rule 7) PASS; length PASS; no repeat of story/number (no other 59, no Brady/field goal) PASS; Q1 subject varied (not Musk/Trump/Huang) PASS. verify-questions 20: 6/6 (5 OK, 1 MAN).
+- **Animations:** Day 20 Q1 needs a football/field-goal scene (Game bot). `daily-sets/2026-11-29.json` written.
+- **Deployed version:** `d64353df-467d-43bb-a9e9-15581edc0b29` (scripts/deploy.sh from main `7083d90`, pushed to GitHub). **Rollback version:** `c1aded18-d87f-4f9f-9fd0-b0a006740f17`.
+- **Verified:** /api/health ok (30 days); /api/puzzle?day=19 byte-identical to the pre-deploy snapshot; day=20 "not open (open: 19-19)"; /api/today?day=19 200; live `index-Dzc3Cc9S.js` has no Day 20 text; dist had no leak; no CSS/scoring/results-screen changes.
