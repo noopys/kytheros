@@ -62,7 +62,7 @@ async function run(label, ctxOpts, plan, tag) {
   await page.screenshot({ path: `${OUT}/${tag}-results-full.png`, fullPage: true });
   // persistence
   await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.res');
-  check(Number(await page.textContent('#bigt')) === total && await page.locator('.block').count() >= 1, 'reload restores finished tower');
+  check(Number(await page.textContent('#bigt')) === total, 'reload restores finished results (total)'); /* the tower was replaced by the answer-scene score box in 98e17df: no .block elements any more */
   check(errs.length === 0, 'no page errors ' + errs.join(' | '));
   const sw = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   check(sw, 'no horizontal overflow');
