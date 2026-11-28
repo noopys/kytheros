@@ -29,7 +29,7 @@ const ENROLL_HTML = `
     <h2>YOU'RE IN!</h2>
     <div class="star" aria-hidden="true">★</div>
     <p>Watch for a text.</p>
-    <form method="dialog"><button class="go">BACK TO THE TOWER</button></form>
+    <form method="dialog"><button class="go">BACK TO THE GAME</button></form>
   </div>
 </dialog>`;
 
