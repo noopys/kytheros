@@ -3,6 +3,7 @@
 // Runs before main.js reads localStorage. Never overwrites existing progress here; merges only days this origin lacks.
 const KEY = 'kytheros:v1';
 (function importOldProgress() {
+  if (window.__KY_PREVIEW) return;
   let m;
   try { m = location.hash.match(/^#kmig=([A-Za-z0-9_-]*)$/); } catch { return; }
   if (!m) return;

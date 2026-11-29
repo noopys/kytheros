@@ -6,7 +6,7 @@ import { routeHost, CANONICAL } from './domain.js';
 import { handleDash, dashCron, dashFunnel } from './dash.js';
 import { handleLegal } from './legal.js';
 import { handleReview } from './review.js';
-import { handlePreview, previewHeaderOk, previewMaxDay } from './preview.js';
+import { handlePreview, isFastForward, previewHeaderOk } from './preview.js';
 import { handlePlayers } from './players.js';
 import { readUid, touchVisitor, finalizeUid, resolveUid, withUidCookie } from './uid.js';
 import { handleFeedback } from './feedback.js';
@@ -28,7 +28,7 @@ const questionsFor = (n) => DAYS[(n - 1) % DAYS.length];
 
 function checkDay(day, preview = false) {
   if (!Number.isInteger(day)) return 'day must be an integer';
-  const [lo, hi0] = validDays(Date.now()); const hi = preview ? previewMaxDay() : hi0;
+  const [lo, today] = validDays(); const hi = preview ? today + 1 : today;
   if (day < lo || day > hi) return `day ${day} is not open (open: ${lo}-${hi})`;
   return null;
 }
@@ -369,7 +369,7 @@ async function handleRequest(request, env, ctx, url) {
     if (url.pathname === '/review' || url.pathname === '/review/' || url.pathname === '/api/review') {
       try { const r = await handleReview(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     }
-    if (url.pathname.startsWith('/preview/')) {
+    if (isFastForward(url.pathname) || url.pathname.startsWith('/preview/')) {
       try { const r = await handlePreview(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     }
     if (url.pathname.startsWith('/api/dash') || url.pathname.startsWith('/dash/admin')) {
@@ -381,6 +381,11 @@ async function handleRequest(request, env, ctx, url) {
     }
     if (url.pathname.startsWith('/api/feedback') || url.pathname.startsWith('/api/admin/feedback')) {
       try { const r = await handleFeedback(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
+    }
+    if (url.pathname.startsWith('/api/fast-forward/')) {
+      if (url.pathname === '/api/fast-forward/puzzle' && request.method === 'GET') return getPuzzle(url, true);
+      if (url.pathname === '/api/fast-forward/guess' && request.method === 'POST') return postGuess(request, true);
+      return bad('not found', 404);
     }
     if (url.pathname.startsWith('/api/')) {
       try {
@@ -407,7 +412,7 @@ export default {
     const url = new URL(request.url);
     const moved = routeHost(request, url);
     if (moved) return moved;
-    if (url.pathname.startsWith('/preview/')) { try { return await handleRequest(request, env, ctx, url); } catch { return bad('server error', 500); } }
+    if (isFastForward(url.pathname) || url.pathname.startsWith('/api/fast-forward/') || url.pathname.startsWith('/preview/')) { try { return await handleRequest(request, env, ctx, url); } catch { return bad('server error', 500); } }
     const { uid, issued } = resolveUid(request);
     const req = issued ? withUidCookie(request, uid) : request;
     let res;

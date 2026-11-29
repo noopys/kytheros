@@ -12,11 +12,11 @@ import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtm
 
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
-// Private preview (/preview/<token>, see worker/preview.js): plays a not-yet-open day read-only. No scores, stats, shares or feedback;
-// separate storage that starts fresh on every load.
+// Preview play keeps progress in memory and skips daily rankings, sharing and feedback.
 const PREVIEW = (typeof window !== 'undefined' && window.__KY_PREVIEW && Number.isInteger(window.__KY_PREVIEW.day)) ? window.__KY_PREVIEW : null;
+const FAST_FORWARD = PREVIEW?.fastForward === true;
 const ARC = PREVIEW ? null : archiveRoute(); // /archive (list) or /archive/<day> (play a past day); null = the normal game
-const KEY = PREVIEW ? 'kytheros:preview' : ARC && ARC.mode === 'play' ? 'kytheros:archive' : 'kytheros:v1';
+const KEY = ARC && ARC.mode === 'play' ? 'kytheros:archive' : 'kytheros:v1';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,7 +25,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function load() { if (PREVIEW) return {}; try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 const store = load();
 if (ARC) { try { const main = JSON.parse(localStorage.getItem('kytheros:v1')) || {}; if (main.playerId) store.playerId = main.playerId; } catch {} } // archive plays reuse the daily player id
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+const save = () => { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 if (!store.playerId) { store.playerId = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)); }
 store.days = store.days || {};
 // First-touch attribution (silent). Capture ?ref= / utm_source / ?s=, then strip them from the address bar.
@@ -427,6 +427,16 @@ function renderArchiveResults(rank) {
 function renderResults(rank) {
   if (ARC && ARC.mode === 'play') return renderArchiveResults(rank);
   const t = day.results.reduce((a, r) => a + r.points, 0);
+  if (FAST_FORWARD) {
+    card.innerHTML = `
+    <div class="res">
+      <div class="restitle">ALL DONE</div>
+      <div class="big"><b id="bigt">${t}</b><span>/ ${MAX_TOTAL}</span></div>
+      <button class="go" id="replay">PLAY AGAIN ▸</button>
+    </div>`;
+    $('#replay').onclick = () => location.reload();
+    return;
+  }
   const overs = day.results.filter(r => r.over).length;
   const curve = rank && !rank.error && rank.total && rank.counts ? curveHtml(rank.counts, t, rank.average, youLabel(rank)) : '';
   card.innerHTML = `
@@ -537,7 +547,8 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 async function api(path, body) {
   if (ARC && ARC.mode === 'play') path = path.replace(/^\/api\/(puzzle|guess|score|today)\b/, (m, k) => '/api/archive/' + (k === 'today' ? 'stats' : k)); // archive plays use their own endpoints
   if (PREVIEW && !/^\/api\/(puzzle|guess)\b/.test(path)) throw new Error('preview');
-  const headers = { ...(body ? { 'content-type': 'application/json' } : {}), ...(PREVIEW ? { 'x-preview-token': PREVIEW.token } : {}) };
+  if (FAST_FORWARD) path = path.replace('/api/', '/api/fast-forward/');
+  const headers = { ...(body ? { 'content-type': 'application/json' } : {}), ...(PREVIEW?.token ? { 'x-preview-token': PREVIEW.token } : {}) };
   const r = await fetch(path, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers });
   if (!r.ok) throw new Error(`${r.status}`);
   return r.json();
@@ -546,10 +557,10 @@ async function api(path, body) {
 // ---------- boot ----------
 async function boot() {
   const d = new Date(dateForPuzzle(DAY) + 'T12:00:00Z'); $('#sub').textContent = ARC ? `Archive · Daily #${DAY}` : `Daily #${DAY} · ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
-  if (PREVIEW) $('#sub').textContent = `PREVIEW · Daily #${DAY}`;
+  if (PREVIEW) $('#sub').textContent = `${FAST_FORWARD ? 'FAST-FORWARD' : 'PREVIEW'} · Daily #${DAY}`;
   updateScale(false);
   try { puzzle = await api(`/api/puzzle?day=${DAY}`); }
-  catch { card.innerHTML = `<p class="qtext">Couldn't load today's questions. Check your connection and refresh.</p>`; return; }
+  catch { card.innerHTML = `<p class="qtext">Couldn't load ${FAST_FORWARD ? 'the next puzzle' : "today's questions"}. Check your connection and refresh.</p>`; return; }
   updateScale();
   if (day.done) {
     renderResults(day.rank || null);
