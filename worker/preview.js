@@ -3,6 +3,7 @@
 // /api/puzzle and /api/guess for one day past the open window (header x-preview-token). The client in preview mode never calls
 // /api/score, /api/today, /api/share or /api/feedback, keeps progress in memory, and starts fresh on every load.
 import { validDays } from '../src/core.js';
+import { isPairPreview, PAIR_PREVIEW } from './pair-preview.js';
 
 const tokenOk = (t, env) => {
   const k = env && env.PREVIEW_TOKEN;
@@ -20,6 +21,7 @@ export const isFastForward = (path) => /^\/fast-forward\/?$/.test(path);
 
 export async function handlePreview(request, env, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  if (isPairPreview(url.pathname)) return previewPage(request, env, url, PAIR_PREVIEW);
   if (isFastForward(url.pathname)) {
     return previewPage(request, env, url, { day: previewMaxDay(), fastForward: true });
   }
