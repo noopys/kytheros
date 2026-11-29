@@ -8,6 +8,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const SCRIPT = 'kytheros';
 const D1_ID = '010a629d-c6f7-404a-baa3-84d088884dd7';
 const PAXLE_D1_ID = '263321db-74aa-4736-9cab-a7a453d0c609';   // LEGACY path: deploy with wrangler from main (deploy-notes.md)
+const NUDGE_D1_ID = '90ec8e01-7b84-4184-ae48-8b03948ab12f';
 const COMPAT = '2026-11-01';
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
@@ -33,7 +34,7 @@ const session = `async () => (await cloudflare.request({ method: 'POST', path: \
 const put = `async () => {
 const metadata = { main_module: 'worker.js', compatibility_date: ${JSON.stringify(COMPAT)}, observability: { enabled: true },
   assets: { jwt: '__COMPLETION_JWT__', config: { not_found_handling: 'single-page-application', run_worker_first: true } },
-  bindings: [{ type: 'assets', name: 'ASSETS' }, { type: 'd1', name: 'DB', id: ${JSON.stringify(D1_ID)} }, { type: 'd1', name: 'PAXLE_DB', id: ${JSON.stringify(PAXLE_D1_ID)} }, { type: 'send_email', name: 'EMAIL', destination_address: 'loganschottland@gmail.com', allowed_sender_addresses: ['feedback@kytheros.app'] }, { type: 'inherit', name: 'SOURCES_KEY' }, { type: 'inherit', name: 'PREVIEW_TOKEN' }] };
+  bindings: [{ type: 'assets', name: 'ASSETS' }, { type: 'd1', name: 'DB', id: ${JSON.stringify(D1_ID)} }, { type: 'd1', name: 'PAXLE_DB', id: ${JSON.stringify(PAXLE_D1_ID)} }, { type: 'd1', name: 'NUDGE_DB', id: ${JSON.stringify(NUDGE_D1_ID)} }, { type: 'send_email', name: 'EMAIL', destination_address: 'loganschottland@gmail.com', allowed_sender_addresses: ['feedback@kytheros.app'] }, { type: 'inherit', name: 'SOURCES_KEY' }, { type: 'inherit', name: 'PREVIEW_TOKEN' }] };
 const form = new FormData();
 form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
 form.append('worker.js', new Blob([${JSON.stringify(workerCode)}], { type: 'application/javascript+module' }), 'worker.js');

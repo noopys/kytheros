@@ -6,9 +6,8 @@
     "run_worker_first": true },
   "d1_databases": [
     { "binding": "DB", "database_name": "kytheros", "database_id": "010a629d-c6f7-404a-baa3-84d088884dd7", "migrations_dir": "migrations" },
-    { "binding": "PAXLE_DB", "database_name": "paxle", "database_id": "263321db-74aa-4736-9cab-a7a453d0c609" }
-    // Nudge (nudge.kytheros.app), read-only on /players. Add once the nudge D1 exists (`wrangler d1 create nudge` in the nudge repo):
-    // ,{ "binding": "NUDGE_DB", "database_name": "nudge", "database_id": "<nudge database_id>" }
+    { "binding": "PAXLE_DB", "database_name": "paxle", "database_id": "263321db-74aa-4736-9cab-a7a453d0c609" },
+    { "binding": "NUDGE_DB", "database_name": "nudge", "database_id": "90ec8e01-7b84-4184-ae48-8b03948ab12f" }
   ],
   "observability": { "enabled": true },
   "send_email": [
