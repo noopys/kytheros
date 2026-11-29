@@ -12,6 +12,7 @@ import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtm
 
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
+const NUDGE = 'https://nudge.kytheros.app/?utm_source=kytheros'; // sister game: Nudge (word game), text links only
 // Preview play keeps progress in memory and skips daily rankings, sharing and feedback.
 const PREVIEW = (typeof window !== 'undefined' && window.__KY_PREVIEW && Number.isInteger(window.__KY_PREVIEW.day)) ? window.__KY_PREVIEW : null;
 const FAST_FORWARD = PREVIEW?.fastForward === true;
@@ -102,7 +103,7 @@ app.innerHTML = `
       <span class="ld-stars" aria-hidden="true">★★★★★</span>
     </a>
   </div>
-  <nav class="links"><a href="/how-to-play" id="howto">How to play</a> · <a href="#feedback" id="leavefb">Leave feedback</a> · <span>New questions every day at midnight PT</span></nav>
+  <nav class="links"><a href="/how-to-play" id="howto">How to play</a> · <a href="#feedback" id="leavefb">Leave feedback</a> · <a href="${NUDGE}" rel="noopener">Nudge</a> · <span>New questions every day at midnight PT</span></nav>
 </footer>
 <dialog id="helpdlg"><div class="dlg">
   <h2>HOW TO PLAY</h2>
@@ -114,7 +115,7 @@ app.innerHTML = `
     <li>Get it exact and you get <b>150</b>.</li>
     <li>Max score: <b>900</b>.</li>
   </ul>
-  <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game.</p>
+  <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, and <a href="${NUDGE}" rel="noopener">Nudge</a>, a daily word game.</p>
   <form method="dialog"><button class="go">LET'S PLAY</button></form>
 </div></dialog>
 <dialog id="fbdlg" aria-labelledby="fb-h"><div class="dlg">
