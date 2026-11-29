@@ -76,9 +76,10 @@ const BK = '#1f4f2c', BG = '#2f6c3e', BM = '#5f9468', BL = '#a3c0a0';      // ba
 const TSEAL = '#2c7d48', SER = '#2c7d48', FED = '#1c1e1d';
 const hexRGB = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 function quantize(g, w, h, pal) {   // snap every pixel to the palette: crisp pixel-art engraving (kills canvas anti-aliasing)
-  const P = pal.map(hexRGB), im = g.getImageData(0, 0, w, h), d = im.data;
+  const P = pal.map(hexRGB), im = g.getImageData(0, 0, w, h), d = im.data, memo = new Map();   // most pixels repeat a few colours
   for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 110) { d[i + 3] = 0; continue; }
-    let best = 0, bd = 1e9; for (let k = 0; k < P.length; k++) { const dr = d[i] - P[k][0], dg = d[i + 1] - P[k][1], db = d[i + 2] - P[k][2]; const e = dr * dr * 0.8 + dg * dg + db * db * 0.7; if (e < bd) { bd = e; best = k; } }
+    const key = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; let best = memo.get(key);
+    if (best === undefined) { best = 0; let bd = 1e9; for (let k = 0; k < P.length; k++) { const dr = d[i] - P[k][0], dg = d[i + 1] - P[k][1], db = d[i + 2] - P[k][2]; const e = dr * dr * 0.8 + dg * dg + db * db * 0.7; if (e < bd) { bd = e; best = k; } } memo.set(key, best); }
     d[i] = P[best][0]; d[i + 1] = P[best][1]; d[i + 2] = P[best][2]; d[i + 3] = 255; }
   g.putImageData(im, 0, 0); }
 const FONT = (px) => `${px}px "Press Start 2P", monospace`;
@@ -152,11 +153,15 @@ function frontCanvas() {
   // Federal Reserve seal (left, black) + Treasury seal (right, green)
   sealRing(g, 84, 66, 17, FED, 30); text(g, 'B', 85, 59, 16, FED);
   sealRing(g, TW - 82, 74, 15, TSEAL, 30);
-  g.fillStyle = TSEAL; g.fillRect(TW - 89, 66, 14, 16); g.fillStyle = PAPER; g.fillRect(TW - 87, 71, 10, 3); g.fillRect(TW - 87, 76, 10, 4);
-  g.fillStyle = TSEAL; g.fillRect(TW - 85, 72, 6, 1); g.fillRect(TW - 83, 77, 2, 2);
-  // big green "ONE"-side numeral, serials, signatures, plate letters
-  text(g, '1', 52, 54, 16, FG);
-  mini(g, 'B 17761789 F', 40, 36, SER); mini(g, 'B 17761789 F', TW - 92, 104, SER);
+  { // Treasury shield: balance scales on top, chevron with stars across the middle, key below
+    const sx = TW - 90, sy = 64; g.fillStyle = TSEAL; g.fillRect(sx, sy, 16, 13); g.fillRect(sx + 1, sy + 13, 14, 2); g.fillRect(sx + 3, sy + 15, 10, 2); g.fillRect(sx + 6, sy + 17, 4, 1);
+    g.fillStyle = PAPER; g.fillRect(sx + 2, sy + 2, 12, 1); g.fillRect(sx + 7, sy + 2, 2, 4); g.fillRect(sx + 2, sy + 4, 3, 1); g.fillRect(sx + 11, sy + 4, 3, 1);   // scales
+    for (let k = 0; k < 7; k++) { g.fillRect(sx + 1 + k, sy + 11 - k, 2, 2); g.fillRect(sx + 13 - k, sy + 11 - k, 2, 2); }                                          // chevron
+    g.fillStyle = TSEAL; for (let k = 1; k < 7; k += 2) { g.fillRect(sx + 2 + k, sy + 11 - k, 1, 1); g.fillRect(sx + 13 - k, sy + 11 - k, 1, 1); }                 // stars on it
+    g.fillStyle = PAPER; g.fillRect(sx + 7, sy + 12, 2, 4); g.fillRect(sx + 6, sy + 11, 4, 2); g.fillRect(sx + 9, sy + 14, 2, 1); }                             // key
+  // Federal Reserve district number (2 = New York, matching the "B" seal and serial prefix), serials (upper right + lower left), signatures
+  text(g, '2', 52, 54, 16, FG); text(g, '2', TW - 50, 54, 16, FG);
+  mini(g, 'B 17761789 F', TW - 96, 36, SER); mini(g, 'B 17761789 F', 44, 104, SER);
   g.strokeStyle = FK; g.lineWidth = 1; for (const [x0, y0] of [[60, 96], [TW - 116, 94]]) { g.beginPath(); for (let i = 0; i <= 36; i++) { const x = x0 + i, y = y0 + Math.sin(i * 0.8) * 2.2 + Math.sin(i * 0.31) * 1.4; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
   quantize(g, TW, TH, [FK, FG, FM, FL, PAPER, PAPER2, HI, TSEAL, FED, '#c7584f', '#4f6fc7']);
   return c; }
@@ -203,6 +208,7 @@ function creaseCanvas() {   // worn crease: whitened paper fibres, fuzzy edges (
 const WAL = ['#5a3421', '#633a25', '#55311f'], LEA = ['#2d5a43', '#2a553f', '#30604a'], BR = ['#d9a945', '#c9963a', '#e6bb5a'];
 function deskV() { const v = new Vox();
   for (let x = -62; x <= 62; x++) for (let z = -26; z <= 22; z++) {
+    const sx = 0.9216 * x - 0.3871 * z; if (sx < -34.5 || sx > 37.5) continue;   // only what the fixed camera can see (+3 margin): ~40% fewer faces to mesh
     const rim = x <= -58 || x >= 58 || z <= -22 || z >= 18, tool = !rim && (x === -56 || x === 56 || z === -20 || z === 16);
     v.set(x, -1, z, rim ? WAL[Math.floor(hash3(x >> 2, 0, z) * 3)] : tool ? '#c9a44a' : LEA[Math.floor(hash3(x, 1, z) * 3)]);
     if (z === 22) for (let y = -6; y <= -2; y++) v.set(x, y, z, y === -2 ? '#6b4029' : WAL[Math.floor(hash3(x >> 3, y, 2) * 3)]); }
@@ -246,9 +252,9 @@ export function createScene({ canvas, W, H, from = 0, to = 12, lite = false }) {
 
   // ---- desk, tester, lamp, coins
   add(deskV(), { jitter: 0.04 }, [0, -6.5, 0]);
-  add(plinthV(), { scale: 0.5, jitter: 0.03 }, [0, -6.0, 0]);
+  add(plinthV(), { scale: 0.5, jitter: 0.03, sky: 0.55 }, [0, -6.0, 0]);
   const YT = -6 + 5;                                              // plinth top (world y)
-  add(jawV(44), { scale: 0.5, mat: 'metal', jitter: 0.02 }, [-HALF - 0.6, YT + 1.0, 0]);
+  const jawL = add(jawV(44), { scale: 0.5, mat: 'metal', jitter: 0.02, sky: 0.55 }, [-HALF - 0.6, YT + 1.0, 0]);
   add(coinsV(), { scale: 0.5, jitter: 0.02, mat: 'metal' }, [26, -6, 13]);
   const brass = new THREE.MeshStandardMaterial({ color: '#d9a945', roughness: 0.28, metalness: 0.85 }); R.disposables.push(brass);
   const cyl = (r, l, seg = 24) => { const g = new THREE.CylinderGeometry(r, r, l, seg); R.disposables.push(g); const m = new THREE.Mesh(g, brass); m.castShadow = true; m.receiveShadow = true; return m; };
@@ -257,7 +263,7 @@ export function createScene({ canvas, W, H, from = 0, to = 12, lite = false }) {
   const turret = cyl(2.0, 1.2, 32); turret.position.set(0, YT + 0.6, 0); scene.add(turret);
   const mark = box(0.5, 0.25, 2.0); mark.position.set(0, 0.7, 1.0); turret.add(mark);
   const arm = box(1, 0.6, 1.2); scene.add(arm);
-  const jaw = R.vobj(jawV(44), { scale: 0.5, mat: 'metal', jitter: 0.02 }); scene.add(jaw);
+  const jaw = jawL.clone(); scene.add(jaw);   // same geometry as the fixed jaw (meshed once)
   // crank wheel on the plinth front (spins with the head)
   const wheel = new THREE.Group(); wheel.position.set(17, YT - 2.6, 7.6); scene.add(wheel);
   { const rim = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.35, 10, 28), brass); R.disposables.push(rim.geometry); wheel.add(rim);
@@ -267,9 +273,13 @@ export function createScene({ canvas, W, H, from = 0, to = 12, lite = false }) {
   // ---- bill meshes (CPU-bent grids)
   const mkTex = (c, nearest = true) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (nearest) t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; R.disposables.push(t); return t; };
   const texF = mkTex(frontCanvas()), texB = mkTex(backCanvas());
-  const matF = new THREE.MeshStandardMaterial({ map: texF, roughness: 0.88, metalness: 0, side: THREE.FrontSide });
-  const matB = new THREE.MeshStandardMaterial({ map: texB, roughness: 0.88, metalness: 0, side: THREE.BackSide });
-  matF.shadowSide = THREE.DoubleSide; R.disposables.push(matF, matB);
+  // one double-sided material (one shader program, one draw per half): the front print on front faces, the back print behind
+  const matF = new THREE.MeshStandardMaterial({ map: texF, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+  matF.onBeforeCompile = (sh) => { sh.uniforms.mapB = { value: texB };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D mapB;')
+      .replace('#include <map_fragment>', 'vec4 sampledDiffuseColor = gl_FrontFacing ? texture2D( map, vMapUv ) : texture2D( mapB, vMapUv );\ndiffuseColor *= sampledDiffuseColor;'); };
+  matF.customProgramCacheKey = () => 'billFB';
+  matF.shadowSide = THREE.DoubleSide; R.disposables.push(matF);
   // grid over the bill: x samples (dense near the crease), y samples
   const xsL = [], xsR = []; { const n = lite ? 18 : 26; for (let i = 0; i <= n; i++) { const k = i / n; const d = HALF * (k < 0.3 ? (k / 0.3) ** 2 * 0.12 : 0.12 + (k - 0.3) / 0.7 * 0.88); xsR.push(d); xsL.push(-HALF + (HALF - d)); } xsL.sort((a, b) => a - b); }
   const NY = lite ? 8 : 12;
@@ -291,8 +301,7 @@ export function createScene({ canvas, W, H, from = 0, to = 12, lite = false }) {
   for (let j = 0; j < left.ny; j++) for (let i = 0; i < left.nx; i++) crumpleL[j * left.nx + i] = crumple(left.xs[i], BH * j / NY);
   for (let j = 0; j < flap.ny; j++) for (let i = 0; i < flap.nx; i++) crumpleR[j * flap.nx + i] = crumple(flap.xs[i], BH * j / NY);
   const billGroup = new THREE.Group(); billGroup.position.set(0, YT + 1.0, 0); scene.add(billGroup);
-  const meshPair = (G) => { const f = new THREE.Mesh(G, matF), b = new THREE.Mesh(G, matB); f.castShadow = true; f.receiveShadow = true; b.receiveShadow = true; billGroup.add(f, b); return [f, b]; };
-  meshPair(left.g); meshPair(flap.g);
+  for (const G of [left.g, flap.g]) { const f = new THREE.Mesh(G, matF); f.castShadow = true; f.receiveShadow = true; billGroup.add(f); }
   // motion ghosts of the flap (fast folding blur)
   const NG = lite ? 3 : 5, ghosts = [];
   for (let k = 0; k < NG; k++) { const G = grid(xsR); const m = new THREE.MeshBasicMaterial({ map: texF, color: '#dfe6cc', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); R.disposables.push(m);

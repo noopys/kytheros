@@ -41,7 +41,9 @@ function rig({ canvas, W, H, lite, VW }) {
   const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, metalness: 0 });
   const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   disposables.push(solidMat, glowMat);
-  const vobj = (vox, o = {}) => { const g = mesh(vox, { jitter: o.jitter ?? 0.05, scale: o.scale ?? S, center: o.center ?? [0, 0, 0] }); const grp = new THREE.Group();
+  const meshed = new Map();   // same Vox + scale -> one shared geometry (turntables, records, arm segments)
+  const vobj = (vox, o = {}) => { const mk = `${o.scale ?? S}|${o.sky ?? 0}`; let mm = meshed.get(vox); if (!mm) meshed.set(vox, (mm = {}));
+    const g = mm[mk] || (mm[mk] = mesh(vox, { jitter: o.jitter ?? 0.05, scale: o.scale ?? S, center: o.center ?? [0, 0, 0], sky: o.sky ?? 0 })); const grp = new THREE.Group();
     if (g.solid) { disposables.push(g.solid); const m = new THREE.Mesh(g.solid, o.mat || solidMat); m.castShadow = o.shadow !== false; m.receiveShadow = true; grp.add(m); }
     if (g.glow) { disposables.push(g.glow); grp.add(new THREE.Mesh(g.glow, glowMat)); } return grp; };
   const gTex = (() => { const m = 64, d = new Uint8Array(m * m * 4); for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) { const r = Math.hypot(x - m / 2 + 0.5, y - m / 2 + 0.5) / (m / 2); const a = Math.max(0, 1 - r) ** 2; const i = (y * m + x) * 4; d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = Math.round(255 * a); } const t = new THREE.DataTexture(d, m, m); t.needsUpdate = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; return t; })();
@@ -74,12 +76,15 @@ function land(lat, lon) {
   const x = Math.min(159, Math.max(0, Math.floor((lon + 180) / 360 * 160))), y = Math.min(79, Math.max(0, Math.floor((90 - lat) / 180 * 80)));
   const i = y * 160 + x; return (maskBits[i >> 3] >> (i & 7)) & 1;
 }
+// Solid interiors are never stored: the mesher only needs get() to answer "solid" for them, so a proxy reports the core
+// analytically and only the visible skin is iterated (4-7x fewer voxels to mesh at createScene).
+const CORE = { hex: '#000000', glow: false };
+const cored = (vox, inside) => ({ m: vox.m, inside, get: (x, y, z) => vox.get(x, y, z) || (inside(x, y, z) ? CORE : undefined) });   // inside: voxel.js mesh() fast path
 const OCEAN = ['#1b5fc4', '#2170d6', '#1866cc'];
 function earthVox(R) {
-  const v = new Vox(), r = Math.ceil(R);
+  const v = new Vox(), r = Math.ceil(R), RC = R - 1.2;   // a voxel deeper than 1 unit can never have an empty neighbour
   for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) for (let z = -r; z <= r; z++) {
-    const d = Math.hypot(x, y, z); if (d > R) continue;
-    if (d < R - 2.3) { v.set(x, y, z, '#10204a'); continue; }   // solid core: only the outer surface gets meshed
+    const d = Math.hypot(x, y, z); if (d > R || d <= RC) continue;
     const lat = Math.asin(y / d) * 180 / Math.PI, lon = Math.atan2(x, z) * 180 / Math.PI, h = hash3(x, y, z);
     let c;
     if (lat < -66 || (lat > 74 && !land(lat, lon) ? lat > 78 : false)) c = h < 0.3 ? '#d8ecff' : '#f4f8ff';
@@ -94,7 +99,7 @@ function earthVox(R) {
     }
     v.set(x, y, z, c);
   }
-  return v;
+  const RC2 = RC * RC; return cored(v, (x, y, z) => x * x + y * y + z * z <= RC2);
 }
 const sm = (k) => k * k * (3 - 2 * k);
 function vnoise(x, y, z) {
@@ -114,12 +119,19 @@ function cloudVox(R) {
 // ---------- Daft Punk helmets (voxel units: x right, y up, z toward camera; neck at y = 0) ----------
 const sEll = (x, y, z, a, b, c, p) => Math.abs(x / a) ** p + Math.abs(y / b) ** p + Math.abs(z / c) ** p;
 const HY = 15;   // helmet centre height above the neck
+// occupancy grid of an analytic solid: in(x,y,z) is a table lookup; deep() = in and all 6 neighbours in (never visible)
+function solidGrid(x0, x1, y0, y1, z0, z1, f) {
+  const nx = x1 - x0 + 1, ny = y1 - y0 + 1, nz = z1 - z0 + 1, g = new Uint8Array(nx * ny * nz);
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) g[((x - x0) * ny + (y - y0)) * nz + (z - z0)] = f(x, y, z) ? 1 : 0;
+  const at = (x, y, z) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1 && g[((x - x0) * ny + (y - y0)) * nz + (z - z0)] === 1;
+  const deep = (x, y, z) => at(x, y, z) && at(x + 1, y, z) && at(x - 1, y, z) && at(x, y + 1, z) && at(x, y - 1, z) && at(x, y, z + 1) && at(x, y, z - 1);
+  return { at, deep };
+}
 function thomasHead() {
   const shell = new Vox(), visor = new Vox(), dark = new Vox();
+  const G = solidGrid(-16, 16, HY - 16, HY + 17, -14, 14, (x, Y, z) => { const y = Y - HY; return sEll(x, y > 0 ? y * 0.98 : y * 1.08, z, 14.5, 16, 13.5, 2.6) <= 1; });
   for (let x = -16; x <= 16; x++) for (let y = -16; y <= 17; y++) for (let z = -14; z <= 14; z++) {
-    const yy = y > 0 ? y * 0.98 : y * 1.08; if (sEll(x, yy, z, 14.5, 16, 13.5, 2.6) > 1) continue;
-    if (sEll(x, yy, z, 12.5, 14, 11.5, 2.6) < 1) { shell.set(x, y + HY, z, '#202228'); continue; }   // solid core (no inner faces)
-    const Y = y + HY;
+    const Y = y + HY; if (!G.at(x, Y, z) || G.deep(x, Y, z)) continue;   // only the 1-voxel skin is stored; the core is implicit (cored)
     if (z > 3 && y >= -1 && y <= 6) { visor.set(x, Y, z, '#08080c'); continue; }                                  // eye-level visor band
     if (z > 6 && y === -7 && Math.abs(x) <= 6) { dark.set(x, Y, z, '#3a3e48'); continue; }                        // mouth slit
     if (z > 6 && y === -6 && Math.abs(x) >= 6 && Math.abs(x) <= 7) { dark.set(x, Y, z, '#3a3e48'); continue; }  // smile corners
@@ -130,13 +142,14 @@ function thomasHead() {
     for (let dx = 0; dx <= 2; dx++) shell.set(sx * (14 + dx), HY + 1 + dy, dz - 1, rr < 2 ? '#9aa0ae' : rr > 4.3 ? '#b8bec8' : '#eef0f6'); }
   // neck collar
   for (let x = -6; x <= 6; x++) for (let z = -6; z <= 6; z++) for (let y = -2; y <= 0; y++) if (Math.hypot(x, z) < 6.5) dark.set(x, y, z, '#16161c');
-  return { shell, visor, dark };
+  return { shell: cored(shell, G.deep), visor: cored(visor, G.deep), dark };
 }
 function guyHead() {
   const shell = new Vox(), visor = new Vox(), dark = new Vox();
+  const G = solidGrid(-16, 16, HY - 16, HY + 17, -15, 15, (x, Y, z) => sEll(x, Y - HY, z, 14.5, 16, 14, 2.3) <= 1);
   for (let x = -16; x <= 16; x++) for (let y = -16; y <= 17; y++) for (let z = -15; z <= 15; z++) {
-    if (sEll(x, y, z, 14.5, 16, 14, 2.3) > 1) continue; if (sEll(x, y, z, 12.5, 14, 12, 2.3) < 1) { shell.set(x, y + HY, z, '#202228'); continue; }
-    const Y = y + HY, k = hash3(x, y, z);
+    const Y = y + HY; if (!G.at(x, Y, z) || G.deep(x, Y, z)) continue;
+    const k = hash3(x, y, z);
     // big black visor: a rounded rectangle on the front, forehead to chin
     const vx = Math.abs(x) / 10.5, vy = (y - 0.5) / 11.5;
     if (z > 1 && vx ** 4 + Math.abs(vy) ** 4 < 1) { visor.set(x, Y, z, '#07070b'); continue; }
@@ -147,14 +160,17 @@ function guyHead() {
   for (const sx of [-1, 1]) { for (let dy = -4; dy <= 4; dy++) for (let dz = -4; dz <= 3; dz++) for (let dx = 0; dx <= 2; dx++) shell.set(sx * (14 + dx), HY + dy, dz, Math.abs(dy) === 4 || dz === -4 || dz === 3 ? '#c8961e' : '#e8b030');
     for (let dz = -2; dz <= 1; dz++) dark.set(sx * 17, HY + 1, dz, ['#ff3a3a', '#ffd21f', '#3ae06a', '#2ec8ff'][dz + 2], true); }
   for (let x = -6; x <= 6; x++) for (let z = -6; z <= 6; z++) for (let y = -2; y <= 0; y++) if (Math.hypot(x, z) < 6.5) dark.set(x, y, z, '#16161c');
-  return { shell, visor, dark };
+  return { shell: cored(shell, G.deep), visor: cored(visor, G.deep), dark };
 }
 // leather jacket torso, neck at the origin top
 function torso(gold) {
   const v = new Vox(); const trim = gold ? '#e2a830' : '#c8ccd8';
+  const wOf = (y) => (y > -6 ? 14 - (y + 6) * 0.7 : y > -14 ? 14 : y > -30 ? 13 - (y + 14) * 0.08 : 11.7);
+  const body = (x, y, z) => y >= -44 && y <= -2 && Math.abs(x) <= wOf(y) && !(Math.abs(x) > 10 && y > -4) && Math.abs(z / (y > -14 ? 8 : 7.2)) <= 1;
+  const inner = (x, y, z) => body(x, y, z) && body(x + 1, y, z) && body(x - 1, y, z) && body(x, y + 1, z) && body(x, y - 1, z) && body(x, y, z + 1) && body(x, y, z - 1);
   for (let x = -18; x <= 18; x++) for (let y = -44; y <= -2; y++) for (let z = -8; z <= 8; z++) {
-    const w = y > -6 ? 14 - (y + 6) * 0.7 : y > -14 ? 14 : y > -30 ? 13 - (y + 14) * 0.08 : 11.7;
-    if (Math.abs(x) > w) continue; if (Math.abs(x) > 10 && y > -4) continue; const zz = z / (y > -14 ? 8 : 7.2); if (Math.abs(zz) > 1) continue;
+    const w = wOf(y);
+    if (!body(x, y, z) || inner(x, y, z)) continue;
     const k = hash3(x, y, z);
     let c = k < 0.5 ? '#1c1c24' : '#202029';
     if (z > 5 && Math.abs(x) <= 0 && y < -6) c = '#9aa0ae';                                                  // zipper
@@ -168,7 +184,7 @@ function torso(gold) {
   for (const sx of [-1, 1]) for (let x = -6; x <= 6; x++) for (let y = -6; y <= 5; y++) for (let z = -6; z <= 6; z++) { if (Math.hypot(x, y * 1.1, z) > 5.6) continue;
     const X = sx * 11 + x, Y = -6 + y; if (Y > -1) continue; v.set(X, Y, z, hash3(X, Y, z) < 0.5 ? '#22222c' : '#272732'); }
   for (let x = -7; x <= 7; x++) for (let z = -7; z <= 7; z++) { const r = Math.hypot(x, z); if (r > 7.4 || r < 5.4) continue; for (let y = -3; y <= -1; y++) v.set(x, y, z, z > 2 ? '#2a2a36' : '#1e1e26'); }
-  return v;
+  return cored(v, inner);
 }
 function armSeg(len, r, col, glove) {
   const v = new Vox();
@@ -182,21 +198,24 @@ function armSeg(len, r, col, glove) {
 // ---------- the decks ----------
 function deckVox() {
   const v = new Vox();   // scale 2 (solid, so only the outer surface is meshed): x -26..26, y -20..0 (top), z 0..7
+  const inner = (x, y, z) => x > -26 && x < 26 && y > -20 && y < 0 && z > 0 && z < 7;
   for (let x = -26; x <= 26; x++) for (let y = -20; y <= 0; y++) for (let z = 0; z <= 7; z++) {
+    if (inner(x, y, z)) continue;
     let c = '#121218';
     if (y === 0) c = (x + z) & 1 ? '#1c1c24' : '#202028';
     if (z === 7 && y === 0) c = '#b8bec8';                                    // chrome edge
     else if (z === 7) c = (x & 3) === 0 || y === -1 ? '#16161c' : '#0c0c10';
     v.set(x, y, z, c);
   }
-  return v;
+  return cored(v, inner);
 }
 function turntable() {
   const v = new Vox();   // scale S, top surface at y = 0, record centred at x = -2
-  for (let x = -16; x <= 16; x++) for (let z = -14; z <= 14; z++) for (let y = -3; y <= 0; y++) v.set(x, y, z, y === 0 ? ((x + z) & 3 ? '#3a3c46' : '#34363e') : '#2a2c34');
+  const inner = (x, y, z) => x > -16 && x < 16 && z > -14 && z < 14 && y > -3 && y < 0;
+  for (let x = -16; x <= 16; x++) for (let z = -14; z <= 14; z++) for (let y = -3; y <= 0; y++) if (!inner(x, y, z)) v.set(x, y, z, y === 0 ? ((x + z) & 3 ? '#3a3c46' : '#34363e') : '#2a2c34');
   for (let i = 0; i <= 15; i++) v.set(13 - Math.round(i * 0.3), 3, -11 + i, '#d8dce6'); v.box(12, 1, -13, 15, 3, -10, '#9aa0ae'); v.box(8, 2, 4, 10, 3, 6, '#e8ecf2');
   v.set(-14, 1, 12, '#ff3a3a', true); v.set(-11, 1, 12, '#3ae06a', true);
-  return v;
+  return cored(v, inner);
 }
 function recordVox() {
   const v = new Vox();
@@ -209,7 +228,9 @@ function mixerVox() {
   v.box(-8, -2, -14, 8, 1, 14, '#22242c'); v.box(-8, 1, -14, 8, 1, 14, '#2c2e38');
   for (let i = -1; i <= 1; i++) for (let j = 0; j < 3; j++) v.box(i * 4 - 1, 2, -10 + j * 5, i * 4, 3, -9 + j * 5, '#d8dce6');
   v.box(-6, 2, 9, 6, 2, 9, '#0c0c10'); v.box(-1, 2, 8, 1, 4, 10, '#e8ecf2');
-  return v;
+  const inner = (x, y, z) => x > -8 && x < 8 && y > -2 && y < 1 && z > -14 && z < 14;
+  for (const e of [...v.m.values()]) if (inner(e.x, e.y, e.z)) v.set(e.x, e.y, e.z, null);
+  return cored(v, inner);
 }
 
 // ---------- pixel font for Thomas's scrolling visor ----------
@@ -218,6 +239,7 @@ const GL = { A: ['.#.', '#.#', '###', '#.#', '#.#'], R: ['##.', '#.#', '##.', '#
   E: ['###', '#..', '##.', '#..', '###'], W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'], L: ['#..', '#..', '#..', '#..', '###'], ' ': ['..', '..', '..', '..', '..'] };
 function textCols(s) { const cols = []; for (const ch of s) { const g = GL[ch]; for (let x = 0; x < g[0].length; x++) cols.push(g.map((row) => row[x] === '#')); cols.push([0, 0, 0, 0, 0].map(() => false)); } return cols; }
 const HEART = ['.............', '..###...###..', '.#####.#####.', '#############', '#############', '#############', '.###########.', '..#########..', '...#######...', '....#####....', '.....###.....', '......#......', '.............'];
+const HC = new Map(), hc = (hex) => { let c = HC.get(hex); if (!c) HC.set(hex, (c = new THREE.Color(hex))); return c; };
 const RAINBOW = ['#ff3a4a', '#ff8a1f', '#ffd21f', '#4ee06a', '#2ec8ff', '#4a7aff', '#a85aff', '#ff5ac8'];
 
 export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
@@ -236,7 +258,7 @@ export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
   const rimB = new THREE.DirectionalLight('#3ab8ff', 1.4); rimB.position.set(-70, 30, -60); scene.add(rimB);
 
   // ---- Earth + orbit ring ----
-  const GC = new THREE.Vector3(0, 32, -34), ER = 26, ES = 0.6;   // Earth radius 30 vox * 0.54 = 16.2 units
+  const GC = new THREE.Vector3(0, 32, -34), ER = 23, ES = 0.678;   // Earth radius 23 vox * 0.678 = 15.6 units (same size as before, ~30% fewer voxels to mesh)
   const tiltG = new THREE.Group(); tiltG.position.copy(GC); tiltG.rotation.z = -0.41; scene.add(tiltG);
   const spinG = new THREE.Group(); tiltG.add(spinG);
   const earthMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 }); R.disposables.push(earthMat);
@@ -260,15 +282,15 @@ export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
 
   // ---- the decks ----
   const deck = R.vobj(deckVox(), { scale: 2, jitter: 0.01, shadow: false }); deck.position.set(0, 6.5, -2.5); scene.add(deck);
-  const ttL = R.vobj(turntable()); ttL.position.set(-14, 7.6, 4); scene.add(ttL);
-  const ttR = R.vobj(turntable()); ttR.scale.x = -1; ttR.position.set(14, 7.6, 4); scene.add(ttR);
+  const ttVox = turntable(), ttL = R.vobj(ttVox, { sky: 0.55 }); ttL.position.set(-14, 7.6, 4); scene.add(ttL);
+  const ttR = R.vobj(ttVox, { sky: 0.55 }); ttR.scale.x = -1; ttR.position.set(14, 7.6, 4); scene.add(ttR);
   const recL = new THREE.Group(), recR = new THREE.Group(); recL.position.set(-15, 7.7, 4); recR.position.set(15, 7.7, 4); scene.add(recL, recR);
   const recGeo = recordVox(); recL.add(R.vobj(recGeo, { shadow: false })); recR.add(R.vobj(recGeo, { shadow: false }));
-  const mixer = R.vobj(mixerVox()); mixer.position.set(0, 7.9, 4); scene.add(mixer);
+  const mixer = R.vobj(mixerVox(), { sky: 0.55 }); mixer.position.set(0, 7.9, 4); scene.add(mixer);
   // EQ wall on the front of the decks: rainbow columns bouncing to the beat
-  const EQC = 34, EQR = 7, eqGeo = new THREE.BoxGeometry(2.4, 1.8, 0.6); R.disposables.push(eqGeo);
+  const EQC = 34, EQR = 4, eqGeo = new THREE.BoxGeometry(2.4, 1.5, 0.6); R.disposables.push(eqGeo);
   const eq = new THREE.InstancedMesh(eqGeo, ledMat, EQC * EQR); scene.add(eq);
-  for (let c = 0; c < EQC; c++) for (let r = 0; r < EQR; r++) { eq.setMatrixAt(c * EQR + r, new THREE.Matrix4().setPosition(-49.5 + c * 3, -15.4 + r * 2.4, 12.85)); eq.setColorAt(c * EQR + r, col.set('#000')); }
+  for (let c = 0; c < EQC; c++) for (let r = 0; r < EQR; r++) { eq.setMatrixAt(c * EQR + r, new THREE.Matrix4().setPosition(-49.5 + c * 3, -3.6 + r * 1.9, 12.85)); eq.setColorAt(c * EQR + r, col.set('#000')); }
 
   // ---- Daft Punk ----
   const metal = (hex) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.9, envMap: R.envTex, envMapIntensity: 1.5 }); R.disposables.push(m); return m; };
@@ -347,14 +369,14 @@ export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
       if (k < pos) { c = RAINBOW[lap % 8]; b = 1; } else if (lap > 0) { c = RAINBOW[(lap - 1) % 8]; b = 0.8; }
       const age = pos > 0 ? (pos - 1 - k + N) % N : (N - 1 - k);   // 0 = newest
       const head = vis > 0 && age < 5 ? 1 - age / 5 : 0;
-      if (c) col.set(c).multiplyScalar(0.55 + 0.45 * b); else col.set('#2a2e3e');
+      if (c) col.copy(hc(c)).multiplyScalar(0.55 + 0.45 * b); else col.copy(hc('#2a2e3e'));
       if (head > 0) col.lerp(WHITE, 0.6 * head);
       if (landed && c) col.lerp(WHITE, 0.75 * flash).multiplyScalar(1 + 0.5 * fin);
       leds.setColorAt(k, col);
-      const g = ledGlow[k]; g.material.opacity = c ? 0.3 + 0.4 * head + 0.3 * fin + 0.3 * flash : 0; g.material.color.set(c || '#ffffff');
+      const g = ledGlow[k]; g.material.opacity = c ? 0.3 + 0.4 * head + 0.3 * fin + 0.3 * flash : 0; g.material.color.copy(hc(c || '#ffffff'));
     }
     leds.instanceColor.needsUpdate = true;
-    if (vis > 0 && !landed) { const a = ledAng((pos + N - 1) % N); comet.position.set(Math.cos(a) * RING_R, 1.2, Math.sin(a) * RING_R); comet.material.opacity = 0.75; comet.material.color.set(RAINBOW[lap % 8]).lerp(WHITE, 0.4); }
+    if (vis > 0 && !landed) { const a = ledAng((pos + N - 1) % N); comet.position.set(Math.cos(a) * RING_R, 1.2, Math.sin(a) * RING_R); comet.material.opacity = 0.75; comet.material.color.copy(hc(RAINBOW[lap % 8])).lerp(WHITE, 0.4); }
     else comet.material.opacity = 0;
     // ---- Earth: turns with the count, then drifts ----
     spinG.rotation.y = -1.9 + 2.2 * Math.PI * fr * (to > 0 ? 1 : 0.15) + t * 0.12; cloudG.rotation.y = spinG.rotation.y * 1.08 + 0.4;
@@ -363,7 +385,7 @@ export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
     recL.rotation.y = -(t * 3.5 + fr * 14); recR.rotation.y = -(t * 3.5 + fr * 14) + 1;
     for (let c = 0; c < EQC; c++) { const n = 0.5 + 0.5 * Math.sin(t * (6 + hash3(c, 1, 9) * 7) + c * 1.7), lvl = landed ? EQR * (0.55 + 0.45 * fin) * (0.7 + 0.3 * n) : EQR * (0.18 + 0.75 * act * n * (0.6 + 0.4 * beat));
       const hue = RAINBOW[Math.floor(c / EQC * 8)];
-      for (let r = 0; r < EQR; r++) { const on = r < lvl; col.set(on ? hue : '#14141c'); if (on) col.multiplyScalar(0.55 + 0.1 * r); if (on && r >= EQR - 1) col.lerp(WHITE, 0.35); eq.setColorAt(c * EQR + r, col); } }
+      for (let r = 0; r < EQR; r++) { const on = r < lvl; col.copy(hc(on ? hue : '#14141c')); if (on) col.multiplyScalar(0.55 + 0.1 * r); if (on && r >= EQR - 1) col.lerp(WHITE, 0.35); eq.setColorAt(c * EQR + r, col); } }
     eq.instanceColor.needsUpdate = true;
     // ---- robots ----
     for (const bot of [thomas, guy]) {
@@ -379,17 +401,17 @@ export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
       handT.lerp(upI, finUp); const arc = Math.sin(Math.PI * finUp); handT.x -= sd * 3 * arc; handT.z += 5 * arc;
       poseArm(bot, inner, handT, hintOut.set(lerp(sd * 0.6, -sd, finUp), -0.2 + 0.2 * finUp, lerp(-0.8, 0.3, finUp)).normalize());
       const pump = Math.max(0, Math.sin((bph + ph * 0.5) * Math.PI * 2));
-      handT.set(bot.X + sd * 12, 20 + 13 * pump * (to > 0 ? 1 : 0.5), 3); const upO = v4.set(bot.X + sd * 13, 45, 1);
+      handT.set(bot.X + sd * 10, 20 + 13 * pump * (to > 0 ? 1 : 0.5), 3); const upO = v4.set(bot.X + sd * 11.5, 45, 1);
       handT.lerp(upO, finUp); poseArm(bot, outer, handT, hintOut.set(sd, -0.3 + finUp * 0.5, -0.5).normalize());
       // visor LEDs
-      if (!bot.gold) { const off = Math.floor(t * 13); for (let c = 0; c < bot.cols; c++) { const tc = textC[(c + off) % TL]; for (let r = 0; r < bot.rows; r++) bot.pix.setColorAt(c * bot.rows + r, col.set(tc[r] ? '#ff2a2a' : '#1a0608')); } bot.visGlow.material.opacity = 0.2 + 0.15 * beat; }
+      if (!bot.gold) { const off = Math.floor(t * 13); for (let c = 0; c < bot.cols; c++) { const tc = textC[(c + off) % TL]; for (let r = 0; r < bot.rows; r++) bot.pix.setColorAt(c * bot.rows + r, col.copy(hc(tc[r] ? '#ff2a2a' : '#1a0608'))); } bot.visGlow.material.opacity = 0.2 + 0.15 * beat; }
       else {
         const heart = landed ? seg(ts, 0.05, 0.2) : 0;
         for (let c = 0; c < bot.cols; c++) { const lvl = bot.rows * (0.25 + 0.7 * act * (0.5 + 0.5 * Math.sin(t * (7 + hash3(c, 2, 3) * 6) + c))) * (0.55 + 0.45 * beat);
           for (let r = 0; r < bot.rows; r++) { const dist = Math.abs(r - (bot.rows - 1) / 2) * 2; let on = dist < lvl; col.set(on ? RAINBOW[Math.min(7, Math.floor(r / bot.rows * 8))] : '#0a0610');
-            if (heart > 0) { const hc = HEART[bot.rows - 1 - r][c], hl = (r === bot.rows - 3 && (c === 2 || c === 3)) || (r === bot.rows - 4 && c === 2); col.set(hc === '#' ? (hl ? '#ffd0dc' : heart >= 1 ? '#ff2a5a' : '#ff8ab0') : '#0a0610'); }
+            if (heart > 0) { const hch = HEART[bot.rows - 1 - r][c], hl = (r === bot.rows - 3 && (c === 2 || c === 3)) || (r === bot.rows - 4 && c === 2); col.copy(hc(hch === '#' ? (hl ? '#ffd0dc' : heart >= 1 ? '#ff2a5a' : '#ff8ab0') : '#0a0610')); }
             bot.pix.setColorAt(c * bot.rows + r, col); } }
-        bot.visGlow.material.opacity = 0.14 + 0.14 * beat + 0.3 * (landed ? heart * (0.6 + 0.4 * fin) : 0); bot.visGlow.material.color.set(landed ? '#ff3a7a' : '#a86aff');
+        bot.visGlow.material.opacity = 0.14 + 0.14 * beat + 0.3 * (landed ? heart * (0.6 + 0.4 * fin) : 0); bot.visGlow.material.color.copy(hc(landed ? '#ff3a7a' : '#a86aff'));
       }
       bot.pix.instanceColor.needsUpdate = true;
     }

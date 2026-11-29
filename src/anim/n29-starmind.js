@@ -44,7 +44,7 @@ function rig({ canvas, W, H, lite, VW = 96 }) {
   const steelMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, metalness: 0.55 });
   const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   disposables.push(solidMat, steelMat, glowMat);
-  const geo = (vox, o = {}) => { const g = mesh(vox, { jitter: o.jitter ?? 0.05, scale: o.scale ?? 0.5, center: o.center ?? [0, 0, 0] }); if (g.solid) disposables.push(g.solid); if (g.glow) disposables.push(g.glow); return g; };
+  const geo = (vox, o = {}) => { const g = mesh(vox, { jitter: o.jitter ?? 0.05, scale: o.scale ?? 0.5, center: o.center ?? [0, 0, 0], sky: o.sky }); if (g.solid) disposables.push(g.solid); if (g.glow) disposables.push(g.glow); return g; };
   const obj = (g, o = {}) => { const grp = new THREE.Group();
     if (g.solid) { const m = new THREE.Mesh(g.solid, o.mat || solidMat); m.castShadow = o.shadow !== false; m.receiveShadow = o.receive !== false; grp.add(m); }
     if (g.glow) grp.add(new THREE.Mesh(g.glow, o.glowMat || glowMat)); return grp; };
@@ -72,8 +72,11 @@ function rig({ canvas, W, H, lite, VW = 96 }) {
 const SR = 5.5, SL = 40, SN = 15;
 const RHO = (SR * SR + SN * SN) / (2 * SR);
 const hullR = (x) => (x <= SL ? SR : Math.sqrt(Math.max(0, RHO * RHO - (x - SL) ** 2)) + SR - RHO);   // tangent ogive nose
-const FONT = { S: ['###', '#..', '###', '..#', '###'], P: ['###', '#.#', '###', '#..', '#..'], A: ['.#.', '#.#', '###', '#.#', '#.#'], C: ['###', '#..', '#..', '#..', '###'], E: ['###', '#..', '##.', '#..', '###'], X: ['#.#', '#.#', '.#.', '#.#', '#.#'] };
-const SLOT = { x0: 7, x1: 16, y0: 1, y1: 4 };
+// SpaceX wordmark in 5-row pixel caps: crossbar-less A, and the X whose rising stroke sweeps past the cap height (row 0)
+const FONT = { S: ['...', '###', '#..', '###', '..#', '###'], P: ['...', '###', '#.#', '###', '#..', '#..'], A: ['.....', '..#..', '.#.#.', '.#.#.', '#...#', '#...#'],
+  C: ['...', '###', '#..', '#..', '#..', '###'], E: ['...', '###', '#..', '###', '#..', '###'], X: ['.....#', '#...#.', '.#.#..', '..#...', '.#.#..', '#...#.'] };
+// payload ("Pez") door sits in the forward payload bay, just aft of the nose, like the real Starlink dispenser slot
+const SLOT = { x0: 32, x1: 39, y0: 1, y1: 4 };
 function starship() {
   const steel = new Vox(), dark = new Vox();
   const tile = (x, y, z) => { const row = Math.round(y * 1.3 + z * 0.4); const hx = (x + (row & 1) * 0.5) % 2; const r = hash3(x, y, z); return r < 0.08 ? '#33373f' : hx < 1 ? '#1b1d22' : '#22252b'; };
@@ -95,8 +98,8 @@ function starship() {
   for (let x = SLOT.x0 - 1; x <= SLOT.x1 + 1; x++) for (let y = SLOT.y0 - 1; y <= SLOT.y1 + 1; y++) { const z = front(steel, x, y); if (z < 0) continue;
     const inside = x >= SLOT.x0 && x <= SLOT.x1 && y >= SLOT.y0 && y <= SLOT.y1;
     if (inside) { steel.set(x, y, z, null); steel.set(x, y, z - 1, null); dark.set(x, y, z - 2, '#07080c'); } else steel.set(x, y, z, '#8c939c'); }
-  // SPACEX lettering on the steel side, forward of the slot
-  let lx = 21; for (const ch of 'SPACEX') { const g = FONT[ch]; for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g[r][c] === '#') { const x = lx + c, y = 5 - r; const z = front(steel, x, y); if (z >= 0) { steel.set(x, y, z, null); dark.set(x, y, z, '#15171c'); } } lx += 4; }
+  // SPACEX lettering on the steel side, aft of the payload door
+  let lx = 2; for (const ch of 'SPACEX') { const g = FONT[ch]; for (let r = 0; r < 6; r++) for (let c = 0; c < g[r].length; c++) if (g[r][c] === '#') { const x = lx + c, y = 5 - r; const z = front(steel, x, y); if (z >= 0) { steel.set(x, y, z, null); dark.set(x, y, z, '#121418'); } } lx += g[0].length + 1; }
   return { steel, dark };
 }
 function slotDoor() { const v = new Vox(); for (let x = 0; x <= SLOT.x1 - SLOT.x0; x++) for (let y = SLOT.y0; y <= SLOT.y1; y++) v.set(x, y, 0, x === 0 ? '#9aa1aa' : (hash3(x, y, 3) < 0.5 ? '#c4c9d0' : '#cfd4da')); return v; }
@@ -128,6 +131,9 @@ const EV = 1.1, ER = 100;   // world size of an Earth voxel, radius in Earth vox
 function vnoise(x, y, s) { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi; const u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy);
   const a = hash3(xi, yi, s), b = hash3(xi + 1, yi, s), c = hash3(xi, yi + 1, s), d = hash3(xi + 1, yi + 1, s); return lerp(lerp(a, b, u), lerp(c, d, u), w); }
 const fbm = (x, y, s) => 0.6 * vnoise(x / 15, y / 15, s) + 0.3 * vnoise(x / 6.5, y / 6.5, s + 1) + 0.1 * vnoise(x / 3, y / 3, s + 2);
+const shadeCache = new Map();
+function shadeHex(hex, k) { const key = hex + k; let o = shadeCache.get(key); if (!o) { const n = parseInt(hex.slice(1), 16), f = (v) => Math.min(255, Math.round(v * k)).toString(16).padStart(2, '0');
+  o = '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); shadeCache.set(key, o); } return o; }
 function earth(a0, a1, depth) {
   const v = new Vox(), cl = new Vox();
   for (let x = -ER; x <= ER; x++) for (let y = -ER; y <= ER; y++) { const r = Math.hypot(x, y); if (r > ER + 0.3 || r < ER - depth) continue; const a = Math.atan2(y, x); if (a < a0 || a > a1) continue;
@@ -136,8 +142,8 @@ function earth(a0, a1, depth) {
     if (n > 0.6) { c = bi > 0.62 ? (h ? '#a8895a' : '#b39563') : bi > 0.46 ? (h ? '#5a7a3c' : '#648443') : (h ? '#2f6438' : '#386f3e'); if (n < 0.615) c = '#8f9a72'; }
     else { c = n < 0.4 ? (h ? '#0f2f6c' : '#123574') : n < 0.52 ? (h ? '#16407f' : '#19478a') : (h ? '#1d5296' : '#215a9f'); if (n > 0.575) c = '#2e72b4'; }
     const shade = 0.72 + 0.28 * clamp01(1 - (r < ER - 6 ? (ER - 6 - r) / 24 : 0)) - 0.12 * clamp01((x + 30) / 120);
-    if (rim < 1.5) c = '#79b2e6'; else if (rim < 3) c = n > 0.6 ? '#6f9a8e' : '#3f86cc'; else { const k = new THREE.Color(c).multiplyScalar(shade); c = '#' + k.getHexString(); }
-    for (let z = -3; z <= 0; z++) v.set(x, y, z, c);
+    if (rim < 1.5) c = '#79b2e6'; else if (rim < 3) c = n > 0.6 ? '#6f9a8e' : '#3f86cc'; else c = shadeHex(c, Math.round(shade ** (1 / 2.2) * 50) / 50);   // shade is linear-light, hex is sRGB
+    v.set(x, y, 0, c); v.set(x, y, -1, c);
     const cn = fbm(x * 0.9, y * 3.2 + 90, 37) * 0.75 + 0.25 * vnoise(x / 2.2, y / 1.3, 41); if (cn > 0.7 && rim > 0.5) cl.set(x, y, 1, cn > 0.74 ? '#e4ecf5' : '#b9c9dd');
   }
   return { v, cl };
@@ -203,7 +209,7 @@ export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
   { const m = starship(); const c = [27, 0, 0];
     ship.add(R.obj(R.geo(m.steel, { scale: SS, center: c, jitter: 0.03 }), { mat: R.steelMat }));
     ship.add(R.obj(R.geo(m.dark, { scale: SS, center: c, jitter: 0.04 }))); }
-  const door = R.obj(R.geo(slotDoor(), { scale: SS, center: [0, 0, 0] }), { mat: R.steelMat });
+  const door = R.obj(R.geo(slotDoor(), { sky: 0.55, scale: SS, center: [0, 0, 0] }), { mat: R.steelMat });
   const doorZ = (Math.sqrt(SR * SR - ((SLOT.y0 + SLOT.y1) / 2) ** 2) + 0.55) * SS;
   door.position.set((SLOT.x0 - 27) * SS, 0, doorZ); ship.add(door);
   const slotLocal = new THREE.Vector3(((SLOT.x0 + SLOT.x1) / 2 - 27) * SS, ((SLOT.y0 + SLOT.y1) / 2) * SS, doorZ);
@@ -222,7 +228,8 @@ export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
     const wings = []; for (const s of [1, -1]) { const piv = new THREE.Group(); piv.position.set(0, s * 2.5 * SCL, 0); piv.scale.y = s; const w = R.obj(wingG); w.position.y = 0.5 * SCL; piv.add(w); g.add(piv); wings.push(piv); }
     const fl = R.glow(0xbff6ff, 9, 0, g); fl.position.z = 1.2;
     g.visible = false; scene.add(g);
-    sats.push({ g, wings, fl, k, te: cnt.tAt(from + (to - from) * k / NS), z: 6 + (k % 2) * 0.7 }); }
+    sats.push({ g, wings, fl, k, te: cnt.tAt(from + (to - from) * k / NS), z: 7.4 + (k % 2) * 0.7 }); }
+  const DROP = 6.6;
   const SPACE = NS ? Math.max(4.4, Math.min(11, 30 / NS)) : 4;
   // laser links between neighbours in the train + a travelling data pulse at the end
   const linkPos = new Float32Array(Math.max(1, NS) * 6);
@@ -249,19 +256,20 @@ export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
     dotMat.uniforms.uFrac.value = to > 0 ? frac : 0; dotMat.uniforms.uPx.value = Math.max(2.5, R.pxPerUnit * camZoom(up) * 0.55); dotMat.uniforms.uTime.value = t;
     const fin = ts > 0 && to > 0 ? pulse(ts, 3.0) : 0; dotMat.uniforms.uFlash.value = 0.9 * fin; arcMat.opacity = to > 0 ? 0.1 * smooth(seg(t, 0.2, 0.9)) + 0.25 * fin : 0;
     // payload door slides aft before the first satellite
-    const open = to > 0 ? smooth(seg(t, 0.02, 0.3)) * (1 - smooth(seg(t, cnt.c1 + 0.35, cnt.c1 + 0.75))) : 0;
-    door.position.x = (SLOT.x0 - 27) * SS - open * (SLOT.x1 - SLOT.x0 + 1.5) * SS;
+    const open = to > 0 ? smooth(seg(t, 0.02, 0.3)) * (1 - smooth(seg(t, cnt.c1 + 0.15, cnt.c1 + 0.5))) : 0;
+    door.position.set((SLOT.x0 - 27) * SS, -open * (SLOT.y1 - SLOT.y0 + 1.5) * SS, doorZ - smooth(clamp01(open * 3)) * 1.6 * SS);   // door steps in, then slides down inside the hull
     ship.updateMatrixWorld(true); wp.copy(slotLocal).applyMatrix4(ship.matrixWorld);
     // satellites: train coordinate tied to the count, so the train stops when the count lands
     let lastPop = 0, vis = [];
     for (const s of sats) { const age = t - s.te; if (age < 0) { s.g.visible = false; continue; } s.g.visible = true;
       const d = Math.max(0, (frac - s.k / NS)) * NS * SPACE + 3.2 * easeOutCubic(seg(age, 0, 0.75));   // spacing SPACE between neighbours at the end, plus a short push-off from the slot
       const pop = smooth(seg(age, 0, 0.16)); const x = wp.x - 0.8 - d;
-      const y = wp.y - 1.2 * smooth(clamp01(d / 2)) - 0.36 * d - 0.0045 * d * d;
+      // dealt out of the forward door, then dropped below the belly so the train never hides the lettering
+      const y = wp.y - DROP * easeOutCubic(seg(age, 0, 0.55)) - 0.26 * d - 0.004 * d * d;
       s.g.position.set(x, y, lerp(wp.z + 0.3, s.z, pop));
       s.g.scale.setScalar(lerp(0.35, 1, easeOutBack(pop)));
       s.g.rotation.z = -0.25 * smooth(clamp01(d / 6)) + Math.sin(t * 1.1 + s.k) * 0.03;
-      const u = easeOutBack(seg(age, 0.08, 0.42)); for (const w of s.wings) w.scale.y = Math.sign(w.scale.y) * Math.max(0.06, u);
+      const u = easeOutBack(seg(age, 0.22, 0.58)); for (const w of s.wings) w.scale.y = Math.sign(w.scale.y) * Math.max(0.06, u);
       s.fl.material.opacity = 0.9 * pulse(age, 9) + (s.k === NS ? 0.5 * fin : 0); lastPop = Math.max(lastPop, pulse(age, 7));
       if (x > -halfW(camZoom(up)) * 1.3 + (sx - 3)) vis.push(s); }
     slotGlow.material.opacity = to > 0 ? 0.25 * open + 0.6 * lastPop : 0;
@@ -277,7 +285,7 @@ export function createScene({ canvas, W, H, from = 0, to, lite = false }) {
       const f = Math.min(vis.length - 1.001, k * 9); const j = Math.floor(f), r = f - j; tmp.copy(vis[j].g.position).lerp(vis[j + 1].g.position, r); p.position.set(tmp.x, tmp.y + 0.1, tmp.z + 0.5);
       p.material.opacity = 0.9 * (1 - smooth(seg(k, 0.5, 0.9))); });
     // camera follows the ship, then eases back to show the train and the shells
-    const z = camZoom(up), cx = sx - lerp(3, 5.5, up), cy = lerp(3, 1, up);
+    const z = camZoom(up), cx = sx - lerp(3, 5.5, up), cy = lerp(2, -0.5, up);
     R.look(cx, cy, 0, z);
     key.position.set(cx - 60, cy + 70, 90); key.target.position.set(cx + 4, SHIPY, 0);
     return { count, settle: ts > 0 ? Math.exp(-6 * ts) * Math.sin(ts * 14) : 0, fadeIn: seg(t, 0, 0.2), fadeOut: seg(t, OUT0, D) };

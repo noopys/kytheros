@@ -11,7 +11,6 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Vox, mesh, hash3, lin } from './voxel.js';
 import { pine } from './models.js';
 
@@ -29,8 +28,27 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const TAU = Math.PI * 2;
 const wrapPi = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
 
-const TIT = ['............##............##........................','.##......#####...........###........................','.###########........##..#.##.....................##.','.######.##......#..##..##.##.........#..........##..','........##.....#########.##.........##.......#######','.......##......#####.##.##..................#####...','......##.........##..##.##....................##....','......##.....##..##..#.##...###...##....###...##....','.....##.....###.##..####..#####..###..#####..##.....','....##......##..#...###..###.....##..###.##..#......','....##......##.##...##...####....##.##......##......','...##......##..#...###...####...##..####....#.......','.####......##.##...##...###...####....####.##.......','.###......##..##..###..###...####..##...##.##..#....','###.......####################.##########..#####....','##.........###.##...###..####...#######.....##......'];
-const PRO = ['#####................###..###...##.','######................##..##...###.','##.###.###..####......##..##..####.','##.###.###..##.##.....##.###....##.','######.##..##..##.....#####.....##.','#####..##..##..##......####.....##.','##.....##...##.##......####.....##.','##.....##...####.......###....#####'];
+// The Titleist script wordmark (public-domain text-logo outline, Wikimedia Commons "Titleist logo.svg"; the (R) mark dropped),
+// drawn once into a small canvas and laid on the ball as a decal, so the script reads crisp at phone size.
+const TIT_PATHS = ['m 198.5,390.5 c 1.8,3.4 3.5,7.2 2.1,11.3 -9.4,17.3 -30.4,18 -48.8,19.1 l -23.7,-0.2 -88.9,-3.4 c -19.6,-1.2 -38.2,1.4 -53.4,10.6 -4.2,3.4 -8.7,7.2 -8.7,12.7 1.6,4.1 6.4,4.4 10.4,4.6 9.9,0.4 18.2,-3 26.7,-5.8 2.7,-0.5 5.7,-0.4 8,1.1 2.5,1.6 2.8,4.4 3,7.1 0.4,2.7 -0.7,4.6 -2.3,6.4 -11.7,8.8 -27,9.7 -42.2,9 -11.3,-0.4 -20.1,-6.7 -23.9,-16.8 -3.2,-14.8 7.6,-25.1 17.1,-32.7 38.4,-22.8 90.7,-12 135.9,-11.1 21,0.4 42.9,1.1 62.9,-2.5 7.6,-1.4 13.6,-6.2 19.1,-11 2.6,-1.4 5.1,0.4 6.7,1.6 z', 'm 75.8,438.1 -0.2,3.7 -20.6,30 -35.9,50.9 c -15.6,20.1 -31.5,47.7 -59.7,49.7 -17.1,2.5 -33.8,-4.4 -42.8,-16.8 -2.8,-5.1 -7.6,-11 -5.8,-17.9 2.3,-2.8 6.4,-4.2 10.3,-4.4 8.1,0.9 8.3,11.3 14.1,14.7 7.1,6.7 19.8,8.7 29.2,4.4 9.7,-4.2 16.3,-11.1 22.6,-18.7 l 58.1,-81.5 c 6.2,-6.5 8.7,-18.4 19.8,-19.1 4.1,0.7 9.2,0.7 10.9,5 z', 'm 552.7,475.2 c -0.9,-1.9 -3.2,-2.3 -5.1,-2.7 l -33,-0.2 -0.7,-0.7 c 1.4,-2.8 2.8,-5.8 3.5,-8.8 -0.5,-5.8 -5.1,-9.7 -10.3,-11.5 -2.3,-0.4 -4.8,0.4 -6.2,1.9 -3.2,6.2 -5.7,12.5 -9.4,18.7 -7.2,0.9 -17.1,-2.5 -21.4,4.1 -1.8,3.2 -2.3,7.6 -0.9,11 2.1,5 8.5,2.7 12.7,3.7 -0.7,1.9 -1.6,4.2 -3,6.4 -6.9,10.8 -13.4,24.9 -27.6,27.9 1.4,-17.3 -5.8,-32.2 -13.1,-46.5 -2.5,-4.6 -2.1,-10.6 -6.4,-14.1 -2.5,-1.4 -6.2,-1.4 -9,-0.7 -2.3,0.9 -3.4,2.7 -4.2,4.8 -5.1,20.3 -15.7,38.7 -29.2,53.6 -4.2,4.8 -11.3,9.2 -18.4,6.7 -3.5,-1.6 -4.4,-6 -4.1,-9.9 3.2,-12.7 8.5,-24.7 13.3,-36.9 0.9,-2.5 1.9,-5.3 0.9,-8 -1.9,-3 -5.7,-3.7 -9.4,-3.5 -4.2,0 -7.8,1.9 -9.9,5.3 -5.5,14.3 -10.6,29.5 -16.6,43.3 -4.1,5.7 -11,9 -17.5,11.3 -5.8,1.2 -12.4,0.4 -16.3,-3.5 5.7,-4.2 10.4,-8.7 15.2,-14.3 8,-9.5 11.7,-23.2 6.7,-35.2 -2.8,-5.8 -9,-10.3 -15.7,-10.4 -14.3,-0.2 -24.4,9.9 -30.6,20.5 -4.9,10.1 -6.7,23 -4.6,34.6 -3.9,3 -7.2,6 -11.8,7.8 -8.7,3.7 -20.3,2.1 -27.9,-2.5 -3.7,-2.5 -6.9,-5.5 -8,-9.9 17,-13.3 30.4,-27.2 41.9,-45.8 7.8,-14.7 17.1,-34.6 6,-50.5 -2.5,-3.2 -6,-5.3 -9.9,-6.4 -10.6,-2.1 -20.1,2.1 -27.2,8.5 -22.6,21.9 -37.8,52 -33.9,86.8 -11.8,8.8 -24.2,17.5 -39.2,22.4 -7.4,1.4 -16.1,0.7 -21,-5.7 -2.3,-3.9 -1.1,-8.8 0.7,-12.7 l 20.1,-33.6 c 7.6,-0.9 16.4,0.5 23.7,-1.4 4.4,-2.1 7.4,-7.4 7.1,-12.7 -0.4,-1.4 -1.2,-2.7 -2.7,-3.2 -5.7,-0.4 -12.2,0.2 -18,-0.4 1.1,-3.2 4.1,-5.8 3.7,-9.5 -1.2,-3.7 -5.3,-5 -8.8,-5.1 -11.3,-2.5 -11.1,10.1 -16.4,15 -5.5,0.5 -11.7,-0.4 -16.6,1.4 -4.2,2.8 -6.4,6.7 -6.2,12 0.4,6 7.8,3 11.8,4.2 l -0.2,0.7 c -14.3,19.1 -21,44.5 -48.1,50.4 -3.9,0.9 -8.3,0.4 -10.6,-3.2 -1.1,-2.5 -1.2,-6 -0.5,-8.7 3.9,-12 14.1,-21.4 18.4,-33.2 v -1.6 c -0.5,-3.2 -3.9,-4.8 -6.5,-5.5 -3.9,-1.1 -8.1,-0.5 -10.8,2.7 -5.5,7.4 -10.4,15.9 -15.9,23.2 -9.4,13.6 -22.8,21.4 -37.3,27.4 -3.4,1.9 -8,1.2 -10.4,4.8 -0.5,1.2 -1.1,3 -0.4,4.4 3.4,3.7 7.2,9.9 13.8,8.8 11.8,-2.8 20.7,-10.2 30.9,-15.7 1.6,4.2 4.6,9.5 8.7,12 14.1,6.4 33.4,3.7 45.4,-5.1 3,-1.8 5.3,-4.6 8.3,-6 1.4,2.8 4.1,5.5 6.7,8 12.5,11.5 33.9,7.6 48.1,1.6 10.6,-4.1 19.8,-11.3 29.2,-16.6 1.2,1.8 2.7,3.5 3.9,5.5 9.9,13.4 28.5,19.3 46,14.5 8.8,-2.1 16.1,-7.1 24.2,-11.1 4.8,4.4 10.8,7.8 17.1,9.9 15.2,5.5 32.3,0.5 43.3,-9.2 3.5,3.4 7.2,6.5 11.8,8.7 13.6,6 26.3,-2.7 36.4,-10.2 5.1,4.8 9.4,10.1 16.3,12.2 7.4,2.5 17.5,2.1 23,-3.9 11.5,0.7 21.4,-2.8 29.9,-8.7 4.8,6.4 11,10.8 18.4,12.9 12.5,3.5 26.2,0.7 35.7,-7.4 4.2,-3.2 6.7,-8.1 5.1,-13.6 -0.4,-2.1 -2.3,-3.9 -4.1,-5 -1.9,-0.5 -4.2,-0.7 -5.8,0.2 -5.1,4.2 -11.1,8.1 -18.2,8.5 -4.8,0.7 -9.7,-0.5 -12.2,-4.4 -1.8,-3 -1.4,-7.2 -0.4,-10.4 3.9,-9.4 9.2,-17.7 14.5,-26.3 14.8,-0.2 28.6,-0.4 43.3,-1.1 2.8,-0.7 5.3,-3.2 6.2,-5.8 0.7,-3.1 1.3,-6.7 -0.3,-9.3 z M 250.8,445 c 4.1,-4.9 8.7,-9.7 15.4,-11.1 1.6,-0.2 2.5,1.2 3,2.3 1.4,9.9 -4.4,17.5 -8.5,24.9 -8.1,12 -17.8,24.7 -29.7,35.2 -0.2,-20 8.9,-36.7 19.8,-51.3 z m 51.3,68.9 c -3.9,-9.4 1.2,-18.9 6.5,-26 1.9,-1.8 7.1,-5.8 8,-0.9 1.4,11.7 -6.2,21.2 -14.5,26.9 z m 128.6,12.7 c -0.7,1.4 -2.1,2.7 -3.5,3.2 -5.5,1.6 -9.5,-3.2 -12.4,-6.4 l 0.2,-1.2 10.4,-20.3 c 4.3,6.7 8,15.9 5.3,24.7 z'];
+const TIT_DOTS = [[116, 464.3, 11], [383.5, 452, 11]], TIT_BOX = [-89.6, 388.4, 643.3, 184.5];   // the two i-dots; outline bounds
+const CW = 512, CH = 256, HLON = 0.82, HLAT = HLON * CH / CW;                                       // print canvas and the lon/lat patch it covers
+function printCanvas() {
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff';
+  const sw = 0.85 * CW, s = sw / TIT_BOX[2]; g.save(); g.translate((CW - sw) / 2 - TIT_BOX[0] * s, 14 - TIT_BOX[1] * s); g.scale(s, s);
+  g.lineJoin = 'round'; g.lineWidth = 3.5; for (const d of TIT_PATHS) { const p = new Path2D(d); g.fill(p); g.stroke(p); }                 // a hair bolder for the phone
+  for (const [x, y, r] of TIT_DOTS) { g.beginPath(); g.arc(x, y, r + 1.5, 0, TAU); g.fill(); } g.restore();
+  // "Pro V1" sidestamp under the script: bold upright sans, ~45% of the script's width
+  g.font = '800 66px "Helvetica Neue", Helvetica, Arial, Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillText('Pro V1', CW / 2, 14 + TIT_BOX[3] * s + 70);
+  return c; }
+// coarse per-voxel ink mask (lon*R, lat*R cells, dilated by one) so the letters sit on smooth skin, not over a dimple pit
+function inkMask(c) {
+  const MW = Math.ceil(2 * HLON * R) + 2, MH = Math.ceil(2 * HLAT * R) + 2, m = new Uint8Array(MW * MH), px = c.getContext('2d').getImageData(0, 0, CW, CH).data;
+  const sx = (MW - 2) / CW, sy = (MH - 2) / CH;
+  for (let y = 0; y < CH; y += 2) for (let x = 0; x < CW; x += 2) if (px[(y * CW + x) * 4 + 3] > 40) m[(1 + Math.floor(y * sy)) * MW + 1 + Math.floor(x * sx)] = 1;
+  const d = m.slice(); for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (m[y * MW + x]) for (let k = -1; k <= 1; k++) { d[(y + k) * MW + x - 1] = 1; d[(y + k) * MW + x] = 1; d[(y + k) * MW + x + 1] = 1; }
+  return { MW, MH, d }; }
 
 // ---------- the ball: a voxel shell with NSLOT spherical-cup dimples carved out, plus "plugs" that fill them ----------
 // The plugs are the surface faces of the carved voxels as they were on the smooth ball (AO from the smooth ball), sorted in
@@ -45,76 +63,107 @@ function slotDirs() {
   const dirs = new Float32Array(NSLOT * 3), ga = Math.PI * (3 - Math.sqrt(5));
   for (let k = 0; k < NSLOT; k++) { const y = 1 - 2 * (k + 0.5) / NSLOT, r = Math.sqrt(1 - y * y), a = k * ga; dirs[3 * k] = Math.cos(a) * r; dirs[3 * k + 1] = y; dirs[3 * k + 2] = Math.sin(a) * r; }
   return dirs; }
-function buildBall(lonPrint, dirs) {
-  const S = 2 * R + 5, O = R + 2, idx = (x, y, z) => ((x + O) * S + (y + O)) * S + (z + O);
+function buildBall(lonPrint, dirs, order, mask) {
+  const S = 2 * R + 5, O = R + 2, SY = S, SX = S * S, idx = (x, y, z) => ((x + O) * S + (y + O)) * S + (z + O);
   const st = new Int16Array(S * S * S);                // 0 empty, 1 solid, 2 + slot = carved by that dimple
-  const inb = (x, y, z) => x >= -O && y >= -O && z >= -O && x < S - O && y < S - O && z < S - O;
-  const R2 = R * R;
-  for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) for (let z = -R; z <= R; z++) if (x * x + y * y + z * z <= R2) st[idx(x, y, z)] = 1;
-  // print: "Titleist" script over "Pro V1", wrapped round the ball at longitude lonPrint (local), centred on the equator
-  const TW = TIT[0].length, TH = TIT.length, PW = PRO[0].length, PH = PRO.length, GAP = 3, BH = TH + GAP + PH;
-  const ink = (x, y, z) => {
-    const d = Math.sqrt(x * x + y * y + z * z), lon = wrapPi(Math.atan2(x, z) - lonPrint), lat = Math.asin(y / d);
-    if (Math.abs(lon) > 1.2) return false;
-    const u = lon * R, v = BH / 2 - lat * R - 0.5, row = Math.floor(v);
-    if (row >= 0 && row < TH) { const col = Math.floor(u + TW / 2); return col >= 0 && col < TW && TIT[row][col] === '#'; }
-    const r2 = row - TH - GAP; if (r2 >= 0 && r2 < PH) { const col = Math.floor(u + PW / 2 + 1); return col >= 0 && col < PW && PRO[r2][col] === '#'; }
-    return false;
-  };
-  // dimple slots: a Fibonacci sphere (even spacing), cup radius ~0.43 of the spacing
-  const alpha = 0.44 * Math.sqrt(4 * Math.PI / NSLOT), cosA = Math.cos(alpha), DEPTH = 2.7, reach = Math.ceil(alpha * R) + 2;
+  const R2 = R * R, DEPTH = 2.0, RI = R - DEPTH - 2, RI2 = RI * RI;
+  for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) { const q = x * x + y * y; if (q > R2) continue;     // solid ball, one run per column
+    const zo = Math.floor(Math.sqrt(R2 - q) + 1e-9), i0 = idx(x, y, 0); st.fill(1, i0 - zo, i0 + zo + 1); }
+  // the print stays crisp: voxels under the ink are not carved
+  const inked = (x, y, z, d) => { const lon = wrapPi(Math.atan2(x, z) - lonPrint); if (Math.abs(lon) >= HLON) return false; const lat = Math.asin(y / d); if (Math.abs(lat) >= HLAT) return false;
+    return mask.d[(1 + Math.floor((HLAT - lat) * R)) * mask.MW + 1 + Math.floor((lon + HLON) * R)] === 1; };
+  // dimple slots: a Fibonacci sphere (even spacing); round cups nearly touching, like a real ball's packed dimples
+  const alpha = 0.42 * Math.sqrt(4 * Math.PI / NSLOT), cosA = Math.cos(alpha), reach = Math.ceil(alpha * R) + 2;
   for (let k = 0; k < NSLOT; k++) {
     const dx = dirs[3 * k], dy = dirs[3 * k + 1], dz = dirs[3 * k + 2], cx = Math.round(dx * R), cy = Math.round(dy * R), cz = Math.round(dz * R);
     for (let x = cx - reach; x <= cx + reach; x++) for (let y = cy - reach; y <= cy + reach; y++) for (let z = cz - reach; z <= cz + reach; z++) {
-      if (!inb(x, y, z)) continue; const i = idx(x, y, z); if (st[i] !== 1) continue;
-      const d = Math.sqrt(x * x + y * y + z * z); if (d < R - DEPTH - 1) continue;
-      const c = (x * dx + y * dy + z * dz) / d; if (c < cosA) continue;
+      const d2 = x * x + y * y + z * z; if (d2 > R2 || d2 < RI2) continue; const i = idx(x, y, z); if (st[i] !== 1) continue;
+      const d = Math.sqrt(d2), c = (x * dx + y * dy + z * dz) / d; if (c < cosA) continue;
       const th = Math.acos(Math.min(1, c)) / alpha, depth = DEPTH * Math.sqrt(Math.max(0, 1 - th * th));
-      if (d > R + 0.15 - depth && !ink(x, y, z)) st[i] = 2 + k;          // the print stays crisp: letters are not carved
+      if (d > R + 0.15 - depth && !inked(x, y, z, d)) st[i] = 2 + k;
     }
   }
-  const WHITE = lin('#f3f5f8'), CUP = lin('#99a5bd'), INK = lin('#16181f'), INKC = lin('#20232c');
-  const occF = (x, y, z) => inb(x, y, z) && st[idx(x, y, z)] !== 0, occC = (x, y, z) => inb(x, y, z) && st[idx(x, y, z)] === 1;
-  const emit = (B, x, y, z, f, base, occ) => {
-    const nx = x + f.n[0], ny = y + f.n[1], nz = z + f.n[2], j = 1 + (hash3(x, y, z) - 0.5) * 0.05, start = B.p.length / 3, aos = [];
-    for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+  const WHITE = lin('#f3f5f8'), CUP = lin('#a7b1c7');
+  const occF = (i) => st[i] !== 0, occC = (i) => st[i] === 1;
+  const FO = FACES.map((f) => ({ f, dn: f.n[0] * SX + f.n[1] * SY + f.n[2], du: f.u[0] * SX + f.u[1] * SY + f.u[2], dv: f.v[0] * SX + f.v[1] * SY + f.v[2] }));
+  const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]], aos = [0, 0, 0, 0];
+  const emit = (B, x, y, z, i, F, base, occ) => {
+    const { f, dn, du, dv } = F, ni = i + dn, j = 1 + (hash3(x, y, z) - 0.5) * 0.05, start = B.p.length / 3;
+    for (let q = 0; q < 4; q++) { const su = CORN[q][0], sv = CORN[q][1];
       B.p.push(x + 0.5 * (f.n[0] + f.u[0] * su + f.v[0] * sv), y + 0.5 * (f.n[1] + f.u[1] * su + f.v[1] * sv), z + 0.5 * (f.n[2] + f.u[2] * su + f.v[2] * sv)); B.n.push(f.n[0], f.n[1], f.n[2]);
-      const s1 = occ(nx + f.u[0] * su, ny + f.u[1] * su, nz + f.u[2] * su), s2 = occ(nx + f.v[0] * sv, ny + f.v[1] * sv, nz + f.v[2] * sv);
-      const c = occ(nx + f.u[0] * su + f.v[0] * sv, ny + f.u[1] * su + f.v[1] * sv, nz + f.u[2] * su + f.v[2] * sv), ao = s1 && s2 ? 0 : 3 - (s1 + s2 + c);
-      aos.push(ao); const k = AOK[ao] * j; B.c.push(base[0] * k, base[1] * k, base[2] * k);
-    }
+      const s1 = occ(ni + du * su), s2 = occ(ni + dv * sv), c = occ(ni + du * su + dv * sv), ao = s1 && s2 ? 0 : 3 - (s1 + s2 + c);
+      aos[q] = ao; const k = AOK[ao] * j; B.c.push(base[0] * k, base[1] * k, base[2] * k); }
     if (aos[0] + aos[2] > aos[1] + aos[3]) B.i.push(start, start + 1, start + 2, start, start + 2, start + 3);
     else B.i.push(start + 1, start + 2, start + 3, start + 1, start + 3, start);
   };
   const ball = { p: [], n: [], c: [], i: [] }, plugs = Array.from({ length: NSLOT }, () => ({ p: [], n: [], c: [], i: [] }));
-  for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) for (let z = -R; z <= R; z++) {
-    const s = st[idx(x, y, z)]; if (!s) continue;
-    if (x * x + y * y + z * z < (R - DEPTH - 2) ** 2) continue;                                       // deep inside: no visible faces
-    let k = -1;
-    for (const f of FACES) {
-      const nx = x + f.n[0], ny = y + f.n[1], nz = z + f.n[2], ns = inb(nx, ny, nz) ? st[idx(nx, ny, nz)] : 0;
+  const cell = (x, y, z) => {
+    const i = idx(x, y, z), s = st[i]; if (!s) return;
+    for (const F of FO) { const ns = st[i + F.dn];
       if (ns === 1 || (s >= 2 && ns !== 0)) continue;
-      if (k < 0) k = ink(x, y, z) ? 1 : 0;
-      if (s === 1 && ns !== 1) emit(ball, x, y, z, f, ns >= 2 ? (k ? INKC : CUP) : (k ? INK : WHITE), occC);       // smooth skin or dimple wall/floor
-      else if (s >= 2 && ns === 0) emit(plugs[s - 2], x, y, z, f, k ? INK : WHITE, occF);                         // the smooth skin over a dimple
-    }
-  }
-  return { ball, plugs };
+      if (s === 1) emit(ball, x, y, z, i, F, ns >= 2 ? CUP : WHITE, occC);        // smooth skin or dimple wall/floor
+      else if (ns === 0) emit(plugs[s - 2], x, y, z, i, F, WHITE, occF); }         // the smooth skin over a dimple
+  };
+  for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) { const q = x * x + y * y; if (q > R2) continue;   // only the shell has visible faces
+    const zo = Math.floor(Math.sqrt(R2 - q) + 1e-9), zi = q >= RI2 ? 0 : Math.ceil(Math.sqrt(RI2 - q) - 1e-9);
+    for (let z = zi; z <= zo; z++) cell(x, y, z); for (let z = -zo; z <= -Math.max(zi, 1); z++) cell(x, y, z); }
+  // plugs concatenated in press order (typed arrays), with the index offset of each rank
+  let nv = 0, ni = 0; for (const pl of plugs) { nv += pl.p.length; ni += pl.i.length; }
+  const P = { p: new Float32Array(nv), n: new Float32Array(nv), c: new Float32Array(nv), i: new Uint32Array(ni) }, starts = new Int32Array(NSLOT + 1);
+  let ov = 0, oi = 0;
+  for (let r = 0; r < NSLOT; r++) { const pl = plugs[order[r]], base = ov / 3; starts[r] = oi;
+    P.p.set(pl.p, ov); P.n.set(pl.n, ov); P.c.set(pl.c, ov); for (let q = 0; q < pl.i.length; q++) P.i[oi + q] = pl.i[q] + base; ov += pl.p.length; oi += pl.i.length; }
+  starts[NSLOT] = oi;
+  return { ball, P, starts };
 }
 const geoOf = (B) => { const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setIndex(B.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(B.i, 1) : new THREE.Uint16BufferAttribute(B.i, 1));
   g.computeBoundingSphere(); return g; };
 
+// ---------- a dense-grid voxel mesher (same look as voxel.js mesh(): culled faces, baked AO, brightness jitter) ----------
+// Typed arrays and index offsets instead of a Map, ~5x faster to build the big flat turf/fairway in createScene.
+const AOV = [0.42, 0.62, 0.82, 1];
+function grid(x0, y0, z0, x1, y1, z1) {
+  const ny = y1 - y0 + 3, nz = z1 - z0 + 3, nx = x1 - x0 + 3, c = new Uint8Array(nx * ny * nz), pal = [null], pm = new Map();
+  const G = { c, pal, nx, ny, nz, x0, y0, z0,
+    set(x, y, z, hex) { x = Math.round(x); y = Math.round(y); z = Math.round(z); if (x < x0 || x > x1 || y < y0 || y > y1 || z < z0 || z > z1) return G;
+      let k = pm.get(hex); if (k === undefined) { k = pal.length; pal.push(lin(hex)); pm.set(hex, k); } c[((x - x0 + 1) * ny + (y - y0 + 1)) * nz + (z - z0 + 1)] = k; return G; },
+    box(ax, ay, az, bx, by, bz, hex) { for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) for (let z = Math.min(az, bz); z <= Math.max(az, bz); z++) G.set(x, y, z, typeof hex === 'function' ? hex(x, y, z) : hex); return G; } };
+  return G; }
+function fromVox(v) { let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (const o of v.m.values()) { a = [Math.min(a[0], o.x), Math.min(a[1], o.y), Math.min(a[2], o.z)]; b = [Math.max(b[0], o.x), Math.max(b[1], o.y), Math.max(b[2], o.z)]; }
+  const G = grid(a[0], a[1], a[2], b[0], b[1], b[2]); for (const o of v.m.values()) G.set(o.x, o.y, o.z, o.hex); return G; }
+function meshGrid(G, { scale = 1, skipDown = false, jitter = 0.05 } = {}) {
+  const { c, pal, nx, ny, nz, x0, y0, z0 } = G, SX = ny * nz, SY = nz;
+  const FO = FACES.map((f) => ({ f, dn: f.n[0] * SX + f.n[1] * SY + f.n[2], du: f.u[0] * SX + f.u[1] * SY + f.u[2], dv: f.v[0] * SX + f.v[1] * SY + f.v[2] })).filter((F) => !(skipDown && F.f.n[1] === -1));
+  let nf = 0;
+  for (let xi = 1; xi < nx - 1; xi++) for (let yi = 1; yi < ny - 1; yi++) { const row = (xi * ny + yi) * nz; for (let zi = 1; zi < nz - 1; zi++) { const i = row + zi; if (!c[i]) continue; for (const F of FO) if (!c[i + F.dn]) nf++; } }
+  const p = new Float32Array(nf * 12), n = new Float32Array(nf * 12), col = new Float32Array(nf * 12), idx = nf * 4 > 65535 ? new Uint32Array(nf * 6) : new Uint16Array(nf * 6);
+  let q = 0;
+  for (let xi = 1; xi < nx - 1; xi++) for (let yi = 1; yi < ny - 1; yi++) { const row = (xi * ny + yi) * nz; for (let zi = 1; zi < nz - 1; zi++) { const i = row + zi, ci = c[i]; if (!ci) continue;
+    const x = xi - 1 + x0, y = yi - 1 + y0, z = zi - 1 + z0, base = pal[ci], j = 1 + (hash3(x, y, z) - 0.5) * 2 * jitter;
+    for (const F of FO) { const ni = i + F.dn; if (c[ni]) continue; const { f, du, dv } = F; let a0 = 0, a1 = 0, a2 = 0, a3 = 0;
+      for (let k = 0; k < 4; k++) { const su = k === 0 || k === 3 ? -1 : 1, sv = k < 2 ? -1 : 1, o = (q * 4 + k) * 3;
+        p[o] = (x + 0.5 * (f.n[0] + f.u[0] * su + f.v[0] * sv)) * scale; p[o + 1] = (y + 0.5 * (f.n[1] + f.u[1] * su + f.v[1] * sv)) * scale; p[o + 2] = (z + 0.5 * (f.n[2] + f.u[2] * su + f.v[2] * sv)) * scale;
+        n[o] = f.n[0]; n[o + 1] = f.n[1]; n[o + 2] = f.n[2];
+        const s1 = c[ni + du * su] ? 1 : 0, s2 = c[ni + dv * sv] ? 1 : 0, cc = c[ni + du * su + dv * sv] ? 1 : 0, ao = s1 && s2 ? 0 : 3 - (s1 + s2 + cc), kk = AOV[ao] * j;
+        col[o] = base[0] * kk; col[o + 1] = base[1] * kk; col[o + 2] = base[2] * kk; if (k === 0) a0 = ao; else if (k === 1) a1 = ao; else if (k === 2) a2 = ao; else a3 = ao; }
+      const s = q * 4, o = q * 6;
+      if (a0 + a2 > a1 + a3) { idx[o] = s; idx[o + 1] = s + 1; idx[o + 2] = s + 2; idx[o + 3] = s; idx[o + 4] = s + 2; idx[o + 5] = s + 3; }
+      else { idx[o] = s + 1; idx[o + 1] = s + 2; idx[o + 2] = s + 3; idx[o + 3] = s + 1; idx[o + 4] = s + 3; idx[o + 5] = s; }
+      q++; } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g; }
+
 // ---------- tee box (voxel units; ball centre at the origin) ----------
-function teeV() { const v = new Vox(); const W = ['#e4c48e', '#d9b67c', '#ebd0a0'];
+function teeV() { const v = grid(-10, GROUND - 2, -10, 10, -36, 10); const W = ['#e4c48e', '#d9b67c', '#ebd0a0'];
   for (let y = GROUND - 2; y <= -36; y++) {
     const r = y >= -38 ? 9.2 - (y === -36 ? 0.8 : 0) : y >= -45 ? 3.2 + 6 * ((y + 45) / 7) ** 1.6 : 2.6;
     for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) { const q = Math.hypot(x, z); if (q > r) continue;
       if (y >= -37 && q < r - 1.6 && x * x + z * z + (y + 0) ** 2 < (R + 0.6) ** 2) continue;              // the cup
       v.set(x, y, z, W[Math.floor(hash3(x, y >> 1, z) * 3)]); } }
   return v; }
-function turfV(lite) { const v = new Vox(); const X0 = -84, X1 = 84, Z0 = -78, Z1 = 34, DEEP = 11;
+function turfV(lite) { const v = grid(-84, GROUND - 11, -78, 84, GROUND + 7, 35); const X0 = -84, X1 = 84, Z0 = -78, Z1 = 34, DEEP = 11;
   const G = ['#2f7a3c', '#2b7238', '#33823f'], G2 = ['#3a8c46', '#36864a', '#3f9349'];
   const soil = (x, y, z) => { const d = GROUND - y, h = hash3(x, y, z);
     if (d <= 2) return h > 0.5 ? '#3b2a1e' : '#35251a';                                                  // dark loam under the turf
@@ -134,7 +183,7 @@ function turfV(lite) { const v = new Vox(); const X0 = -84, X1 = 84, Z0 = -78, Z
   v.box(-30, GROUND + 1, 10, -24, GROUND + 1, 11, '#d9b67c'); v.box(-23, GROUND + 1, 9, -22, GROUND + 2, 12, '#e4c48e');
   v.box(30, GROUND + 1, 4, 34, GROUND + 1, 5, '#e4c48e');
   return v; }
-function backV() { const v = new Vox();                                                                     // far fairway + green with the pin + a clubhouse
+function backV() { const v = grid(-110, GROUND - 1, -175, 110, GROUND + 25, -79), win = new Vox();                                                                     // far fairway + green with the pin + a clubhouse
   for (let x = -110; x <= 110; x++) for (let z = -170; z <= -79; z++) v.set(x, GROUND - 1, z, ((Math.floor((z + 300) / 9)) & 1) ? '#21503a' : '#1c4732');
   for (let x = 38; x <= 72; x++) for (let z = -136; z <= -108; z++) { const e = ((x - 55) / 17) ** 2 + ((z + 122) / 13) ** 2; if (e <= 1) v.set(x, GROUND, z, e > 0.8 ? '#2d6b3c' : '#3c8a49'); }
   v.box(55, GROUND + 1, -122, 55, GROUND + 25, -122, '#e9edf2');
@@ -142,8 +191,8 @@ function backV() { const v = new Vox();                                         
   const cx = -47, cz = -168;
   v.box(cx - 14, GROUND, cz - 5, cx + 14, GROUND + 11, cz + 5, (x, y) => (y % 4 === 0 ? '#9aa3b8' : '#a9b1c4'));
   for (let i = 0; i <= 6; i++) v.box(cx - 16 + i, GROUND + 12 + i, cz - 7, cx + 16 - i, GROUND + 12 + i, cz + 7, '#2a3049');
-  for (const wx of [-10, -4, 2, 8]) v.box(cx + wx, GROUND + 4, cz + 6, cx + wx + 3, GROUND + 8, cz + 6, '#ffcf6a', true);
-  return v; }
+  for (const wx of [-10, -4, 2, 8]) win.box(cx + wx, GROUND + 4, cz + 6, cx + wx + 3, GROUND + 8, cz + 6, '#ffcf6a', true);
+  return { v, win }; }
 
 export function createScene({ canvas, W, H, from = 0, to, lite }) {
   to = Math.max(0, Math.round(Number(to) || 0)); from = Math.min(Math.max(0, Math.round(Number(from) || 0)), to);
@@ -152,8 +201,6 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const scene = new THREE.Scene(), ov = new THREE.Scene(), disp = [];
-  const pmrem = new THREE.PMREMGenerator(renderer); const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose();
-  scene.environment = envTex; scene.environmentIntensity = 0.3; disp.push(envTex);
   const solid = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
   const ballMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0 });
   const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
@@ -177,7 +224,7 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
   composer.addPass(new OutputPass());
 
   // ---- lights: raking warm key from the upper left (makes the dimples read), cool sky fill, cyan rim from behind right ----
-  scene.add(new THREE.HemisphereLight(0x8fa6ff, 0x1c3a2a, 0.42));
+  scene.add(new THREE.HemisphereLight(0x8fa6ff, 0x1c3a2a, 0.42), new THREE.AmbientLight(0xf4f2ff, 1.35));   // ambient stands in for a PMREM room env (saves ~90 ms on a phone)
   const key = new THREE.DirectionalLight(0xfff0d8, 2.4); key.position.set(-190, 120, 45); key.castShadow = true;
   const sm = lite ? 1024 : 2048; key.shadow.mapSize.set(sm, sm); Object.assign(key.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 600 });
   key.shadow.bias = -0.0005; key.shadow.normalBias = 0.35; key.shadow.radius = 3; scene.add(key, key.target);
@@ -187,10 +234,11 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
 
   // ---- world ----
   const world = new THREE.Group(); scene.add(world);
-  world.add(vobj(turfV(lite))); world.add(vobj(teeV()));
-  const back = vobj(backV(), { cast: false }); world.add(back);
+  const gobj = (G, { cast = true, mat = solid, scale = 1, skipDown = false } = {}) => { const g = meshGrid(G, { scale, skipDown }); disp.push(g); const m = new THREE.Mesh(g, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
+  world.add(gobj(turfV(lite), { skipDown: true })); world.add(gobj(teeV()));
+  const bk = backV(); world.add(gobj(bk.v, { cast: false, skipDown: true }), vobj(bk.win, { cast: false }));
   const pines = [[-64, -150, 30, 3], [-34, -200, 34, 5], [-14, -192, 28, 7], [8, -200, 36, 4], [28, -192, 28, 6], [64, -196, 32, 8], [80, -172, 28, 11], [-80, -170, 32, 2]];
-  for (const [x, z, h, s] of pines) { const p = vobj(pine(Math.round(h / 3), s), { cast: false, scale: 3 }); p.position.set(x, GROUND - 1, z); p.traverse((o) => { if (o.material === solid) o.material = darkMat; }); world.add(p); }
+  for (const [x, z, h, s] of pines) { const p = gobj(fromVox(pine(Math.round(h / 3), s)), { cast: false, scale: 3, mat: darkMat }); p.position.set(x, GROUND - 1, z); world.add(p); }
   // soft contact shadow under the ball (the raking key throws the real one far off to the right)
   const csM = new THREE.MeshBasicMaterial({ map: gTex, color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const cs = new THREE.Mesh(new THREE.PlaneGeometry(70, 34), csM); cs.rotation.x = -Math.PI / 2; cs.position.set(4, GROUND + 0.55, 0); world.add(cs); disp.push(cs.geometry, csM);
@@ -199,7 +247,7 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
   // flag on the far green (cloth waves)
   const flagG = new THREE.Group(); flagG.position.set(55.5, GROUND + 21, -122); world.add(flagG);
   const flagV = new Vox(); for (let x = 0; x < 9; x++) for (let y = 0; y < 5; y++) flagV.set(x, y, 0, (x + y) % 2 ? '#ffcf3a' : '#ffc21a');
-  const flag = vobj(flagV, { cast: false }); flagG.add(flag);
+  const flag = gobj(fromVox(flagV), { cast: false }); flagG.add(flag);
 
   // ---- the ball ----
   const nEnd = Math.min(to, NSLOT);                                           // dimples shown at the end
@@ -224,16 +272,18 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
   const psiOf = (c) => { if (c <= 0) return 0; const r = Math.min(Math.floor(c), NSLOT) ; const f = c - Math.floor(c);
     const a = r === 0 ? 0 : keys[r - 1], b = r < NSLOT ? keys[r] : TAU; return r >= NSLOT ? TAU : lerp(a, b, f); };
   const psiAt = (t) => psiOf(dimAt(t)) + drift(t);
-  const B = buildBall(0.25 - psiAt(D), dirs);                                         // print faces the camera when the spin stops
-  const ballG = new THREE.Group(); ballG.position.set(0, 0, 0); world.add(ballG);
+  const lonPrint = 0.25 - psiAt(D);                                                    // print faces the camera when the spin stops
+  const pc = printCanvas(), B = buildBall(lonPrint, dirs, order, inkMask(pc));
+  const ballG = new THREE.Group(); world.add(ballG);
   const ballGeo = geoOf(B.ball); disp.push(ballGeo);
   const ballMesh = new THREE.Mesh(ballGeo, ballMat); ballMesh.castShadow = true; ballMesh.receiveShadow = true; ballG.add(ballMesh);
-  const P = { p: [], n: [], c: [], i: [] }, starts = new Int32Array(NSLOT + 1);
-  for (let r = 0; r < NSLOT; r++) { const pl = B.plugs[order[r]], off = P.p.length / 3; starts[r] = P.i.length;
-    for (const v of pl.p) P.p.push(v); for (const v of pl.n) P.n.push(v); for (const v of pl.c) P.c.push(v); for (const v of pl.i) P.i.push(v + off); }
-  starts[NSLOT] = P.i.length;
-  const plugGeo = geoOf(P); disp.push(plugGeo);
+  const starts = B.starts, plugGeo = geoOf(B.P); disp.push(plugGeo);
   const plugMesh = new THREE.Mesh(plugGeo, ballMat); plugMesh.receiveShadow = true; plugMesh.castShadow = false; ballG.add(plugMesh);
+  // the print: a thin spherical decal just above the voxel skin (lon/lat mapped, so it wraps the ball like a pad print)
+  const inkTex = new THREE.CanvasTexture(pc); inkTex.colorSpace = THREE.SRGBColorSpace; inkTex.anisotropy = 4;
+  const inkMat = new THREE.MeshBasicMaterial({ map: inkTex, color: 0x15171d, transparent: true })   // same program as the contact shadow: no extra shader;
+  const inkGeo = new THREE.SphereGeometry(R + 0.9, 36, 18, lonPrint - HLON + Math.PI / 2, 2 * HLON, Math.PI / 2 - HLAT, 2 * HLAT);
+  ballG.add(new THREE.Mesh(inkGeo, inkMat)); disp.push(inkTex, inkMat, inkGeo);
   const shownAt = (n) => { plugGeo.setDrawRange(starts[n], starts[NSLOT] - starts[n]); plugMesh.visible = n < NSLOT; };
   // press times per rank
   const tPress = new Float32Array(nEnd); for (let r = 0; r < nEnd; r++) tPress[r] = tAt(from + (to - from) * ((r + 1) / nEnd));
@@ -246,7 +296,8 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
   const chips = new THREE.InstancedMesh(chipGeo, chipMat, NC); chips.instanceMatrix.setUsage(THREE.DynamicDrawUsage); chips.frustumCulled = false; scene.add(chips); disp.push(chipGeo, chipMat);
   // landing sparkle + soft glow behind the press point
   const NS = 26, spG = new THREE.BufferGeometry(); spG.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(NS * 3), 3));
-  const spM = new THREE.PointsMaterial({ size: 4.2 * pxPerUnit, sizeAttenuation: false, map: gTex, color: 0xffd65a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const spC = new THREE.Color(0xffd65a), spCol = new Float32Array(NS * 3); for (let i = 0; i < NS; i++) spC.toArray(spCol, 3 * i); spG.setAttribute('color', new THREE.Float32BufferAttribute(spCol, 3));   // vertex colours: shares the flash points' shader
+  const spM = new THREE.PointsMaterial({ size: 4.2 * pxPerUnit, sizeAttenuation: false, map: gTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   const spark = new THREE.Points(spG, spM); spark.frustumCulled = false; ov.add(spark); disp.push(spG, spM);
   const haloM = new THREE.MeshBasicMaterial({ map: gTex, color: 0xffc21a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), haloM); ov.add(halo); disp.push(halo.geometry, haloM);

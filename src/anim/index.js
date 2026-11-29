@@ -99,10 +99,27 @@ const saver = () => { try { return !!navigator.connection?.saveData; } catch { r
 function dropSpec() { clearTimeout(specTimer); const o = spec; spec = null; try { o?.prep?.dispose(); } catch {} }
 const playable = (s, g) => Number.isFinite(g) && g >= 0 && !(s.max != null && g > s.max) && !reduced() && hasWebGL();
 
-/** Start downloading the scene while the player is still reading the question, Never throws. */
+/** Start downloading the scene while the player is still reading the question. Never throws. */
 export function prefetchAnswerAnim(q, ctx) {
-  try { dropSpec(); submitted = false; const s = findScene(q, ctx); if (s && !reduced() && hasWebGL()) loadScene(s).catch(() => {}); } catch {}
+  try {
+    dropSpec(); submitted = false;
+    const my = ++gen, s = findScene(q, ctx);
+    if (!s || reduced() || !hasWebGL()) return;
+    loadScene(s).then(([inline, scene]) => {
+      // The first dollar-fold shader compile was particularly slow in the phone benchmark.
+      // Warm it during idle time while the question is still open and the input is untouched.
+      if (s.id !== 'dollarfold' || dollarWarmed || saver() || !window.requestIdleCallback) return;
+      setTimeout(() => requestIdleCallback(() => {
+        if (my !== gen || submitted || spec || document.hidden || dollarWarmed) return;
+        const prep = inline.prepareScene?.(scene, { from: s.from, to: s.from + 1 });
+        if (!prep) return;
+        try { prep.firstFrame(); dollarWarmed = true; } catch {}
+        finally { prep.dispose(); }
+      }), 600);
+    }).catch(() => {});
+  } catch {}
 }
+let dollarWarmed = false;
 
 /** The player typed `guess` for q: after a pause, pre-build the scene for exactly that number. Never throws. */
 export function speculateAnswerAnim(q, ctx, guess) {
