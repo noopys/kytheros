@@ -1,13 +1,5 @@
 [
   {
-    "q": "Trump says the SEC will force Fox to say \"Super Intelligence.\" How many times did Marjorie Taylor Greene type \"Artificial Intelligence\" in reply?",
-    "a": 5,
-    "unit": "times",
-    "icon": "computer",
-    "src": "https://www.independent.co.uk/news/world/americas/us-politics/trump-fox-news-ai-super-intelligence-b3093474.html",
-    "fact": "Trump demanded Fox stop saying \"AI\" on Nov. 28. Greene, once his ally, answered with five \"Artificial Intelligence\"s, then \"Have a nice day!\""
-  },
-  {
     "q": "To the nearest million dollars, what did Leonardo da Vinci's Salvator Mundi sell for at auction in 2017?",
     "a": 450,
     "unit": "million $",
@@ -46,5 +38,13 @@
     "icon": "building",
     "src": "https://en.wikipedia.org/wiki/Burj_Khalifa",
     "fact": "It has been the world's tallest building since 2010."
+  },
+  {
+    "q": "How many carats was the largest gem diamond ever found?",
+    "a": 3106,
+    "unit": "carats",
+    "icon": "gem",
+    "src": "https://en.wikipedia.org/wiki/Cullinan_Diamond",
+    "fact": "The Cullinan was found in South Africa in 1905. Its biggest cut stones are in the British Crown Jewels."
   }
 ]

@@ -187,12 +187,12 @@ export const DAYS = [
 ],
 // Day 21 — Nov 30 PT
 [
- { q: 'Trump says the SEC will force Fox to say "Super Intelligence." How many times did Marjorie Taylor Greene type "Artificial Intelligence" in reply?', a: 5, unit: 'times', icon: 'computer', src: 'https://www.independent.co.uk/news/world/americas/us-politics/trump-fox-news-ai-super-intelligence-b3093474.html', src2: 'https://www.mediaite.com/media/news/so-stupid-trump-roasted-by-conservatives-over-his-demand-that-ai-be-called-si/', kw: 'Artificial Intelligence', manual: 'Count of "Artificial Intelligence" in MTG post, checked in both articles (5 repeats)', fact: 'Trump demanded Fox stop saying "AI" on Nov. 28. Greene, once his ally, answered with five "Artificial Intelligence"s, then "Have a nice day!"' },
  { q: "To the nearest million dollars, what did Leonardo da Vinci's Salvator Mundi sell for at auction in 2017?", a: 450, unit: "million $", icon: "paint", src: "https://www.christies.com/en/stories/leonardo-and-post-war-results-new-york-ad70dd5889e64989a76c94e4358c760d", src2: "https://www.nytimes.com/2017/11/15/arts/design/leonardo-da-vinci-salvator-mundi-christies-auction.html", kw: "450", ev: "450\\.3 million|450,312,500", fact: "It set the record for the most expensive painting ever sold at auction, after a 19-minute bidding battle." },
  { q: 'How many branches does a Hanukkah menorah have?', a: 9, unit: 'branches', icon: 'candle', src: W('Hanukkah_menorah'), kw: 'branched', fact: 'Eight lights stand for the eight nights. The ninth, the shamash, is used to light the others.' },
  { q: 'In what year was Magna Carta first sealed?', a: 1215, unit: '', icon: 'scroll', src: W('Magna_Carta'), kw: 'sealed|Runnymede', fact: 'King John sealed it at Runnymede, near Windsor, on 15 June 1215, under pressure from rebel barons.' },
  { q: 'At about what temperature, in °C, does a popcorn kernel\'s hull burst?', a: 180, unit: '°C', icon: 'corn', src: W('Popcorn'), kw: 'hull', fact: 'The hull gives way when the steam inside reaches about 930 kPa (135 psi).' },
  { q: 'How many floors does the Burj Khalifa have above ground?', a: 163, unit: 'floors', icon: 'building', src: W('Burj_Khalifa'), kw: 'floors', fact: 'It has been the world\'s tallest building since 2010.' },
+ { q: 'How many carats was the largest gem diamond ever found?', a: 3106, unit: 'carats', icon: 'gem', src: W('Cullinan_Diamond'), kw: 'carats', fact: 'The Cullinan was found in South Africa in 1905. Its biggest cut stones are in the British Crown Jewels.' },
 ],
 // Day 22 — Dec 1 PT
 [
