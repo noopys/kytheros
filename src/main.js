@@ -15,7 +15,8 @@ const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
 const NUDGE = 'https://nudge.kytheros.app/?utm_source=kytheros'; // sister game: Nudge (word game), same footer card as Paxle
 // Preview play keeps progress in memory and skips daily rankings, sharing and feedback.
-const PREVIEW = (typeof window !== 'undefined' && window.__KY_PREVIEW && Number.isInteger(window.__KY_PREVIEW.day)) ? window.__KY_PREVIEW : null;
+const PAIR_PREVIEW = /^\/preview\/?$/.test(location.pathname) && (import.meta.env.DEV || window.__KY_PREVIEW?.paired === true);
+const PREVIEW = Number.isInteger(window.__KY_PREVIEW?.day) ? window.__KY_PREVIEW : PAIR_PREVIEW ? { day: 22 } : null;
 const FAST_FORWARD = PREVIEW?.fastForward === true;
 const ARC = PREVIEW ? null : archiveRoute(); // /archive (list) or /archive/<day> (play a past day); null = the normal game
 const KEY = ARC && ARC.mode === 'play' ? 'kytheros:archive' : 'kytheros:v1';
@@ -68,7 +69,7 @@ const recentShareCode = () => {
   return ls && SHARE_CODE_RE.test(ls.code || '') && Date.now() - (ls.at || 0) < SHARE_TOUCH_MS ? ls.code : '';
 };
 
-const OG = new URLSearchParams(location.search).has('og');
+const OG = !PAIR_PREVIEW && new URLSearchParams(location.search).has('og');
 const DASH = !OG && isDashPath();
 let syncDashSign = null; // Daily Dash sign in the stage corner (game screen only)
 const dashCtx = { dashHideQ: false };
@@ -601,6 +602,15 @@ if (!OG && !PREVIEW) {
   initAnalytics({ page: DASH ? 'dash' : ARC ? 'archive' : 'game', player_id: store.playerId, first_source: a.source, first_referrer: a.referrer, first_share_code: a.shareCode });
 }
 if (OG) og();
+else if (PAIR_PREVIEW) {
+  stage.hidden = true;
+  $('.foot').hidden = true;
+  $('#sub').textContent = `Preview · Daily #${DAY} · Dec. 1`;
+  document.title = 'Kytheros · Two-question preview';
+  import('./pair-preview.js').then(({ startPairPreview }) => {
+    startPairPreview({ card, stage, help: $('#helpdlg .dlg'), esc, showStage });
+  });
+}
 else if (DASH) {
   Object.assign(dashCtx, { $, esc, api, toast, store, save, card, qb, stage, fmt, updateScale, showStage: () => showStage(), setSub: (t) => { $('#sub').textContent = t; } });
   $('#sub').textContent = 'Daily Dash';

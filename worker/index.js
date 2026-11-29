@@ -7,6 +7,7 @@ import { handleDash, dashCron, dashFunnel } from './dash.js';
 import { handleLegal } from './legal.js';
 import { handleReview } from './review.js';
 import { handlePreview, isFastForward, previewHeaderOk } from './preview.js';
+import { handlePairPreviewApi, isPairPreview, isPairPreviewApi } from './pair-preview.js';
 import { handlePlayers } from './players.js';
 import { readUid, touchVisitor, finalizeUid, resolveUid, withUidCookie } from './uid.js';
 import { whoami, ingestProxy } from './analytics.js';
@@ -370,7 +371,7 @@ async function handleRequest(request, env, ctx, url) {
     if (url.pathname === '/review' || url.pathname === '/review/' || url.pathname === '/api/review') {
       try { const r = await handleReview(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     }
-    if (isFastForward(url.pathname) || url.pathname.startsWith('/preview/')) {
+    if (isPairPreview(url.pathname) || isFastForward(url.pathname) || url.pathname.startsWith('/preview/')) {
       try { const r = await handlePreview(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     }
     if (url.pathname.startsWith('/api/dash') || url.pathname.startsWith('/dash/admin')) {
@@ -415,7 +416,8 @@ export default {
     const moved = routeHost(request, url);
     if (moved) return moved;
     if (url.pathname === '/ingest' || url.pathname.startsWith('/ingest/')) { try { return await ingestProxy(request, env, url); } catch { return bad('bad gateway', 502); } }
-    if (isFastForward(url.pathname) || url.pathname.startsWith('/api/fast-forward/') || url.pathname.startsWith('/preview/')) { try { return await handleRequest(request, env, ctx, url); } catch { return bad('server error', 500); } }
+    if (isPairPreviewApi(url.pathname)) return handlePairPreviewApi(request, env, url);
+    if (isPairPreview(url.pathname) || isFastForward(url.pathname) || url.pathname.startsWith('/api/fast-forward/') || url.pathname.startsWith('/preview/')) { try { return await handleRequest(request, env, ctx, url); } catch { return bad('server error', 500); } }
     const { uid, issued } = resolveUid(request);
     const req = issued ? withUidCookie(request, uid) : request;
     let res;
