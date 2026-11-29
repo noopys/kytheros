@@ -74,8 +74,14 @@ for (const host of ['http://127.0.0.1:8787', 'https://kytheros.madeofgame.worker
   const j = await res.json(); await settle();
   check(j.posthog === null && sent.length === 0, `off on ${new URL(host).hostname} even with a key (keeps tests out of the data)`);
 }
+for (const ip of ['127.0.0.1', '::1', '192.168.1.20', null]) {
+  sent = [];
+  const headers = { cookie: `uid=${known}`, 'user-agent': 'Mozilla/5.0 (Macintosh) Chrome/131 Safari/537.36', ...(ip ? { 'cf-connecting-ip': ip } : {}) };
+  const j = await (await worker.fetch(new Request('https://kytheros.app/api/whoami', { headers }), envOn, ctx)).json(); await settle();
+  check(j.posthog === null && sent.length === 0, `off for client IP ${ip || '(none)'} on kytheros.app (wrangler dev rewrites the host)`);
+}
 sent = [];
-await worker.fetch(new Request('https://paxle.kytheros.app/api/whoami', { headers: { cookie: `uid=${known}`, 'user-agent': 'Mozilla/5.0 (Macintosh) Chrome/131 Safari/537.36' } }), envOn, ctx); await settle();
+await worker.fetch(new Request('https://paxle.kytheros.app/api/whoami', { headers: { cookie: `uid=${known}`, 'cf-connecting-ip': '203.0.113.7', 'user-agent': 'Mozilla/5.0 (Macintosh) Chrome/131 Safari/537.36' } }), envOn, ctx); await settle();
 check(sent.length === 1, 'on for a kytheros.app subdomain');
 
 console.log('== /ingest relay ==');

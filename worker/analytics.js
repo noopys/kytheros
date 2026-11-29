@@ -18,7 +18,14 @@ const KEY_RE = /^phc_[A-Za-z0-9_-]{10,80}$/;
 const BOT_RE = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|slack|python|curl|wget|node-fetch|axios|go-http|java\//i;
 export const isBot = (ua) => !ua || BOT_RE.test(ua);
 // Only the live sites report: local `wrangler dev`, deploy-gate runs and workers.dev previews stay out of the data.
+// The host alone is not enough: `wrangler dev` rewrites request.url to the custom-domain route (e.g. nudge.kytheros.app),
+// so also require a real client IP (Cloudflare always sets cf-connecting-ip; local runs are loopback/private).
 export const isLiveHost = (host) => host === 'kytheros.app' || String(host).endsWith('.kytheros.app');
+const PRIVATE_IP = /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|::1$|fc|fd|fe80:|::ffff:127\.)/i;
+export const isLiveRequest = (request, url) => {
+  const ip = request.headers.get('cf-connecting-ip') || '';
+  return isLiveHost(url.hostname) && !!ip && !PRIVATE_IP.test(ip);
+};
 export const posthogKey = (env) => (KEY_RE.test(env.POSTHOG_KEY || '') ? env.POSTHOG_KEY : '');
 
 const json = (body) => new Response(JSON.stringify(body), {
@@ -29,7 +36,7 @@ const json = (body) => new Response(JSON.stringify(body), {
 export function whoami(request, env, ctx, url) {
   const uid = readUid(request);
   const key = posthogKey(env);
-  if (!key || !uid || !isLiveHost(url.hostname)) return json({ uid, posthog: null });
+  if (!key || !uid || !isLiveRequest(request, url)) return json({ uid, posthog: null });
   const path = String(url.searchParams.get('path') || '/').slice(0, 200);
   if (!isBot(request.headers.get('user-agent') || '')) {
     const send = captureServer(env, uid, 'visit_server', { path }, request);
