@@ -1,0 +1,8 @@
+Slug: menorah. File: src/anim/n30-menorah.js (self-contained rig; imports three + three/examples/jsm + ./voxel.js only).
+Idea: a gold voxel Hanukkah menorah in an arched window at night (hanging glowing Star of David, dreidel, gelt, sugar doughnut, blue-and-white spiral candles). The branches ARE the number: the raised shamash lights first, then each count a new arm unfolds from the stem (right, left, ...), its cup and candle pop up and a spark jumps from the shamash to light it. On the guess every flame flares, a halo washes the window and gold glitter rises.
+Never hints / any guess: menorah is laid out for the player's guess (K pairs of arms), CAP=21 arms built; past that arms appear in proportion to the count while the counter runs on to the real guess (tested 0,1,2,12,20,1000,999999999999999, lite). No registry max. No constant in the scene is 8 or 9 (gelt is 4+2, window has no panes).
+Registry: { id: 'menorah', date: '2026-11-30', index: 2, text: /branches does a Hanukkah menorah/i, from: 0, load: () => import('./n30-menorah.js') }  (index is 0-based; Q3 of 6)
+Timeline D 3.45 (count 0.3-2.6 ease-out, <=3: 1.7; pull-back 2.62-3.15; fade 3.15-3.45). Branch i is lit as the displayed count reaches i+1.
+Real-UI full turn (FAKE answer 14, guess 6, DPR 2): anim 4.20 s incl. hold to result, lands on 6, 43/100, 0 console errors (turn-menorah.mp4).
+Build: chunk n30-menorah ~15 KB (6.7 KB gzip); index chunk unchanged.
+Review: independent subagent unavailable in this run; reviewed rigorously by the builder against kytheros-review-voxel-animation criteria (see report). Even guesses leave the last arm unpaired on the right (accepted).

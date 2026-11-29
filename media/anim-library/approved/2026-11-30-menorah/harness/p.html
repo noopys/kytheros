@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#0b1030"><div id=wrap style="position:relative;width:440px;height:400px;background:radial-gradient(circle at 30% 20%,#1b2660,#0b1030)"><canvas id=c width=880 height=800 style="width:440px;height:400px"></canvas><div id=cnt style="position:absolute;top:6px;left:0;right:0;text-align:center;font:28px monospace;color:#ffc933"></div></div>
+<script type=module>
+const q=new URLSearchParams(location.search); const to=+q.get('to'); const lite=!!q.get('lite');
+const m=await import('/src/anim/n30-menorah.js');
+const s=m.createScene({canvas:document.getElementById('c'),W:880,H:800,from:0,to,lite});
+window.D=s.D; window.renderAt=(t)=>{const r=s.update(t); document.getElementById('cnt').textContent=r.count+' '+(r.count==1?m.UNIT1:m.UNIT); s.render(); return r.count;}; window.ready=true;
+</script>

@@ -61,6 +61,7 @@ const SCENES = [
   { id: 'crayola', date: '2026-11-29', index: 4, text: /crayons does Crayola make/i, from: 0, load: () => import('./n29-crayola.js') },
   { id: 'daftpunk', date: '2026-11-29', index: 3, text: /Daft Punk.s .Around the World/i, from: 0, load: () => import('./n29-daftpunk.js') },
   { id: 'dollarfold', date: '2026-11-29', index: 2, text: /fold a U\.?S\.? dollar bill/i, from: 0, load: () => import('./n29-dollarfold.js') },
+  { id: 'menorah', date: '2026-11-30', index: 2, text: /branches does a Hanukkah menorah/i, from: 0, load: () => import('./n30-menorah.js') },
   { id: 'titleist', date: '2026-11-29', index: 1, text: /dimples.*Titleist Pro V1|Titleist Pro V1.*dimples/i, from: 0, load: () => import('./n29-titleist.js') },
   { id: 'burj', date: '2026-11-30', index: 5, text: /Burj Khalifa.*floors|floors.*Burj Khalifa/i, from: 0, load: () => import('./n30-burj.js') },
 ];
