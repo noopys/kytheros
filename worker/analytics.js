@@ -17,6 +17,8 @@ const KEY_RE = /^phc_[A-Za-z0-9_-]{10,80}$/;
 // Crawlers that run JS still call /api/whoami, but posthog-js drops their events; skip them here too so they don't read as blocked.
 const BOT_RE = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|slack|python|curl|wget|node-fetch|axios|go-http|java\//i;
 export const isBot = (ua) => !ua || BOT_RE.test(ua);
+// Only the live sites report: local `wrangler dev`, deploy-gate runs and workers.dev previews stay out of the data.
+export const isLiveHost = (host) => host === 'kytheros.app' || String(host).endsWith('.kytheros.app');
 export const posthogKey = (env) => (KEY_RE.test(env.POSTHOG_KEY || '') ? env.POSTHOG_KEY : '');
 
 const json = (body) => new Response(JSON.stringify(body), {
@@ -27,7 +29,7 @@ const json = (body) => new Response(JSON.stringify(body), {
 export function whoami(request, env, ctx, url) {
   const uid = readUid(request);
   const key = posthogKey(env);
-  if (!key || !uid) return json({ uid, posthog: null });
+  if (!key || !uid || !isLiveHost(url.hostname)) return json({ uid, posthog: null });
   const path = String(url.searchParams.get('path') || '/').slice(0, 200);
   if (!isBot(request.headers.get('user-agent') || '')) {
     const send = captureServer(env, uid, 'visit_server', { path }, request);

@@ -68,6 +68,16 @@ sent = [];
 await call(envOn, '/api/whoami', { cookie: `uid=${known}`, headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' } }); await settle();
 check(sent.length === 1, 'visit_server for a real phone browser');
 
+for (const host of ['http://127.0.0.1:8787', 'https://kytheros.madeofgame.workers.dev']) {
+  sent = [];
+  const res = await worker.fetch(new Request(host + '/api/whoami', { headers: { cookie: `uid=${known}`, 'user-agent': 'Mozilla/5.0 (Macintosh) Chrome/131 Safari/537.36' } }), envOn, ctx);
+  const j = await res.json(); await settle();
+  check(j.posthog === null && sent.length === 0, `off on ${new URL(host).hostname} even with a key (keeps tests out of the data)`);
+}
+sent = [];
+await worker.fetch(new Request('https://paxle.kytheros.app/api/whoami', { headers: { cookie: `uid=${known}`, 'user-agent': 'Mozilla/5.0 (Macintosh) Chrome/131 Safari/537.36' } }), envOn, ctx); await settle();
+check(sent.length === 1, 'on for a kytheros.app subdomain');
+
 console.log('== /ingest relay ==');
 sent = [];
 r = await call(envOff, '/ingest/i/v0/e/?ver=1', { method: 'POST', body: 'x' });
