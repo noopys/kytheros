@@ -17,6 +17,7 @@ FULL=$(git rev-parse HEAD); SHA=$(git rev-parse --short HEAD); WT=/tmp/ky-deploy
 rm -rf "$WT"; git worktree prune; git worktree add -q --detach "$WT" HEAD
 cleanup() { cd /workspace/kytheros; git worktree remove --force "$WT" 2>/dev/null; }
 trap cleanup EXIT
+scripts/ensure-node-modules.sh
 cd "$WT"; ln -s /workspace/kytheros/node_modules node_modules
 env -u GITHUB_TOKEN_PAXLE -u GITHUB_TOKEN_KYTHEROS npm run build >/dev/null   # build runs repo code (may be a contributor's): keep the GitHub tokens out of its env
 rm node_modules; mkdir -p node_modules/.cache
