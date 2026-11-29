@@ -10,6 +10,8 @@
     { "binding": "NUDGE_DB", "database_name": "nudge", "database_id": "90ec8e01-7b84-4184-ae48-8b03948ab12f" }
   ],
   "observability": { "enabled": true },
+  // PostHog product analytics (worker/analytics.js). The project token is public (it ships to browsers); US cloud.
+  "vars": { "POSTHOG_KEY": "phc_oebW3A9XeCFFievSZJidocZokLACeQU7Ez8zp3UvNfz4", "POSTHOG_REGION": "us" },
   "send_email": [
     { "name": "EMAIL", "destination_address": "loganschottland@gmail.com", "allowed_sender_addresses": ["feedback@kytheros.app"] }
   ]

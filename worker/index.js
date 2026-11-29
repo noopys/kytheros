@@ -9,6 +9,7 @@ import { handleReview } from './review.js';
 import { handlePreview, isFastForward, previewHeaderOk } from './preview.js';
 import { handlePlayers } from './players.js';
 import { readUid, touchVisitor, finalizeUid, resolveUid, withUidCookie } from './uid.js';
+import { whoami, ingestProxy } from './analytics.js';
 import { handleFeedback } from './feedback.js';
 import { areaFor, isArea } from './area.js';
 import { handleArchive, maybeUnlock } from './archive.js';
@@ -396,6 +397,7 @@ async function handleRequest(request, env, ctx, url) {
         if (url.pathname === '/api/share' && request.method === 'POST') return await createShare(request, env);
         if (url.pathname === '/api/share/press' && request.method === 'POST') return await sharePress(request, env);
         if (url.pathname === '/api/sources' && request.method === 'GET') return await getSources(url, env);
+        if (url.pathname === '/api/whoami' && request.method === 'GET') return whoami(request, env, ctx, url);
         if (url.pathname === '/api/health') return json({ ok: true, days: DAYS.length });
         return bad('not found', 404);
       } catch (e) { return bad('server error', 500); }
@@ -412,6 +414,7 @@ export default {
     const url = new URL(request.url);
     const moved = routeHost(request, url);
     if (moved) return moved;
+    if (url.pathname === '/ingest' || url.pathname.startsWith('/ingest/')) { try { return await ingestProxy(request, env, url); } catch { return bad('bad gateway', 502); } }
     if (isFastForward(url.pathname) || url.pathname.startsWith('/api/fast-forward/') || url.pathname.startsWith('/preview/')) { try { return await handleRequest(request, env, ctx, url); } catch { return bad('server error', 500); } }
     const { uid, issued } = resolveUid(request);
     const req = issued ? withUidCookie(request, uid) : request;

@@ -8,6 +8,7 @@ import { shareFx } from './share-fx.js';
 import { isDashPath, dashSign, dashPage } from './dash.js';
 import { qToggleHead, bindQToggle } from './qtoggle.js';
 import { playAnswerAnim, prefetchAnswerAnim, speculateAnswerAnim, skipAnswerAnim } from './anim/index.js'; // per-question voxel answer animations (lazy; see src/anim/README.md)
+import { initAnalytics, track } from './analytics.js'; // PostHog (off until the Worker has POSTHOG_KEY)
 import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtml, archiveListHtml, archiveResultsHtml } from './archive-client.js'; // share-to-unlock archive
 
 const SITE = 'https://kytheros.app';
@@ -47,7 +48,7 @@ const SHARE_TOUCH_MS = 24 * 3600 * 1000;
   // Last share link opened (every visit, not just the first): lets a returning player who taps a friend's link count as a share play.
   try {
     const s = (new URLSearchParams(location.search).get('s') || '').trim().toUpperCase();
-    if (SHARE_CODE_RE.test(s)) store.lastShare = { code: s, at: Date.now() };
+    if (SHARE_CODE_RE.test(s)) { store.lastShare = { code: s, at: Date.now() }; track('share_link_opened', { share_code: s }); }
   } catch {}
   if (!store.attribution) {
     const p = new URLSearchParams(location.search);
@@ -151,8 +152,8 @@ const tower = $('#tower'), towerwrap = $('#towerwrap'), stage = $('#stage'), car
 const qb = document.createElement('div'); qb.className = 'qblock';
 let releaseScene = null; // clears the answer scene held in the stage
 
-$('#help').onclick = () => $('#helpdlg').showModal();
-$('#howto').onclick = (e) => { e.preventDefault(); $('#helpdlg').showModal(); };
+$('#help').onclick = () => { $('#helpdlg').showModal(); track('help_opened', { from: 'header' }); };
+$('#howto').onclick = (e) => { e.preventDefault(); $('#helpdlg').showModal(); track('help_opened', { from: 'footer' }); };
 function openFeedback(e) {
   e?.preventDefault?.();
   $('#helpdlg')?.close?.();
@@ -161,6 +162,7 @@ function openFeedback(e) {
   form.reset();
   $('#fbsend').disabled = false;
   $('#fbdlg').showModal();
+  track('feedback_opened');
   try { if (location.hash === '#feedback') history.replaceState(null, '', location.pathname + location.search); } catch {}
 }
 $('#leavefb').onclick = openFeedback;
@@ -186,6 +188,7 @@ $('#fbform').onsubmit = async (e) => {
       err.textContent = msg; err.hidden = false; btn.disabled = false; return;
     }
     form.hidden = true; $('#fbthanks').hidden = false;
+    track('feedback_sent', { with_email: !!email });
   } catch {
     err.textContent = 'Could not send — try again?'; err.hidden = false; btn.disabled = false;
   }
@@ -269,6 +272,9 @@ async function submitGuess(i, guess) {
     const anim = playAnswerAnim(puzzle.questions[i], resP, { index: i, date: puzzle.date, guess, keep: true }); // plays only if this question has a scene; never throws
     let res; try { res = await resP; } catch (e) { skipAnswerAnim(); await anim; throw e; }
     day.results.push(res); save();
+    const dayProps = { day: DAY, mode: ARC ? 'archive' : 'daily' };
+    if (i === 0) track('game_started', dayProps);
+    track('question_answered', { ...dayProps, question: i + 1, points: res.points, over: !!res.over, exact: res.guess === res.answer });
     releaseScene = (await anim) || null; // the scene stays on screen until the next question
     if (res.over) {
       try {
@@ -303,6 +309,11 @@ function renderReveal(i, fresh) {
 }
 
 async function finish() {
+  if (!day.done) {
+    const pts = day.results.map((x) => x.points || 0);
+    track('game_finished', { day: DAY, mode: ARC ? 'archive' : 'daily', score: pts.reduce((a, b) => a + b, 0),
+      overs: day.results.filter((x) => x.over).length, exact: day.results.filter((x) => x.guess === x.answer).length });
+  }
   day.done = true; save(); clearStage();
   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   renderResults(null);
@@ -410,10 +421,11 @@ async function archiveInit() {
   if (st.unlocked) { store.arch = { unlocked: 1 }; save(); } else if (store.arch) { delete store.arch; save(); }
   if (!st.unlocked) document.querySelector('.tabs')?.remove(); // stale cache (cookie lost)
   if (ARC && !st.unlocked) { location.replace('/'); return; } // locked: nothing to see here
-  if (st.unlocked) { insertTabs(ARC ? 'archive' : 'today'); if (st.toast) showUnlockToast(); }
+  if (st.unlocked) { insertTabs(ARC ? 'archive' : 'today'); if (st.toast) { showUnlockToast(); track('archive_unlocked'); } }
   arcRefreshLine();
 }
 async function archiveList() {
+  track('archive_list_viewed');
   stage.hidden = true; qb.hidden = true; $('#sub').textContent = 'Archive';
   card.innerHTML = '<p class="muted" style="text-align:center">Loading the archive…</p>';
   try {
@@ -459,7 +471,8 @@ function renderResults(rank) {
   // The clipboard call starts synchronously inside the tap (no await before it) so iOS Safari keeps the user gesture.
   $('#share').onclick = () => {
     const textP = day.shareUrl ? Promise.resolve(shareText(day.shareUrl)) : resolveShareUrl().then((u) => shareText(u));
-    share(textP).then((kind) => { if (kind === 'copied' || kind === 'shared') sfx.done(kind); logSharePress(kind || 'failed'); if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending(); });
+    share(textP).then((kind) => { if (kind === 'copied' || kind === 'shared') sfx.done(kind); logSharePress(kind || 'failed');
+      track('share_clicked', { day: DAY, mode: ARC ? 'archive' : 'daily', outcome: kind || 'failed', score: day.results.reduce((a, r) => a + (r.points || 0), 0) }); if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending(); });
   };
   if (day.done && puzzle) resolveShareUrl(); // prefetch the short link
   tick();
@@ -583,6 +596,10 @@ function og() {
   card.innerHTML = `<div class="ogtag">How close can you get<br/><b>without going over?</b></div><div class="ogsub">6 number questions a day</div><div class="ogurl">kytheros.app</div>`;
   showScore({ points: 96, guess: 96, answer: 100 }, false);
 }
+if (!OG && !PREVIEW) {
+  const a = store.attribution || {};
+  initAnalytics({ page: DASH ? 'dash' : ARC ? 'archive' : 'game', player_id: store.playerId, first_source: a.source, first_referrer: a.referrer, first_share_code: a.shareCode });
+}
 if (OG) og();
 else if (DASH) {
   Object.assign(dashCtx, { $, esc, api, toast, store, save, card, qb, stage, fmt, updateScale, showStage: () => showStage(), setSub: (t) => { $('#sub').textContent = t; } });
@@ -596,6 +613,14 @@ else if (DASH) {
   if (!PREVIEW) { if (arcState.unlocked) insertTabs(ARC ? 'archive' : 'today'); archiveInit(); } // cached unlock shows the tabs at once (no layout jump)
 }
 addEventListener('resize', () => updateScale(false));
+// Outbound links: sister-game promos and question sources.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+  const href = a.getAttribute('href') || '';
+  const game = /paxle\.kytheros\.app/.test(href) ? 'paxle' : /nudge\.kytheros\.app/.test(href) ? 'nudge' : '';
+  if (game) track('promo_clicked', { target: game, where: a.closest('dialog') ? 'help' : 'footer' });
+  else if (a.classList.contains('src')) track('source_clicked', { day: DAY, host: (() => { try { return new URL(href).hostname; } catch { return ''; } })() });
+}, true);
 
 // Mobile answer entry (game + /dash): while an answer field in the card has focus (keyboard up), hide the footer
 // (Made Of card) so only the question, input and the submit button sit above the keyboard; it comes back on blur.

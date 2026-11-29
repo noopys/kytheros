@@ -3,6 +3,7 @@ import { CANONICAL as ORIGIN } from './domain.js';
 const OPERATOR = 'Annapurna Games';
 const CONTACT = 'e3szdsjy@mail.grokbot.com';
 const UPDATED = 'November 21, 2026';
+const PRIVACY_UPDATED = 'November 29, 2026'; // PostHog analytics added
 const page = (title, desc, path, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${ORIGIN}${path}">
@@ -13,11 +14,12 @@ a{color:#8fd3ff}li{margin:6px 0}.muted{color:#9aa3d6}.box{background:#151b46;bor
 <body><main>${body}<p class="muted" style="margin-top:36px"><a href="/">Play Kytheros</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p></main></body></html>`;
 
 const privacy = () => page('Privacy Policy · Kytheros', 'Privacy policy for Kytheros, a daily number trivia game by Annapurna Games.', '/privacy', `<h1>Privacy Policy</h1>
-<p class="muted">Kytheros (kytheros.app) is operated by ${OPERATOR}. Last updated ${UPDATED}.</p>
+<p class="muted">Kytheros (kytheros.app) is operated by ${OPERATOR}. Last updated ${PRIVACY_UPDATED}.</p>
 <h2>What we collect</h2><ul>
 <li><b>Game play:</b> your guesses and score for each daily puzzle, linked to a random ID stored in your browser. No account, name, or email is needed to play.</li>
 <li>We set a first-party cookie with a random ID to count returning players.</li>
 <li><b>Basic analytics:</b> how you arrived (for example a referral link) and a one-way hashed visitor fingerprint. We do not store raw IP addresses.</li>
+<li><b>Product analytics:</b> we use PostHog to understand how the game is played (pages viewed, questions answered, scores, shares, and Daily Dash steps), linked to the random cookie ID. PostHog uses your IP address only to estimate your approximate location (country and city) and does not keep it. We never send PostHog your phone number, display name, or email. PostHog processes this data on our behalf.</li>
 <li><b>Daily Dash (optional):</b> if you enroll, we store your mobile phone number, the display name you choose, the time you opted in, the consent text you agreed to, and your Dash answers.</li>
 <li><b>Feedback (optional):</b> if you send feedback, we store your message, the optional email you give if you want a reply, and a one-way hashed visitor fingerprint. We use this only to read and respond to your feedback.</li></ul>
 <h2>How we use your phone number</h2>
