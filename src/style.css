@@ -101,12 +101,13 @@ body.typing .foot { display: none; } body.typing #app { padding-bottom: calc(24p
 .promo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 10px; text-decoration: none; border: 3px solid; font-size: 13px; line-height: 1.1; }
 .promo:active { transform: translateY(2px); box-shadow: none; }
 .promo:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
-.promo-madeof { background: linear-gradient(135deg, #f6ecd9, #efe0c2); color: #2a2216; border-color: #d7c39b; box-shadow: 0 4px 0 #8f7a50; }
+.promo-madeof, .promo-nudge { background: linear-gradient(135deg, #f6ecd9, #efe0c2); color: #2a2216; border-color: #d7c39b; box-shadow: 0 4px 0 #8f7a50; }
 .promo-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .promo-kicker { font-size: 15px; color: #8f6a2a; line-height: 1.05; }
-.promo-madeof b { font-weight: 700; font-size: 20px; line-height: 1.05; }
+.promo-madeof b, .promo-nudge b { font-weight: 700; font-size: 20px; line-height: 1.05; }
 .promo-ico { font-size: 26px; line-height: 1; flex-shrink: 0; }
 .promo-go { margin-left: auto; font-size: 18px; color: #8f6a2a; flex-shrink: 0; }
+.foot > .promo-listdle { flex: none; width: max-content; max-width: 100%; margin: 8px auto 0; }
 .promo-listdle { flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 4px 6px 3px; text-align: center; background: linear-gradient(135deg, #2a3160, #1a1f45); color: #eef0ff; border-color: #7d82ff; box-shadow: 0 4px 0 #23257a; }
 .promo-listdle .ld-copy { font-size: 16px; color: #eef0ff; white-space: nowrap; line-height: 1.05; }
 .promo-listdle .ld-copy b { font-family: var(--pixel); font-size: 10px; font-weight: 400; letter-spacing: .5px; color: #ffd23f; text-shadow: 0 2px 0 #8a5a12; }
@@ -169,7 +170,7 @@ html.font-a .qhead { font-size: 21px; } html.font-a .cmp { font-size: 24px; line
 html.font-a .next { font-size: 19px; }
 html.font-a .go { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
 html.font-a .restitle { font-size: 15px; } html.font-a .ans .k { font-size: 13px; } html.font-a .dlg h2 { font-size: 18px; }
-html.font-a .promo { font-size: 16px; } html.font-a .promo-kicker { font-size: 17px; } html.font-a .promo-madeof b { font-size: 21px; } html.font-a .promo-listdle .ld-copy { font-size: 18px; } html.font-a .promo-listdle .ld-copy b { font-size: 10px; } html.font-a .promo-listdle .ld-stars { font-size: 16px; } html.font-a .links { font-size: 19px; } html.font-a .curve text { font-size: 13px; } html.font-a .curve text.youlab { font-size: 14.5px; }
+html.font-a .promo { font-size: 16px; } html.font-a .promo-kicker { font-size: 17px; } html.font-a .promo-madeof b, html.font-a .promo-nudge b { font-size: 21px; } html.font-a .promo-listdle .ld-copy { font-size: 18px; } html.font-a .promo-listdle .ld-copy b { font-size: 10px; } html.font-a .promo-listdle .ld-stars { font-size: 16px; } html.font-a .links { font-size: 19px; } html.font-a .curve text { font-size: 13px; } html.font-a .curve text.youlab { font-size: 14.5px; }
 html.font-a .dlg p, html.font-a .dlg li { font-size: 21px; line-height: 1.15; }
 /* B: clean modern. Space Grotesk for reading text + buttons; Press Start 2P stays on the small pixel labels and numbers. */
 html.font-b { --read: 'Space Grotesk', system-ui, sans-serif; --read-w: 500; --btn: 'Space Grotesk', system-ui, sans-serif; }
