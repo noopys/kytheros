@@ -483,3 +483,16 @@ One entry per time a current-events question is inserted or replaced.
 - **Repeat guard:** do not ask again about the Nov 25, 2026 FCC approval of SpaceX's 1 million Starmind / orbital AI data-center satellites. Also do not restore the rejected Brady/Eagles 59-yard kick Q1.
 - **Deployed version:** `bf637517-535f-41ef-962d-4ff0aa6868be` (scripts/deploy.sh from main `31586df`, pushed to GitHub; 17:28:14Z = 10:28 AM MT). **Rollback version:** `6705db21-292e-4c0e-a69e-66aaed8c93db`.
 - **Verified:** /api/health ok (30 days); /api/puzzle?day=19 byte-identical to the pre-deploy snapshot (Nike swoosh Q1; no answers leaked); day=20 "not open (open: 19-19)"; /api/today?day=19 200; live client unchanged (`index-DrprZZbM.js` / `index-DMpkPX7s.css`); wrangler reported "No updated asset files to upload"; homepage and client JS/CSS contain no Day 20 text; no CSS/scoring/results-screen changes. Uncommitted `src/anim` and `shots/anim` WIP was left in the main tree and was not deployed. Day 20 bank text could not be read from the public API (day not open); the live Worker is this commit's clean-worktree build.
+
+## 2026-11-29, ~9:30 AM MT / 8:30 AM PT — Day 21 Q1 (Trump "Super Intelligence" mandate vs. MTG's five "Artificial Intelligence"s)
+
+- **Target:** Day 21, live midnight PT Mon Nov 30, 2026. Q1 inserted; old Q1–Q5 shifted down to Q2–Q6; old Q6 (Cullinan Diamond, 3106 carats) dropped per howto default. Restore from git history if needed.
+- **Before:** Q1 Salvator Mundi $450M; Q2 Hanukkah menorah 9; Q3 Magna Carta 1215; Q4 popcorn 180 °C; Q5 Burj Khalifa 163 floors; Q6 Cullinan 3106 carats.
+- **After:** Q1 new; Q2 Salvator Mundi; Q3 menorah; Q4 Magna Carta; Q5 popcorn; Q6 Burj Khalifa.
+- **Question (exact):** Trump says the SEC will force Fox to say "Super Intelligence." How many times did Marjorie Taylor Greene type "Artificial Intelligence" in reply?
+- **Answer:** 5 times (icon computer).
+- **Fact:** Trump demanded Fox stop saying "AI" on Nov. 28. Greene, once his ally, answered with five "Artificial Intelligence"s, then "Have a nice day!"
+- **Sources:** https://www.independent.co.uk/news/world/americas/us-politics/trump-fox-news-ai-super-intelligence-b3093474.html ; https://www.mediaite.com/media/news/so-stupid-trump-roasted-by-conservatives-over-his-demand-that-ai-be-called-si/ (embeds Greene's post with five repeats). `manual` entry in the bank (count of quoted text).
+- **Why:** The weekend's biggest meme story (Trump's Nov. 28 Truth Social demand; roasted by Fox and MAGA-world voices). Trump was Day 17 Q1 (turkey pardon); not back-to-back.
+- **Gate:** check-candidates 0 failures, 1 name warning (common words from earlier entries, not same story). Rules: fun/hook PASS; estimable/shrug-count RISK (small count, accepted for buzz); mainstream PASS; length PASS; repeat PASS.
+- **Repeat guard:** don't ask again about Trump's "Super Intelligence"/SI mandate or Greene's reply.
