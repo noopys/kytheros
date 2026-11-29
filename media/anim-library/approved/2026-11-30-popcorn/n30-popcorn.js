@@ -51,7 +51,7 @@ function poppedV(S) {
     const sx = x / S, sy = y / S, sz = z / S; let best = 9, bi = -1;
     for (let i = 0; i < L.length; i++) { const d = Math.hypot(sx - L[i][0], sy - L[i][1], sz - L[i][2]) / (L[i][3] * (0.86 + 0.3 * hash3(Math.floor(x / (3 * S + 1)) + i, Math.floor(y / (3 * S + 1)), Math.floor(z / (3 * S + 1))))); if (d < best) { best = d; bi = i; } }
     if (best > 1) continue; const h = hash3(x, y, z), up = (sy + 6) / 40;
-    let c = h > 0.92 ? '#f7d36a' : h > 0.7 ? '#ffe9b0' : '#fff6dc';
+    let c = h > 0.88 ? '#f0b94a' : h > 0.6 ? '#f9dc92' : '#ffefc4';
     if (up < 0.15) c = h > 0.5 ? '#f6dc9a' : '#ffe9b0';
     if (bi === 3 && h > 0.985) c = '#a65a1a';
     v.set(x, y, z, c);
@@ -130,7 +130,7 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
   // ---- world ----
   const world = new THREE.Group(); scene.add(world);
   world.add(vobj(stoveV())); world.add(vobj(panV(), { mat: panMat })); world.add(vobj(oilV(), { mat: oilMat, cast: false }));
-  const flames = []; for (let i = 0; i < 9; i++) { const f = vobj(flameV(15), { cast: false, recv: false }); const x = -40 + i * 10, z = ((i * 7) % 5 - 2) * 3.5;
+  const flames = []; for (let i = 0; i < 9; i++) { const f = vobj(flameV(24), { cast: false, recv: false }); const x = -40 + i * 10, z = ((i * 7) % 5 - 2) * 3.5;
     f.position.set(x, STOVE + 2, z); world.add(f); flames.push({ f, ph: i * 1.7, x }); }
   // small kernels in the pan, popping at their own progress times; the hero stands in the middle
   const SM = [[-45, 8, 0.34, 14], [-33, -16, 0.46, 12], [31, -14, 0.55, 13], [43, 10, 0.64, 14], [-22, 16, 0.74, 12], [22, 17, 0.84, 13]];
@@ -179,7 +179,7 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
     t = Math.max(0, Math.min(D, t));
     const p = smooth(seg(t, C0 - 0.1, c1)), pe = p * p, count = t >= c1 ? to : Math.round(cntAt(t)), tp = t - POPT, popped = tp >= 0;
     // heat: iron glow, oil glow, flame, orange light on the hull
-    const gl = pe ** 1.5; panMat.emissiveIntensity = 0.2 * gl; oilMat.emissiveIntensity = 0.3 * gl; kernMat.emissiveIntensity = 0.5 * pe * (popped ? 0 : 1) + (tp > 0 && tp < 0.3 ? 0.5 * (1 - tp / 0.3) : 0);
+    const gl = pe ** 1.5; panMat.emissiveIntensity = 0.1 * gl; oilMat.emissiveIntensity = 0.3 * gl; kernMat.emissiveIntensity = 0.5 * pe * (popped ? 0 : 1) + (tp > 0 && tp < 0.3 ? 0.5 * (1 - tp / 0.3) : 0);
     heat.intensity = (160 + 1500 * p) * (1 - 0.6 * seg(t, POPT + 0.4, D));
     flames.forEach(({ f, ph, x }) => { const fl = 0.7 + 0.3 * Math.sin(t * 17 + ph) * Math.sin(t * 9.3 + ph * 2.1), hgt = Math.min(1.05, (0.5 + 0.5 * p) * fl * (1 + 0.12 * Math.max(0, 1 - Math.abs(tp - 0.12) / 0.2) * (popped ? 1 : 0))); f.scale.set(1.2 + 0.7 * p, hgt, 1.3); f.rotation.y = 0; f.position.x = x + 0.7 * Math.sin(t * 11 + ph); });
     // hero: rattle, hop, then pop

@@ -7,3 +7,4 @@ Tests (own clone work/n30-q5, real UI 390x844, /api mocked, FAKE answer 230, gue
 Self-review (no review subagent available; done rigorously from stills, edge contact sheets and the full-turn video):
  - hard rules OK: kernel + popped corn recognizable at phone size; no leak; no max; ~3.45 s.
  - polish left: flames are low (pan underside is close to the stove top); kernel hull shows faint contour rings; pan glow reads as a flat red wash; popped piece is pale against the oil.
+Review pass 2 (independent-style, Nov 29 10:50-11:20 MT): flames raised (24 voxel tall), pan glow halved (less flat red wash), popped corn warmed (golden speckle) for contrast on the oil. Hard rules re-checked: recognizable, no leak, no max, 3.45 s.
