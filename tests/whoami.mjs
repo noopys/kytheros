@@ -99,6 +99,12 @@ check(!r.headers.get('set-cookie'), 'PostHog cookies are not passed back, and no
 sent = [];
 await call(envOn, '/ingest/static/array.js');
 check(sent[0] && sent[0].url === 'https://us-assets.i.posthog.com/static/array.js', 'static files go to the assets host');
+sent = [];
+await call(envOn, `/ingest/array/${KEY}/config`);
+check(sent[0] && sent[0].url === `https://us-assets.i.posthog.com/array/${KEY}/config`, 'remote config (session replay settings) goes to the assets host');
+sent = [];
+await call(envOn, '/ingest/s/?compression=gzip-js', { method: 'POST', body: 'snap' });
+check(sent[0] && sent[0].url === 'https://us.i.posthog.com/s/?compression=gzip-js', 'replay snapshots go to the API host');
 
 console.log(fails ? `\n${fails} FAILED` : '\nall ok');
 process.exit(fails ? 1 : 0);

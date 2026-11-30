@@ -37,10 +37,16 @@ export async function initAnalytics(context = {}) {
       capture_heatmaps: false,
       capture_performance: false,
       capture_exceptions: false,
-      disable_session_recording: true,
+      disable_session_recording: false, // replays on (2026-11-30); also needs Session Replay enabled in the PostHog project
+      session_recording: {
+        maskAllInputs: false, // record what players type (it never changes what they see)
+        maskInputOptions: { password: true, email: true, tel: true }, // ...except phone numbers and emails
+      },
       disable_surveys: true,
-      advanced_disable_flags: true,
-      disable_external_dependency_loading: true,
+      advanced_disable_flags: false, // replays need the remote config (/ingest/array/<key>/config)
+      advanced_disable_feature_flags: true, // but no /flags call: we use no feature flags
+      disable_external_dependency_loading: false, // the recorder is lazy-loaded from /ingest/static/<version>/
+      require_subresource_integrity: true, // and only scripts whose hash is pinned in posthog-js may load
     });
     const props = { game: GAME };
     for (const [k, v] of Object.entries(context)) if (v !== '' && v != null) props[k] = v;
