@@ -67,7 +67,7 @@ const SCENES = [
   { id: 'salvator', date: '2026-11-30', index: 0, text: /Salvator Mundi/i, from: 0, load: () => import('./n30-salvator.js') },
   { id: 'magnacarta', date: '2026-11-30', index: 2, text: /Magna Carta.*sealed|sealed.*Magna Carta/i, from: 0, load: () => import('./n30-magnacarta.js') },
   { id: 'burj', date: '2026-11-30', index: 4, text: /Burj Khalifa.*floors|floors.*Burj Khalifa/i, from: 0, load: () => import('./n30-burj.js') },
-  { id: 'cullinan', date: '2026-11-30', index: 5, text: /carats.*largest gem diamond|largest gem diamond.*carats/i, from: 0, load: () => import('./n30-cullinan.js') },
+  { id: 'cullinan', date: '2026-11-30', index: 5, text: /carats.*largest gem diamond|largest gem diamond.*carats/i, from: 0, load: () => import('./n30-cullinan.js') },  { id: 'khanna', date: '2026-12-01', index: 0, text: /Ro Khanna.*Michigan|Michigan.*Ro Khanna/i, from: 0, load: () => import('./d01-khanna.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
