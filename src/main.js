@@ -14,6 +14,7 @@ import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtm
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
 const NUDGE = 'https://nudge.kytheros.app/?utm_source=kytheros'; // sister game: Nudge (word game), same footer card as Paxle
+const SPEEDOMETER = 'https://speedometer.kytheros.app/?utm_source=kytheros';
 // Preview play keeps progress in memory and skips daily rankings, sharing and feedback.
 const PAIR_PREVIEW = /^\/preview\/?$/.test(location.pathname) && (import.meta.env.DEV || window.__KY_PREVIEW?.paired === true);
 const PREVIEW = Number.isInteger(window.__KY_PREVIEW?.day) ? window.__KY_PREVIEW : PAIR_PREVIEW ? { day: 22 } : null;
@@ -105,6 +106,11 @@ app.innerHTML = `
       <span class="promo-txt"><b>Also try Nudge</b><span class="promo-kicker">Daily word game</span></span>
       <span class="promo-go" aria-hidden="true">▸</span>
     </a>
+    <a class="promo promo-speedometer" href="${SPEEDOMETER}" rel="noopener">
+      <span class="promo-ico" aria-hidden="true">🎯</span>
+      <span class="promo-txt"><b>Also try Speedometer</b><span class="promo-kicker">Daily percent game</span></span>
+      <span class="promo-go" aria-hidden="true">▸</span>
+    </a>
   </div>
   <a class="promo promo-listdle" href="https://listdle.com/games/kytheros/" target="_blank" rel="noopener" aria-label="Rate on Listdle">
     <span class="ld-copy">Rate on <b>Listdle</b></span>
@@ -122,7 +128,7 @@ app.innerHTML = `
     <li>Get it exact and you get <b>150</b>.</li>
     <li>Max score: <b>900</b>.</li>
   </ul>
-  <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, and <a href="${NUDGE}" rel="noopener">Nudge</a>, a daily word game.</p>
+  <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, <a href="${NUDGE}" rel="noopener">Nudge</a>, a daily word game, and <a href="${SPEEDOMETER}" rel="noopener">Speedometer</a>, a daily percent game.</p>
   <form method="dialog"><button class="go">LET'S PLAY</button></form>
 </div></dialog>
 <dialog id="fbdlg" aria-labelledby="fb-h"><div class="dlg">
@@ -627,7 +633,7 @@ addEventListener('resize', () => updateScale(false));
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
   const href = a.getAttribute('href') || '';
-  const game = /paxle\.kytheros\.app/.test(href) ? 'paxle' : /nudge\.kytheros\.app/.test(href) ? 'nudge' : '';
+  const game = /paxle\.kytheros\.app/.test(href) ? 'paxle' : /nudge\.kytheros\.app/.test(href) ? 'nudge' : /speedometer\.kytheros\.app/.test(href) ? 'speedometer' : '';
   if (game) track('promo_clicked', { target: game, where: a.closest('dialog') ? 'help' : 'footer' });
   else if (a.classList.contains('src')) track('source_clicked', { day: DAY, host: (() => { try { return new URL(href).hostname; } catch { return ''; } })() });
 }, true);
