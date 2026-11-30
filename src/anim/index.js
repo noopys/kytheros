@@ -71,6 +71,7 @@ const SCENES = [
   { id: 'khanna', date: '2026-12-01', index: 0, text: /Ro Khanna.*Michigan|Michigan.*Ro Khanna/i, from: 0, load: () => import('./d01-khanna.js') },
   { id: 'boil', date: '2026-12-01', index: 5, text: /water boil.*sea level|boil.*at sea level/i, from: 0, load: () => import('./n01-boil.js') },
   { id: 'euflags', date: '2026-12-01', index: 1, text: /countries are in the European Union/i, from: 0, load: () => import('./d01-euflags.js') },
+  { id: 'mapleleaf', date: '2026-12-01', index: 2, text: /maple leaf on Canada.s flag/i, from: 0, load: () => import('./d01-mapleleaf.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
