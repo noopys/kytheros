@@ -1,0 +1,14 @@
+<!doctype html><body style="margin:0;background:#0b1030"><canvas id="c" style="width:362px;height:420px"></canvas>
+<script type="module">
+const mod = await import('/src/anim/n01-khanna-osu.js');
+let sc = null, cv = document.getElementById('c');
+window.go = (guess, ts, lite = false, w = 362, h = 420) => { if (sc) sc.dispose(); const c2 = cv.cloneNode(); c2.style.width = w + 'px'; c2.style.height = h + 'px'; cv.replaceWith(c2); cv = c2; const K = 2; cv.width = w * K; cv.height = h * K;
+  const t0 = performance.now(); sc = mod.createScene({ canvas: cv, W: cv.width, H: cv.height, from: 0, to: guess, lite }); const build = performance.now() - t0; const out = [];
+  for (const t of ts) { const r = sc.update(t); sc.render(); const o2 = document.createElement('canvas'); o2.width = cv.width; o2.height = cv.height; const x = o2.getContext('2d'); const gr = x.createLinearGradient(0, 0, 0, o2.height); gr.addColorStop(0, '#0a0f2e'); gr.addColorStop(1, '#141a46'); x.fillStyle = gr; x.fillRect(0, 0, o2.width, o2.height); for (let i = 0; i < 70; i++) { const a = Math.sin(i * 91.7) * 43758.5, b = Math.sin(i * 17.3) * 23421.6; x.fillStyle = 'rgba(255,255,255,' + (0.3 + 0.5 * (i % 3) / 2) + ')'; x.fillRect((a - Math.floor(a)) * o2.width, (b - Math.floor(b)) * o2.height, 3, 3); } x.drawImage(cv, 0, 0); out.push({ t, count: r.count, url: o2.toDataURL('image/png') }); } return { build, D: sc.D, out }; };
+window.ready = true;
+</script>
+<script type="module">
+const mod = await import('/src/anim/n01-khanna-osu.js');
+window.counts = (guesses, lite) => guesses.map((g) => { const c = document.createElement('canvas'); c.width = 200; c.height = 230; const t0 = performance.now(); const sc = mod.createScene({ canvas: c, W: 200, H: 230, from: 0, to: g, lite }); const b = performance.now() - t0; let prev = -1, mono = true, last; for (let t = 0; t <= sc.D + 1e-9; t += 1 / 60) { const r = sc.update(t); if (r.count < prev) mono = false; prev = r.count; last = r.count; } const end = sc.update(sc.D).count; sc.dispose(); return { g, last: end, ok: end === g && mono, build: Math.round(b) }; });
+window.ready2 = true;
+</script>
