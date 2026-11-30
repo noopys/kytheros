@@ -73,6 +73,7 @@ const SCENES = [
   { id: 'euflags', date: '2026-12-01', index: 1, text: /countries are in the European Union/i, from: 0, load: () => import('./d01-euflags.js') },
   { id: 'mapleleaf', date: '2026-12-01', index: 2, text: /maple leaf on Canada.s flag/i, from: 0, load: () => import('./d01-mapleleaf.js') },
   { id: 'modelt', date: '2026-12-01', index: 3, text: /Ford Model Ts were built/i, from: 0, load: () => import('./d01-modelt.js') },
+  { id: 'philippines', date: '2026-12-01', index: 4, text: /islands make up the Philippines/i, from: 0, load: () => import('./d01-philippines.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
