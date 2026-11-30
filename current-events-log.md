@@ -496,3 +496,18 @@ One entry per time a current-events question is inserted or replaced.
 - **Why:** The weekend's biggest meme story (Trump's Nov. 28 Truth Social demand; roasted by Fox and MAGA-world voices). Trump was Day 17 Q1 (turkey pardon); not back-to-back.
 - **Gate:** check-candidates 0 failures, 1 name warning (common words from earlier entries, not same story). Rules: fun/hook PASS; estimable/shrug-count RISK (small count, accepted for buzz); mainstream PASS; length PASS; repeat PASS.
 - **Repeat guard:** don't ask again about Trump's "Super Intelligence"/SI mandate or Greene's reply.
+
+## 2026-11-30, ~9:40 AM MT / 8:40 AM PT — Day 22 Q1 (Ro Khanna's AI-edited Michigan–Ohio State photo; Michigan lost 45-0)
+
+- **Target:** Day 22, live midnight PT Tue Dec 1, 2026. New Q1 replaces old Q1 (bowling perfect game 300), which was dropped instead of Q6 because it overlapped the new sports Q1 (and is easy). Q2–Q6 unchanged. Restore from git history if needed.
+- **Before:** Q1 bowling 300; Q2 EU 27; Q3 maple leaf 11; Q4 Model T 15M; Q5 Philippines 7641; Q6 water boils 212 °F.
+- **After:** Q1 new; Q2 EU 27; Q3 maple leaf 11; Q4 Model T 15M; Q5 Philippines 7641; Q6 212 °F.
+- **Question (exact):** AI critic Ro Khanna admits his photo watching Michigan–Ohio State with Dad was AI-edited. The blowout was real. Michigan lost by how many points?
+- **Answer:** 45 points (icon ball).
+- **Fact:** Ohio State won 45-0 on Nov. 28, the biggest margin in 122 meetings. Khanna says his dad was tempted to turn it off at halftime.
+- **Sources:** https://www.clickondetroit.com/all-about-ann-arbor/2026/11/28/ohio-state-crushes-michigan-football-45-0-setting-record-for-largest-shutout-win-in-the-game/ (45-0, record margin, 122nd meeting); src2 https://thehill.com/homenews/house/6246559-ro-khanna-admitted-ai-photo/ (Khanna's admission, "45-0 blowout", dad tempted to turn off TV at halftime). Also NY Post Nov 29 (Community Note, OpenAI verification tool).
+- **Why:** Rivalry weekend's biggest result (record 45-0 shutout in The Game) plus a widely mocked AI-critic-posts-AI-photo moment (NY Post, The Hill, Daily Mail, Jake Tapper). Fresh (Nov 28–29), no Musk/Trump/Huang, new category (college football + AI gaffe).
+- **Candidates considered:** Iran/Starlink WaPo report (Musk again; no clean number), Jensen Huang House interview Dec 1 (Huang over-featured), Vanity Fair Swift "Uggs" exposé (a week old), first-class-upgrade husband (no good number), White House ballroom $600M (Trump again, not new), Black Friday $13.1B (Day 18 Black Friday overlap).
+- **Gate:** check-candidates 0 failures, 0 warnings (145 chars, 25 words). Rules: fun/hook PASS (AI critic + AI photo + dad nearly turned it off); estimable PASS ("blowout" handle, 0–60 range); mainstream PASS; wording/length PASS; repeat/variety PASS (no football/Michigan/Khanna in bank or log; 45 is in the bank only as "45 people" presidents, unrelated). verify-questions 22: 6/6 OK.
+- **Repeat guard:** don't ask again about the Nov 28, 2026 Ohio State 45-0 Michigan game or Ro Khanna's AI-edited photo.
+- **Animations:** Day 22 Q1 needs a new scene (no Day 22 animations had been started; the bowling Q1 is gone). `daily-sets/2026-12-01.json` written from the new bank.

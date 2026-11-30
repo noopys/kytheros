@@ -196,7 +196,7 @@ export const DAYS = [
 ],
 // Day 22 — Dec 1 PT
 [
- { q: 'What is a perfect score in ten-pin bowling?', a: 300, unit: 'points', icon: 'ball', src: W('Perfect_game_(bowling)'), kw: 'perfect|strikes', fact: 'A perfect game means 12 strikes in a row.' },
+ { q: "AI critic Ro Khanna admits his photo watching Michigan–Ohio State with Dad was AI-edited. The blowout was real. Michigan lost by how many points?", a: 45, unit: 'points', icon: 'ball', src: "https://www.clickondetroit.com/all-about-ann-arbor/2026/11/28/ohio-state-crushes-michigan-football-45-0-setting-record-for-largest-shutout-win-in-the-game/", src2: "https://thehill.com/homenews/house/6246559-ro-khanna-admitted-ai-photo/", kw: 'Michigan|blowout|shut', ev: '45-0', fact: "Ohio State won 45-0 on Nov. 28, the biggest margin in 122 meetings. Khanna says his dad was tempted to turn it off at halftime." },
  { q: 'How many countries are in the European Union?', a: 27, unit: 'countries', icon: 'flag', src: W('Member_state_of_the_European_Union'), kw: 'member states|countries', fact: 'Croatia was the most recent to join, in 2013.' },
  { q: 'How many points does the maple leaf on Canada\'s flag have?', a: 11, unit: 'points', icon: 'leaf', src: W('Flag_of_Canada'), kw: 'point', fact: 'The Maple Leaf flag was adopted in 1965.' },
  { q: 'How many Ford Model Ts were built, to the nearest million?', a: 15, unit: 'million cars', icon: 'car', src: W('Ford_Model_T'), kw: 'Model T', ev: 'More than 15 million Model Ts were manufactured', fact: 'It was the best-selling car in history until the Volkswagen Beetle passed it in 1972.' },
