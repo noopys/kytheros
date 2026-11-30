@@ -151,7 +151,7 @@ function deskV() { // desk-local voxels (x right, y up the slope, z = surface no
   const v = new Vox(); const XW = 13, YH = 18;
   for (let x = -XW; x <= XW; x++) for (let y = -YH; y <= YH; y++) for (let z = -1; z <= 2; z++) { const rim = Math.abs(x) === XW || Math.abs(y) === YH; const h = hash3(x, y, z);
     v.set(x, y, z, z === 2 ? (rim ? C.woodD : (y % 9 === 0 ? C.woodD : h > 0.7 ? C.woodL : C.wood)) : (h > 0.6 ? C.wood : C.woodD)); }
-  for (let x = -XW - 1; x <= XW + 1; x++) { v.box(x, -YH - 2, -1, x, -YH - 1, 5, x % 2 === 0 ? C.woodL : C.wood); }   // lip at the foot where the inkwell stands
+  for (let x = -XW - 1; x <= XW + 1; x++) { v.box(x, -YH - 2, -1, x, -YH - 1, x >= -3 && x <= 9 ? 2 : 5, x % 2 === 0 ? C.woodL : C.wood); }   // lip at the foot where the inkwell stands
   for (let y = -YH - 2; y <= YH; y++) { v.box(-XW - 1, y, -1, -XW - 1, y, 3, C.woodD); v.box(XW + 1, y, -1, XW + 1, y, 3, C.woodD); }
   return v; }
 function supportsV() { // world voxels under/behind the desk: lower cabinet + sloped side walls
@@ -171,7 +171,6 @@ function sealV() { const v = new Vox(); const R = 7;
   for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) for (let z = 9; z <= 10; z++) if (Math.hypot(x, y) <= 4.2) v.set(x, y, z, z === 10 ? C.woodL : C.woodD);
   return v; }
 function waxV() { const v = new Vox(); const R = 5; for (let x = -R - 1; x <= R + 1; x++) for (let y = -R - 1; y <= R + 1; y++) { const r = Math.hypot(x, y) + (hash3(x, y, 4) - 0.5) * 1.2; if (r > R) continue; const hgt = r < R - 1.5 ? 2 : 1; for (let z = 0; z <= hgt; z++) v.set(x, y, z, z === hgt ? (hash3(x, y, 7) > 0.6 ? '#d83a48' : '#c42a38') : '#9c1823'); }
-  for (let y = -R - 2; y >= -R - 9; y--) { v.set(-1, y, 0, '#e8d8a8'); v.set(0, y, 0, '#e8d8a8'); v.set(1, y, 0, '#d9c88c'); }   // the tag the seal hangs on
   return v; }
 function candleV() { const v = new Vox(); v.box(-3, 0, -3, 3, 0, 3, C.goldD); v.box(-1, 1, -1, 1, 1, 1, C.gold); v.box(-2, 2, -2, 2, 2, 2, C.goldD); v.box(-2, 3, -2, 2, 12, 2, '#f4ecd0'); v.box(-1, 13, -1, 1, 13, 1, '#f4ecd0'); v.set(0, 14, 0, '#3a2a20'); for (let y = 9; y <= 12; y++) v.set(2, y, 1, '#e8dcb0'); return v; }
 function inkV() { const v = new Vox(); v.box(-2, 0, -2, 2, 3, 2, '#2a2438'); v.box(-1, 4, -1, 1, 4, 1, '#1a1426'); v.set(0, 3, 0, '#0a0814'); v.box(2, 2, 2, 2, 3, 2, '#3a3450'); return v; }
@@ -191,7 +190,7 @@ function makeBaron(R, o) {
 // ---------------------------------------------------------------- createScene
 export function createScene({ canvas, W, H, from = 0, to = 100, lite = false }) {
   to = Math.max(0, Math.round(Number(to) || 0)); from = 0;
-  const R = rig({ canvas, W, H, lite, VW: 64, exposure: 1.1, envI: 0.5, ao: 0.5 }); const { THREE, scene } = R;
+  const R = rig({ canvas, W, H, lite, VW: 64, exposure: 1.1, envI: 0.5, ao: 0, shadow: 1024 }); const { THREE, scene } = R;
   const V3 = THREE.Vector3;
   // ---- timeline: count 0 -> guess over C0..C1 (ease-out); the seal lands on the instant the last tick lands
   const PC = to <= 12 ? 1.5 : to <= 60 ? 1.8 : 2.1, span = Math.max(1, to);
@@ -250,7 +249,10 @@ export function createScene({ canvas, W, H, from = 0, to = 100, lite = false }) 
     return [LX1, LY0 + (LINES - 1) * LDY, false]; };
   const toDesk = (cx, cy) => new V3((cx / TPX - PW / 2), (PH / 2 - cy / TPX), 0);
   // wax + imprint + seal (desk-local)
-  const SEAL_U = 6, SEAL_V = -8.5;
+  const SEAL_U = 3, SEAL_V = -21, PRESS_Z = 4.65;
+  const tagV = new Vox();
+  tagV.box(SEAL_U - 1, SEAL_V, 3, SEAL_U + 1, -PH / 2 + 2, 3, '#d7bb83');
+  deskG.add(R.vobj(tagV, { scale: S }));
   const wax = R.vobj(waxV(), { scale: S, mat: 'gloss' }); deskG.add(wax); wax.position.set(SEAL_U * S, SEAL_V * S, 2.9 * S);
   const imp = R.canvasTex(64, 64); { const g = imp.g; g.clearRect(0, 0, 64, 64); g.imageSmoothingEnabled = false;
     g.fillStyle = '#8a1220'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.strokeStyle = '#e0505c'; g.lineWidth = 3; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.stroke(); g.strokeStyle = '#b52432'; g.lineWidth = 2; g.beginPath(); g.arc(32, 32, 21, 0, 7); g.stroke();
@@ -259,7 +261,7 @@ export function createScene({ canvas, W, H, from = 0, to = 100, lite = false }) 
     px(2, 8, 11, 4); px(10, 5, 3, 4); px(12, 4, 3, 2); px(0, 7, 3, 3); px(1, 12, 2, 4); px(4, 12, 2, 4); px(9, 12, 2, 4); px(12, 12, 2, 4); px(5, 3, 3, 5); px(5, 1, 3, 2); px(6, 0, 1, 1); px(8, 2, 1, 5); px(9, 0, 1, 3); px(13, 5, 1, 2);
     imp.t.magFilter = THREE.NearestFilter; imp.t.needsUpdate = true; }
   const impM = new THREE.Mesh(new THREE.PlaneGeometry(10.4 * S, 10.4 * S), new THREE.MeshStandardMaterial({ map: imp.t, transparent: true, roughness: 0.35, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); R.disposables.push(impM.geometry, impM.material);
-  impM.position.set(SEAL_U * S, SEAL_V * S, 2.9 * S + 2.1 * S); deskG.add(impM); impM.visible = false;
+  impM.position.set(SEAL_U * S, SEAL_V * S, 4.33 * S); deskG.add(impM); impM.visible = false;
   const seal = R.vobj(sealV(), { scale: S * 0.82, mat: 'metal' }); deskG.add(seal);
   const quill = R.vobj(quillV(), { scale: S * 1.35 }); scene.add(quill);
   const ink = R.vobj(inkV(), { scale: S }); deskG.add(ink); ink.position.set(-9 * S, -PH / 2 * S - 0.2, 4 * S);
@@ -268,7 +270,7 @@ export function createScene({ canvas, W, H, from = 0, to = 100, lite = false }) 
   // splat particles + gleam
   const NP = 12, parts = R.cubes(NP, S * 0.9, new THREE.MeshStandardMaterial({ color: '#c42a38', roughness: 0.4 })); R.disposables.push(parts.material);
   const NS = 10, spark = R.cubes(NS, S * 0.7, new THREE.MeshBasicMaterial({ color: '#ffe27a', toneMapped: false })); R.disposables.push(spark.material);
-  const gleam = R.glow('#fff1c0', 12, 0); const ring = R.glow('#ffe9a0', 8, 0);
+  const gleam = R.glow('#ffd891', 6, 0); const ring = R.glow('#ffb65d', 6, 0);
 
   // ---- characters
   const clerk = makeMonk(R); clerk.root.position.set(-11.2, 0, 2.2); clerk.root.rotation.y = 1.15; scene.add(clerk.root);
@@ -297,8 +299,8 @@ export function createScene({ canvas, W, H, from = 0, to = 100, lite = false }) 
   const sealPos = (t) => { // desk-local voxel coords of the seal matrix origin
     const rise = smooth(seg(t, 0.12, Math.max(0.5, PRESS0 - 0.1)));
     let u = lerp(17, SEAL_U + 1, rise), v = lerp(-9, SEAL_V + 1, rise), z = lerp(14, 20, rise) + 1.0 * Math.sin(t * 6) * rise * (1 - seg(t, PRESS0 - 0.2, PRESS0));
-    if (t > PRESS0 - 0.2) { const k = seg(t, PRESS0, LIT); const dd = k * k; const fall = seg(t, PRESS0 - 0.2, PRESS0) * 0; u = lerp(SEAL_U + 1, SEAL_U, dd); v = lerp(SEAL_V + 1, SEAL_V, dd); z = lerp(20, 3.2 + 0.1, dd); }
-    if (t > LIT) { const k = smooth(seg(t, LIT + 0.13, LIT + 0.5)); const hold = LIT + 0.13; u = lerp(SEAL_U, SEAL_U + 6.5, k); v = lerp(SEAL_V, SEAL_V - 8, k); z = lerp(3.2, 13, k) - 0.35 * pulse(t - LIT, 26); if (t < hold) { u = SEAL_U; v = SEAL_V; z = 3.2 - 0.5 * pulse(t - LIT, 22) * 0; } }
+    if (t > PRESS0 - 0.2) { const k = seg(t, PRESS0, LIT); const dd = k * k; u = lerp(SEAL_U + 1, SEAL_U, dd); v = lerp(SEAL_V + 1, SEAL_V, dd); z = lerp(20, PRESS_Z, dd); }
+    if (t > LIT) { const k = smooth(seg(t, LIT + 0.13, LIT + 0.5)); const hold = LIT + 0.13; u = lerp(SEAL_U, SEAL_U + 6.5, k); v = lerp(SEAL_V, SEAL_V + 7, k); z = lerp(PRESS_Z, 13, k) - 0.35 * pulse(t - LIT, 26); if (t < hold) { u = SEAL_U; v = SEAL_V; z = PRESS_Z; } }
     return [u, v, z]; };
   const ptmp = new V3(); const ZM = 1.2;
   function update(t) {
@@ -320,18 +322,25 @@ export function createScene({ canvas, W, H, from = 0, to = 100, lite = false }) 
     ik(clerk, clerk.R, grip, new V3(-0.5, -0.7, 0.4));
     clerk.L.sh.rotation.set(0.05, 0, 0.12); clerk.L.el.rotation.set(-0.35 - 0.2 * away, 0, 0);
     clerk.LL.hp.rotation.set(0.1, 0, 0.03); clerk.RL.hp.rotation.set(-0.05, 0, -0.03);
-    // king: seal in the near (left) hand
+    // king steps up to reach the pendant seal with his right hand
     const sp = sealPos(t); seal.position.set(sp[0] * S, sp[1] * S, sp[2] * S);
     const pressed = t >= LIT; wax.visible = true; const sq = pressed ? smooth(seg(t, LIT, LIT + 0.1)) : 0;
     wax.scale.set(lerp(0.78, 1.22, sq), lerp(0.78, 1.22, sq), lerp(1.15, 0.55, sq)); impM.visible = pressed && t > LIT + 0.1;
     impM.material.opacity = 1; impM.scale.setScalar(lerp(0.95, 1, smooth(seg(t, LIT + 0.1, LIT + 0.3))));
-    const hand = dl(sp[0] + 0, sp[1] + 0, sp[2] + 9); hand.copy(dl(sp[0], sp[1], sp[2] + 8.5));
+    const hand = dl(sp[0], sp[1], sp[2] + 8.5);
+    const lean = smooth(seg(t, 0.3, PRESS0)) * (1 - 0.35 * smooth(seg(t, LIT + 0.25, D)));
     const breathe = Math.sin(t * 2.4) * 0.02;
-    king.root.position.set(13.6 - 0.5 * smooth(seg(t, 0.1, PRESS0)) - 0.4 * smooth(seg(t, PRESS0 - 0.2, LIT)), 0 - 0.5 * smooth(seg(t, PRESS0 - 0.2, LIT)) * 0, 1.2); king.root.rotation.y = -0.55 + 0.1 * smooth(seg(t, 0.1, PRESS0));
-    king.torso.rotation.set(0.12 + 0.28 * smooth(seg(t, PRESS0 - 0.2, LIT)) - 0.22 * smooth(seg(t, LIT + 0.13, LIT + 0.5)) + breathe, 0.05, 0); king.neck.rotation.set(0.1 - 0.16 * smooth(seg(t, LIT + 0.13, LIT + 0.5)), -0.2 + 0.2 * smooth(seg(t, LIT + 0.13, LIT + 0.5)), 0);
-    ik(king, king.L, hand, new V3(0.8, -0.6, -0.3));
-    king.R.sh.rotation.set(0.1, 0, -0.15); king.R.el.rotation.set(-0.5, 0, 0);
-    king.LL.hp.rotation.set(0.04, 0, 0.05); king.RL.hp.rotation.set(-0.03, 0, -0.06);
+    king.root.position.set(13.6 - 2.3 * lean, 0, 1.2 + 6 * lean);
+    king.root.rotation.y = -0.55;
+    king.hips.position.y = 27 * S - 1.2 * lean;
+    king.torso.rotation.set(0.12 + 0.46 * lean + breathe, 0.05, 0.2 * lean);
+    king.neck.rotation.set(0.1 - 0.16 * lean, -0.2, 0);
+    ik(king, king.R, hand, new V3(-0.6, -0.4, 0.5));
+    king.L.sh.rotation.set(0.1, 0, 0.15);
+    king.L.el.rotation.set(-0.5, 0, 0);
+    king.LL.hp.rotation.set(0.04 - 0.18 * lean, 0, 0.05);
+    king.RL.hp.rotation.set(-0.03 - 0.18 * lean, 0, -0.06);
+    king.LL.kn.rotation.x = king.RL.kn.rotation.x = 0.36 * lean;
     // barons: guard the charter, nod at the seal
     const nod = ts > 0.02 ? 0.28 * Math.exp(-4 * ts) * Math.sin(ts * 9) + 0.12 * smooth(seg(ts, 0, 0.3)) : 0;
     for (const [b, s2, ph] of [[barL, 1, 0], [barR, -1, 1.3]]) { b.torso.rotation.set(0.05 + 0.02 * Math.sin(t * 2 + ph), 0, 0); b.neck.rotation.set(0.04 + nod, 0.2 * s2 * (1 - smooth(seg(t, 0, 1.2))), 0);
@@ -350,8 +359,8 @@ export function createScene({ canvas, W, H, from = 0, to = 100, lite = false }) 
     ptmp.set(0, 15.6 * 0.9 * S, 0); candle.localToWorld(ptmp); flame.position.copy(ptmp).add(new V3(0, 0.3, 1.2)); flame.scale.setScalar(0.8 * fl); flame.material.opacity = 0.55 * fl; flameCore.position.copy(ptmp).add(new V3(0, 0.1, 1.4)); flameCore.scale.setScalar(0.8 * fl); cl.position.copy(ptmp).add(new V3(0, 1.2, 3)); cl.intensity = 7 * fl;
     // impact reactions
     const wp0 = new V3(SEAL_U * S, SEAL_V * S, 3.6 * S); deskG.localToWorld(wp0);
-    const gl = ts > 0 ? Math.exp(-6 * ts) : 0; gleam.position.copy(wp0).add(new V3(0, 0.8, 5)); gleam.material.opacity = 1 * gl; gleam.scale.setScalar(1.2 + 2.4 * clamp01(ts * 5));
-    ring.position.copy(wp0).add(new V3(0, 0.4, 4.6)); ring.material.opacity = ts > 0 ? 0.7 * Math.exp(-5 * ts) : 0; ring.scale.setScalar(0.5 + 3.2 * (1 - Math.exp(-7 * Math.max(0, ts))));
+    const gl = ts > 0 ? Math.exp(-6 * ts) : 0; gleam.position.copy(wp0).add(new V3(0, 0.8, 5)); gleam.material.opacity = 0.42 * gl; gleam.scale.setScalar(1 + 0.6 * clamp01(ts * 5));
+    ring.position.copy(wp0).add(new V3(0, 0.4, 4.6)); ring.material.opacity = ts > 0 ? 0.22 * Math.exp(-5 * ts) : 0; ring.scale.setScalar(0.5 + 1.8 * (1 - Math.exp(-7 * Math.max(0, ts))));
     const mt = new THREE.Matrix4(), qq = new THREE.Quaternion(), ee = new THREE.Euler(), vv = new V3(), sc = new V3();
     for (let i = 0; i < NP; i++) { const a = hash3(i, 1, 2) * 6.283 + 0.3, sp2 = 2.5 + hash3(i, 2, 2) * 4.5, q = ts - 0.005; if (q < 0 || q > 0.6) { mt.makeScale(0, 0, 0); parts.setMatrixAt(i, mt); continue; }
       vv.set(Math.cos(a) * sp2 * q, Math.sin(a) * sp2 * q * 0.8 + 2.2 * q - 9 * q * q, 0.8 + 2 * q + (hash3(i, 3, 2) - 0.5) * 2 * q).multiplyScalar(1); vv.applyEuler(deskG.rotation).add(wp0); ee.set(q * 8 + i, q * 6, i); qq.setFromEuler(ee); sc.setScalar(1 - smooth(seg(q, 0.3, 0.6)) + 0.001); mt.compose(vv, qq, sc); parts.setMatrixAt(i, mt); }
@@ -360,7 +369,7 @@ export function createScene({ canvas, W, H, from = 0, to = 100, lite = false }) 
       vv.set(Math.cos(a) * sp2 * q, Math.sin(a) * sp2 * q + 3 * q - 8 * q * q, 1.5 + hash3(i, 7, 2) * 2 * q).applyEuler(deskG.rotation).add(wp0); ee.set(q * 11, q * 9, i); qq.setFromEuler(ee); sc.setScalar(1 - smooth(seg(q, 0.25, 0.5)) + 0.001); mt.compose(vv, qq, sc); spark.setMatrixAt(i, mt); }
     spark.instanceMatrix.needsUpdate = true;
     deskG.position.z = DZ * K + 0.12 * pulse(ts - 0.0, 28) * hit;
-    key.intensity = 2.1 + 0.5 * (ts > 0 ? Math.exp(-5 * ts) : 0);
+    key.intensity = 2.1 + 0.12 * gl;
     return { count, settle: ts > 0 ? Math.exp(-6 * ts) * Math.sin(ts * 14) : 0, fadeIn: seg(t, 0, 0.2), fadeOut: seg(t, OUT0, D) };
   }
   update(0);

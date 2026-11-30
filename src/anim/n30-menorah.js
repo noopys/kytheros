@@ -168,13 +168,13 @@ export function createScene({ canvas, W, H, from = 0, to = 9, lite = false }) {
   const K = Math.max(2, Math.ceil((NA - 1) / 2)), L = lay(K);
   const halfArm = DX * K * SC;                                        // world half-width of the arms
   const winHalf = halfArm + 6.5, Wv = 2 * winHalf + 11;               // window / frame width
-  const VW = 72, zoom0 = Math.min(1.9, VW / Wv);
-  const R = rig({ canvas, W, H, lite, VW, exposure: 1.08, envI: 0.34, ao: 0.42, shadow: 2048 });
+  const Hu = (L.Hc + 14) * SC;                                         // world height of the shamash flame tip
+  const VW = 72, zoom0 = Math.min(1.9, VW / Wv, (VW * H / W) / (Hu + 20));
+  const R = rig({ canvas, W, H, lite, VW, exposure: 1.08, envI: 0.34, ao: 0, shadow: 1024 });
   const { scene } = R;
   R.renderer.localClippingEnabled = false;
   const cnt = counter({ from, to, c0: 0.3, c1: 2.6 });
   const add = (vox, o, pos, parent = scene) => { const g = R.vobj(vox, o); g.position.set(...pos); parent.add(g); return g; };
-  const Hu = (L.Hc + 14) * SC;                                         // world height of the shamash flame tip
   const arch = Math.round(winHalf * 0.5), rectTop = Math.round(Hu + 12);
   const win = (x, y) => y >= 3 && Math.abs(x) <= winHalf - 0.5 && y <= rectTop + arch * Math.sqrt(Math.max(0, 1 - (x / winHalf) ** 2));
   const xw = Math.ceil(Wv / 2 + 18);
@@ -268,14 +268,14 @@ export function createScene({ canvas, W, H, from = 0, to = 9, lite = false }) {
     skP.needsUpdate = true;
     // lighting grows with the flames
     const lf = NA ? lit / NA : 0;
-    candle.intensity = 620 * (0.1 + 0.9 * lf) * (1 + 0.06 * Math.sin(t * 15) + 0.8 * fin);
+    candle.intensity = 620 * (0.1 + 0.9 * lf) * (1 + 0.06 * Math.sin(t * 15) + 0.35 * fin);
     wash.material.opacity = (0.1 + 0.34 * lf) + 0.28 * fin;
     // dreidel spins on its point and wobbles to a stop as the count lands
     const spin = t * 13 * (1 - 0.65 * smooth(seg(t, cnt.c1, D)));
     dreO.rotation.y = spin; dre.rotation.z = 0.05 * Math.sin(t * 5) * (0.4 + fin) ; dre.position.y = 0.25 + 0.2 * Math.abs(Math.sin(t * 9)) * 0.0;
     // camera: gentle push in while the arms unfold, pull back a touch on the guess
     const pb = smooth(seg(t, cnt.c1 + 0.02, cnt.c1 + 0.55)), zoom = lerp(zoom0 * 0.96, zoom0 * 0.9, pb);
-    const cy = Hu * 0.5 + 5.6;
+    const cy = Hu * 0.5 + 4;
     R.look(0, cy + 1.2 * pb, 0, zoom, dir);
     key.position.set(-40, 70, 90); key.target.position.set(0, 5, 0); key.target.updateMatrixWorld(); rim.target.position.set(0, 10, 0); rim.target.updateMatrixWorld();
     return { count, settle: ts > 0 ? Math.exp(-6 * ts) * Math.sin(ts * 14) : 0, fadeIn: seg(t, 0, 0.22), fadeOut: seg(t, OUT0, D) };

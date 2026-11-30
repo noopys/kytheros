@@ -160,7 +160,7 @@ const SMALL = Array.from({ length: 12 }, (_, i) => { const tier = i < 8 ? 0 : 1,
 export function createScene({ canvas, W, H: HH, from = 0, to = 40, lite = false }) {
   to = Math.max(0, Math.round(Number(to) || 0)); from = Math.min(Math.max(0, Math.round(Number(from) || 0)), to);
   const aspect = W / HH, VIEWH = 50;
-  const R = rig({ canvas, W, H: HH, lite, VW: Math.max(44, VIEWH * aspect), exposure: 1.05, envI: 0.45, ao: lite ? 0 : 0.35, shadow: 2048 });
+  const R = rig({ canvas, W, H: HH, lite, VW: Math.max(44, VIEWH * aspect), exposure: 1.05, envI: 0.45, ao: 0, shadow: 2048 });
   const { scene } = R;
   const cnt = counter({ from, to, c0: 0.3, c1: 2.6 });
   const disp = (...a) => { R.disposables.push(...a); return a[0]; };
@@ -180,7 +180,10 @@ export function createScene({ canvas, W, H: HH, from = 0, to = 40, lite = false 
   const geo = R.geoOf(stoneV(), { scale: 0.62, jitter: 0, aoStrength: 0.3, center: [0, 0, 0] });
   const dMat = disp(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.5, emissive: '#1d3d5c', emissiveIntensity: 0.2 }));
   const stone = new THREE.Group(); const sm = new THREE.Mesh(geo.solid, dMat); sm.castShadow = true; stone.add(sm); if (geo.glow) stone.add(new THREE.Mesh(geo.glow, R.glowMat));
-  stone.position.set(0, 0.6 + 7.2 * 0.62 * 0.8, 0); stone.rotation.set(0.15, -0.5, 0.1); panL.add(stone);
+  stone.rotation.set(0.15, -0.5, 0.1);
+  const stoneBottom = new THREE.Box3().setFromObject(stone, true).min.y;
+  stone.position.y = 0.25 - stoneBottom;
+  panL.add(stone);
   // carat weights: instanced little gold slugs (stamped top lighter)
   const wGeo = disp(new THREE.BoxGeometry(1.15, 0.6, 1.15)), wMat = disp(new THREE.MeshStandardMaterial({ color: '#e0ad48', roughness: 0.3, metalness: 0.75 }));
   const wts = new THREE.InstancedMesh(wGeo, wMat, CAP); wts.castShadow = true; wts.count = 0; wts.frustumCulled = false; panR.add(wts);
@@ -213,14 +216,14 @@ export function createScene({ canvas, W, H: HH, from = 0, to = 40, lite = false 
     const wob = t < cnt.c1 ? -0.035 * hit : 0.04 * Math.exp(-4 * ts) * Math.sin(ts * 12);
     const ang = TILT0 * (1 - smooth(k)) + wob; beam.rotation.z = ang;
     const ex = Math.cos(ang) * ARM, ey = Math.sin(ang) * ARM;
-    panL.position.set(PIV[0] - ex, PIV[1] - ey - HANG - 0.5, -2); panR.position.set(PIV[0] + ex, PIV[1] + ey - HANG - 0.5 - 0.15 * hit, -2);
+    panL.position.set(PIV[0] - ex, PIV[1] - ey - HANG - 0.5, -2); panR.position.set(PIV[0] + ex, PIV[1] + ey - HANG - 0.5, -2);
     // lamp flicker
     const fl = 0.9 + 0.1 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1); lampL.intensity = 260 * fl; flame.material.opacity = 0.7 * fl;
     // motes drifting in the lamp light
     for (let i = 0; i < 18; i++) { const u = (t * 0.08 + hash3(i, 1, 1)) % 1; mP.setXYZ(i, 10 + hash3(i, 2, 2) * 20 + Math.sin(t + i) * 0.8, 4 + u * 26, -2 + hash3(i, 3, 3) * 10); const b = Math.sin(u * Math.PI) * 0.8; mC.setXYZ(i, b, b, b); }
     mP.needsUpdate = mC.needsUpdate = true;
     // landing: flash + glints on the stone
-    stone.getWorldPosition(sw); flashL.position.set(sw.x, sw.y + 3, sw.z + 8); flashL.intensity = 320 * land;
+    stone.getWorldPosition(sw); flashL.position.set(sw.x, sw.y + 3, sw.z + 8); flashL.intensity = 95 * land * smooth(seg(ts, 0, 0.08));
     glints.visible = ts > 0 && ts < 1.3;
     for (let i = 0; i < NG; i++) { const a = hash3(i, 2, 9) * 6.28, r = 1 + 3 * hash3(i, 4, 1), u = seg(ts, hash3(i, 7, 7) * 0.4, hash3(i, 7, 7) * 0.4 + 0.4), b = Math.sin(Math.PI * u) * 1.4;
       gP.setXYZ(i, sw.x + Math.cos(a) * r, sw.y + Math.sin(a) * r, sw.z + 5); gC.setXYZ(i, b, b, b); }

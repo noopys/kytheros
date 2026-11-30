@@ -132,7 +132,7 @@ function bidderV(i) { const v = new Vox(); const suits = ['#34384e', '#4a3a52', 
 
 export function createScene({ canvas, W, H, from = 0, to = 452, lite = false }) {
   to = Math.max(0, Math.round(Number(to) || 0)); from = 0;
-  const R = rig({ canvas, W, H, lite, VW: 74, exposure: 1.05, envI: 0.35, ao: 0.5 }); const { THREE, scene } = R;
+  const R = rig({ canvas, W, H, lite, VW: 74, exposure: 1.05, envI: 0.35, ao: 0 }); const { THREE, scene } = R;
   const cnt = counter({ from, to, c0: 0.55, c1: 2.45 });
   const NB = Math.min(MAXBID, to); const bt = cnt.beats(NB); const HIT = cnt.c1 + 0.1;
   // room
@@ -169,7 +169,7 @@ export function createScene({ canvas, W, H, from = 0, to = 452, lite = false }) 
   const blk = R.vobj(blockV(), { scale: S }); blk.position.set(BXX, TOP + 0.4, -6 + 4); scene.add(blk);
   const gav = R.vobj(gavelV(), { scale: GS }); const gp = new THREE.Group(); gp.add(gav); scene.add(gp); gp.position.set(BXX + GL, TOP + 0.4 + 4 * S + 8 * GS, -6 + 4);
   const sleeve = (() => { const v = new Vox(); v.box(0, -5, -5, 30, 5, 5, '#16161c'); v.box(-1, -6, -6, 1, 6, 6, '#e9e5da'); v.box(-6, -3, -3, -2, 3, 3, '#e3b391'); return R.vobj(v, { scale: S }); })(); gp.add(sleeve); sleeve.position.set(1 * S, 0, 0);
-  const shock = R.glow('#fff1c0', 18, 0); shock.position.set(BXX, TOP + 1.2, -6 + 6);
+  const shock = R.glow('#fff1c0', 9, 0); shock.position.set(BXX, TOP + 1.2, -6 + 6);
   // audience
   const bx = [-20, -10, 0, 10, 20, 30]; const bidders = bx.map((x, i) => { const g = new THREE.Group(); g.position.set(x, -5.4, 22 + (i % 2) * 4); const b = R.vobj(bidderV(i), { scale: S * 1.25, jitter: 0.03 }); g.add(b); scene.add(g);
     const armG = new THREE.Group(); armG.position.set(3.6, 6, 0); g.add(armG);
@@ -183,7 +183,7 @@ export function createScene({ canvas, W, H, from = 0, to = 452, lite = false }) 
   const key = R.keyLight('#ffe0b0', 1.6, [-20, 70, 60], 55); key.target.position.set(0, 12, 0);
   const rim = new THREE.DirectionalLight('#8aa8ff', 0.45); rim.position.set(50, 30, -20); scene.add(rim);
   const dust = R.particles(lite ? 24 : 46, '#ffe3a8', 2.6, 0.45); const dpos = dust.geometry.attributes.position;
-  const burst = R.particles(40, '#ffe27a', 8, 1); const bpos = burst.geometry.attributes.position;
+  const burst = R.particles(40, '#ffe27a', 3.2, 1); const bpos = burst.geometry.attributes.position;
   const dir = new THREE.Vector3(0.1, 0.22, 1).normalize();
   const pS = (i) => hash3(i, 3, 5);
   const order = Array.from({ length: Math.max(1, NB) }, (_, i) => (i * 5 + Math.floor(hash3(i, 1, 9) * 3)) % 6);
@@ -191,9 +191,10 @@ export function createScene({ canvas, W, H, from = 0, to = 452, lite = false }) 
     const cf = cnt.cntAt(t), count = Math.min(to, Math.max(0, Math.round(cf))); const ts = t - HIT; const fr = cnt.frac(t); const win = ts > 0 ? Math.exp(-2.2 * ts) : 0;
     // camera: open tight on the painting, pull back to the whole salesroom
     const pk = smooth(seg(t, 0.12, 0.8)); const kick = ts > 0 ? 0.45 * Math.exp(-9 * ts) * Math.sin(ts * 60) : 0;
-    R.look(lerp(PX, 5.2, pk) + kick, lerp(PY + 12, 19.2, pk) - kick * 0.7, 0, lerp(2.1, 1.3, pk) + 0.05 * smooth(seg(t, 1, 3.5)), dir);
+    R.look(lerp(2, 4.2, pk) + kick, lerp(PY + 10.5, 19.2, pk) - kick * 0.7, 0, lerp(1.48, 1.24, pk) + 0.05 * smooth(seg(t, 1, 3.5)), dir);
     // painting light grows with the count
-    lampGlow.material.opacity = 0.14 + 0.2 * fr; sheen.material.opacity = 0.0 + 0.18 * Math.sin(seg(t, 0.2, 3.0) * Math.PI) * 0.8; sheen.position.x = PX + lerp(-6, 6, seg(t, 0.2, 2.6)) * 0.0;
+    lampGlow.material.opacity = 0.10 + 0.08 * fr;
+    sheen.material.opacity = 0.05 * Math.sin(seg(t, 0.2, 3.0) * Math.PI);
     orbG.material.opacity = 0.0 + 0.5 * Math.max(0, Math.sin(seg(t, 0.2, 0.9) * Math.PI)) + (ts > 0 ? 0.9 * Math.exp(-3 * ts) : 0); orbG.scale.setScalar(1 + (ts > 0 ? 0.6 * Math.exp(-3 * ts) : 0));
     // bidders: paddles shoot up one per tick
     for (let i = 0; i < 6; i++) { bidders[i].armG.visible = false; bidders[i].armG.scale.y = 0.001; }
@@ -210,7 +211,7 @@ export function createScene({ canvas, W, H, from = 0, to = 452, lite = false }) 
     // gavel lifts as the count runs, slams on the guess
     const lift = smooth(seg(t, 1.4, 2.3)); const slam = ts > 0 ? clamp01(ts / 0.08) ** 2 : 0;
     gp.rotation.z = -lerp(0.1, 0.85, lift) * (1 - slam) + 0.04 * pulse(ts - 0.08, 14);
-    shock.material.opacity = ts > 0.08 ? 0.9 * Math.exp(-5 * (ts - 0.08)) : 0; shock.scale.setScalar(1 + 2.4 * clamp01((ts - 0.08) * 3));
+    shock.material.opacity = ts > 0.08 ? 0.62 * Math.exp(-7 * (ts - 0.08)) : 0; shock.scale.setScalar(1 + 0.8 * clamp01((ts - 0.08) * 3));
     // SOLD tag pops
     sold.visible = ts > 0.14; if (sold.visible) { const k = clamp01((ts - 0.14) / 0.14); sold.scale.setScalar((1.25 - 0.25 * k) * smooth(Math.min(1, k * 2))); }
     // gold burst + dust motes

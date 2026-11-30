@@ -8,7 +8,6 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Vox, mesh, hash3 } from './voxel.js';
@@ -108,14 +107,14 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
   disp.push(gTex);
 
   // ---- camera: ortho side view, a touch above ----
-  const VW = 124, aspect = W / H, hh = VW / aspect / 2, pxPerUnit = W / VW;
+  const aspect = W / H;
+  const VW = Math.max(124, 122 * aspect), hh = VW / aspect / 2, pxPerUnit = W / VW;
   const cam = new THREE.OrthographicCamera(-VW / 2, VW / 2, hh, -hh, 1, 2000);
   const dir = new THREE.Vector3(0, 0.2, 1).normalize(), tgt = new THREE.Vector3();
   const look = (x, y, z, zoom) => { tgt.set(x, y, z); cam.position.copy(tgt).addScaledVector(dir, 800); cam.lookAt(tgt); cam.zoom = zoom; cam.updateProjectionMatrix(); };
-  const camY = -73.5 + hh;
+  const camY = -78 + hh;
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: lite ? 0 : 4 }));
   composer.addPass(new RenderPass(scene, cam));
-  let gt = null; if (!lite) { gt = new GTAOPass(scene, cam, W, H); gt.updateGtaoMaterial({ radius: 2.4, distanceExponent: 1.5, thickness: 2, scale: 1.0, samples: 12 }); gt.blendIntensity = 0.7; composer.addPass(gt); }
   composer.addPass(new OutputPass());
 
   // ---- lights: warm key upper-left, cool moon rim from behind right, orange flame light from below ----
@@ -228,7 +227,6 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
   return {
     D, update,
     render: () => { composer.render(); renderer.setRenderTarget(null); renderer.autoClear = false; renderer.clearDepth(); renderer.render(ov, cam); renderer.autoClear = true; },
-    degrade: () => { if (gt) gt.enabled = false; },
     dispose: () => { scene.traverse((o) => { if (o.isMesh || o.isPoints) o.geometry?.dispose?.(); }); disp.forEach((d) => d.dispose?.()); composer.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); },
   };
 }

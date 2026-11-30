@@ -21,14 +21,13 @@ export const UNIT1 = 'FLOOR';
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
 const seg = (t, a, b) => clamp01((t - a) / (b - a));
 const smooth = (k) => k * k * (3 - 2 * k);
-const easeOutCubic = (k) => 1 - (1 - k) ** 3;
+const buildEase = (k) => 1 - (1 - k) ** 1.65;
 const lerp = (a, b, k) => a + (b - a) * k;
 
 function counter({ from = 0, to, c0 = 0.3, c1 = 2.6 }) {
   if (to <= 3) c1 = Math.min(c1, 1.7);
-  const cntAt = (t) => from + (to - from) * easeOutCubic(seg(t, c0, c1));
-  const tAt = (c) => { if (to <= from) return c1; const k = clamp01((c - from) / (to - from)); return c0 + (c1 - c0) * (1 - Math.cbrt(1 - k)); };
-  return { c0, c1, cntAt, tAt, frac: (t) => (to > from ? clamp01((cntAt(t) - from) / (to - from)) : 1) };
+  const cntAt = (t) => from + (to - from) * buildEase(seg(t, c0, c1));
+  return { c0, c1, cntAt, frac: (t) => (to > from ? clamp01((cntAt(t) - from) / (to - from)) : 1) };
 }
 
 function rig({ canvas, W, H, lite, VW = 72, exposure = 1.05, envI = 0.4, ao = 0.4, shadow = 2048 }) {
@@ -194,7 +193,7 @@ export function createScene({ canvas, W, H: HH, from = 0, to = 40, lite = false 
   const beacon = R.glow('#ff5a5a', 1, 0, scene); beacon.scale.set(5, 5, 1);
   const shaftT = R.canvasTex(64, 256); { const g = shaftT.g, gr = g.createLinearGradient(0, 256, 0, 0); gr.addColorStop(0, 'rgba(255,255,255,0.0)'); gr.addColorStop(0.15, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(26, 256); g.lineTo(38, 256); g.lineTo(34, 0); g.lineTo(30, 0); g.closePath(); g.fill(); shaftT.t.needsUpdate = true; }
   const shaftM = disp(new THREE.MeshBasicMaterial({ map: shaftT.t, color: '#bcd8ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-  const shaft = new THREE.Mesh(disp(new THREE.PlaneGeometry(10, 15).translate(0, 7.5, 0)), shaftM); shaft.position.set(0, TOP + GY - 3, 0.5); scene.add(shaft);
+  const shaft = new THREE.Mesh(disp(new THREE.PlaneGeometry(10, 10).translate(0, 5, 0)), shaftM); shaft.position.set(0, TOP + GY - 3, 0.5); scene.add(shaft);
   const sprkE = NSP;
 
   // ---- lights ----
@@ -207,7 +206,7 @@ export function createScene({ canvas, W, H: HH, from = 0, to = 40, lite = false 
   const E = new THREE.Vector3();
   function update(t) {
     const cf = cnt.cntAt(t), count = t >= cnt.c1 ? to : Math.min(to, Math.max(from, Math.floor(cf + 1e-6)));
-    const k = to > 0 ? cnt.frac(t) : easeOutCubic(seg(t, cnt.c0, cnt.c1));
+    const k = to > 0 ? cnt.frac(t) : buildEase(seg(t, cnt.c0, cnt.c1));
     const ts = t - cnt.c1, fin = ts > 0 ? smooth(seg(ts, 0, 0.35)) : 0, land = ts > 0 ? Math.exp(-2.6 * ts) : 0;
     const ly = k * TOP + (k >= 1 ? 0.3 : 0);                       // build line height above the ground
     plane.constant = ly + GY + 0.001; planeG.constant = -(ly + GY);
@@ -233,7 +232,7 @@ export function createScene({ canvas, W, H: HH, from = 0, to = 40, lite = false 
     shaft.material.opacity = 0.38 * fin * (0.8 + 0.2 * Math.sin(t * 9)) + 0.4 * land;
     // camera: static framing, small push-in at the landing
     const zoom = 1 + 0.03 * smooth(seg(t, cnt.c1 - 0.2, cnt.c1 + 0.7));
-    R.look(0, 31.8, 0, zoom, camDir);
+    R.look(0, 34.4, 0, zoom, camDir);  // keep the lit pinnacle below the count
     return { count, settle: ts > 0 ? Math.exp(-6 * ts) * Math.sin(ts * 14) : 0, fadeIn: seg(t, 0, 0.22), fadeOut: seg(t, OUT0, D) };
   }
   update(0);
