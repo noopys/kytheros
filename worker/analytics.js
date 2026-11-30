@@ -65,7 +65,7 @@ export async function ingestProxy(request, env, url) {
   if (!posthogKey(env)) return new Response('not found', { status: 404 });
   const r = region(env);
   const rest = url.pathname.slice('/ingest'.length) || '/';
-  const host = rest.startsWith('/static/') ? r.assets : r.api;
+  const host = rest.startsWith('/static/') || rest.startsWith('/array/') ? r.assets : r.api; // scripts + remote config (replays)
   const headers = new Headers(request.headers);
   headers.delete('cookie');
   headers.set('host', host);
