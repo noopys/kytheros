@@ -1,0 +1,50 @@
+[
+  {
+    "q": "Melania's hologram Christmas tree went dark at its debut, leaving bare metal poles. How many Christmas trees did the White House put up this year?",
+    "a": 56,
+    "unit": "trees",
+    "icon": "tree",
+    "src": "https://www.foxnews.com/politics/melania-trump-decks-white-house-christmas-revealing-inspiration-years-display",
+    "fact": "Her office says the blackout was a planned demo. The decor also uses 60 wreaths, 8,800 icicles and 360 pounds of gingerbread dough."
+  },
+  {
+    "q": "To the nearest million dollars, what did Fox charge for a 30-second Super Bowl LIX ad in 2025?",
+    "a": 8,
+    "unit": "million $",
+    "icon": "trophy",
+    "src": "https://www.cnn.com/2025/01/29/media/super-bowl-commercials-cost",
+    "fact": "It was a record price for a 30-second spot, and Fox sold more than ten at that level."
+  },
+  {
+    "q": "How many chromosomes are in a typical human cell?",
+    "a": 46,
+    "unit": "chromosomes",
+    "icon": "atom",
+    "src": "https://en.wikipedia.org/wiki/Chromosome",
+    "fact": "They come in 23 pairs, one set from each parent."
+  },
+  {
+    "q": "How far, in feet, did the Wright Flyer travel on the first powered flight in 1903?",
+    "a": 120,
+    "unit": "ft",
+    "icon": "plane",
+    "src": "https://en.wikipedia.org/wiki/Wright_Flyer",
+    "fact": "That first flight lasted just 12 seconds. A Boeing 747's wingspan is longer than the whole flight."
+  },
+  {
+    "q": "How tall is Denali, North America's highest peak, in feet?",
+    "a": 20310,
+    "unit": "ft",
+    "icon": "mountain",
+    "src": "https://en.wikipedia.org/wiki/Denali",
+    "fact": "From base to peak Denali rises about 18,000 ft, more than Everest does from its base."
+  },
+  {
+    "q": "How many years passed between the opening of Disneyland and the opening of Walt Disney World?",
+    "a": 16,
+    "unit": "years",
+    "icon": "castle",
+    "src": "https://www.history.com/this-day-in-history/july-17/disneyland-opens",
+    "fact": "Disneyland opened July 17, 1955 and the Magic Kingdom on October 1, 1971. Walt Disney died in 1966."
+  }
+]
