@@ -50,7 +50,7 @@ const SHARE_TOUCH_MS = 24 * 3600 * 1000;
   // Last share link opened (every visit, not just the first): lets a returning player who taps a friend's link count as a share play.
   try {
     const s = (new URLSearchParams(location.search).get('s') || '').trim().toUpperCase();
-    if (SHARE_CODE_RE.test(s)) { store.lastShare = { code: s, at: Date.now() }; track('share_link_opened', { share_code: s }); }
+    if (SHARE_CODE_RE.test(s)) { store.lastShare = { code: s, at: Date.now() }; } // share_link_opened is sent by the Worker (/s/<code>)
   } catch {}
   if (!store.attribution) {
     const p = new URLSearchParams(location.search);
@@ -279,9 +279,7 @@ async function submitGuess(i, guess) {
     const anim = playAnswerAnim(puzzle.questions[i], resP, { index: i, date: puzzle.date, guess, keep: true }); // plays only if this question has a scene; never throws
     let res; try { res = await resP; } catch (e) { skipAnswerAnim(); await anim; throw e; }
     day.results.push(res); save();
-    const dayProps = { day: DAY, mode: ARC ? 'archive' : 'daily' };
-    if (i === 0) track('game_started', dayProps);
-    track('question_answered', { ...dayProps, question: i + 1, points: res.points, over: !!res.over, exact: res.guess === res.answer });
+    // game_started / question_answered are sent by the Worker (/api/guess), not the browser.
     releaseScene = (await anim) || null; // the scene stays on screen until the next question
     if (res.over) {
       try {
@@ -316,11 +314,7 @@ function renderReveal(i, fresh) {
 }
 
 async function finish() {
-  if (!day.done) {
-    const pts = day.results.map((x) => x.points || 0);
-    track('game_finished', { day: DAY, mode: ARC ? 'archive' : 'daily', score: pts.reduce((a, b) => a + b, 0),
-      overs: day.results.filter((x) => x.over).length, exact: day.results.filter((x) => x.guess === x.answer).length });
-  }
+  // game_finished is sent by the Worker when it saves the score (/api/score, /api/archive/score): ad blockers cannot hide it.
   day.done = true; save(); clearStage();
   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   renderResults(null);
@@ -428,7 +422,7 @@ async function archiveInit() {
   if (st.unlocked) { store.arch = { unlocked: 1 }; save(); } else if (store.arch) { delete store.arch; save(); }
   if (!st.unlocked) document.querySelector('.tabs')?.remove(); // stale cache (cookie lost)
   if (ARC && !st.unlocked) { location.replace('/'); return; } // locked: nothing to see here
-  if (st.unlocked) { insertTabs(ARC ? 'archive' : 'today'); if (st.toast) { showUnlockToast(); track('archive_unlocked'); } }
+  if (st.unlocked) { insertTabs(ARC ? 'archive' : 'today'); if (st.toast) { showUnlockToast(); /* archive_unlocked is sent by the Worker when the unlock is saved */ } }
   arcRefreshLine();
 }
 async function archiveList() {
@@ -479,7 +473,7 @@ function renderResults(rank) {
   $('#share').onclick = () => {
     const textP = day.shareUrl ? Promise.resolve(shareText(day.shareUrl)) : resolveShareUrl().then((u) => shareText(u));
     share(textP).then((kind) => { if (kind === 'copied' || kind === 'shared') sfx.done(kind); logSharePress(kind || 'failed');
-      track('share_clicked', { day: DAY, mode: ARC ? 'archive' : 'daily', outcome: kind || 'failed', score: day.results.reduce((a, r) => a + (r.points || 0), 0) }); if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending(); });
+      /* share_clicked is sent by the Worker (/api/share/press) */ if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending(); });
   };
   if (day.done && puzzle) resolveShareUrl(); // prefetch the short link
   tick();
@@ -542,7 +536,7 @@ function showManualCopy(text) {
 function logSharePress(outcome) {
   try {
     const code = ((day.shareUrl || '').match(/\/s\/([2-9A-HJ-NP-Z]{5,6})$/) || [])[1] || '';
-    if (!PREVIEW) fetch('/api/share/press', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: DAY, code, outcome }) }).catch(() => {});
+    if (!PREVIEW) fetch('/api/share/press', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: DAY, code, outcome, mode: ARC ? 'archive' : 'daily', score: day.results.reduce((a, r) => a + (r.points || 0), 0) }) }).catch(() => {});
   } catch {}
 }
 

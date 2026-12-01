@@ -100,23 +100,17 @@ async function visit(label, whoami, path = '/', act = null, until = null) {
     }
     await page.waitForSelector('#share', { timeout: 20000 }); await page.waitForTimeout(800);
     await page.click('#share');
+    await page.waitForTimeout(4500); // let posthog-js flush its batch so "not sent" checks below are real
   };
-  const r = await visit('full game, analytics on', { status: 200, contentType: 'application/json', body }, '/', play, 'share_clicked');
+  const r = await visit('full game, analytics on', { status: 200, contentType: 'application/json', body }, '/', play, 'promo_clicked');
   const by = (n) => r.events.filter((e) => e.event === n);
   const names = r.events.map((e) => e.event);
   console.log('    events: ' + names.join(', '));
   check(by('help_opened').length === 1 && by('help_opened')[0].properties.from === 'header', 'help_opened (header)');
   check(by('promo_clicked').map((e) => e.properties.target).sort().join() === 'nudge,paxle', 'promo_clicked for paxle and nudge');
-  check(by('game_started').length === 1 && by('game_started')[0].properties.mode === 'daily', 'game_started once, mode daily');
-  const qa = by('question_answered');
-  check(qa.length === 6 && qa.map((e) => e.properties.question).join() === '1,2,3,4,5,6', 'question_answered for Q1–Q6');
-  check(qa.every((e) => typeof e.properties.points === 'number' && typeof e.properties.over === 'boolean'), 'each answer has points and over');
-  const fin = by('game_finished');
-  const total = qa.reduce((a, e) => a + e.properties.points, 0);
-  check(fin.length === 1 && fin[0].properties.score === total, `game_finished once with score ${total}`);
-  check(by('share_clicked').length === 1 && ['copied', 'shared', 'manual'].includes(by('share_clicked')[0].properties.outcome), 'share_clicked with outcome ' + by('share_clicked')[0]?.properties.outcome);
+  // Key events moved to the Worker (2026-12-01): the browser must NOT also send them, or PostHog would count them twice.
+  for (const n of ['game_started', 'question_answered', 'game_finished', 'share_clicked', 'share_link_opened', 'archive_unlocked']) check(by(n).length === 0, `browser does not send ${n} (the Worker does)`);
   check(r.events.every((e) => e.properties.distinct_id === UID && e.properties.game === 'kytheros'), 'every event has the uid and game');
-  check(names.indexOf('game_started') < names.indexOf('game_finished'), 'events arrive in order');
   check(r.errs.length === 0, 'no page errors ' + r.errs.join(' | '));
 }
 

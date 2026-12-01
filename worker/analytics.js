@@ -45,18 +45,52 @@ export function whoami(request, env, ctx, url) {
   return json({ uid, posthog: { key, ui: region(env).ui } });
 }
 
-/** Server-side capture straight to PostHog (not through a browser, so it cannot be blocked). */
-export function captureServer(env, distinctId, event, props = {}, request = null) {
+/** Server-side capture straight to PostHog (not through a browser, so it cannot be blocked).
+ *  `uuid` (optional) makes the event idempotent: PostHog treats a repeat of the same uuid as the same event. */
+export function captureServer(env, distinctId, event, props = {}, request = null, uuid = null) {
   const key = posthogKey(env);
   if (!key || !distinctId) return Promise.resolve();
   const ip = request && request.headers.get('cf-connecting-ip');
   const body = {
-    api_key: key, event, distinct_id: distinctId, timestamp: new Date().toISOString(),
+    api_key: key, event, distinct_id: distinctId, timestamp: new Date().toISOString(), ...(uuid ? { uuid } : {}),
     properties: { game: GAME, $lib: 'kytheros-worker', ...(ip ? { $ip: ip } : {}), ...props },
   };
   return fetch(`https://${region(env).api}/i/v0/e/`, {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
+}
+
+/** Deterministic UUID (v5-shaped, from SHA-256) for a server event, so a retry or a later backfill of the same fact is the same event. */
+export async function eventUuid(...parts) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.map(String).join('|'))));
+  d[6] = (d[6] & 0x0f) | 0x50; d[8] = (d[8] & 0x3f) | 0x80;
+  const h = [...d.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
+
+/** Fire-and-forget server event for something the Worker just saw (score saved, share made, ...). Never throws, never awaits:
+ *  the send runs in ctx.waitUntil so it cannot slow or break the request. Live sites only (same gate as visit_server).
+ *  opts: uid (default: the request's uid cookie), idParts (-> deterministic uuid), noIp (event is about a different person than this request). */
+export function trackServer(env, ctx, request, event, props = {}, opts = {}) {
+  try {
+    if (!posthogKey(env) || !request) return;
+    if (!isLiveRequest(request, new URL(request.url))) return;
+    const who = opts.uid || readUid(request);
+    if (!who) return;
+    const send = (async () => {
+      const uuid = opts.idParts ? await eventUuid(GAME, event, ...opts.idParts) : null;
+      const r = await captureServer(env, who, event, opts.noIp ? { $geoip_disable: true, ...props } : props, opts.noIp ? null : request, uuid);
+      try { await r.arrayBuffer(); } catch { /* body not needed */ }
+    })().catch(() => {});
+    if (ctx && ctx.waitUntil) ctx.waitUntil(send);
+  } catch { /* analytics must never touch the response */ }
+}
+
+/** Server-side PostHog events for a guess: game_started (first question) + question_answered. Same names/properties the browser used to send. */
+export function trackGuess(env, ctx, request, { day, i, points, over, exact, mode }) {
+  const props = { day, mode };
+  if (i === 0) trackServer(env, ctx, request, 'game_started', props);
+  trackServer(env, ctx, request, 'question_answered', { ...props, question: i + 1, points, over, exact });
 }
 
 /** /ingest/* → PostHog. Returns null for other paths. */

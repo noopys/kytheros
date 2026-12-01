@@ -10,7 +10,7 @@ import { handlePreview, isFastForward, previewHeaderOk } from './preview.js';
 import { handlePairPreviewApi, isPairPreview, isPairPreviewApi } from './pair-preview.js';
 import { handlePlayers } from './players.js';
 import { readUid, touchVisitor, finalizeUid, resolveUid, withUidCookie } from './uid.js';
-import { whoami, ingestProxy } from './analytics.js';
+import { whoami, ingestProxy, trackServer, trackGuess, isBot } from './analytics.js';
 import { handleFeedback } from './feedback.js';
 import { areaFor, isArea } from './area.js';
 import { handleArchive, maybeUnlock } from './archive.js';
@@ -99,7 +99,7 @@ function getPuzzle(url, preview = false) {
   return json({ day, date: dateForPuzzle(day), questions: qs });
 }
 
-async function postGuess(request, preview = false) {
+async function postGuess(request, preview = false, env = null, ctx = null) {
   let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }
   const { day, i, guess } = b || {};
   const err = checkDay(day, preview); if (err) return bad(err);
@@ -107,8 +107,10 @@ async function postGuess(request, preview = false) {
   if (!isGuess(guess)) return bad('guess must be a whole number');
   const Q = questionsFor(day)[i];
   const points = pointsFor(guess, Q.a);
+  if (!preview && env) trackGuess(env, ctx, request, { day, i, points, over: guess > Q.a, exact: guess === Q.a, mode: 'daily' });
   return json({ i, guess, answer: Q.a, unit: Q.unit, points, over: guess > Q.a, src: Q.src, fact: Q.fact });
 }
+
 
 const PERCENTILE_MIN = 5;
 /** Today's stats. Higher scores are better. betterThan = share of today's players with a strictly LOWER score (ties don't count). */
@@ -144,7 +146,7 @@ function cfOf(request, env) {
   return request.cf;
 }
 
-async function postScore(request, env) {
+async function postScore(request, env, ctx) {
   let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }
   const { day, playerId, guesses } = b || {};
   const err = checkDay(day); if (err) return bad(err);
@@ -165,8 +167,16 @@ async function postScore(request, env) {
     sanitizeShareCode(b.shareCode || b.share_code) || null, now, uid, area, clickShare).run();
   if (uid) await touchVisitor(env.DB, uid, now, playerId).catch(() => {});
   // Share-to-unlock archive: a new finish that came through someone else's share link unlocks that sharer. Never affects the response.
+  if (ins?.meta?.changes > 0) {
+    // PostHog, from the server (the source of truth: ad blockers cannot stop it). Only a NEW row counts, so a retry or replay is not a second finish.
+    // The uuid is derived from the row (day + player), so PostHog treats any repeat of this same row as one event.
+    trackServer(env, ctx, request, 'game_finished', {
+      day, mode: 'daily', score, overs: guesses.filter((g, i) => g > qs[i].a).length, exact: guesses.filter((g, i) => g === qs[i].a).length,
+      player_id: playerId, ...(sanitizeSource(b.source) ? { first_source: sanitizeSource(b.source) } : {}), ...(area ? { area } : {}),
+    }, { idParts: ['daily', day, playerId] });
+  }
   if (ins?.meta?.changes > 0 && uid) {
-    try { await maybeUnlock(env, request, { uid, playerId, code: clickShare || sanitizeShareCode(b.shareCode || b.share_code) }); } catch { /* archive only */ }
+    try { await maybeUnlock(env, request, { uid, playerId, code: clickShare || sanitizeShareCode(b.shareCode || b.share_code), ctx }); } catch { /* archive only */ }
   }
   const existing = await ownRow(env, request, day, playerId);
   return json({ ...(await todayStats(env.DB, day, existing.score)), ...(await areaStats(env.DB, day, existing.area, existing.score)), points, max: MAX_TOTAL });
@@ -213,7 +223,7 @@ async function redirectClick(request, env, channel, countIt) {
   return new Response(null, { status: 302, headers: { location: dest.toString(), 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
 }
 
-async function createShare(request, env) {
+async function createShare(request, env, ctx) {
   let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }
   const { day, playerId, score } = b || {};
   const err = checkDay(day); if (err) return bad(err);
@@ -241,6 +251,7 @@ async function createShare(request, env) {
       ).bind(code, Date.now(), playerId, day, sc).run();
       if (r.meta && r.meta.changes === 0) continue;
       await stamp(code);
+      trackServer(env, ctx, request, 'share_created', { day, mode: 'daily', ...(sc != null ? { score: sc } : {}), share_code: code }, { idParts: [code] });
       return json({ url: `${origin}/s/${code}` });
     } catch {
       const again = await env.DB.prepare('SELECT code FROM shares WHERE player_id = ?1 AND day = ?2').bind(playerId, day).first();
@@ -252,13 +263,18 @@ async function createShare(request, env) {
 
 const PRESS_OUTCOMES = new Set(['copied', 'shared', 'manual', 'failed']);
 /** Private stat: one row per Share tap and how it ended. No player id or IP stored. Always 204. */
-async function sharePress(request, env) {
+async function sharePress(request, env, ctx) {
   const none = new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
   let b; try { b = await request.json(); } catch { return none; }
   const { day, outcome } = b || {};
   const [lo, hi] = validDays(Date.now());
   if (!Number.isInteger(day) || day < lo - 1 || day > hi || !PRESS_OUTCOMES.has(outcome)) return none;
   const code = sanitizeShareCode(b.code) || null;
+  // PostHog share_clicked (the Share button), counted here so it does not depend on the browser analytics script. Not capped like the table below.
+  trackServer(env, ctx, request, 'share_clicked', {
+    day, mode: b.mode === 'archive' ? 'archive' : 'daily', outcome,
+    ...(Number.isInteger(b.score) && b.score >= 0 && b.score <= MAX_TOTAL ? { score: b.score } : {}),
+  });
   try {
     const n = await env.DB.prepare(code ? 'SELECT COUNT(*) AS n FROM share_presses WHERE day = ?1 AND code = ?2' : 'SELECT COUNT(*) AS n FROM share_presses WHERE day = ?1 AND code IS NULL')
       .bind(...(code ? [day, code] : [day])).first();
@@ -269,7 +285,7 @@ async function sharePress(request, env) {
   return none;
 }
 
-async function redirectShare(request, env, raw, countIt) {
+async function redirectShare(request, env, raw, countIt, ctx) {
   const code = sanitizeShareCode(raw);
   const dest = new URL('/', request.url);
   let setKs = false;
@@ -279,6 +295,8 @@ async function redirectShare(request, env, raw, countIt) {
       dest.searchParams.set('ref', 'share');
       dest.searchParams.set('s', code);
       setKs = countIt;
+      // PostHog share_link_opened from the server (real people only: link-preview bots never ran the browser script either).
+      if (countIt && !isBot(request.headers.get('user-agent') || '')) trackServer(env, ctx, request, 'share_link_opened', { share_code: code });
       if (countIt) {
         try {
           const day = puzzleNumber(new Date());
@@ -367,7 +385,7 @@ async function handleRequest(request, env, ctx, url) {
     const click = url.pathname.match(/^\/r\/([^/]+)\/?$/);
     if (click && (request.method === 'GET' || request.method === 'HEAD')) return redirectClick(request, env, click[1], request.method === 'GET');
     const sharePath = url.pathname.match(/^\/s\/([^/]+)\/?$/);
-    if (sharePath && (request.method === 'GET' || request.method === 'HEAD')) return redirectShare(request, env, sharePath[1], request.method === 'GET');
+    if (sharePath && (request.method === 'GET' || request.method === 'HEAD')) return redirectShare(request, env, sharePath[1], request.method === 'GET', ctx);
     if (url.pathname === '/review' || url.pathname === '/review/' || url.pathname === '/api/review') {
       try { const r = await handleReview(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     }
@@ -379,7 +397,7 @@ async function handleRequest(request, env, ctx, url) {
     }
     try { const r = await handlePlayers(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     if (url.pathname.startsWith('/api/archive')) {
-      try { const r = await handleArchive(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
+      try { const r = await handleArchive(request, env, url, ctx); if (r) return r; } catch (e) { return bad('server error', 500); }
     }
     if (url.pathname.startsWith('/api/feedback') || url.pathname.startsWith('/api/admin/feedback')) {
       try { const r = await handleFeedback(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
@@ -392,11 +410,11 @@ async function handleRequest(request, env, ctx, url) {
     if (url.pathname.startsWith('/api/')) {
       try {
         if (url.pathname === '/api/puzzle' && request.method === 'GET') return getPuzzle(url, previewHeaderOk(request, env));
-        if (url.pathname === '/api/guess' && request.method === 'POST') return await postGuess(request, previewHeaderOk(request, env));
-        if (url.pathname === '/api/score' && request.method === 'POST') return await postScore(request, env);
+        if (url.pathname === '/api/guess' && request.method === 'POST') return await postGuess(request, previewHeaderOk(request, env), env, ctx);
+        if (url.pathname === '/api/score' && request.method === 'POST') return await postScore(request, env, ctx);
         if (url.pathname === '/api/today' && request.method === 'GET') return await getToday(request, url, env);
-        if (url.pathname === '/api/share' && request.method === 'POST') return await createShare(request, env);
-        if (url.pathname === '/api/share/press' && request.method === 'POST') return await sharePress(request, env);
+        if (url.pathname === '/api/share' && request.method === 'POST') return await createShare(request, env, ctx);
+        if (url.pathname === '/api/share/press' && request.method === 'POST') return await sharePress(request, env, ctx);
         if (url.pathname === '/api/sources' && request.method === 'GET') return await getSources(url, env);
         if (url.pathname === '/api/whoami' && request.method === 'GET') return whoami(request, env, ctx, url);
         if (url.pathname === '/api/health') return json({ ok: true, days: DAYS.length });

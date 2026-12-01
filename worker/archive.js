@@ -3,6 +3,7 @@
 import DAYS from './questions.json';
 import { validDays, puzzleNumber, pointsFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL, EPOCH } from '../src/core.js';
 import { readUid } from './uid.js';
+import { trackServer, trackGuess } from './analytics.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const bad = (msg, status = 400) => json({ error: msg }, status);
@@ -25,7 +26,7 @@ export async function isUnlocked(env, uid) {
 
 /** Called after a NEW daily score row was saved. Unlocks the sharer of `code` when the finisher is a different person who opened that link.
  *  Never throws into the game: callers wrap it. Returns the reason string (handy for tests). */
-export async function maybeUnlock(env, request, { uid, playerId, code }) {
+export async function maybeUnlock(env, request, { uid, playerId, code, ctx }) {
   if (!uid || !code) return 'no-code';
   const row = await env.DB.prepare('SELECT code, player_id, uid, creator_hash FROM shares WHERE code = ?1').bind(code).first();
   if (!row) return 'unknown-code';
@@ -44,8 +45,10 @@ export async function maybeUnlock(env, request, { uid, playerId, code }) {
   // The finisher must really have opened the link (a /s/<code> click by this uid or this visitor hash).
   const click = await env.DB.prepare('SELECT 1 AS x FROM share_clicks WHERE code = ?1 AND (uid = ?2 OR visitor_hash = ?3) LIMIT 1').bind(code, uid, hash).first();
   if (!click) return 'no-click';
-  await env.DB.prepare('INSERT OR IGNORE INTO archive_unlocks (uid, unlocked_at, by_code, by_uid, by_player_id) VALUES (?1, ?2, ?3, ?4, ?5)')
+  const ins = await env.DB.prepare('INSERT OR IGNORE INTO archive_unlocks (uid, unlocked_at, by_code, by_uid, by_player_id) VALUES (?1, ?2, ?3, ?4, ?5)')
     .bind(sharer, Date.now(), code, uid, playerId).run();
+  // PostHog archive_unlocked, for the SHARER (not this request's player): no IP/geo from this request, one event per sharer.
+  if (ins?.meta?.changes > 0) trackServer(env, ctx, request, 'archive_unlocked', { by_code: code }, { uid: sharer, noIp: true, idParts: [sharer] });
   return 'unlocked';
 }
 
@@ -81,7 +84,7 @@ function pastDay(day) {
   return null;
 }
 
-export async function handleArchive(request, env, url) {
+export async function handleArchive(request, env, url, ctx) {
   const p = url.pathname;
   if (!p.startsWith('/api/archive')) return null;
   const uid = readUid(request);
@@ -121,6 +124,7 @@ export async function handleArchive(request, env, url) {
     if (!Number.isInteger(i) || i < 0 || i >= QUESTIONS_PER_DAY) return bad('invalid question index');
     if (!isGuess(guess)) return bad('guess must be a whole number');
     const Q = questionsFor(day)[i];
+    trackGuess(env, ctx, request, { day, i, points: pointsFor(guess, Q.a), over: guess > Q.a, exact: guess === Q.a, mode: 'archive' });
     return json({ i, guess, answer: Q.a, unit: Q.unit, points: pointsFor(guess, Q.a), over: guess > Q.a, src: Q.src, fact: Q.fact });
   }
   if (p === '/api/archive/score' && request.method === 'POST') {
@@ -132,8 +136,13 @@ export async function handleArchive(request, env, url) {
     const qs = questionsFor(day);
     const points = guesses.map((g, i) => pointsFor(g, qs[i].a));
     const score = points.reduce((a, c) => a + c, 0);
-    await env.DB.prepare('INSERT OR IGNORE INTO archive_plays (day, uid, player_id, score, points, guesses, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+    const ins = await env.DB.prepare('INSERT OR IGNORE INTO archive_plays (day, uid, player_id, score, points, guesses, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
       .bind(day, uid, playerId, score, JSON.stringify(points), JSON.stringify(guesses), Date.now()).run();
+    if (ins?.meta?.changes > 0) { // a new archive play = a finished game in mode 'archive' (same event the browser sent)
+      trackServer(env, ctx, request, 'game_finished', {
+        day, mode: 'archive', score, overs: guesses.filter((g, i) => g > qs[i].a).length, exact: guesses.filter((g, i) => g === qs[i].a).length, player_id: playerId,
+      }, { idParts: ['archive', day, uid] });
+    }
     const mine = await env.DB.prepare('SELECT score FROM archive_plays WHERE day = ?1 AND uid = ?2').bind(day, uid).first();
     return json({ ...(await frozenStats(env.DB, day, mine.score)), points, max: MAX_TOTAL, archive: true });
   }
