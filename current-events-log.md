@@ -529,3 +529,5 @@ One entry per time a current-events question is inserted or replaced.
 - **Repeat guard:** don't ask again about the 2026 White House "America in Bloom" decorations, Melania's hologram tree, or its 56 trees / 8,800 icicles / 360-lb gingerbread.
 - **Animations:** Day 23 Q1 needs a new scene (Game bot). `daily-sets/2026-12-02.json` written from the new bank.
 - **Pre-deploy live version (rollback id):** `ac05629e-3adb-41f1-83b7-733d707b2cf5` (main `cc9864b`).
+- **Deployed:** commit `bf4b71d` pushed to GitHub main; the auto-deployer tested it (live-health HEALTHY) and deployed at 9:09 AM MT / 8:09 AM PT: live `14ff1966-4271-4d33-96a0-3260cee8df5b`, rollback `0e25311b-72a2-4e37-aede-d02febdab067` (version live before this session: `ac05629e-3adb-41f1-83b7-733d707b2cf5`).
+- **Verified (no plays recorded):** /api/health `{ok:true,days:30}`; /api/puzzle?day=22 byte-identical to the pre-deploy snapshot (q/unit/icon only); day=23 "not open (open: 22-22)"; /api/today?day=22 200; homepage and live `index-DxEHOhKf.js` contain no Melania/hologram text; dist/ had no hits; bf4b71d's worker/questions.json has Day 23 Q1 = hologram tree/56 and Day 22 unchanged.
