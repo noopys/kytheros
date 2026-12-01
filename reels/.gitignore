@@ -1,0 +1,11 @@
+node_modules/
+ptframes*/
+stills/
+references/
+gen/out/
+*.glb
+day*/
+!examples/day*/
+!results/day22-q1-voxel/
+*.wav
+*.mp4
