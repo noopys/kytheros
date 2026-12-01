@@ -1,0 +1,9 @@
+<!doctype html><html><body style="margin:0;background:#0b1030"><div id="wrap" style="width:390px;height:420px;position:relative;background:radial-gradient(circle at 30% 20%,#1a2255,#0b1030)"><canvas id="c" width="780" height="840" style="width:390px;height:420px"></canvas></div>
+<script type="module">
+const q=new URLSearchParams(location.search);const to=Number(q.get('to')||9);const lite=!!q.get('lite');
+const m=await import('/src/anim/'+q.get('scene')+'.js');
+const s=m.createScene({canvas:document.getElementById('c'),W:780,H:840,from:0,to,lite});
+window.D=s.D;window.lastFade=0;
+window.renderAt=(t)=>{const r=s.update(t);window.lastFade=r.fadeOut;s.render();return r.count;};
+window.ready=true;
+</script></body></html>
