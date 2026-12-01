@@ -23,6 +23,10 @@ export async function initAnalytics(context = {}) {
     const who = r.ok ? await r.json() : null;
     if (!who || !who.uid || !who.posthog || !who.posthog.key) { off = true; queue = []; return; }
     const { default: posthog } = await import('posthog-js');
+    // Bundle the recorder. The npm build of posthog-js ships unreplaced SRI placeholders, so a CDN
+    // fetch of posthog-recorder.js with require_subresource_integrity logs
+    // "No integrity hash for posthog-recorder.js", fails the live health check, and never starts replays.
+    await import('posthog-js/dist/posthog-recorder');
     posthog.init(who.posthog.key, {
       api_host: location.origin + '/ingest', // relayed by the Worker (fewer ad-block drops)
       ui_host: who.posthog.ui,
@@ -45,8 +49,7 @@ export async function initAnalytics(context = {}) {
       disable_surveys: true,
       advanced_disable_flags: false, // replays need the remote config (/ingest/array/<key>/config)
       advanced_disable_feature_flags: true, // but no /flags call: we use no feature flags
-      disable_external_dependency_loading: false, // the recorder is lazy-loaded from /ingest/static/<version>/
-      require_subresource_integrity: true, // and only scripts whose hash is pinned in posthog-js may load
+      disable_external_dependency_loading: true, // recorder is bundled above; do not fetch /ingest/static
     });
     const props = { game: GAME };
     for (const [k, v] of Object.entries(context)) if (v !== '' && v != null) props[k] = v;
