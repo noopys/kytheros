@@ -72,6 +72,7 @@ const SCENES = [
   { id: 'boil', date: '2026-12-01', index: 5, text: /water boil.*sea level|boil.*at sea level/i, from: 0, load: () => import('./n01-boil.js') },
   { id: 'xmastrees', date: '2026-12-02', index: 0, text: /hologram Christmas tree.*White House|White House put up.*Christmas trees/i, from: 0, load: () => import('./d02-xmastrees.js') },
   { id: 'foxad', date: '2026-12-02', index: 1, text: /Fox charge for a 30-second Super Bowl LIX ad/i, from: 0, load: () => import('./d02-foxad.js') },
+  { id: 'wrightflyer', date: '2026-12-02', index: 3, text: /Wright Flyer travel on the first powered flight/i, from: 0, load: () => import('./d02-wright.js') },
   { id: 'euflags', date: '2026-12-01', index: 1, text: /countries are in the European Union/i, from: 0, load: () => import('./d01-euflags.js') },
   { id: 'mapleleaf', date: '2026-12-01', index: 2, text: /maple leaf on Canada.s flag/i, from: 0, load: () => import('./d01-mapleleaf.js') },
   { id: 'disneyrail', date: '2026-12-02', index: 5, text: /opening of Disneyland and the opening of Walt Disney World/i, from: 0, load: () => import('./d02-disneyrail.js') },
