@@ -70,6 +70,7 @@ const SCENES = [
   { id: 'cullinan', date: '2026-11-30', index: 5, text: /carats.*largest gem diamond|largest gem diamond.*carats/i, from: 0, load: () => import('./n30-cullinan.js') },
   { id: 'khanna', date: '2026-12-01', index: 0, text: /Ro Khanna.*Michigan|Michigan.*Ro Khanna/i, from: 0, load: () => import('./d01-khanna.js') },
   { id: 'boil', date: '2026-12-01', index: 5, text: /water boil.*sea level|boil.*at sea level/i, from: 0, load: () => import('./n01-boil.js') },
+  { id: 'xmastrees', date: '2026-12-02', index: 0, text: /hologram Christmas tree.*White House|White House put up.*Christmas trees/i, from: 0, load: () => import('./d02-xmastrees.js') },
   { id: 'euflags', date: '2026-12-01', index: 1, text: /countries are in the European Union/i, from: 0, load: () => import('./d01-euflags.js') },
   { id: 'mapleleaf', date: '2026-12-01', index: 2, text: /maple leaf on Canada.s flag/i, from: 0, load: () => import('./d01-mapleleaf.js') },
   { id: 'disneyrail', date: '2026-12-02', index: 5, text: /opening of Disneyland and the opening of Walt Disney World/i, from: 0, load: () => import('./d02-disneyrail.js') },
