@@ -74,6 +74,7 @@ const SCENES = [
   { id: 'mapleleaf', date: '2026-12-01', index: 2, text: /maple leaf on Canada.s flag/i, from: 0, load: () => import('./d01-mapleleaf.js') },
   { id: 'modelt', date: '2026-12-01', index: 3, text: /Ford Model Ts were built/i, from: 0, load: () => import('./d01-modelt.js') },
   { id: 'philippines', date: '2026-12-01', index: 4, text: /islands make up the Philippines/i, from: 0, load: () => import('./d01-philippines.js') },
+  { id: 'chromosomes', date: '2026-12-02', index: 2, text: /chromosomes.*typical human cell|typical human cell.*chromosomes/i, from: 0, load: () => import('./d02-chromosomes.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
