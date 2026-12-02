@@ -547,3 +547,5 @@ One entry per time a current-events question is inserted or replaced.
 - **Repeat guard:** don't ask again about Spotify Wrapped 2026, the Audio Twin feature, or Spotify's 788 million monthly users.
 - **Animations:** Day 24 Q1 needs a new scene (Game bot). `daily-sets/2026-12-03.json` written from the new bank.
 - **Pre-deploy live version (rollback id):** `148948fe-8568-4949-824a-6f52590cd2ce` (main `e73a3d5`).
+- **Deployed:** commit `8cec916` pushed to GitHub main; the auto-deployer tested it (live-health HEALTHY) and deployed at 9:08 AM MT / 8:08 AM PT: live `7305aa8a-17b4-4e48-a649-3821a18e60b0`, rollback `d060ec81-3f27-41a8-83a7-a0e7735d124b` (version live before this session: `148948fe-8568-4949-824a-6f52590cd2ce`).
+- **Verified (no plays recorded):** /api/health `{ok:true,days:30}`; /api/puzzle?day=23 byte-identical to the pre-deploy snapshot (q/unit/icon only, no answers); day=24 "not open (open: 23-23)"; /api/today?day=23 200; homepage and live `index-DyJTyaGW.js` contain no Audio Twin/Spotify question text; dist/ had no hits; 8cec916's worker/questions.json has Day 24 Q1 = Audio Twin/788 and Day 23 unchanged.
