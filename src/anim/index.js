@@ -80,6 +80,7 @@ const SCENES = [
   { id: 'modelt', date: '2026-12-01', index: 3, text: /Ford Model Ts were built/i, from: 0, load: () => import('./d01-modelt.js') },
   { id: 'philippines', date: '2026-12-01', index: 4, text: /islands make up the Philippines/i, from: 0, load: () => import('./d01-philippines.js') },
   { id: 'louvre-pyramid', date: '2026-12-03', index: 4, text: /Louvre Pyramid/i, from: 0, load: () => import('./d03-louvre-pyramid.js') },
+  { id: 'scrabble-board', date: '2026-12-03', index: 3, text: /squares are on a Scrabble board/i, from: 0, load: () => import('./d03-scrabble-board.js') },
   { id: 'chromosomes', date: '2026-12-02', index: 2, text: /chromosomes.*typical human cell|typical human cell.*chromosomes/i, from: 0, load: () => import('./d02-chromosomes.js') },
   { id: 'coke-can', date: '2026-12-03', index: 5, text: /calories.*12-ounce can of Coca-Cola|12-ounce can of Coca-Cola.*calories/i, from: 0, load: () => import('./d03-coke-can.js') },
 ];
