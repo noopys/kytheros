@@ -1,11 +1,11 @@
 [
   {
-    "q": "Spotify Wrapped says you have a secret \"Audio Twin\" abroad but won't say who. To the nearest million, how many monthly users must you search?",
+    "q": "To the nearest million, how many monthly users does Spotify have?",
     "a": 788,
     "unit": "million users",
     "icon": "music",
     "src": "https://newsroom.spotify.com/2026-10-22/spotify-q3-2026-earnings/",
-    "fact": "Spotify reported 788 million monthly users in Q3 2026. Wrapped reveals your twin's city, age and star sign, but never their name."
+    "fact": "Spotify reported 788 million monthly users in Q3 2026."
   },
   {
     "q": "How many gallons of blood does the average human heart pump in one day?",

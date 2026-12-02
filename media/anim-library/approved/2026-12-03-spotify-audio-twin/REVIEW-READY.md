@@ -14,3 +14,5 @@ Self-check hard rules: Spotify logo + headphones + Earth + "?" twin recognizable
 Optional polish for reviewer: pins read small on the dark side of the globe; cable behind globe is subtle.
 
 Independent review (Game bot, Dec 2 09:08 PT): hard rules PASS. Leftover polish: flatter logo lifted off the globe; optional Wrapped card; dark-side pins still faint.
+
+2026-12-02 10:10 MT: question retitled to "To the nearest million, how many monthly users does Spotify have?" Registry match updated. Scene: both listeners lit, gold "?" hidden so it reads as Spotify monthly users (no Audio Twin / Wrapped).

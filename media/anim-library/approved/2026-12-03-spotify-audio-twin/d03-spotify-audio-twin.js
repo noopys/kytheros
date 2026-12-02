@@ -1,8 +1,7 @@
-// Dec 3 (Kytheros Day 24) Q1 answer animation: "Spotify Audio Twin" (Spotify Wrapped's secret "Audio Twin" abroad; how many monthly users must you search?).
-// Night stage: a purple-hoodie listener with green headphones ("You", left) and an identical-outfit twin (right, a dim silhouette with a gold "?" because
-// Wrapped never says who) stand on a slab over an equalizer, with a voxel Spotify logo above a spinning voxel Earth. The count is users searched: green
-// listener pins pop on the continents as it climbs (the pin fraction is relative to the guess, so nothing hints at the real total). When it lands the twin
-// lights up, a glowing headphone cable lights between them, and both hop with music notes. Plays for any guess (0, 3, 1e12 ok).
+// Dec 3 (Kytheros Day 24) Q1 answer animation: "Spotify monthly users" (To the nearest million, how many monthly users does Spotify have?).
+// Night stage: two listeners in green headphones stand on a slab over an equalizer, with a voxel Spotify logo above a spinning voxel Earth.
+// The count is monthly users: green listener pins pop on the continents as it climbs (the pin fraction is relative to the guess, so nothing hints at the
+// real total). When it lands a glowing headphone cable lights between them and both hop with music notes. Plays for any guess (0, 3, 1e12 ok).
 // createScene({ canvas, W, H, from = 0, to, lite }) -> { D, update(t) -> { count, settle, fadeIn, fadeOut }, render(), dispose(), degrade() }
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -85,7 +84,6 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 5000, lite = 
   const scene = new THREE.Scene(); const ov = new THREE.Scene(); const aspect = CW / CH; const disposables = [];
   const pmrem = new THREE.PMREMGenerator(renderer); const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environment = envTex; scene.environmentIntensity = 0.32; pmrem.dispose(); disposables.push(envTex);
   const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 }); disposables.push(solidMat);
-  const twinMat = solidMat.clone(); disposables.push(twinMat);
   const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); disposables.push(glowMat);
   const geoOf = (vox, o = {}) => { const { solid, glow } = mesh(vox, { jitter: 0.05, ...o }); if (solid) disposables.push(solid); if (glow) disposables.push(glow); return { solid, glow }; };
   const objOf = (g, mat = solidMat, shadow = true) => { const grp = new THREE.Group(); if (g.solid) { const m = new THREE.Mesh(g.solid, mat); m.castShadow = shadow; m.receiveShadow = true; grp.add(m); } if (g.glow) grp.add(new THREE.Mesh(g.glow, glowMat)); return grp; };
@@ -126,10 +124,10 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 5000, lite = 
   const dummy = new THREE.Object3D();
 
   // ---- the two listeners ----
-  const youO = objOf(geoOf(personVox({ skin: '#f0b98a', hair: '#5a3a22', phone: true }), { jitter: 0.04, sky: 0.5 })); const twinO = objOf(geoOf(personVox({ skin: '#9a6340', hair: '#1c1214', bun: true }), { jitter: 0.04, sky: 0.5 }), twinMat);
+  const youO = objOf(geoOf(personVox({ skin: '#f0b98a', hair: '#5a3a22', phone: true }), { jitter: 0.04, sky: 0.5 })); const twinO = objOf(geoOf(personVox({ skin: '#9a6340', hair: '#1c1214', bun: true }), { jitter: 0.04, sky: 0.5 }));
   const SC = 1.25; const youX = -29, twinX = 29, footY = floorY + 1.4;
   youO.scale.setScalar(SC); twinO.scale.setScalar(SC); youO.rotation.y = 0.5; twinO.rotation.y = -0.5; scene.add(youO, twinO);
-  const qm = objOf(geoOf(glyphVox(['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..'], '#ffd23a'), { jitter: 0 }), solidMat, false); qm.scale.setScalar(1.3); scene.add(qm);
+  const qm = objOf(geoOf(glyphVox(['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..'], '#ffd23a'), { jitter: 0 }), solidMat, false); qm.visible = false; qm.scale.setScalar(0); scene.add(qm);
 
   // ---- cable (headphone cord) between the two heads + music notes ----
   const NC = 46; const cable = mkPoints(NC, 2.0, '#6dffa6', 0.0); const cableDim = mkPoints(NC, 1.1, '#6a4dd0', 0.7);
@@ -150,7 +148,6 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 5000, lite = 
   let gt = null; if (!lite) { gt = new GTAOPass(scene, cam, CW, CH); gt.updateGtaoMaterial({ radius: 1.3, distanceExponent: 1.5, thickness: 1.5, scale: 1.1, samples: 10 }); gt.blendIntensity = 0.4; composer.addPass(gt); }
   composer.addPass(new OutputPass());
 
-  const dark = new THREE.Color('#383c78'), white = new THREE.Color('#ffffff');
   function update(t) {
     const cnt = Math.round(cntAt(t)), p = progAt(t), ts = t - c1; const after = to >= 0 ? seg(t, c1 - 0.25, c1 + 0.25) : 0; const hop = ts > 0 ? Math.abs(Math.sin(ts * 9)) * 3.2 * Math.exp(-2.2 * ts) : 0;
     const spin = 0.5 + 3.1 * p + t * 0.25; globe.rotation.set(0.32, spin, -0.12);
@@ -159,14 +156,13 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 5000, lite = 
     haloG.material.opacity = 0.2 + 0.2 * p;
     logo.position.set(0, gy + R + 9.5 + Math.sin(t * 2.2) * 0.8 + hop * 0.5, 6); logo.rotation.y = Math.sin(t * 1.3) * 0.2; logo.rotation.z = Math.sin(t * 0.9) * 0.05;
     youO.position.set(youX, footY + hop, 4); twinO.position.set(twinX, footY + hop * 0.95, 4);
-    const bob = 0.4 * Math.sin(t * 7); youO.position.y += (ts < 0 ? bob : 0); twinO.position.y += (ts < 0 ? 0.4 * Math.sin(t * 7 + 1.6) * (1 - after) : 0);
-    twinMat.color.copy(dark).lerp(white, smooth(after));
-    qm.position.set(twinX - 3.2, footY + 29 + hop + Math.sin(t * 3) * 0.7, 5); qm.rotation.y = -0.3 + Math.sin(t * 2) * 0.15; qm.scale.setScalar(1.3 * (1 + 0.15 * Math.exp(-6 * Math.max(0, ts)) * (ts >= 0 ? 1 : 0)));
+    const bob = 0.4 * Math.sin(t * 7); youO.position.y += (ts < 0 ? bob : 0); twinO.position.y += (ts < 0 ? 0.4 * Math.sin(t * 7 + 1.6) : 0);
+    qm.visible = false; qm.scale.setScalar(0);
     // equalizer
     const lvl = 0.35 + 0.65 * Math.sin(Math.min(1, (t - 0.1) / 0.5) * 1.57) * (1 - 0.4 * seg(t, c1, TL.D)) + 0.25 * (ts > 0 ? 1 : 0);
     for (let i = 0; i < NB; i++) { const x = -43 + i * (86 / (NB - 1)); const h = 1.5 + lvl * 7 * (0.35 + 0.65 * Math.abs(Math.sin(t * 6.3 + i * 0.83) * Math.cos(t * 3.1 + i * 0.37))); dummy.position.set(x, floorY - 2, -9); dummy.scale.set(1, h, 1); dummy.updateMatrix(); bars.setMatrixAt(i, dummy.matrix); }
     bars.instanceMatrix.needsUpdate = true;
-    // cable: dim all along; a bright pulse train runs You -> Twin while counting; fully lit once they connect
+    // cable: dim all along; a bright pulse train runs left -> right while counting; fully lit once they connect
     { const a = cable.geometry.attributes.position, d = cableDim.geometry.attributes.position; for (let i = 0; i < NC; i++) { const u = i / (NC - 1); const [x, y, z] = cabP(u); d.setXYZ(i, x, y, z - 0.5);
         const pu = ((t * 0.9 - u) % 0.35 + 0.35) % 0.35; const on = ts < 0 ? Math.exp(-pu * 30) : 1; const live = ts < 0 ? (t > c0 ? 1 : 0) : 1; a.setXYZ(i, x, y + (ts < 0 ? 0 : Math.sin(u * 30 - ts * 14) * 0.5 * Math.exp(-3 * ts)), z); void on; void live; }
       a.needsUpdate = true; d.needsUpdate = true; cable.material.opacity = ts < 0 ? 0.5 * Math.min(1, (t - c0) / 0.3 > 0 ? 1 : 0) * 0.9 : 0.95; cableDim.material.opacity = 0.8 * (1 - smooth(after)); cable.material.size = (ts < 0 ? 1.7 : 2.4) * pxPerUnit; }

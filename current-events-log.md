@@ -549,3 +549,13 @@ One entry per time a current-events question is inserted or replaced.
 - **Pre-deploy live version (rollback id):** `148948fe-8568-4949-824a-6f52590cd2ce` (main `e73a3d5`).
 - **Deployed:** commit `8cec916` pushed to GitHub main; the auto-deployer tested it (live-health HEALTHY) and deployed at 9:08 AM MT / 8:08 AM PT: live `7305aa8a-17b4-4e48-a649-3821a18e60b0`, rollback `d060ec81-3f27-41a8-83a7-a0e7735d124b` (version live before this session: `148948fe-8568-4949-824a-6f52590cd2ce`).
 - **Verified (no plays recorded):** /api/health `{ok:true,days:30}`; /api/puzzle?day=23 byte-identical to the pre-deploy snapshot (q/unit/icon only, no answers); day=24 "not open (open: 23-23)"; /api/today?day=23 200; homepage and live `index-DyJTyaGW.js` contain no Audio Twin/Spotify question text; dist/ had no hits; 8cec916's worker/questions.json has Day 24 Q1 = Audio Twin/788 and Day 23 unchanged.
+
+## 2026-12-02, ~10:10 AM MT — Day 24 Q1 wording change (Spotify monthly users; answer still 788)
+
+- **Target:** Day 24, still live midnight PT Thu Dec 3, 2026. Logan shortened Q1; answer, unit, source unchanged. Day 23 (today) must stay unchanged.
+- **Question (exact):** To the nearest million, how many monthly users does Spotify have?
+- **Answer:** 788 (`million users`, icon music).
+- **Fact:** Spotify reported 788 million monthly users in Q3 2026.
+- **Sources:** src https://newsroom.spotify.com/2026-10-22/spotify-q3-2026-earnings/ (unchanged). Audio Twin / Wrapped copy moved out of the question; the fact now states only the Q3 2026 MAU figure.
+- **Animations:** registry text for `spotify-audio-twin` updated to `/monthly users does Spotify have/i`. Scene retitled "Spotify monthly users": both listeners stay lit, gold "?" glyph hidden, pins still count users relative to the guess. No registry `max`.
+- **Bank / daily set:** `scripts/questions.src.mjs` + rebuilt `worker/questions.json` + `daily-sets/2026-12-03.json`. Day 23 bank slot identical to origin/main.
