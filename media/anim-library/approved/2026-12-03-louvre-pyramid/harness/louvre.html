@@ -1,0 +1,7 @@
+<!doctype html><body style="margin:0;background:#0b1030"><canvas id=c style="width:390px;height:420px"></canvas>
+<script type="module">
+const { createScene } = await import(/* @vite-ignore */ '/src/anim/' + (new URLSearchParams(location.search).get('s') || 'd03-louvre-pyramid.js'));
+const q = new URLSearchParams(location.search); const to = Number(q.get('to') || 500), lite = q.get('lite') === '1';
+const cv = document.getElementById('c'); const sc = createScene({ canvas: cv, W: 780, H: 840, from: 0, to, lite });
+window.shot = (t) => { const r = sc.update(t); sc.render(); window.__png = cv.toDataURL('image/png'); return r; }; window.sc = sc; window.__ready = 1;
+</script>
