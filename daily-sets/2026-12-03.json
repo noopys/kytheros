@@ -1,0 +1,50 @@
+[
+  {
+    "q": "Spotify Wrapped says you have a secret \"Audio Twin\" abroad but won't say who. To the nearest million, how many monthly users must you search?",
+    "a": 788,
+    "unit": "million users",
+    "icon": "music",
+    "src": "https://newsroom.spotify.com/2026-10-22/spotify-q3-2026-earnings/",
+    "fact": "Spotify reported 788 million monthly users in Q3 2026. Wrapped reveals your twin's city, age and star sign, but never their name."
+  },
+  {
+    "q": "How many gallons of blood does the average human heart pump in one day?",
+    "a": 2000,
+    "unit": "gallons",
+    "icon": "cup",
+    "src": "https://www.texasheart.org/heart-health/heart-information-center/topics/heart-anatomy/",
+    "fact": "That is about 100,000 beats a day, moving roughly five quarts of blood every minute."
+  },
+  {
+    "q": "How many stone steps climb to the entrance of the Philadelphia Museum of Art, made famous by the movie Rocky?",
+    "a": 72,
+    "unit": "steps",
+    "icon": "building",
+    "src": "https://www.visitphilly.com/things-to-do/attractions/the-rocky-statue-and-the-rocky-steps/",
+    "fact": "In the film, Rocky Balboa sprints up them in training, and a bronze Rocky statue now stands nearby."
+  },
+  {
+    "q": "How many squares are on a Scrabble board?",
+    "a": 225,
+    "unit": "squares",
+    "icon": "game",
+    "src": "https://hasbro-new.custhelp.com/app/answers/detail/a_id/55/~/what-is-the-total-face-value-of-all-the-scrabble-tiles%3F",
+    "fact": "The board is a 15-by-15 grid, and the center square doubles the score of the first word."
+  },
+  {
+    "q": "How many glass panes make up the Louvre Pyramid in Paris?",
+    "a": 673,
+    "unit": "panes",
+    "icon": "pyramid",
+    "src": "https://boutique.louvre.fr/en/products/400748-the-louvre-pyramid/",
+    "fact": "603 are rhombus-shaped and 70 are triangular. I. M. Pei's pyramid opened in 1989."
+  },
+  {
+    "q": "How many calories are in a 12-ounce can of Coca-Cola?",
+    "a": 140,
+    "unit": "calories",
+    "icon": "cup",
+    "src": "https://www.coca-cola.com/us/en/about-us/faq/how-much-sugar-is-in-coca-cola",
+    "fact": "The same can also contains 39 grams of sugar."
+  }
+]
