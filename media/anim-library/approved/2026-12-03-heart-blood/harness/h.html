@@ -1,0 +1,6 @@
+<body style="margin:0;background:#111"><canvas id="c" width="780" height="840" style="width:390px;height:420px"></canvas>
+<script type="module">
+const q=new URLSearchParams(location.search);const m=await import('/src/anim/'+(q.get('f')||'d03-heartblood.js'));
+const sc=m.createScene({canvas:document.getElementById('c'),W:780,H:840,from:0,to:Number(q.get('to')||900),lite:!!q.get('lite')});
+window.renderAt=(t)=>{const r=sc.update(t);sc.render();return r.count};window.D=sc.D;window.ready=1;
+</script>

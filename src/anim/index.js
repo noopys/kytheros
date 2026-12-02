@@ -73,6 +73,7 @@ const SCENES = [
   { id: 'xmastrees', date: '2026-12-02', index: 0, text: /hologram Christmas tree.*White House|White House put up.*Christmas trees/i, from: 0, load: () => import('./d02-xmastrees.js') },
   { id: 'foxad', date: '2026-12-02', index: 1, text: /Fox charge for a 30-second Super Bowl LIX ad/i, from: 0, load: () => import('./d02-foxad.js') },
   { id: 'wrightflyer', date: '2026-12-02', index: 3, text: /Wright Flyer travel on the first powered flight/i, from: 0, load: () => import('./d02-wright.js') },
+  { id: 'heartblood', date: '2026-12-03', index: 1, text: /gallons of blood.*human heart/i, from: 0, load: () => import('./d03-heartblood.js') },
   { id: 'denali', date: '2026-12-02', index: 4, text: /Denali.*North America.s highest peak/i, from: 0, load: () => import('./d02-denali.js') },
   { id: 'euflags', date: '2026-12-01', index: 1, text: /countries are in the European Union/i, from: 0, load: () => import('./d01-euflags.js') },
   { id: 'mapleleaf', date: '2026-12-01', index: 2, text: /maple leaf on Canada.s flag/i, from: 0, load: () => import('./d01-mapleleaf.js') },
