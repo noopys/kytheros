@@ -75,6 +75,7 @@ const SCENES = [
   { id: 'wrightflyer', date: '2026-12-02', index: 3, text: /Wright Flyer travel on the first powered flight/i, from: 0, load: () => import('./d02-wright.js') },
   { id: 'spotify-audio-twin', date: '2026-12-03', index: 0, text: /Audio Twin/i, from: 0, load: () => import('./d03-spotify-audio-twin.js') },
   { id: 'heartblood', date: '2026-12-03', index: 1, text: /gallons of blood.*human heart/i, from: 0, load: () => import('./d03-heartblood.js') },
+  { id: 'rocky-steps', date: '2026-12-03', index: 2, text: /stone steps climb to the entrance of the Philadelphia Museum of Art/i, from: 0, load: () => import('./d03-rocky-steps.js') },
   { id: 'denali', date: '2026-12-02', index: 4, text: /Denali.*North America.s highest peak/i, from: 0, load: () => import('./d02-denali.js') },
   { id: 'euflags', date: '2026-12-01', index: 1, text: /countries are in the European Union/i, from: 0, load: () => import('./d01-euflags.js') },
   { id: 'mapleleaf', date: '2026-12-01', index: 2, text: /maple leaf on Canada.s flag/i, from: 0, load: () => import('./d01-mapleleaf.js') },
