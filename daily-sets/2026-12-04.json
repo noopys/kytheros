@@ -1,0 +1,50 @@
+[
+  {
+    "q": "AI labs told the NSA they found cracks in some encryption. Crypto panicked. To the nearest thousand dollars, how low did Bitcoin sink Thursday?",
+    "a": 51,
+    "unit": "thousand $",
+    "icon": "coin",
+    "src": "https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html",
+    "fact": "Bitcoin hit $50,910 on Dec. 3, its lowest since 2024. Officials say AI's code-cracking advances pose no immediate, widespread threat."
+  },
+  {
+    "q": "How many time zones does Russia have?",
+    "a": 11,
+    "unit": "time zones",
+    "icon": "clock",
+    "src": "https://en.wikipedia.org/wiki/Time_in_Russia",
+    "fact": "When it is midnight in Kaliningrad, it is already 10 AM the next day in Kamchatka."
+  },
+  {
+    "q": "George Washington's second inaugural address is the shortest ever given. How many words long was it?",
+    "a": 135,
+    "unit": "words",
+    "icon": "scroll",
+    "src": "https://www.inaugural.senate.gov/inaugural-address/",
+    "fact": "He delivered it on March 4, 1793, and it is still the shortest inaugural address ever."
+  },
+  {
+    "q": "To the nearest thousand, how many tennis balls are used at Wimbledon each year?",
+    "a": 54,
+    "unit": "thousand balls",
+    "icon": "ball",
+    "src": "https://ipo.blog.gov.uk/2023/07/14/serving-up-aces-at-wimbledon/",
+    "fact": "Slazenger supplies 54,250 balls, and each is tested for weight, bounce and compression."
+  },
+  {
+    "q": "How many pockets are on an American roulette wheel?",
+    "a": 38,
+    "unit": "pockets",
+    "icon": "dice",
+    "src": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-13-69E-1-7",
+    "fact": "Numbers 1 to 36 plus a 0 and a 00. The French wheel drops the 00, roughly halving the casino's edge."
+  },
+  {
+    "q": "How many songs did Apple say the first iPod could hold when it launched in 2001?",
+    "a": 1000,
+    "unit": "songs",
+    "icon": "music",
+    "src": "https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/",
+    "fact": "Apple's pitch was \"1,000 songs in your pocket\", with a 5-gigabyte hard drive inside."
+  }
+]
