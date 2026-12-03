@@ -87,6 +87,7 @@ const SCENES = [
   { id: 'chromosomes', date: '2026-12-02', index: 2, text: /chromosomes.*typical human cell|typical human cell.*chromosomes/i, from: 0, load: () => import('./d02-chromosomes.js') },
   { id: 'coke-can', date: '2026-12-03', index: 5, text: /calories.*12-ounce can of Coca-Cola|12-ounce can of Coca-Cola.*calories/i, from: 0, load: () => import('./d03-coke-can.js') },
   { id: 'wimbledon-balls', date: '2026-12-04', index: 3, text: /tennis balls are used at Wimbledon/i, from: 0, load: () => import('./n25-wimbledon-balls.js') },
+  { id: 'washington-inaugural', date: '2026-12-04', index: 2, text: /George Washington's second inaugural address is the shortest ever given/i, from: 0, load: () => import('./n25-washington-inaugural.js') },
   { id: 'bitcoin-crash', date: '2026-12-04', index: 0, text: /Bitcoin sink/i, from: 0, load: () => import('./n25-bitcoin.js') },
   { id: 'roulette-wheel', date: '2026-12-04', index: 4, text: /pockets are on an American roulette wheel/i, from: 0, load: () => import('./n25-roulette-wheel.js') },
   { id: 'ipod-songs', date: '2026-12-04', index: 5, text: /first iPod could hold/i, from: 0, load: () => import('./n25-ipod-songs.js') },
