@@ -89,6 +89,7 @@ const SCENES = [
   { id: 'wimbledon-balls', date: '2026-12-04', index: 3, text: /tennis balls are used at Wimbledon/i, from: 0, load: () => import('./n25-wimbledon-balls.js') },
   { id: 'bitcoin-crash', date: '2026-12-04', index: 0, text: /Bitcoin sink/i, from: 0, load: () => import('./n25-bitcoin.js') },
   { id: 'roulette-wheel', date: '2026-12-04', index: 4, text: /pockets are on an American roulette wheel/i, from: 0, load: () => import('./n25-roulette-wheel.js') },
+  { id: 'ipod-songs', date: '2026-12-04', index: 5, text: /first iPod could hold/i, from: 0, load: () => import('./n25-ipod-songs.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
