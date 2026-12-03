@@ -40,7 +40,7 @@ function coinVox() {   // disc in the xy plane, faces +z (front) and -z; centre 
 }
 function crackVox(stage) {  // dark fracture lines on the front face; stages 1..4 add more
   const v = new Vox(); const D = '#4a2200';
-  const L = [[[8, 5], [5, 4], [4, 1], [1, 0]], [[-7, 6], [-5, 3], [-6, -1]], [[-1, -9], [1, -5], [-1, -3], [-3, -2]], [[7, -5], [4, -4], [2, -1]]];
+  const L = [[[8, 5], [6, 4], [5, 2], [5, -1]], [[-7, 6], [-5, 3], [-6, -1]], [[-1, -9], [1, -7], [0, -6]], [[7, -5], [5, -4], [5, -2]]];   // all kept clear of the B glyph (x -3..2, y -5..4)
   for (let s = 0; s < stage; s++) { const pl = L[s]; for (let i = 0; i < pl.length - 1; i++) v.line([pl[i][0], pl[i][1], 2], [pl[i + 1][0], pl[i + 1][1], 2], D); }
   return v;
 }
