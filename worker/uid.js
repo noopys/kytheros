@@ -9,6 +9,8 @@ const TZ = 'America/Los_Angeles';
 const ptFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
 export const ptDate = (ms) => ptFmt.format(new Date(effectiveMs(+ms)));
 
+/** The first VALID uid cookie: an invalid or duplicate `uid=` pair is skipped, never a reason to lose the visitor
+ *  (`uid=bad; uid=<valid>` used to read as null, and the minted uid appended after it was never seen). */
 export function readUid(request) {
   const raw = request.headers.get('Cookie') || '';
   for (const part of raw.split(';')) {
@@ -19,8 +21,7 @@ export function readUid(request) {
     try {
       const id = decodeURIComponent(v).trim();
       if (UID_RE.test(id)) return id.toLowerCase();
-    } catch { /* ignore bad encoding */ }
-    return null;
+    } catch { /* ignore bad encoding, try the next uid= */ }
   }
   return null;
 }

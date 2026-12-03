@@ -16,6 +16,10 @@ check(UID_RE.test(id), 'issueUid is a UUID');
 check(readUid(req(`uid=${id}`)) === id, 'reads uid cookie');
 check(readUid(req(`foo=1; uid=${id}; bar=2`)) === id, 'reads uid among others');
 check(readUid(req('uid=not-a-uid')) === null, 'rejects a non-UUID');
+check(readUid(req(`uid=bad; uid=${id}`)) === id, 'skips an invalid uid= and takes the first valid one');
+check(readUid(req(`uid=%E0%A4%A; uid=${id}`)) === id, 'skips an undecodable uid= and takes the first valid one');
+check(readUid(req(`uid=${id}; uid=${issueUid()}`)) === id, 'two valid uid= cookies: the first wins');
+check(readUid(req(`uid=${id.toUpperCase()}`)) === id, 'upper-case uuid is read back lower-cased');
 check(readUid(req('')) === null, 'missing cookie is null');
 check(readUid(req(`UID=${id}`)) === null, 'name is case-sensitive');
 

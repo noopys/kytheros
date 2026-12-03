@@ -48,6 +48,11 @@ check(UID_RE.test(body.uid || ''), 'issues a fresh uid');
 check(set.includes(`uid=${body.uid}`), 'Set-Cookie carries the same uid it returned');
 check(/HttpOnly/.test(set) && /Domain=kytheros.app/.test(set), 'cookie stays HttpOnly, shared across *.kytheros.app');
 
+console.log('== whoami, odd cookies ==');
+r = await call(envOff, '/api/whoami', { cookie: `uid=bad; uid=${known}` });
+check((await r.json()).uid === known, 'uid=bad; uid=<valid>: the first valid uid is returned (not null, not a fresh one)');
+check(new RegExp('uid=' + known).test(r.headers.get('set-cookie') || ''), 'and that same uid is the one refreshed in Set-Cookie');
+
 console.log('== whoami, analytics on ==');
 sent = [];
 r = await call(envOn, '/api/whoami?path=%2Farchive', { cookie: `uid=${known}` });
