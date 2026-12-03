@@ -86,6 +86,7 @@ const SCENES = [
   { id: 'scrabble-board', date: '2026-12-03', index: 3, text: /squares are on a Scrabble board/i, from: 0, load: () => import('./d03-scrabble-board.js') },
   { id: 'chromosomes', date: '2026-12-02', index: 2, text: /chromosomes.*typical human cell|typical human cell.*chromosomes/i, from: 0, load: () => import('./d02-chromosomes.js') },
   { id: 'coke-can', date: '2026-12-03', index: 5, text: /calories.*12-ounce can of Coca-Cola|12-ounce can of Coca-Cola.*calories/i, from: 0, load: () => import('./d03-coke-can.js') },
+  { id: 'wimbledon-balls', date: '2026-12-04', index: 3, text: /tennis balls are used at Wimbledon/i, from: 0, load: () => import('./n25-wimbledon-balls.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
