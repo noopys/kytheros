@@ -18,7 +18,7 @@ export const UNIT = 'WORDS';
 export const FORMAT = (n) => { n = Math.round(Number(n)); if (!Number.isFinite(n)) return '0'; if (n < 1e6) return n.toLocaleString('en-US'); const u = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M']].find(([v]) => n >= v); const k = n / u[0]; return (k >= 100 ? Math.round(k) : Math.round(k * 10) / 10) + u[1]; };
 export const TL = { D: 3.5, inEnd: 0.2, c0: 0.3, c1: 2.6, outStart: 3.22 };
 const MAXN = 1e15, VW = 88;
-const BL = 38, BH = 24, BY = 17;   // banner length (fixed), height, bottom y
+const BL = 38, BH = 24, BY = 21;   // banner length (fixed), height, bottom y
 const COLS = BL / 2;
 
 // ---------------- models ----------------
@@ -83,7 +83,7 @@ function washHead() {   // origin = neck centre; face toward +x
   v.box(-8, 2, -1, -6, 9, 1, HAIR); v.box(-9, -4, -1, -7, 3, 1, HAIR); v.box(-8, 4, -2, -6, 5, 2, '#1c1c24'); v.set(-8, 4, -3, '#1c1c24'); v.set(-8, 4, 3, '#1c1c24');
   return v;
 }
-function mouthOpen() { const v = new Vox(); v.box(4, 1, -1, 4, 2, 1, '#3a1514'); v.set(5, 2, 0, '#3a1514'); return v; }
+function mouthOpen() { const v = new Vox(); v.box(4, 0, -2, 4, 2, 2, '#3a1514'); v.set(5, 1, 0, '#3a1514'); return v; }
 function hatVox() {   // black tricorn with a cockade
   const v = new Vox(); v.box(-5, 0, -5, 5, 1, 5, '#16161c'); v.box(-4, 2, -4, 4, 3, 4, '#1c1c24'); v.box(-5, 1, -6, 5, 1, -6, '#d8d8e0'); v.box(-5, 1, 6, 5, 1, 6, '#d8d8e0');
   v.box(-6, 0, -1, -6, 1, 1, '#16161c'); v.box(6, 0, -1, 7, 1, 1, '#16161c'); v.set(5, 2, 0, '#e8403a'); v.set(5, 3, 0, '#f4f4f4'); return v; }
@@ -119,7 +119,7 @@ function bannerCol(c) {   // one 2-voxel-wide column of the parchment banner, wi
   if (c <= 2) for (let y = BY + 17; y <= BY + 21; y++) for (let k = 0; k < 2; k++) { const x = c * 2 + k; if (x <= 3) v.set(x, y, 0, '#a2332c'); }   // illuminated initial
   return v; }
 function sealVox() { const v = new Vox(); for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++) if (x * x + y * y <= 10) v.set(x, y, 1, '#c2302c'); v.box(-1, -1, 2, 1, 1, 2, '#e0584a'); v.box(-3, -5, 1, -2, -3, 1, '#a2282a'); v.box(2, -5, 1, 3, -3, 1, '#a2282a'); return v; }
-function quillVox() { const v = new Vox(); v.line([0, 0, 0], [7, 11, 0], '#f7f4ee'); v.line([1, 0, 0], [8, 10, 0], '#e2ddd3'); v.line([0, 1, 0], [6, 11, 0], '#fffdf8'); v.set(0, 0, 0, '#2a2018'); v.set(1, 1, 0, '#2a2018'); v.set(8, 12, 0, '#f7f4ee'); return v; }
+function quillVox() { const v = new Vox(); v.line([0, 0, 0], [7, 11, 0], '#f7f4ee'); v.line([1, 0, 0], [8, 10, 0], '#e2ddd3'); v.line([0, 1, 0], [6, 11, 0], '#fffdf8'); v.set(0, 0, 0, '#2a2018'); v.set(1, 1, 0, '#2a2018'); v.set(8, 12, 0, '#f7f4ee'); v.box(0, -1, 0, 1, 0, 0, '#0d0a14'); v.set(2, 1, 0, '#0d0a14'); v.set(0, 0, 0, '#0d0a14'); v.set(1, 1, 0, '#0d0a14'); return v; }
 function lampPost() { const v = new Vox(); v.box(0, 0, 0, 0, 16, 0, '#2b3042'); v.box(-1, 0, -1, 1, 1, 1, '#2b3042'); v.box(-1, 17, -1, 1, 19, 1, '#ffd98a', true); v.box(-2, 20, -2, 2, 20, 2, '#2b3042'); return v; }
 
 const gradTex = (stops, size = 256) => { const d = new Uint8Array(size * 4); for (let i = 0; i < size; i++) { const u = 1 - i / (size - 1); let a = stops[0], b = stops.at(-1); for (let s = 0; s < stops.length - 1; s++) if (u >= stops[s][0] && u <= stops[s + 1][0]) { a = stops[s]; b = stops[s + 1]; }
@@ -128,7 +128,7 @@ const gradTex = (stops, size = 256) => { const d = new Uint8Array(size * 4); for
 
 export function createScene({ canvas, W: CW, H: CH, from = 0, to = 5000, lite = false }) {
   to = Math.max(0, Math.min(MAXN, Math.round(to))); from = Math.max(0, Math.min(Math.round(from), to));
-  const c0 = TL.c0, c1 = to <= 3 ? 1.6 : TL.c1;
+  const c0 = TL.c0, c1 = TL.c1;
   const progAt = (t) => 1 - (1 - smooth(seg(t, c0 - 0.15, c1))) ** 1.5;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, alpha: true, powerPreference: 'high-performance' });
@@ -176,7 +176,7 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 5000, lite = 
   const tail = part(Object.assign(new Vox(), {}).box(0, BY + 9, 0, 0, BY + 14, 0, '#c4a45c'), { jitter: 0 }, false); tail.visible = false; void tail;
   const edgeBar = (() => { const v = new Vox(); v.box(0, BY - 2, 0, 1, BY + BH + 2, 1, '#6a4428'); v.box(-1, BY + BH + 2, -1, 2, BY + BH + 4, 2, GOLD); v.box(-1, BY - 4, -1, 2, BY - 3, 2, GOLD); return part(v, { jitter: 0 }); })(); banner.add(edgeBar);
   const seal = part(sealVox(), { jitter: 0.02 }); seal.position.set(BL - 8, BY + 5, 0); seal.scale.setScalar(0); banner.add(seal);
-  const quill = part(quillVox(), { jitter: 0 }, false); quill.scale.setScalar(0.7); banner.add(quill);
+  const quill = part(quillVox(), { jitter: 0 }, false); quill.scale.setScalar(1.1); banner.add(quill);
   // flag over the dais
   const flagPole = part(swordPole(), { jitter: 0 }); flagPole.position.set(-34, 0, -8); scene.add(flagPole);
   const flagCols = []; for (let c = 0; c < 13; c++) { const o = part(flagVoxCol(c), { jitter: 0.02 }, false); scene.add(o); flagCols.push(o); }
@@ -190,8 +190,10 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 5000, lite = 
   const mkPoints = (n, size, color, opacity, target = scene) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); const m = new THREE.PointsMaterial({ size: size * pxPerUnit, sizeAttenuation: false, map: glowTex, color, transparent: true, opacity, depthWrite: false, toneMapped: false }); const p = new THREE.Points(g, m); p.frustumCulled = false; target.add(p); disposables.push(g, m); return p; };
   const NST = lite ? 30 : 60; const stars = mkPoints(NST, 0.9, '#ffffff', 0.8, cam); const stD = Array.from({ length: NST }, (_, i) => ({ x: (hash3(i, 1, 9) - 0.5) * 200, y: 14 + hash3(i, 2, 9) * 70, ph: hash3(i, 3, 9) * 6.28 }));
   const lampHalo = mkPoints(3, 8, '#ffd98a', 0.5);
-  const NCH = lite ? 12 : 18; const chips = mkPoints(NCH, 3.6, '#fff4c8', 0.95, scene);
-  const NSP = lite ? 24 : 40; const sparks = mkPoints(NSP, 2.0, '#ffe27a', 0.0, scene); const spD = Array.from({ length: NSP }, (_, i) => ({ a: hash3(i, 1, 5) * 6.283, s: 8 + hash3(i, 2, 5) * 14 }));
+  const NCH = lite ? 12 : 18; const chips = new THREE.Group(); scene.add(chips);
+  const chipGeo = new THREE.BoxGeometry(6, 3.4, 1.4), chipMat = new THREE.MeshBasicMaterial({ color: '#fff6df', toneMapped: false }), inkGeo = new THREE.BoxGeometry(3.8, 0.8, 0.5), inkMat = new THREE.MeshBasicMaterial({ color: '#1b1428', toneMapped: false }); disposables.push(chipGeo, chipMat, inkGeo, inkMat);
+  const chipM = Array.from({ length: NCH }, (_, i) => { const m = new THREE.Mesh(chipGeo, chipMat); const ink = new THREE.Mesh(inkGeo, inkMat); ink.position.z = 0.8; ink.scale.x = 0.6 + 0.4 * hash3(i, 4, 4); m.add(ink); m.visible = false; m.frustumCulled = false; chips.add(m); return m; });
+  const NSP = lite ? 24 : 40; const sparks = mkPoints(NSP, 3.0, '#ffe27a', 0.0, scene); const spD = Array.from({ length: NSP }, (_, i) => ({ a: hash3(i, 1, 5) * 6.283, s: 8 + hash3(i, 2, 5) * 14 }));
   // word-chip launch times: chip k leaves his mouth when the speech progress reaches k / NCH
   const launch = Array.from({ length: NCH }, (_, k) => { let lo = 0, hi = c1; const target = (k + 0.5) / NCH; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (progAt(m) < target) lo = m; else hi = m; } return hi; });
   // ---------- camera ----------
@@ -217,14 +219,13 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 5000, lite = 
     quill.position.set(lead + 2.5, BY + 13 + Math.sin(t * 6.5) * 7 + Math.sin(t * 24) * 0.8, 3); quill.rotation.z = -0.35 + Math.sin(t * 17) * 0.1; quill.visible = !done || t < c1 + 0.12;
     if (done) quill.position.set(lead + 2.5 + (t - c1) * 22, BY + 13 + (t - c1) * 40, 3);
     // seal stamps after the last word
-    const sk = seg(t, c1 + 0.04, c1 + 0.2); seal.scale.setScalar(sk > 0 ? (sk < 1 ? 1.5 - 0.5 * smooth(sk) + 0.0 : 1 + 0.08 * Math.exp(-8 * (t - c1 - 0.2)) * Math.sin((t - c1) * 40)) : 0.0001);
+    const sk = seg(t, c1 + 0.04, c1 + 0.2); { const sq = t >= c1 + 0.2 ? Math.exp(-14 * (t - c1 - 0.2)) : 0; const u = sk > 0 ? (sk < 1 ? 1.5 - 0.5 * smooth(sk) : 1 + 0.08 * Math.exp(-8 * (t - c1 - 0.2)) * Math.sin((t - c1) * 40)) : 0.0001; seal.scale.set(u * (1 + 0.3 * sq), u * (1 - 0.25 * sq), u); }
     // flag waves
     flagCols.forEach((o, c) => { const w = Math.sin(t * 3.3 - c * 0.55) * (0.5 + c * 0.1); o.position.set(-33 + c * 2, 44 + w, -8 + Math.sin(t * 2.4 - c * 0.5) * 0.6); });
     // word chips fly from his mouth to the pen
-    { mouthPos.set(5, 2, 0); neck.localToWorld(mouthPos); const a = chips.geometry.attributes.position; const tipX = lead + 1.5, tipY = BY + BH + 8, tipZ = PZ + 2;
-      for (let i = 0; i < NCH; i++) { const k = (t - launch[i]) / 0.42; if (k < 0 || k > 1) { a.setXYZ(i, 0, -999, 0); continue; }
-        const e = smooth(k); a.setXYZ(i, mouthPos.x + (tipX - mouthPos.x) * e, mouthPos.y + (tipY - mouthPos.y) * e + Math.sin(e * Math.PI) * 9, mouthPos.z + (tipZ - mouthPos.z) * e + 3); }
-      a.needsUpdate = true; chips.material.opacity = 0.95; }
+    { mouthPos.set(5, 2, 0); neck.localToWorld(mouthPos); const tipX = lead + 1.5, tipY = BY + BH + 8, tipZ = PZ + 2;
+      for (let i = 0; i < NCH; i++) { const m = chipM[i]; const k = (t - launch[i]) / 0.5; if (k < 0 || k > 1) { m.visible = false; continue; } m.visible = true;
+        const e = smooth(k); m.position.set(mouthPos.x + (tipX - mouthPos.x) * e, mouthPos.y + (tipY - mouthPos.y) * e + Math.sin(e * Math.PI) * 9, mouthPos.z + (tipZ - mouthPos.z) * e + 3); m.rotation.z = Math.sin(k * 6 + i) * 0.25; m.scale.setScalar(k > 0.85 ? 1 - (k - 0.85) / 0.15 * 0.7 : 1); } }
     // camera
     const open = smooth(seg(t, c1 - 0.5, c1 + 0.3));
     target.set(7, 31, 0); cam.position.copy(target).addScaledVector(dir, 800); cam.lookAt(target); cam.zoom = 1.0 + 0.06 * smooth(seg(t, 0, TL.D)) - 0.0 * open; cam.updateProjectionMatrix();
