@@ -88,6 +88,7 @@ const SCENES = [
   { id: 'coke-can', date: '2026-12-03', index: 5, text: /calories.*12-ounce can of Coca-Cola|12-ounce can of Coca-Cola.*calories/i, from: 0, load: () => import('./d03-coke-can.js') },
   { id: 'wimbledon-balls', date: '2026-12-04', index: 3, text: /tennis balls are used at Wimbledon/i, from: 0, load: () => import('./n25-wimbledon-balls.js') },
   { id: 'bitcoin-crash', date: '2026-12-04', index: 0, text: /Bitcoin sink/i, from: 0, load: () => import('./n25-bitcoin.js') },
+  { id: 'roulette-wheel', date: '2026-12-04', index: 4, text: /pockets are on an American roulette wheel/i, from: 0, load: () => import('./n25-roulette-wheel.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
