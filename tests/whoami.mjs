@@ -69,6 +69,11 @@ check((await call(envOn, '/api/whoami', { cookie: `uid=${known}`, method: 'POST'
 sent = [];
 await call(envOn, '/api/whoami', { cookie: `uid=${known}`, headers: { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' } }); await settle();
 check(sent.length === 0, 'no visit_server for a crawler (would read as blocked)');
+for (const ua of ['ia_archiver', 'Mozilla/5.0 (compatible; Google-InspectionTool/1.0)', 'Mediapartners-Google', 'okhttp/4.12.0', 'Apache-HttpClient/4.5', 'libwww-perl/6.72', 'Scrapy/2.11', 'PostmanRuntime/7.39.0', 'Iframely/1.3.1', 'Google-Read-Aloud', 'python-httpx/0.27', 'node']) {
+  sent = [];
+  await call(envOn, '/api/whoami', { cookie: `uid=${known}`, headers: { 'user-agent': ua } }); await settle();
+  check(sent.length === 0, `no visit_server for the crawler/CLI UA "${ua.slice(0, 30)}"`);
+}
 sent = [];
 await call(envOn, '/api/whoami', { cookie: `uid=${known}`, headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' } }); await settle();
 check(sent.length === 1, 'visit_server for a real phone browser');

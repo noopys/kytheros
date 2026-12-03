@@ -15,7 +15,7 @@ const HOSTS = {
 const region = (env) => HOSTS[String(env.POSTHOG_REGION || 'us').toLowerCase()] || HOSTS.us;
 const KEY_RE = /^phc_[A-Za-z0-9_-]{10,80}$/;
 // Crawlers that run JS still call /api/whoami, but posthog-js drops their events; skip them here too so they don't read as blocked.
-const BOT_RE = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|slack|python|curl|wget|node-fetch|axios|go-http|java\//i;
+const BOT_RE = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|slack|python|curl|wget|node-fetch|axios|go-http|java\/|inspectiontool|mediapartners|ia_archiver|archive\.org|okhttp|httpclient|libwww|scrapy|postman|iframely|read-aloud|httpx|^node$|undici/i;
 export const isBot = (ua) => !ua || BOT_RE.test(ua);
 // Only the live sites report: local `wrangler dev`, deploy-gate runs and workers.dev previews stay out of the data.
 // The host alone is not enough: `wrangler dev` rewrites request.url to the custom-domain route (e.g. nudge.kytheros.app),
