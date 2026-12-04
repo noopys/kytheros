@@ -1,11 +1,11 @@
 [
   {
-    "q": "A senator asked Jensen Huang if he thinks Elvis is alive. Until last month, how many years had Nvidia gone without a chief compliance officer?",
-    "a": 33,
+    "q": "A senator asked Jensen Huang if he thinks Elvis is alive. How many years did Elvis live?",
+    "a": 42,
     "unit": "years",
-    "icon": "computer",
-    "src": "https://lufkindailynews.com/news_reuters/business/nvidia-likely-to-delay-its-quarterly-financial-report-semafor-reports/article_2cc9c755-21bf-5b65-9605-c343bf159e58.html",
-    "fact": "Nvidia, founded in 1993, created the job Nov. 30 amid chip-smuggling scrutiny. Sen. Kennedy also asked Huang if you can land on the sun at night."
+    "icon": "music",
+    "src": "https://www.graceland.com/elvis-faq",
+    "fact": "Elvis was born January 8, 1935, and died August 16, 1977, at 42. Sen. Kennedy also asked Huang if you can land on the sun at night."
   },
   {
     "q": "How many pounds does the Vince Lombardi Trophy, given to the Super Bowl winner, weigh?",
