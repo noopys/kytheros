@@ -1,0 +1,196 @@
+
+== scoring ==
+  ok   Q1: normal result (400 vs 51 -> 0)
+  FAIL Q1: stage restored
+       turn took 7.1 s
+  ok   Q2: normal result (40 vs 11 -> 0)
+  FAIL Q2: stage restored
+       turn took 8.7 s
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 95 px)
+  FAIL Q3: check badge popped
+  ok   Q3: normal result (89 vs 135 -> 66)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  FAIL Q3: result badge check (got none)
+  ok   Q3: count 0 -> 89 (3 steps: 0,22,89...89)
+       turn took 13.9 s
+  ok   Q4: normal result (70 vs 54 -> 0)
+  FAIL Q4: stage restored
+       turn took 7.4 s
+  ok   Q5: normal result (15 vs 38 -> 39)
+  FAIL Q5: stage restored
+       turn took 6.3 s
+  ok   Q6: normal result (200 vs 1000 -> 20)
+  FAIL Q6: stage restored
+       turn took 5.3 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: n25-washington-inaugural-D-knB6K8.js
+  ok   no console errors
+
+== over ==
+  ok   Q1: normal result (1 vs 51 -> 2)
+  FAIL Q1: stage restored
+       turn took 3.9 s
+  ok   Q2: normal result (1 vs 11 -> 9)
+  FAIL Q2: stage restored
+       turn took 7.4 s
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 95 px)
+  FAIL Q3: x badge popped
+  ok   Q3: normal result (189 vs 135 -> 0)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  FAIL Q3: result badge x (got none)
+  ok   Q3: count 0 -> 189 (3 steps: 0,54,189...189)
+       turn took 14.3 s
+  ok   Q4: normal result (1 vs 54 -> 2)
+  FAIL Q4: stage restored
+       turn took 6.0 s
+  ok   Q5: normal result (1 vs 38 -> 3)
+  FAIL Q5: stage restored
+       turn took 5.5 s
+  ok   Q6: normal result (1 vs 1000 -> 0)
+  FAIL Q6: stage restored
+       turn took 5.7 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: n25-washington-inaugural-D-knB6K8.js
+  ok   no console errors
+
+== exact ==
+  ok   Q1: normal result (1 vs 51 -> 2)
+  FAIL Q1: stage restored
+       turn took 3.8 s
+  ok   Q2: normal result (1 vs 11 -> 9)
+  FAIL Q2: stage restored
+       turn took 5.3 s
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 96 px)
+  FAIL Q3: star badge popped
+  ok   Q3: normal result (135 vs 135 -> 150)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  FAIL Q3: result badge star (got none)
+  ok   Q3: count 0 -> 135 (10 steps: 0,9,74,75...135)
+       turn took 9.7 s
+  ok   Q4: normal result (1 vs 54 -> 2)
+  FAIL Q4: stage restored
+       turn took 5.0 s
+  ok   Q5: normal result (1 vs 38 -> 3)
+  FAIL Q5: stage restored
+       turn took 4.8 s
+  ok   Q6: normal result (1 vs 1000 -> 0)
+  FAIL Q6: stage restored
+       turn took 4.1 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: n25-washington-inaugural-D-knB6K8.js
+  ok   no console errors
+
+== close ==
+  ok   Q1: normal result (1 vs 51 -> 2)
+  FAIL Q1: stage restored
+       turn took 3.7 s
+  ok   Q2: normal result (1 vs 11 -> 9)
+  FAIL Q2: stage restored
+       turn took 5.2 s
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 95 px)
+  FAIL Q3: star badge popped
+  ok   Q3: normal result (125 vs 135 -> 93)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  FAIL Q3: result badge star (got none)
+  ok   Q3: count 0 -> 125 (10 steps: 0,1,21,72...125)
+       turn took 10.0 s
+  ok   Q4: normal result (1 vs 54 -> 2)
+  FAIL Q4: stage restored
+       turn took 4.7 s
+  ok   Q5: normal result (1 vs 38 -> 3)
+  FAIL Q5: stage restored
+       turn took 4.0 s
+  ok   Q6: normal result (1 vs 1000 -> 0)
+  FAIL Q6: stage restored
+       turn took 3.5 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: n25-washington-inaugural-D-knB6K8.js
+  ok   no console errors
+
+== tiny ==
+  ok   Q1: normal result (1 vs 51 -> 2)
+  FAIL Q1: stage restored
+       turn took 3.9 s
+  ok   Q2: normal result (1 vs 11 -> 9)
+  FAIL Q2: stage restored
+       turn took 4.9 s
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 94 px)
+  ok   Q3: normal result (0 vs 135 -> 0)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  ok   Q3: result badge none (got none)
+  ok   Q3: count 0 -> 0 (1 steps: 0...0)
+       turn took 5.9 s
+  ok   Q4: normal result (1 vs 54 -> 2)
+  FAIL Q4: stage restored
+       turn took 4.6 s
+  ok   Q5: normal result (1 vs 38 -> 3)
+  FAIL Q5: stage restored
+       turn took 4.0 s
+  ok   Q6: normal result (1 vs 1000 -> 0)
+  FAIL Q6: stage restored
+       turn took 4.4 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: n25-washington-inaugural-D-knB6K8.js
+  ok   no console errors
+
+== tapskip ==
+  ok   Q1: normal result (1 vs 51 -> 2)
+  FAIL Q1: stage restored
+       turn took 4.0 s
+  ok   Q2: normal result (1 vs 11 -> 9)
+  FAIL Q2: stage restored
+       turn took 5.4 s
+  ok   Q3: animation starts
+  ok   Q3: normal result (68 vs 135 -> 50)
+  FAIL Q3: stage restored
+  FAIL Q3: tap skipped after 0.00 s
+  ok   Q3: no badge after tap-skip
+       turn took 2.4 s
+  ok   Q4: normal result (1 vs 54 -> 2)
+  FAIL Q4: stage restored
+       turn took 3.6 s
+  ok   Q5: normal result (1 vs 38 -> 3)
+  FAIL Q5: stage restored
+       turn took 3.5 s
+  ok   Q6: normal result (1 vs 1000 -> 0)
+  FAIL Q6: stage restored
+       turn took 3.5 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: n25-washington-inaugural-D-knB6K8.js
+  ok   no console errors
+
+== reduced ==
+  ok   Q1: normal result (1 vs 51 -> 2)
+  ok   Q1: stage restored
+       turn took 0.1 s
+  ok   Q2: normal result (1 vs 11 -> 9)
+  ok   Q2: stage restored
+       turn took 0.4 s
+  ok   Q3: normal result (1 vs 135 -> 1)
+  ok   Q3: stage restored
+  ok   Q3: no animation
+       turn took 0.4 s
+  ok   Q4: normal result (1 vs 54 -> 2)
+  ok   Q4: stage restored
+       turn took 0.4 s
+  ok   Q5: normal result (1 vs 38 -> 3)
+  ok   Q5: stage restored
+       turn took 0.4 s
+  ok   Q6: normal result (1 vs 1000 -> 0)
+  ok   Q6: stage restored
+       turn took 0.4 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: none
+  ok   no console errors
+
+50 FAIL
