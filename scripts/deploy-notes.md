@@ -524,7 +524,7 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
 - `/workspace/made-of` has no git repo, so this was not committed. Edited `index.html`, `src/main.js`, and `worker/seo.js`. Live `36f463f3-dc40-4e09-9468-0a5fd90f3c90`. Rollback `3d2c6f49-3b65-40c8-90f6-846b84f90891`. Client `index-DSRup3xu.js`.
 - Verified live: homepage, `/about`, `/archive`, and the JS bundle all link to `https://kytheros.app/?utm_source=madeof` (no `/r/madeof`). IndexNow pinged for `/`, `/about`, `/archive` (both endpoints 200).
 
-## Breaking-news OG card (2026-11-25, 9:12 AM MT)
+## Breaking-news OG card (2026-11-25, 9:12 AM MT) [replaced 2026-12-03 by Link previews v2 below]
 - Logan approved the breaking-news social preview: red BREAKING banner, headline "Kytheros passes Krillion in US", cache-busted image `/og-breaking-1.png` (1200×630). Visible page `<title>`, SEO H1, and JSON-LD were left unchanged. Other SEO routes (`/how-to-play`, legal) still use `/og.png`.
 - Homepage `og:` / `twitter:` title: `BREAKING: Kytheros passes Krillion in US`. Description: `Can you beat today’s 6 number questions?`. Image: `https://kytheros.app/og-breaking-1.png` (width/height 1200×630). The previous `/og.png` file is still served.
 - Share links: `/s/<code>` is a 302 to `/?ref=share&s=<code>` (unknown codes 302 to `/`). `?s=` is the homepage, so crawlers get these same tags after the redirect. No worker change to `redirectShare`.
@@ -691,3 +691,12 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
   (rolling back is safe: it still has the old plain_text var). Same Worker code as f9bd7daf; /api/health ok, /api/sources 200 with key / 401 without, /players 200.
 - From now on: commit to `main`, `scripts/deploy.sh`, it pushes main to GitHub.
 - 2026-11-27 19:23 PT: auto-deploy test push (no-op docs commit from a separate clone) flowed GitHub main -> tests -> live.
+
+## Link previews v2 (2026-12-03, Logan: drop the BREAKING card, nice previews for all three games)
+- Homepage, `/how-to-play`, `/about`, `/privacy`, `/terms` all use `https://kytheros.app/og-v2.png` (1200×630 PNG, ~115 KB, palette PNG via sharp). `public/og.png` holds the same image so old links stay consistent; `public/og-breaking-1.png` is deleted.
+- Card: Kytheros wordmark, "Closest without going over ◆ kytheros.app", three voxel tiles rendered straight from the answer-scene modules (n25-shuttle, n25-russia-timezones, n26-bluewhale) with in-game style counters at guess values (120 / 9 / 140, deliberately not the answers, so archive days are not spoiled). Layout keeps the bottom-left corner free of text (X draws its domain badge there) and the wordmark inside the centre square (WhatsApp crop).
+- Tags: og:title `Kytheros: daily number trivia`, description `Six number questions a day. Get as close as you can without going over.`, og:image:width/height/type/alt, twitter:title/description/image/alt.
+- Routes: `/r/<channel>` and `/s/<code>` are 302s to `/`, `/d/<token>` and `/archive` are SPA fallbacks of index.html, so every shared Kytheros link gets the same card.
+- Cache busting: bump the filename (`og-v3.png`) when the card changes; X, iMessage, Slack and Discord cache by image URL.
+- Design source + renders: box `/workspace/og-previews/design` (ky-v4.html; scene render harness `ogwork/` style, `node ogwork/shoot.mjs <scene> W H <to> <t> out.png 2`). Sister cards: Paxle `site/og-v2.png`, Nudge `web/og-v2.png`, same layout system.
+
