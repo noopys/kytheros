@@ -24,6 +24,8 @@ const BIPED = {
   chicken: (c) => ({ skin: '#ffffff', body: c || '#ffffff', legs: '#ffb020', feet: '#ffb020', hair: '#e8403a', face: 'chicken', bird: true }),
   penguin: (c) => ({ skin: '#2a2440', body: c || '#2a2440', legs: '#ffb020', feet: '#ffb020', hair: null, face: 'penguin', bird: true }),
   duck: (c) => ({ skin: '#ffd23f', body: c || '#ffd23f', legs: '#ff8a1f', feet: '#ff8a1f', hair: null, face: 'duck', bird: true }),
+  // caricature of a famous US president: blond swoop, orange tan with pale goggle patches, navy suit, white shirt, long red tie
+  president: (c) => ({ skin: '#f39a4f', body: c || '#1d2a5e', legs: '#1a2552', feet: '#141018', hair: '#f7d56a', face: 'president' }),
 };
 export const isBiped = (k) => k in BIPED;
 
@@ -39,6 +41,16 @@ export function biped(kind, color) {
   torso.box(0, 0, 0, tw - 1, torsoH - 1, 3, p.body);
   if (kind === 'person') torso.box(0, 0, 0, tw - 1, 0, 3, '#2e211a');
   if (kind === 'skeleton') { torso.box(0, 0, 0, tw - 1, torsoH - 1, 3, null); torso.box(2, 0, 1, 3, torsoH - 1, 2, '#e6e2d0'); for (let y = 2; y < torsoH; y += 2) torso.box(0, y, 0, tw - 1, y, 3, '#f2efe2'); }
+  if (kind === 'president') {
+    torso.box(0, 0, 0, tw - 1, 0, 3, '#141a3e');                        // jacket hem
+    torso.box(2, 3, 3, 3, torsoH - 1, 3, '#f6f6f2');                      // white shirt V (in the jacket front)
+    torso.box(1, torsoH - 1, 3, 4, torsoH - 1, 3, '#f6f6f2'); torso.box(1, torsoH - 1, 4, 1, torsoH - 1, 4, '#f6f6f2'); torso.box(4, torsoH - 1, 4, 4, torsoH - 1, 4, '#f6f6f2'); // collar points
+    torso.box(2, torsoH - 1, 4, 3, torsoH - 1, 4, '#ff2a34');             // knot
+    torso.box(2, -2, 4, 3, torsoH - 2, 4, '#d81e28');                     // long tie, hanging past the belt
+    torso.box(2, -2, 4, 2, -2, 4, '#a8121c'); torso.set(3, -2, 4, null);
+    torso.set(1, 2, 4, '#c9cede'); torso.set(1, 4, 4, '#c9cede');         // buttons
+    torso.set(4, 5, 4, '#ff2a34');                                        // lapel pin
+  }
   if (kind === 'robot') { torso.box(1, 2, 4, tw - 2, 4, 4, '#4a4f66'); torso.set(2, 3, 4, '#5fd4f4', true); torso.set(3, 3, 4, '#ff5a5a', true); }
   if (kind === 'frog' || kind === 'bear' || kind === 'monkey' || kind === 'penguin') torso.box(1, 0, 4, tw - 2, torsoH - 2, 4, kind === 'penguin' ? '#ffffff' : kind === 'frog' ? '#c8ec8a' : '#c89a6a');
   if (kind === 'ghost') { for (let x = 0; x < tw; x++) for (let z = 0; z < 4; z++) torso.set(x, -1 - ((x + z) % 2), z, p.body); torso.box(0, -1, 0, tw - 1, -1, 3, p.body); }
@@ -62,11 +74,26 @@ export function biped(kind, color) {
     case 'ghost': head.box(1, eyeY, F, 1, eyeY + 1, F, INK); head.box(4, eyeY, F, 4, eyeY + 1, F, INK); head.box(2, 1, F, 3, 1, F, INK); break;
     case 'chicken': head.set(1, eyeY, F, INK); head.set(4, eyeY, F, INK); head.box(2, 1, F, 3, 2, F + 1, '#ffb020'); head.box(2, 0, F, 3, 0, F, '#e8403a'); head.box(2, hs, 1, 3, hs + 1, 4, p.hair); break;
     case 'penguin': head.box(1, 0, F, 4, 4, F, '#ffffff'); head.set(1, eyeY, F, INK); head.set(4, eyeY, F, INK); head.box(2, 1, F + 1, 3, 1, F + 1, '#ffb020'); break;
+    case 'president': {
+      const HL = shade(p.hair, 0.82), HB = shade(p.hair, 1.08);
+      head.box(0, hs - 1, 0, hs - 1, hs - 1, hs - 1, p.hair);             // top
+      head.box(0, hs, 0, hs - 1, hs, hs - 2, HB);                          // volume
+      head.box(1, hs + 1, 1, hs - 2, hs + 1, hs - 3, p.hair);
+      head.box(0, 2, 0, hs - 1, hs - 1, 0, HL);                            // back
+      head.box(-1, 2, 0, -1, hs - 1, 3, HL); head.box(hs, 2, 0, hs, hs - 1, 3, HL); // swept sides
+      head.box(0, hs - 1, F, hs - 1, hs - 1, F, p.hair); head.box(1, hs, F - 1, hs, hs, F, HB); // swoop over the forehead
+      head.box(hs, hs - 2, F - 2, hs, hs, F, p.hair); head.set(hs, hs - 2, F, HL);         // swoop flips out to one side
+      head.box(-1, hs - 1, 2, -1, hs, F - 1, p.hair);
+      head.box(0, eyeY, F - 1, 2, eyeY, F - 1, '#fbe2bd'); head.box(3, eyeY, F - 1, 5, eyeY, F - 1, '#fbe2bd'); // pale goggle tan
+      head.set(1, eyeY, F, INK); head.set(4, eyeY, F, INK); head.box(0, eyeY + 1, F - 1, 2, eyeY + 1, F - 1, HL); head.box(3, eyeY + 1, F - 1, 5, eyeY + 1, F - 1, HL); // squint + brows
+      head.box(-1, 2, 3, -1, 3, 3, p.skin); head.box(hs, 2, 3, hs, 3, 3, p.skin); // ears
+      break;
+    }
     case 'duck': head.set(1, eyeY, F, INK); head.set(4, eyeY, F, INK); head.box(1, 1, F, 4, 1, F + 2, '#ff8a1f'); break;
   }
   const H = new Vox(); for (const c of head.m.values()) H.set(c.x - hx, c.y, c.z - hx, c.hex, c.glow);
   return { type: 'biped', kind, legL, legR, torso: T, armL, armR, head: H, hipY, shoulderY, shoulderX: tw / 2 + 0.5, legX: bird ? 1.5 : 1.5,
-    headY: shoulderY + 1, headTop: hs + 0.5, headFront: hx + 1, armH, mouth: p.face === 'human' || p.face === 'monkey' || p.face === 'bear' || p.face === 'skull' || p.face === 'ghost' ? { y: 1, x: 0, z: hx + 1 } : null };
+    headY: shoulderY + 1, headTop: hs + 0.5, headFront: hx + 1, armH, mouth: p.face === 'human' || p.face === 'president' || p.face === 'monkey' || p.face === 'bear' || p.face === 'skull' || p.face === 'ghost' ? { y: 1, x: 0, z: hx + 1 } : null };
 }
 
 // Four-legged (or no-legged) animals: { type: 'quad', body, head, tail, legs:[4], bodyY, headPos, tailPos, headTop }

@@ -40,6 +40,7 @@ assert(c.shower === 'money' && c.rival && c.rival.mood === 'cry', 'compose: mone
 assert(JSON.stringify(composeGloat('same text')) === JSON.stringify(composeGloat('same text')) && seedOf('a') !== seedOf('b'), 'compose is deterministic per text');
 assert(tokens('I 🐐 you').includes('goat'), 'emoji map to words');
 // every hero and every prop composes into a valid scene
+assert(validateScene({ v: 1, sky: 'party', ground: 'stage', camera: 'orbit', seed: 3, hero: { kind: 'president', color: null, anim: 'takethel', hat: 'none', holds: 'none' }, rival: { kind: 'person', color: '#9aa0b4', mood: 'cry' }, props: [], fx: ['confetti'], shower: null }).ok, 'hand-built hero kinds/anims (president, takethel) are valid enums');
 for (const h of HEROES) assert(validateScene({ v: 1, sky: 'night', ground: 'podium', camera: 'orbit', seed: 1, hero: { kind: h, color: null, anim: 'dance', hat: 'crown', holds: 'trophy' }, rival: { kind: 'person', color: '#9aa0b4', mood: 'cry' }, props: [], fx: [], shower: null }).ok, `hero ${h} is valid`);
 assert(PROPS.every((p) => validateScene({ v: 1, sky: 'day', ground: 'grass', camera: 'push', seed: 2, hero: { kind: 'person', color: '#123abc', anim: 'wave', hat: 'none', holds: p }, rival: null, props: [{ kind: p, x: 1, z: 1, s: 1, color: null, anim: 'spin', delay: 0 }], fx: FX.slice(0, 3), shower: p }).ok), 'every prop is valid as held, placed and shower');
 

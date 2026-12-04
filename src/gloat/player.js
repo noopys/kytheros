@@ -124,6 +124,13 @@ export function createGloatScene({ canvas, W, H, scene: spec, lite = false }) {
   if (hero.q) hero.root.rotation.y = -0.55;
   if (S.hero.hat !== 'none' && S.hero.hat !== 'shades') { const h = vobj(hatModel(S.hero.hat)); hero.headTop().add(own(h)); }
   if (S.hero.hat === 'shades') { const f = hero.face(); f.add(own(vobj(shadesModel()))); f.position.y -= 0.5; }
+  if (hero.b && S.hero.anim === 'takethel') {
+    // the L: index finger along the arm (up when the arm is raised) and the thumb across the forehead, on the dancer's right hand
+    // (viewer's left), so the viewer reads a proper L
+    const skin = hero.b.kind === 'president' ? '#f39a4f' : '#f0b98a'; const L = new Vox();
+    L.box(0, -1, 0, 0, -3, 0, skin); L.box(-1, 0, 0, -3, 0, 0, skin); L.set(0, 0, 0, skin);
+    const g = hero.hand(hero.armL); const o = vobj(L); o.position.set(-0.5, 0, -0.5); g.add(own(o));
+  }
   let held = null;
   if (S.hero.holds !== 'none') {
     held = vobj(propModel(S.hero.holds, null)); held.scale.setScalar(0.42);
@@ -218,6 +225,18 @@ export function createGloatScene({ canvas, W, H, scene: spec, lite = false }) {
       case 'moonwalk': { root.position.x = root.userData.x0 + 3.2 * Math.sin(t * TAU / 3); root.rotation.y += -0.6; legL.rotation.x = 0.5 * s; legR.rotation.x = -0.5 * s; body.rotation.z = -0.08; armL.rotation.x = 0.4 * s; armR.rotation.x = -0.4 * s; head.rotation.y = 0.5; break; }
       case 'twerk': { const f = Math.sin(t * TAU * 4); root.rotation.y += Math.PI + 0.35; body.rotation.x = 0.55; body.position.y = c.b.hipY + 0.5 - 0.8 + 0.5 * Math.abs(f); body.rotation.z = 0.12 * f; legL.rotation.x = legR.rotation.x = -0.4; head.rotation.y = 0.9; armL.rotation.z = -0.4; armR.rotation.z = 0.4; armL.rotation.x = armR.rotation.x = -1.0; break; }
       case 'float': root.position.y = y0 + 3 + 1.2 * Math.sin(t * TAU / 3); root.rotation.y += 0.35 * Math.sin(t * TAU / 6); armL.rotation.z = -1.3 - 0.3 * Math.sin(t * TAU / 1.5); armR.rotation.z = 1.3 + 0.3 * Math.sin(t * TAU / 1.5); legL.rotation.x = 0.2; legR.rotation.x = -0.1; break;
+      case 'takethel': {
+        // "Take the L": one hand makes an L on the forehead while the legs kick out to the side, alternating each beat, with a hop
+        const n = Math.floor(b), side = n % 2 ? -1 : 1, k = frac(b), kick = Math.sin(k * Math.PI), hop = 4 * k * (1 - k);
+        root.position.y = y0 + 0.9 * hop; root.rotation.y += 0.28 * Math.sin(t * TAU / 3);
+        body.rotation.z = -0.1 * side * kick; body.rotation.x = -0.06;
+        if (side > 0) { legR.rotation.z = 1.05 * kick; legR.rotation.x = -0.25 * kick; legL.rotation.z = -0.08 * kick; }
+        else { legL.rotation.z = -1.05 * kick; legL.rotation.x = -0.25 * kick; legR.rotation.z = 0.08 * kick; }
+        armL.rotation.set(0.56, 0, Math.PI - 0.06 - 0.03 * kick);              // dancer's right hand straight up beside the face, L on the forehead
+        armR.rotation.set(-0.35 * kick, 0, 0.55 + 0.55 * kick);                // free arm pumps out with the kick
+        head.rotation.z = 0.12 * side * kick; head.rotation.x = -0.12; head.rotation.y = -0.12;
+        if (mouth) mouth.scale.y = 0.9 + 0.5 * kick; break;
+      }
       case 'headbang': { const k = Math.abs(Math.sin(t * TAU * 1.5)); head.rotation.x = 0.7 * k - 0.15; body.rotation.x = 0.15 * k; armR.rotation.z = 2.8; armL.rotation.z = -0.5; armL.rotation.x = -0.9; root.position.y = y0 + 0.4 * k; if (mouth) mouth.scale.y = 1.2; break; }
     }
     if (anim !== 'twerk') body.position.y = c.b.hipY + 0.5;
