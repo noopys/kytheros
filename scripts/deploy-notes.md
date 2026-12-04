@@ -700,3 +700,10 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
 - Cache busting: bump the filename (`og-v3.png`) when the card changes; X, iMessage, Slack and Discord cache by image URL.
 - Design source + renders: box `/workspace/og-previews/design` (ky-v4.html; scene render harness `ogwork/` style, `node ogwork/shoot.mjs <scene> W H <to> <t> out.png 2`). Sister cards: Paxle `site/og-v2.png`, Nudge `web/og-v2.png`, same layout system.
 
+
+## Custom gloat animations (2026-12-03, Logan approved)
+- D1 `0017_gloats.sql` (additive: `gloats`, `gloat_settings`) applied to prod with `wrangler d1 migrations apply kytheros --remote` BEFORE the Worker deploy.
+- Pop-up on the results screen + "A gloat from your friend" loss screen + `/api/gloat*` (see `src/gloat/README.md`). Cap 20 total.
+- Builder: `scripts/gloat-builder-start.sh start` (box; clean env; restarts itself). Status: `scripts/gloat-builder-start.sh status`
+  (also `/home/box/claude-inbox/kytheros-gloat-builder-status.json`). Log `/workspace/kytheros-logs/gloat-builder.log`.
+- Kill switch: `POST /api/admin/gloats/switch {"enabled":false}` (x-admin-key = SOURCES_KEY). No deploy needed.

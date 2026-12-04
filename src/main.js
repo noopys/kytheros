@@ -10,6 +10,7 @@ import { qToggleHead, bindQToggle } from './qtoggle.js';
 import { playAnswerAnim, prefetchAnswerAnim, speculateAnswerAnim, skipAnswerAnim } from './anim/index.js'; // per-question voxel answer animations (lazy; see src/anim/README.md)
 import { initAnalytics, track } from './analytics.js'; // PostHog (off until the Worker has POSTHOG_KEY)
 import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtml, archiveListHtml, archiveResultsHtml } from './archive-client.js'; // share-to-unlock archive
+import { scheduleShareNudge } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
 
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
@@ -324,7 +325,48 @@ async function finish() {
     const r = await api('/api/score', { day: DAY, playerId: store.playerId, guesses: day.results.map(x => x.guess), source: a.source || '', referrer: a.referrer || '', shareCode: a.shareCode || '', clickShareCode: recentShareCode() });
     day.rank = pickStats(r); save();
     renderResults(day.rank);
+    gloatFlow(true);
   } catch { renderResults({ error: true }); }
+}
+
+// ---------- custom gloats ----------
+// The ONLY additions to the daily finish: (1) a friend who came through a gloat link and LOST sees the sender's gloat screen
+// (the server decides, from saved scores); (2) ~2 s after the results open, the "custom gloat animation" share pop-up, while
+// the global cap of 20 isn't reached. Errors anywhere here change nothing.
+let gloatStarted = false;
+function gloatFlow(fresh) {
+  if (gloatStarted || PREVIEW || ARC || OG || DASH || !day.done) return; gloatStarted = true;
+  const opened = Date.now();
+  let lossP = Promise.resolve(false);
+  const code = fresh && !day.gloatChecked ? (recentShareCode() || ((store.attribution || {}).shareCode && Date.now() - (store.attribution.at || 0) < SHARE_TOUCH_MS ? store.attribution.shareCode : '')) : '';
+  if (code) {
+    day.gloatChecked = 1; save();
+    lossP = fetch(`/api/gloat/for?code=${encodeURIComponent(code)}&day=${DAY}&playerId=${encodeURIComponent(store.playerId)}`, { headers: { accept: 'application/json' } })
+      .then((r) => r.ok ? r.json() : null)
+      .then((g) => g && g.show === true ? import('./gloat/loss.js').then((m) => m.showGloatLoss(g)) : false)
+      .catch(() => false);
+  }
+  const status = fetch(`/api/gloat/status?playerId=${encodeURIComponent(store.playerId)}`).then((r) => r.ok ? r.json() : null).catch(() => null);
+  lossP.then((shown) => scheduleShareNudge({
+    ready: status.then((s) => !!(s && s.open === true && s.mine === false && !day.nudgeClosed)),
+    delay: shown ? 2000 : Math.max(0, 2000 - (Date.now() - opened)),
+    onShare: nudgeShare,
+    onShown: () => track('gloat_popup_shown'),
+    onClosed: () => { day.nudgeClosed = 1; save(); },
+  }));
+}
+/** The pop-up's Share: the same share flow as the results button. With text, the link is made through /api/gloat (same link, gloat saved). */
+function nudgeShare(text) {
+  const t = day.results.reduce((a, r) => a + r.points, 0);
+  const urlP = text
+    ? api('/api/gloat', { day: DAY, playerId: store.playerId, text }).then((r) => { if (r && r.url) { day.shareUrl = r.url; save(); return r.url; } return resolveShareUrl(); }).catch(() => resolveShareUrl())
+    : resolveShareUrl();
+  track('gloat_popup_share', { with_gloat: !!text, score: t });
+  return share(urlP.then((u) => shareText(u))).then((kind) => {
+    logSharePress(kind || 'failed');
+    if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending();
+    return kind;
+  });
 }
 
 const pickStats = (r) => ({ place: r.place, total: r.total, avg: r.avg, average: r.average, counts: r.counts, betterThan: r.betterThan, lower: r.lower, enough: r.enough,
@@ -585,7 +627,7 @@ async function boot() {
   if (day.done) {
     renderResults(day.rank || null);
     if (!day.rank || day.rank.error) finish();
-    else api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}&playerId=${encodeURIComponent(store.playerId || '')}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {});
+    else { api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}&playerId=${encodeURIComponent(store.playerId || '')}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {}); gloatFlow(false); }
   } else if (day.results.length === QUESTIONS_PER_DAY) finish();
   else if (day.results.length) { renderReveal(day.results.length - 1, false); showScore(day.results[day.results.length - 1], false); }
   else renderQuestion();

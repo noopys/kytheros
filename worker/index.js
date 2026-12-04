@@ -14,6 +14,7 @@ import { whoami, ingestProxy, trackServer, trackGuess, isBot } from './analytics
 import { handleFeedback } from './feedback.js';
 import { areaFor, isArea } from './area.js';
 import { handleArchive, maybeUnlock } from './archive.js';
+import { handleGloat, isGloatPath } from './gloat.js';
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
@@ -233,6 +234,12 @@ async function createShare(request, env, ctx) {
     if (!Number.isInteger(score) || score < 0 || score > MAX_TOTAL) return bad('invalid score');
     sc = score;
   }
+  const r = await shareFor(request, env, ctx, day, playerId, sc);
+  return r ? json({ url: r.url }) : bad('could not create link', 500);
+}
+
+/** The player's one short link for the day (created on first ask). Returns { code, url } or null. Inputs must already be validated. */
+async function shareFor(request, env, ctx, day, playerId, sc) {
   const reqUrl = new URL(request.url);
   const origin = reqUrl.hostname.endsWith('.workers.dev') || reqUrl.hostname === 'www.kytheros.app' ? CANONICAL : reqUrl.origin;
   const uid = readUid(request);
@@ -241,8 +248,9 @@ async function createShare(request, env, ctx) {
     if (!uid) return;
     try { await env.DB.prepare('UPDATE shares SET uid = COALESCE(uid, ?2), creator_hash = COALESCE(creator_hash, ?3) WHERE code = ?1').bind(code, uid, await visitorHash(request, env)).run(); } catch { /* column missing / db hiccup: sharing still works */ }
   };
+  const out = (code) => ({ code, url: `${origin}/s/${code}` });
   const existing = await env.DB.prepare('SELECT code FROM shares WHERE player_id = ?1 AND day = ?2').bind(playerId, day).first();
-  if (existing?.code) { await stamp(existing.code); return json({ url: `${origin}/s/${existing.code}` }); }
+  if (existing?.code) { await stamp(existing.code); return out(existing.code); }
   for (let i = 0; i < 8; i++) {
     const code = randomShareCode();
     try {
@@ -252,13 +260,13 @@ async function createShare(request, env, ctx) {
       if (r.meta && r.meta.changes === 0) continue;
       await stamp(code);
       trackServer(env, ctx, request, 'share_created', { day, mode: 'daily', ...(sc != null ? { score: sc } : {}), share_code: code }, { idParts: [code] });
-      return json({ url: `${origin}/s/${code}` });
+      return out(code);
     } catch {
       const again = await env.DB.prepare('SELECT code FROM shares WHERE player_id = ?1 AND day = ?2').bind(playerId, day).first();
-      if (again?.code) return json({ url: `${origin}/s/${again.code}` });
+      if (again?.code) return out(again.code);
     }
   }
-  return bad('could not create link', 500);
+  return null;
 }
 
 const PRESS_OUTCOMES = new Set(['copied', 'shared', 'manual', 'failed']);
@@ -398,6 +406,9 @@ async function handleRequest(request, env, ctx, url) {
     try { const r = await handlePlayers(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     if (url.pathname.startsWith('/api/archive')) {
       try { const r = await handleArchive(request, env, url, ctx); if (r) return r; } catch (e) { return bad('server error', 500); }
+    }
+    if (isGloatPath(url.pathname)) {
+      try { const r = await handleGloat(request, env, ctx, url, { shareFor, keyOk, checkDay }); if (r) return r; } catch (e) { return bad('server error', 500); }
     }
     if (url.pathname.startsWith('/api/feedback') || url.pathname.startsWith('/api/admin/feedback')) {
       try { const r = await handleFeedback(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
