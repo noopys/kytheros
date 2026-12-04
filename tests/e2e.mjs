@@ -68,6 +68,14 @@ async function run(label, ctxOpts, plan, tag) {
       check(await page.textContent('#sn-title') === 'Beat your friends with a custom gloat animation' && await page.textContent('#sn-share') === 'Share', 'gloat pop-up copy');
       await page.click('#share-nudge .sn-x'); await page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
       check(await resSig() === resHtml && await page.isVisible('#share'), 'X closes the gloat pop-up; results untouched');
+      check(await page.locator('#gloat-reopen').count() === 1, 'Gloat button appears after closing the pop-up');
+      await page.click('#gloat-reopen');
+      const reopened = await page.waitForSelector('#share-nudge.on', { timeout: 4000 }).then(() => true, () => false);
+      check(reopened, 'Gloat button reopens the pop-up');
+      if (reopened) {
+        await page.click('#share-nudge .sn-x'); await page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
+        check(await page.locator('#gloat-reopen').count() === 1, 'Gloat button returns after closing again');
+      }
     }
   } else { await page.waitForTimeout(3000); check(await page.locator('#share-nudge').count() === 0, 'no gloat pop-up while gloats are closed'); }
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);

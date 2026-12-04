@@ -3,6 +3,7 @@
 // The sender's words are set with textContent (never as HTML). The scene is validated again before it is drawn.
 import './gloat.css';
 import { validateScene } from './scene.js';
+import { hideGloatReopen, onGloatLossClosed } from './reopen.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,6 +20,7 @@ export async function showGloatLoss({ text, scene, theirs, yours }) {
   const v = validateScene(scene);
   if (!v.ok || typeof text !== 'string' || !webglOk() || $('#gloat-loss')) return false;
   let mod; try { mod = await import('./player.js'); } catch { return false; }
+  hideGloatReopen();
   const root = document.createElement('div'); root.id = 'gloat-loss';
   root.innerHTML = `
     <div class="gl-backdrop"></div>
@@ -49,7 +51,11 @@ export async function showGloatLoss({ text, scene, theirs, yours }) {
   function close() {
     if (closed) return; closed = true; cancelAnimationFrame(raf); removeEventListener('resize', onResize); document.removeEventListener('keydown', onKey);
     root.classList.remove('on'); root.classList.add('off');
-    setTimeout(() => { try { s.dispose(); } catch {} root.remove(); done(true); }, RM() ? 0 : 260);
+    setTimeout(() => {
+      try { s.dispose(); } catch {} root.remove();
+      try { onGloatLossClosed(); } catch {}
+      done(true);
+    }, RM() ? 0 : 260);
   }
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);

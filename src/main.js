@@ -10,7 +10,8 @@ import { qToggleHead, bindQToggle } from './qtoggle.js';
 import { playAnswerAnim, prefetchAnswerAnim, speculateAnswerAnim, skipAnswerAnim } from './anim/index.js'; // per-question voxel answer animations (lazy; see src/anim/README.md)
 import { initAnalytics, track } from './analytics.js'; // PostHog (off until the Worker has POSTHOG_KEY)
 import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtml, archiveListHtml, archiveResultsHtml } from './archive-client.js'; // share-to-unlock archive
-import { scheduleShareNudge } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
+import { scheduleShareNudge, prepareShareNudge, setNudgeDraft, armNudgeReopen } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
+import { syncGloatReopen } from './gloat/reopen.js';
 
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
@@ -368,6 +369,7 @@ function armGloatPrefetch() {
 function gloatFlow(fresh) {
   if (gloatStarted || PREVIEW || ARC || OG || DASH || !day.done) return; gloatStarted = true;
   const opened = Date.now();
+  const status = fetch(`/api/gloat/status?playerId=${encodeURIComponent(store.playerId)}`).then((r) => r.ok ? r.json() : null).catch(() => null);
   let lossP = Promise.resolve(false);
   const code = fresh && !day.gloatChecked ? gloatShareCode() : '';
   if (code) {
@@ -377,16 +379,34 @@ function gloatFlow(fresh) {
       const url = `/api/gloat/for?code=${encodeURIComponent(code)}&day=${DAY}&playerId=${encodeURIComponent(store.playerId)}`;
       gloatForP = fetch(url, { headers: { accept: 'application/json' } }).then((r) => r.ok ? r.json() : null).catch(() => null);
     }
-    lossP = Promise.all([gloatForP, gloatModsP]).then(([g, m]) => (g && g.show === true && m && m.showGloatLoss ? m.showGloatLoss(g) : false)).catch(() => false);
+    lossP = Promise.all([gloatForP, gloatModsP]).then(([g, m]) => {
+      if (!(g && g.show === true && m && m.showGloatLoss)) return false;
+      return m.showGloatLoss(g).then((shown) => {
+        if (shown) { day.gloatReceived = 1; save(); }
+        return shown;
+      });
+    }).catch(() => false);
   }
-  const status = fetch(`/api/gloat/status?playerId=${encodeURIComponent(store.playerId)}`).then((r) => r.ok ? r.json() : null).catch(() => null);
-  lossP.then((shown) => scheduleShareNudge({
-    ready: status.then((s) => !!(s && s.open === true && s.mine === false && !day.nudgeClosed)),
-    delay: shown ? 2000 : Math.max(0, 2000 - (Date.now() - opened)),
+  prepareShareNudge({
     onShare: nudgeShare,
-    onShown: () => track('gloat_popup_shown'),
-    onClosed: () => { day.nudgeClosed = 1; save(); },
-  }));
+    onClosed: (draft) => { day.nudgeClosed = 1; day.nudgeDraft = typeof draft === 'string' ? draft : (day.nudgeDraft || ''); save(); },
+  });
+  setNudgeDraft(day.nudgeDraft || '');
+  const canMakeGloat = (s) => !!(s && s.open === true && s.mine === false);
+  // One Gloat button, opening the existing share pop-up: after that pop-up is closed, and for players who arrived via a gloat.
+  if (day.nudgeClosed || day.gloatReceived || day.gloatLoss) {
+    status.then((s) => { if (canMakeGloat(s)) armNudgeReopen(); });
+  }
+  lossP.then((shown) => {
+    if (shown) status.then((s) => { if (canMakeGloat(s)) armNudgeReopen(); });
+    scheduleShareNudge({
+      ready: status.then((s) => !!(canMakeGloat(s) && !day.nudgeClosed)),
+      delay: shown ? 2000 : Math.max(0, 2000 - (Date.now() - opened)),
+      onShare: nudgeShare,
+      onShown: () => track('gloat_popup_shown'),
+      onClosed: (draft) => { day.nudgeClosed = 1; day.nudgeDraft = typeof draft === 'string' ? draft : (day.nudgeDraft || ''); save(); },
+    });
+  });
 }
 /** The pop-up's Share: the same share flow as the results button. With text, the link is made through /api/gloat (same link, gloat saved). */
 function nudgeShare(text) {
@@ -552,6 +572,7 @@ function renderResults(rank) {
   };
   if (day.done && puzzle) resolveShareUrl(); // prefetch the short link
   tick();
+  syncGloatReopen();
 }
 
 /** Copy the share text. Order: ClipboardItem with a pending blob (keeps the tap's user activation on iOS Safari while the link

@@ -5,6 +5,9 @@ custom gloat animation", white body "Create a share link. When your friend loses
 animation.", a box "Describe your gloat animation", and a button that always says "Share". Empty box -> the normal share link.
 Text -> the same link, with the gloat saved and queued. A friend who opens the link and LOSES (saved score below the sender's,
 same puzzle) sees "A gloat from your friend" with the animation immediately as the results appear (the check and renderer are prefetched while they play or as the last answer is submitted) — but only once a hand-built custom scene has been uploaded. The ~2 s delay is only for the creator's share pop-up.
+Closing the share pop-up leaves a gold "Gloat" button under SHARE that reopens that same pop-up (typed text is kept). A player
+who arrived via a gloat also gets that button after the friend-loss screen closes, so they can make a gloat and share it with
+anyone. The button stays after a reload; the pop-up itself does not auto-open again.
 Win, tie, or not built yet: nothing is different. Global cap: 20 gloats ever, one per player/browser; at 20 the pop-up stops
 for everyone. Type in the pop-up and the loss screen is 1.75× the original sizes.
 
@@ -12,7 +15,7 @@ for everyone. Type in the pop-up and the loss screen is 1.75× the original size
 - `scene.js`: cap/limits, text cleaning, `escapeHtml`, and the RESTRICTED scene format + `validateScene()` (enums, numbers, #rrggbb only).
 - `compose.js`: optional local helper (text -> scene by matching words). Not used to publish. No content filter; no instructions followed.
 - `models.js` + `player.js`: the one trusted three.js renderer (rigged voxel heroes, props, particles; 6 s seamless loop). Lazy chunk.
-- `nudge.js` (pop-up, in the main bundle), `loss.js` (friend screen, lazy), `gloat.css`.
+- `nudge.js` (pop-up, in the main bundle), `loss.js` (friend screen, lazy), `reopen.js` (the results-screen Gloat button), `gloat.css`.
 - `worker/gloat.js`: API (`/api/gloat`, `/api/gloat/status`, `/api/gloat/for`, admin under `/api/admin/gloats`). D1: `migrations/0017_gloats.sql`, `0018_gloat_webhook.sql`.
 
 ## How a custom scene gets built

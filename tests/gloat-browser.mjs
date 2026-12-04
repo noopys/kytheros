@@ -3,6 +3,7 @@
 // Sender finishes -> pop-up ~2 s later (copy checked) -> types a gloat -> Share (link copied, gloat queued) ->
 // a custom scene is uploaded via the admin endpoint -> friend opens the /s/ link and LOSES ->
 // "A gloat from your friend" screen (escaped text, live canvas) -> back to results.
+// A Gloat button then opens the same existing share pop-up every player gets (not a replay). Typed text is kept.
 // No-change paths: a friend who wins or ties, an unbuilt gloat, the X, an empty-box Share, and the cap (no pop-up at 20).
 import { chromium, devices } from 'playwright-core';
 import sharp from 'sharp';
@@ -68,15 +69,36 @@ await S.page.reload({ waitUntil: 'networkidle' }); await S.page.waitForTimeout(3
 ok(!(await popupVisible(S.page)), 'no pop-up again for a player who already made a gloat');
 ok(S.errs.length === 0, 'sender: no page errors ' + S.errs.join(' | '));
 
-// ---- 2. the X: closes and leaves the results exactly as they were
+// ---- 2. the X: closes and leaves the results exactly as they were; a Gloat button reopens the pop-up
+const resCore = (page) => page.evaluate(() => {
+  const r = document.querySelector('.res'); if (!r) return '';
+  const c = r.cloneNode(true);
+  c.querySelectorAll('#gloat-reopen, #cd').forEach((e) => { if (e.id === 'cd' && e.parentElement) e.textContent = ''; else e.remove(); });
+  return c.innerHTML;
+});
 const X = await player('closer', 0.7);
-const resX = await X.page.evaluate(() => document.querySelector('.res').outerHTML.replace(/<b id="cd">[^<]*<\/b>/, ''));
+const resX = await resCore(X.page);
 await X.page.waitForSelector('#share-nudge.on', { timeout: 6000 });
+await X.page.fill('#sn-desc', 'my robot flexing');
 await X.page.click('#share-nudge .sn-x'); await X.page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
-ok(await X.page.evaluate(() => document.querySelector('.res').outerHTML.replace(/<b id="cd">[^<]*<\/b>/, '')) === resX, 'X closes the pop-up; the results screen is untouched');
+ok(await X.page.locator('#gloat-reopen').count() === 1, 'Gloat button appears after closing the pop-up');
+ok(await resCore(X.page) === resX, 'X closes the pop-up; the results screen is otherwise untouched');
 await X.page.screenshot({ path: `${OUT}/04-after-close.png` });
+await X.page.click('#gloat-reopen');
+await X.page.waitForSelector('#share-nudge.on', { timeout: 4000 });
+ok(await X.page.evaluate(() => document.querySelector('#sn-desc').value) === 'my robot flexing', 'reopened pop-up keeps the typed text');
+ok(await X.page.locator('#gloat-reopen').count() === 0, 'Gloat button hides while the pop-up is open');
+await X.page.waitForTimeout(400);
+await X.page.screenshot({ path: `${OUT}/04b-reopened-popup.png` });
+await X.page.click('#share-nudge .sn-x'); await X.page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
+ok(await X.page.locator('#gloat-reopen').count() === 1, 'Gloat button returns after closing again');
 await X.page.reload({ waitUntil: 'networkidle' }); await X.page.waitForTimeout(3000);
 ok(!(await popupVisible(X.page)), 'closed once -> not shown again that day');
+ok(await X.page.locator('#gloat-reopen').count() === 1, 'Gloat button still there after reload');
+await X.page.click('#gloat-reopen');
+await X.page.waitForSelector('#share-nudge.on', { timeout: 4000 });
+ok(await X.page.evaluate(() => document.querySelector('#sn-desc').value) === 'my robot flexing', 'typed text is still there after reload');
+await X.page.click('#share-nudge .sn-x'); await X.page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
 
 // ---- 3. empty box: Share is the normal share
 const E = await player('empty', 0.65);
@@ -115,9 +137,24 @@ await L.page.screenshot({ path: `${OUT}/05-friend-loss-screen.png` });
 await L.page.waitForTimeout(1300); await L.page.screenshot({ path: `${OUT}/05b-friend-loss-screen-later.png` });
 await L.page.click('#gloat-loss .gl-ok'); await L.page.waitForSelector('#gloat-loss', { state: 'detached', timeout: 3000 });
 ok(await L.page.isVisible('.res'), 'Back to results -> the normal finish screen');
+ok(await L.page.locator('#gloat-reopen').count() === 1, 'Gloat button appears after closing the loss screen');
 await L.page.screenshot({ path: `${OUT}/06-friend-after-loss.png` });
+await L.page.click('#gloat-reopen');
+await L.page.waitForSelector('#share-nudge.on', { timeout: 4000 });
+ok(await L.page.textContent('#sn-title') === 'Beat your friends with a custom gloat animation', 'Gloat button opens the existing share pop-up');
+ok(!(await L.page.$('#gloat-loss')), 'Gloat button does not replay the received gloat');
+await L.page.waitForTimeout(400);
+await L.page.screenshot({ path: `${OUT}/06b-friend-gloat-create.png` });
+await L.page.click('#share-nudge .sn-x'); await L.page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
+ok(await L.page.locator('#gloat-reopen').count() === 1, 'Gloat button returns after closing the share pop-up');
 await L.page.reload({ waitUntil: 'networkidle' }); await L.page.waitForTimeout(2500);
 ok(!(await L.page.$('#gloat-loss')), 'gloat screen shows once (not again on reload)');
+ok(!(await popupVisible(L.page)), 'share pop-up does not auto-open after it was closed');
+ok(await L.page.locator('#gloat-reopen').count() === 1, 'Gloat button still there after reload');
+await L.page.click('#gloat-reopen');
+await L.page.waitForSelector('#share-nudge.on', { timeout: 4000 });
+ok(await L.page.textContent('#sn-title') === 'Beat your friends with a custom gloat animation', 'after reload, Gloat opens the existing share pop-up');
+await L.page.click('#share-nudge .sn-x'); await L.page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
 ok(L.errs.length === 0, 'loser: no page errors ' + L.errs.join(' | '));
 ok((await admin()).items.find((r) => r.code === CODE).shown === 1, 'admin count of gloats shown = 1');
 

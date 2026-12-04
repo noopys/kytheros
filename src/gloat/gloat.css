@@ -62,3 +62,18 @@
 @media (prefers-reduced-motion: reduce) {
   #share-nudge .sn-backdrop, #share-nudge .sn-sheet, #gloat-loss .gl-backdrop, #gloat-loss .gl-card { transition: none; }
 }
+
+/* Reopen button left on the results screen after a gloat pop-up is dismissed. Gold, to sit under the green SHARE button. */
+#gloat-reopen, .gloat-reopen {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 8px; height: 52px;
+  border: 3px solid #ffd86a; border-radius: 12px;
+  background: linear-gradient(#ffd23f, #e8a800); color: #3b1f0a;
+  font: 16px/1 'Press Start 2P', var(--btn, monospace);
+  letter-spacing: 1px; text-shadow: 0 2px 0 #fff3b0;
+  box-shadow: 0 5px 0 #8a5a12, 0 7px 0 rgba(0,0,0,.25);
+  cursor: pointer; padding: 0;
+}
+#gloat-reopen:active, .gloat-reopen:active { transform: translateY(2px); box-shadow: 0 3px 0 #8a5a12, 0 4px 0 rgba(0,0,0,.25); }
+#gloat-reopen:focus-visible, .gloat-reopen:focus-visible { outline: 2px solid #7d82ff; outline-offset: 2px; }
+html.font-a #gloat-reopen, html.font-a .gloat-reopen { font-size: 20px; font-weight: 700; }
+html.font-b #gloat-reopen, html.font-b .gloat-reopen { font-size: 20px; font-weight: 700; letter-spacing: .06em; text-shadow: 0 2px 0 #c98900; }
