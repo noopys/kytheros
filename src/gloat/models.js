@@ -25,6 +25,8 @@ const BIPED = {
   penguin: (c) => ({ skin: '#2a2440', body: c || '#2a2440', legs: '#ffb020', feet: '#ffb020', hair: null, face: 'penguin', bird: true }),
   duck: (c) => ({ skin: '#ffd23f', body: c || '#ffd23f', legs: '#ff8a1f', feet: '#ff8a1f', hair: null, face: 'duck', bird: true }),
   // caricature of a famous US president: blond swoop, orange tan with pale goggle patches, navy suit, white shirt, long red tie
+  // bunny: warm grey-brown fur, cream muzzle/belly/feet/tail, tall ears with pink insides (one flops), pink nose, buck teeth
+  bunny: (c) => ({ skin: c || '#c9a47e', body: c || '#c9a47e', legs: c || '#c9a47e', feet: '#fff6ea', hair: null, face: 'bunny' }),
   president: (c) => ({ skin: '#f39a4f', body: c || '#1d2a5e', legs: '#1a2552', feet: '#141018', hair: '#f7d56a', face: 'president' }),
 };
 export const isBiped = (k) => k in BIPED;
@@ -51,6 +53,7 @@ export function biped(kind, color) {
     torso.set(1, 2, 4, '#c9cede'); torso.set(1, 4, 4, '#c9cede');         // buttons
     torso.set(4, 5, 4, '#ff2a34');                                        // lapel pin
   }
+  if (kind === 'bunny') { torso.box(1, 0, 4, tw - 2, torsoH - 2, 4, '#fff6ea'); torso.box(2, 0, -1, 3, 2, -1, '#ffffff'); torso.box(2, 1, -2, 3, 2, -2, '#ffffff'); torso.set(2.5, 1.5, -3, '#ffffff'); }
   if (kind === 'robot') { torso.box(1, 2, 4, tw - 2, 4, 4, '#4a4f66'); torso.set(2, 3, 4, '#5fd4f4', true); torso.set(3, 3, 4, '#ff5a5a', true); }
   if (kind === 'frog' || kind === 'bear' || kind === 'monkey' || kind === 'penguin') torso.box(1, 0, 4, tw - 2, torsoH - 2, 4, kind === 'penguin' ? '#ffffff' : kind === 'frog' ? '#c8ec8a' : '#c89a6a');
   if (kind === 'ghost') { for (let x = 0; x < tw; x++) for (let z = 0; z < 4; z++) torso.set(x, -1 - ((x + z) % 2), z, p.body); torso.box(0, -1, 0, tw - 1, -1, 3, p.body); }
@@ -87,6 +90,19 @@ export function biped(kind, color) {
       head.box(0, eyeY, F - 1, 2, eyeY, F - 1, '#fbe2bd'); head.box(3, eyeY, F - 1, 5, eyeY, F - 1, '#fbe2bd'); // pale goggle tan
       head.set(1, eyeY, F, INK); head.set(4, eyeY, F, INK); head.box(0, eyeY + 1, F - 1, 2, eyeY + 1, F - 1, HL); head.box(3, eyeY + 1, F - 1, 5, eyeY + 1, F - 1, HL); // squint + brows
       head.box(-1, 2, 3, -1, 3, 3, p.skin); head.box(hs, 2, 3, hs, 3, 3, p.skin); // ears
+      break;
+    }
+    case 'bunny': {
+      const IN = '#ff9cc0', FUR = p.skin, FD = shade(FUR, 0.86);
+      head.box(0, hs, 2, 1, hs + 4, 3, FUR); head.box(0, hs + 1, 4, 1, hs + 3, 4, IN); head.box(0, hs, 1, 1, hs + 3, 1, FD);          // left ear, straight up
+      head.box(4, hs, 2, 5, hs + 2, 3, FUR); head.box(4, hs + 1, 4, 5, hs + 2, 4, IN);                                                // right ear base
+      head.box(5, hs + 3, 2, 6, hs + 3, 3, FUR); head.box(6, hs + 2, 2, 7, hs + 2, 3, FUR); head.set(5, hs + 3, 4, IN); head.set(6, hs + 2, 4, IN); // right ear flops out
+      head.box(1, 0, F, 4, 2, F, '#fff6ea');                                                                                            // cream muzzle
+      head.box(2, 2, F + 1, 3, 2, F + 1, '#ff6f9e');                                                                                   // pink nose
+      head.box(2, 0, F + 1, 3, 0, F + 1, '#ffffff'); head.set(2, -1, F, '#ffffff'); head.set(3, -1, F, '#ffffff');                     // buck teeth
+      head.set(1, eyeY + 1, F, INK); head.set(4, eyeY + 1, F, INK); head.set(1, eyeY + 2, F, INK); head.set(4, eyeY + 2, F, INK);      // big eyes
+      head.set(0, eyeY - 1, F, '#ffb0c8'); head.set(5, eyeY - 1, F, '#ffb0c8');                                                       // blush
+      head.box(-1, 1, 3, -1, 1, 4, '#fff6ea'); head.box(hs, 1, 3, hs, 1, 4, '#fff6ea');                                               // cheek fluff
       break;
     }
     case 'duck': head.set(1, eyeY, F, INK); head.set(4, eyeY, F, INK); head.box(1, 1, F, 4, 1, F + 2, '#ff8a1f'); break;

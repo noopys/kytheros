@@ -1,0 +1,55 @@
+{
+ "errs": [
+  "error Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "error Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "error Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "error Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "error Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "error Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "error Failed to load resource: the server responded with a status of 403 (Forbidden)",
+  "error Failed to load resource: the server responded with a status of 403 (Forbidden)"
+ ],
+ "started": false,
+ "rows": [
+  {
+   "t": 0,
+   "count": null,
+   "canvasHash": null
+  },
+  {
+   "t": 0.5,
+   "count": null,
+   "canvasHash": null
+  },
+  {
+   "t": 1,
+   "count": null,
+   "canvasHash": null
+  },
+  {
+   "t": 1.5,
+   "count": null,
+   "canvasHash": null
+  },
+  {
+   "t": 2,
+   "count": null,
+   "canvasHash": null
+  },
+  {
+   "t": 2.5,
+   "count": null,
+   "canvasHash": null
+  },
+  {
+   "t": 3,
+   "count": null,
+   "canvasHash": null
+  },
+  {
+   "t": 3.5,
+   "count": null,
+   "canvasHash": null
+  }
+ ]
+}
