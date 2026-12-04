@@ -65,7 +65,7 @@ async function run(label, ctxOpts, plan, tag) {
     const shown = await page.waitForSelector('#share-nudge.on', { timeout: 6000 }).then(() => true, () => false);
     check(shown, `gloat pop-up appears after the finish (${gst.count}/${gst.cap} gloats made)`);
     if (shown) {
-      check(await page.textContent('#sn-title') === 'Beat your friends with a custom gloat animation' && await page.textContent('#sn-share') === 'Share', 'gloat pop-up copy');
+      check(await page.textContent('#sn-title') === 'Create a share link. When your friend loses to you, they’ll get your custom voxel gloat animation.' && await page.textContent('#sn-share') === 'Share' && await page.locator('.sn-body').count() === 0, 'gloat pop-up copy');
       await page.click('#share-nudge .sn-x'); await page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
       check(await resSig() === resHtml && await page.isVisible('#share'), 'X closes the gloat pop-up; results untouched');
       check(await page.locator('#gloat-reopen').count() === 1, 'Gloat button appears after closing the pop-up');

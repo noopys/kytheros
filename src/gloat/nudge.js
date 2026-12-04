@@ -1,4 +1,4 @@
-// "Beat your friends with a custom gloat animation" pop-up on the daily results screen.
+// Gloat share pop-up on the daily results screen.
 // Appears ~2 s after the results screen opens, only while the server says gloats are open (global cap of 20 not reached,
 // kill switch on) and this player hasn't made one. The X (or tapping outside) closes it and leaves a "Gloat" button on
 // the results screen to reopen it (typed text is kept). Share always says "Share": empty box -> the normal share link;
@@ -50,8 +50,7 @@ export function showShareNudge() {
     <div class="sn-backdrop"></div>
     <div class="sn-sheet" role="dialog" aria-modal="true" aria-labelledby="sn-title">
       <button class="sn-x" type="button" aria-label="Close">×</button>
-      <h2 id="sn-title">Beat your friends with a custom gloat animation</h2>
-      <p class="sn-body">Create a share link. When your friend loses to you, they&rsquo;ll get your custom voxel gloat animation.</p>
+      <h2 id="sn-title">Create a share link. When your friend loses to you, they&rsquo;ll get your custom voxel gloat animation.</h2>
       <label class="visually-hidden" for="sn-desc">Describe your gloat animation</label>
       <textarea id="sn-desc" name="gloat" rows="2" maxlength="${GLOAT_MAX_CHARS}" placeholder="Describe your gloat animation" autocomplete="off" spellcheck="true"></textarea>
       <button class="go sn-share" type="button" id="sn-share">Share</button>

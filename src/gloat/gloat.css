@@ -27,11 +27,14 @@
 }
 #share-nudge .sn-x:active, #gloat-loss .gl-x:active { transform: translateY(2px); box-shadow: none; }
 #share-nudge .sn-x:focus-visible, #gloat-loss .gl-x:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
-#share-nudge #sn-title, #gloat-loss #gl-title {
+#gloat-loss #gl-title {
   font: 19.25px/1.3 'Press Start 2P', monospace; color: #ffc21a;
   margin: 0 40px 8px 0; text-shadow: 0 3px 0 #6b4300; letter-spacing: 0; text-wrap: balance;
 }
-#share-nudge .sn-body { font: 500 28px/1.2 'Pixelify Sans', system-ui, sans-serif; color: #eef0ff; margin: 0 0 8px; }
+#share-nudge #sn-title {
+  font: 500 28px/1.2 'Pixelify Sans', system-ui, sans-serif; color: #ffc21a;
+  margin: 0 40px 8px 0; text-shadow: 0 2px 0 #6b4300; letter-spacing: 0; text-wrap: pretty;
+}
 #share-nudge textarea {
   display: block; width: 100%; min-height: 78px; resize: none; margin: 0 0 8px;
   background: #fff; border-radius: 10px; padding: 8px 10px; border: 3px solid #cfd4ee;

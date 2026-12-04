@@ -1,8 +1,8 @@
 # Custom gloat animations (src/gloat)
 
-Logan's spec (2026-12-03): a small pop-up on the daily results screen ~2 s after it opens. Yellow title "Beat your friends with a
-custom gloat animation", white body "Create a share link. When your friend loses to you, they'll get your custom voxel gloat
-animation.", a box "Describe your gloat animation", and a button that always says "Share". Empty box -> the normal share link.
+Logan's spec (2026-12-03, copy updated 2026-12-04): a small pop-up on the daily results screen ~2 s after it opens. Yellow
+headline "Create a share link. When your friend loses to you, they'll get your custom voxel gloat animation.", a box
+"Describe your gloat animation", and a button that always says "Share". Empty box -> the normal share link.
 Text -> the same link, with the gloat saved and queued. A friend who opens the link and LOSES (saved score below the sender's,
 same puzzle) sees "A gloat from your friend" with the animation immediately as the results appear (the check and renderer are prefetched while they play or as the last answer is submitted) — but only once a hand-built custom scene has been uploaded. The ~2 s delay is only for the creator's share pop-up.
 Closing the share pop-up leaves a gold "Gloat" button under SHARE that reopens that same pop-up (typed text is kept). A player
