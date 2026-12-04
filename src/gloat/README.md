@@ -4,7 +4,7 @@ Logan's spec (2026-12-03, copy updated 2026-12-04): a small pop-up on the daily 
 headline "Create a share link. When your friend loses to you, they'll get your custom gloat animation.", a box
 "Describe your animation", and a button that always says "Share". Empty box -> the normal share link. Copy from this pop-up toasts "Copied! Your friend will see your animation on loss" (the results SHARE button still says "Copied! Paste it anywhere.").
 Text -> the same link, with the gloat saved and queued. A friend who opens the link and LOSES (saved score below the sender's,
-same puzzle) sees "A gloat from your friend" with the animation immediately as the results appear (the check and renderer are prefetched while they play or as the last answer is submitted) — but only once a hand-built custom scene has been uploaded. The ~2 s delay is only for the creator's share pop-up.
+same puzzle) sees "You lost to your friend", the line They gloated on you with “the prompt”, and the scores as "Their score · Yours", with the animation immediately as the results appear (the check and renderer are prefetched while they play or as the last answer is submitted) — but only once a hand-built custom scene has been uploaded. The ~2 s delay is only for the creator's share pop-up.
 Closing the share pop-up leaves a gold "Gloat" button under SHARE that reopens that same pop-up (typed text is kept). A player
 who arrived via a gloat also gets that button after the friend-loss screen closes, so they can make a gloat and share it with
 anyone. The button stays after a reload; the pop-up itself does not auto-open again.

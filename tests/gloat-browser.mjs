@@ -2,7 +2,7 @@
 // Usage: BASE=http://127.0.0.1:8847 KEY=<local SOURCES_KEY> OUT=shots/gloat node tests/gloat-browser.mjs
 // Sender finishes -> pop-up ~2 s later (copy checked) -> types a gloat -> Share (link copied, gloat queued) ->
 // a custom scene is uploaded via the admin endpoint -> friend opens the /s/ link and LOSES ->
-// "A gloat from your friend" screen (escaped text, live canvas) -> back to results.
+// "You lost to your friend" screen (escaped text, live canvas) -> back to results.
 // A Gloat button then opens the same existing share pop-up every player gets (not a replay). Typed text is kept.
 // No-change paths: a friend who wins or ties, an unbuilt gloat, the X, an empty-box Share, and the cap (no pop-up at 20).
 import { chromium, devices } from 'playwright-core';
@@ -129,9 +129,9 @@ const lossMs = Date.now() - L.resAt;
 ok(lossMs < 800, `gloat screen appears immediately as results load (${lossMs} ms after .res; not a 1–3 s wait)`);
 await L.page.waitForTimeout(800);
 const loss = await L.page.evaluate(() => ({ title: document.querySelector('#gl-title').textContent, quote: document.querySelector('.gl-quote').textContent, quoteHtml: document.querySelector('.gl-quote').innerHTML, imgs: document.querySelectorAll('#gloat-loss img').length, pwned: window.__pwned, score: document.querySelector('.gl-score').textContent }));
-ok(loss.title === 'A gloat from your friend', `loss screen title: ${loss.title}`);
-ok(loss.quote === `“${GLOAT}”` && loss.quoteHtml.includes('&lt;img') && loss.imgs === 0 && loss.pwned === undefined, 'gloat text shown as text (escaped; the <img onerror> never ran)');
-ok(/^Your friend \d+ · You \d+$/.test(loss.score), `score line: ${loss.score}`);
+ok(loss.title === 'You lost to your friend', `loss screen title: ${loss.title}`);
+ok(loss.quote === `They gloated on you with “${GLOAT}”` && loss.quoteHtml.includes('&lt;img') && loss.imgs === 0 && loss.pwned === undefined, 'gloat text shown as text (escaped; the <img onerror> never ran)');
+ok(/^Their score \d+ · Yours \d+$/.test(loss.score), `score line: ${loss.score}`);
 const shot = await L.page.locator('.gl-canvas').screenshot();
 const st = await sharp(shot).stats(); const px = st.channels.slice(0, 3).reduce((a, c) => a + c.stdev, 0) / 3;
 ok(px > 10, `voxel gloat animation is drawing (pixel sd ${px.toFixed(1)})`);

@@ -1,4 +1,4 @@
-// The friend's loss screen: "A gloat from your friend". Shown ONLY when /api/gloat/for says so (the gloat is built, same
+// The friend's loss screen: "You lost to your friend". Shown ONLY when /api/gloat/for says so (the gloat is built, same
 // puzzle, and this player's saved score is below the sender's). Anything else, including any error here, shows nothing.
 // The sender's words are set with textContent (never as HTML). The scene is validated again before it is drawn.
 import './gloat.css';
@@ -26,14 +26,19 @@ export async function showGloatLoss({ text, scene, theirs, yours }) {
     <div class="gl-backdrop"></div>
     <div class="gl-card" role="dialog" aria-modal="true" aria-labelledby="gl-title">
       <button class="sn-x gl-x" type="button" aria-label="Close">×</button>
-      <h2 id="gl-title">A gloat from your friend</h2>
+      <h2 id="gl-title">You lost to your friend</h2>
       <div class="gl-stage"><canvas class="gl-canvas" aria-hidden="true"></canvas></div>
       <p class="gl-quote"></p>
       <p class="gl-score"></p>
       <button class="go gl-ok" type="button">Back to results</button>
     </div>`;
-  root.querySelector('.gl-quote').textContent = `\u201c${text}\u201d`;
-  if (Number.isInteger(theirs) && Number.isInteger(yours)) root.querySelector('.gl-score').textContent = `Your friend ${theirs} \u00b7 You ${yours}`;
+  const quote = root.querySelector('.gl-quote');
+  quote.append(document.createTextNode('They gloated on you with '));
+  const prompt = document.createElement('span');
+  prompt.className = 'gl-prompt';
+  prompt.textContent = `\u201c${text}\u201d`;
+  quote.append(prompt);
+  if (Number.isInteger(theirs) && Number.isInteger(yours)) root.querySelector('.gl-score').textContent = `Their score ${theirs} \u00b7 Yours ${yours}`;
   document.body.appendChild(root);
   const canvas = root.querySelector('canvas'); const stageEl = root.querySelector('.gl-stage');
   const size = () => { const r = stageEl.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); return [Math.max(2, Math.round(r.width * dpr)), Math.max(2, Math.round(r.height * dpr))]; };

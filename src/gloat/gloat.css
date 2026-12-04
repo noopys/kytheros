@@ -27,10 +27,6 @@
 }
 #share-nudge .sn-x:active, #gloat-loss .gl-x:active { transform: translateY(2px); box-shadow: none; }
 #share-nudge .sn-x:focus-visible, #gloat-loss .gl-x:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
-#gloat-loss #gl-title {
-  font: 19.25px/1.3 'Press Start 2P', monospace; color: #ffc21a;
-  margin: 0 40px 8px 0; text-shadow: 0 3px 0 #6b4300; letter-spacing: 0; text-wrap: balance;
-}
 #share-nudge #sn-title {
   /* Same face as results-card copy (.cmp / "You're one of the first players today"): --read, not the chunky 28px+shadow look. */
   font: var(--read-w, 500) 22px/1.35 var(--read, 'Pixelify Sans', system-ui, sans-serif);
@@ -56,11 +52,16 @@
   margin: 8px auto; max-width: 440px; padding: 12px 10px 12px; text-align: center;
   display: flex; flex-direction: column; max-height: calc(100dvh - 16px);
 }
-#gloat-loss #gl-title { margin: 2px 40px 8px; font-size: 21px; line-height: 1.3; text-align: center; }
+#gloat-loss #gl-title {
+  /* Same readable --read face as the share pop-up title (VT323 when FONT_OPTION is a), no chunky pixel shadow. */
+  font: var(--read-w, 500) 24px/1.25 var(--read, 'Pixelify Sans', system-ui, sans-serif);
+  color: #ffc21a; margin: 2px 40px 8px; letter-spacing: 0; text-wrap: balance; text-align: center;
+}
 #gloat-loss .gl-stage { width: 100%; aspect-ratio: 6 / 5; max-height: 22vh; flex: 1 1 auto; min-height: 110px; border-radius: 10px; overflow: hidden; border: 3px solid #3a4378; background: #0b1033; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
 #gloat-loss .gl-canvas { display: block; width: 100%; height: 100%; }
-#gloat-loss .gl-quote { font: 500 31.5px/1.2 'Pixelify Sans', system-ui, sans-serif; color: #eef0ff; margin: 8px 4px 2px; overflow-wrap: anywhere; max-height: 30vh; overflow-y: auto; flex: 0 1 auto; }
-#gloat-loss .gl-score { font: 500 24.5px/1.25 'Pixelify Sans', system-ui, sans-serif; color: #9aa3d6; margin: 0 0 8px; min-height: 1px; }
+#gloat-loss .gl-quote { font: var(--read-w, 500) 22px/1.3 var(--read, 'Pixelify Sans', system-ui, sans-serif); color: #eef0ff; margin: 8px 4px 2px; overflow-wrap: anywhere; max-height: 30vh; overflow-y: auto; flex: 0 1 auto; }
+#gloat-loss .gl-prompt { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+#gloat-loss .gl-score { font: var(--read-w, 500) 20px/1.3 var(--read, 'Pixelify Sans', system-ui, sans-serif); color: #9aa3d6; margin: 0 0 8px; min-height: 1px; }
 #gloat-loss .gl-ok { margin-top: 0; height: 70px; flex: 0 0 auto; white-space: nowrap; padding: 0 6px; font-size: min(38.5px, 6.6vw); }
 @media (max-height: 640px) { #gloat-loss .gl-stage { max-height: 20vh; min-height: 96px; } #gloat-loss .gl-quote { max-height: 28vh; } }
 @media (prefers-reduced-motion: reduce) {
