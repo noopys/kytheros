@@ -94,6 +94,7 @@ const SCENES = [
   { id: 'russia-timezones', date: '2026-12-04', index: 1, text: /time zones does Russia have/i, from: 0, load: () => import('./n25-russia-timezones.js') },
   { id: 'sun-earths', date: '2026-12-05', index: 3, text: /Earths could line up side by side across the width of the Sun/i, from: 0, load: () => import('./d05-sun-earths.js') },
   { id: 'bills-scale', date: '2026-12-05', index: 5, text: /pounds does one million dollars weigh/i, from: 0, load: () => import('./d05-bills-scale.js') },
+  { id: 'brazil-flag', date: '2026-12-05', index: 4, text: /stars are on the flag of Brazil/i, from: 0, load: () => import('./d05-brazil-flag.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
