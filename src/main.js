@@ -415,7 +415,7 @@ function nudgeShare(text) {
     ? api('/api/gloat', { day: DAY, playerId: store.playerId, text }).then((r) => { if (r && r.url) { day.shareUrl = r.url; save(); return r.url; } return resolveShareUrl(); }).catch(() => resolveShareUrl())
     : resolveShareUrl();
   track('gloat_popup_share', { with_gloat: !!text, score: t });
-  return share(urlP.then((u) => shareText(u))).then((kind) => {
+  return share(urlP.then((u) => shareText(u)), { copiedToast: 'Copied! Your friend will see your animation on loss' }).then((kind) => {
     logSharePress(kind || 'failed');
     if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending();
     return kind;
@@ -578,19 +578,20 @@ function renderResults(rank) {
 /** Copy the share text. Order: ClipboardItem with a pending blob (keeps the tap's user activation on iOS Safari while the link
  *  resolves) -> clipboard.writeText -> hidden-textarea execCommand -> share sheet -> a visible box to copy by hand.
  *  Returns 'copied' | 'shared' | 'manual' | 'failed'. */
-async function share(textP) {
+async function share(textP, opts = {}) {
+  const copiedToast = opts.copiedToast || 'Copied! Paste it anywhere.';
   textP = Promise.resolve(textP);
   if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'text/plain': textP.then((t) => new Blob([t], { type: 'text/plain' })) })]);
-      toast('Copied! Paste it anywhere.'); return 'copied';
+      toast(copiedToast); return 'copied';
     } catch {}
   }
   let text = '';
   try { text = await textP; } catch {}
   if (!text) { toast('Couldn\'t make your share text. Try again.'); return 'failed'; }
-  try { await navigator.clipboard.writeText(text); toast('Copied! Paste it anywhere.'); return 'copied'; } catch {}
-  if (copyViaTextarea(text)) { toast('Copied! Paste it anywhere.'); return 'copied'; }
+  try { await navigator.clipboard.writeText(text); toast(copiedToast); return 'copied'; } catch {}
+  if (copyViaTextarea(text)) { toast(copiedToast); return 'copied'; }
   if (navigator.share) {
     try { await navigator.share({ text }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') { showManualCopy(text); return 'manual'; } }
   }
