@@ -32,8 +32,9 @@
   margin: 0 40px 8px 0; text-shadow: 0 3px 0 #6b4300; letter-spacing: 0; text-wrap: balance;
 }
 #share-nudge #sn-title {
-  font: 500 28px/1.2 'Pixelify Sans', system-ui, sans-serif; color: #ffc21a;
-  margin: 0 40px 8px 0; text-shadow: 0 2px 0 #6b4300; letter-spacing: 0; text-wrap: pretty;
+  /* Same face as results-card copy (.cmp / "You're one of the first players today"): --read, not the chunky 28px+shadow look. */
+  font: var(--read-w, 500) 22px/1.35 var(--read, 'Pixelify Sans', system-ui, sans-serif);
+  color: #ffc21a; margin: 0 40px 10px 0; letter-spacing: 0; text-wrap: pretty;
 }
 #share-nudge textarea {
   display: block; width: 100%; min-height: 78px; resize: none; margin: 0 0 8px;
@@ -68,7 +69,7 @@
 
 /* Reopen button left on the results screen after a gloat pop-up is dismissed. Gold, to sit under the green SHARE button. */
 #gloat-reopen, .gloat-reopen {
-  display: block; width: 100%; box-sizing: border-box; margin-top: 8px; height: 52px;
+  display: block; width: 100%; box-sizing: border-box; margin-top: 12px; height: 52px;
   border: 3px solid #ffd86a; border-radius: 12px;
   background: linear-gradient(#ffd23f, #e8a800); color: #3b1f0a;
   font: 16px/1 'Press Start 2P', var(--btn, monospace);

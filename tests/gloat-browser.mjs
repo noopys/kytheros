@@ -49,7 +49,7 @@ const appearedAfter = Date.now() - S.t0;
 ok(appearedAfter >= 1800 && appearedAfter < 5000, `pop-up appears ~2 s after the finish screen (${appearedAfter} ms after load)`);
 await S.page.waitForTimeout(400);
 const copy = await S.page.evaluate(() => ({ title: document.querySelector('#sn-title').textContent, body: document.querySelector('.sn-body') && document.querySelector('.sn-body').textContent, ph: document.querySelector('#sn-desc').placeholder, btn: document.querySelector('#sn-share').textContent, max: document.querySelector('#sn-desc').maxLength }));
-ok(copy.title === 'Create a share link. When your friend loses to you, they’ll get your custom voxel gloat animation.', `title: ${copy.title}`);
+ok(copy.title === 'Create a share link. When your friend loses to you, they’ll get your custom gloat animation.', `title: ${copy.title}`);
 ok(!copy.body, 'old white body line is gone');
 ok(copy.ph === 'Describe your gloat animation' && copy.btn === 'Share' && copy.max === 200, `placeholder "${copy.ph}", button "${copy.btn}", maxlength ${copy.max}`);
 await S.page.screenshot({ path: `${OUT}/02-popup-empty.png` });
@@ -141,7 +141,7 @@ ok(await L.page.locator('#gloat-reopen').count() === 1, 'Gloat button appears af
 await L.page.screenshot({ path: `${OUT}/06-friend-after-loss.png` });
 await L.page.click('#gloat-reopen');
 await L.page.waitForSelector('#share-nudge.on', { timeout: 4000 });
-ok(await L.page.textContent('#sn-title') === 'Create a share link. When your friend loses to you, they’ll get your custom voxel gloat animation.', 'Gloat button opens the existing share pop-up');
+ok(await L.page.textContent('#sn-title') === 'Create a share link. When your friend loses to you, they’ll get your custom gloat animation.', 'Gloat button opens the existing share pop-up');
 ok(!(await L.page.$('#gloat-loss')), 'Gloat button does not replay the received gloat');
 await L.page.waitForTimeout(400);
 await L.page.screenshot({ path: `${OUT}/06b-friend-gloat-create.png` });
@@ -153,7 +153,7 @@ ok(!(await popupVisible(L.page)), 'share pop-up does not auto-open after it was 
 ok(await L.page.locator('#gloat-reopen').count() === 1, 'Gloat button still there after reload');
 await L.page.click('#gloat-reopen');
 await L.page.waitForSelector('#share-nudge.on', { timeout: 4000 });
-ok(await L.page.textContent('#sn-title') === 'Create a share link. When your friend loses to you, they’ll get your custom voxel gloat animation.', 'after reload, Gloat opens the existing share pop-up');
+ok(await L.page.textContent('#sn-title') === 'Create a share link. When your friend loses to you, they’ll get your custom gloat animation.', 'after reload, Gloat opens the existing share pop-up');
 await L.page.click('#share-nudge .sn-x'); await L.page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
 ok(L.errs.length === 0, 'loser: no page errors ' + L.errs.join(' | '));
 ok((await admin()).items.find((r) => r.code === CODE).shown === 1, 'admin count of gloats shown = 1');
