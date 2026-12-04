@@ -1,16 +1,31 @@
 // Integration test for custom gloats against a LOCAL `wrangler dev` with a FRESH D1 (it fills the global cap of 20).
 // Usage: BASE=http://127.0.0.1:8847 KEY=<local SOURCES_KEY> node tests/gloat-api.mjs
 // Covers: admin auth, input validation, one gloat per user (player id and uid cookie), the atomic cap of 20 (incl. a
-// concurrent race), the kill switch, scene upload validation, the sandboxed builder (ONCE=1) on an injection-style gloat,
-// and the loss-only rule for /api/gloat/for (lower score -> show; tie, win, self, other day, unbuilt -> nothing).
-import { spawnSync } from 'node:child_process';
-import { readFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+// concurrent race), the kill switch, scene upload validation, the create-time webhook (and the fallback sweep),
+// and the loss-only rule for /api/gloat/for (lower score -> show after a custom scene is uploaded; tie, win, self, other day, unbuilt -> nothing).
+import { createServer } from 'node:http';
 const BASE = (process.env.BASE || 'http://127.0.0.1:8787').replace(/\/$/, '');
 const KEY = process.env.KEY || '';
 if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(BASE)) { console.error('refusing: this test writes 20+ gloats; run it only against a local wrangler dev'); process.exit(2); }
 if (!KEY) { console.error('KEY (the local SOURCES_KEY) is required'); process.exit(2); }
+const hooks = [];
+let hookStatus = 200;
+const hookServer = createServer((req, res) => {
+  let raw = '';
+  req.on('data', (c) => { raw += c; });
+  req.on('end', () => {
+    let body = null; try { body = JSON.parse(raw); } catch { body = raw; }
+    hooks.push({ method: req.method, path: req.url, auth: req.headers.authorization, body, statusWillBe: hookStatus });
+    res.writeHead(hookStatus, { 'content-type': 'application/json' });
+    res.end('{}');
+  });
+});
+await new Promise((r) => hookServer.listen(8855, '127.0.0.1', r));
+const waitHooks = async (n, ms = 5000) => {
+  const t0 = Date.now();
+  while (hooks.length < n && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 40));
+  return hooks.length >= n;
+};
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ok  ' : '  FAIL') + ' ' + m); if (!c) fails++; };
 const req = async (path, { body, key, headers = {}, method } = {}) => {
   const r = await fetch(BASE + path, { method: method || (body !== undefined ? 'POST' : 'GET'), headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...(key ? { 'x-admin-key': key } : {}), ...headers }, body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined });
@@ -43,6 +58,11 @@ ok((await req('/api/gloat', { body: '{not json' })).status === 400, '400 for inv
 const E = pid('emoji'); await finishAs(E, 0.6);
 ok((await req('/api/gloat', { body: { day, playerId: E, text: '😀'.repeat(201) } })).status === 400, '201 emoji -> 400');
 ok((await req('/api/gloat', { body: { day, playerId: E, text: '😀'.repeat(200) } })).body.gloat === true, '200 emoji are 200 characters (not 400 UTF-16 units) -> accepted');
+ok(await waitHooks(1), 'create-time webhook fired after the first accepted gloat (waitUntil)');
+const h0 = hooks[0];
+const rowE = (await req('/api/admin/gloats', { key: KEY })).body.items.find((r) => r.text.includes('😀') || r.text.includes('😀') || (r.text && [...r.text].length === 200));
+ok(h0 && h0.method === 'POST' && h0.auth === 'Bearer local-webhook-secret' && h0.body && h0.body.event === 'gloat.created' && h0.body.id && h0.body.text && [...h0.body.text].length === 200, `webhook payload is {event,id,text} with the Bearer secret (event=${h0 && h0.body && h0.body.event}, id=${h0 && h0.body && h0.body.id})`);
+ok(rowE && rowE.webhook_sent === 1 && h0.body.id === rowE.id && h0.body.text === rowE.text, 'webhook id/text match the stored gloat and webhook_sent=1');
 const ctl = await req('/api/gloat', { body: { day, playerId: E, text: 'x\u202e\u0000y' } });
 ok(ctl.status === 200 && ctl.body.reason === 'exists', 'control / bidi characters are cleaned, not an error');
 
@@ -82,22 +102,26 @@ for (const [scene, why] of [[{ ...good, code: 'alert(1)' }, 'an extra key'], [{ 
 }
 ok((await req(`/api/admin/gloats/${row.id}`, { body: { scene: good } })).status === 404, 'scene upload without key -> 404');
 
-// --- the builder (one pass, sandboxed compose, render self-check) builds the queued gloats
-const OUT = mkdtempSync(join(tmpdir(), 'gloat-build-'));
-const run = spawnSync(process.execPath, ['scripts/gloat-builder.mjs'], { env: { PATH: process.env.PATH, HOME: process.env.HOME, BASE, ONCE: '1', OUT, GLOAT_ADMIN_KEY: KEY, STATUS_FILE: join(OUT, 'status.json') }, encoding: 'utf8', timeout: 120000 });
-console.log(run.stdout.split('\n').filter(Boolean).map((l) => '      | ' + l).join('\n'));
-ok(run.status === 0, 'builder pass exited 0');
-ok(!run.stdout.includes(KEY) && !run.stderr.includes(KEY), 'builder output never contains the admin key');
-const built = readFileSync(join(OUT, 'builds.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-const mine = built.find((b) => b.id === row.id);
-ok(mine && mine.ok, 'the injection-style gloat built OK (treated as words)');
-const sceneStr = JSON.stringify(mine.scene);
-ok(!/process|env|ssh|evil|script|alert|rm -rf|http|fetch|KEY/i.test(sceneStr) && !sceneStr.includes(KEY), 'its scene contains none of the text, URLs or secrets: ' + sceneStr.slice(0, 120) + '…');
-ok(mine.scene.hero.kind === 'dog' && mine.scene.hero.anim === 'dance', 'and it still draws what the words describe (dog, dance)');
-const sb = spawnSync('/usr/bin/bwrap', ['--unshare-all', '--die-with-parent', '--clearenv', '--setenv', 'PATH', '/usr/bin', '--ro-bind', '/usr', '/usr', '--ro-bind', '/lib', '/lib', '--symlink', 'usr/lib64', '/lib64', '--symlink', 'usr/bin', '/bin', '--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp', '/usr/local/lib/nodejs/node', '-e',
-  'const fs=require("fs");console.log(JSON.stringify({env:Object.keys(process.env).filter(k=>k!=="PWD"&&k!=="PATH"),ws:fs.existsSync("/workspace"),home:fs.existsSync("/home/box")}));require("dns").lookup("example.com",e=>console.log(e?"nonet":"net"))'], { encoding: 'utf8', env: {} });
-ok(/"env":\[\],"ws":false,"home":false/.test(sb.stdout) && sb.stdout.includes('nonet'), 'the compose sandbox has no env vars, no /workspace or /home, and no network');
-ok((await req(`/api/admin/gloats`, { key: KEY })).body.items.find((r) => r.id === row.id).status === 'ready', 'gloat is ready after the build');
+// --- a custom scene is uploaded by hand through the validated admin endpoint (the auto-composer does not publish)
+const up = await req(`/api/admin/gloats/${row.id}`, { key: KEY, body: { scene: good } });
+ok(up.status === 200 && up.body.status === 'ready', 'admin upload of a valid custom scene marks the gloat ready');
+ok((await req(`/api/admin/gloats`, { key: KEY })).body.items.find((r) => r.id === row.id).status === 'ready', 'gloat stays pending until that upload; now ready');
+
+// --- webhook failure is retried by the fallback sweep, and already-sent gloats are not resent
+const before = hooks.length;
+ok((await req('/api/admin/gloats/sweep', { key: KEY, body: {} })).body.sent === 0, 'sweep sends nothing for gloats whose create-time push already landed');
+hookStatus = 500;
+const F = pid('hookfail'); await finishAs(F, 0.4);
+const failG = await req('/api/gloat', { body: { day, playerId: F, text: 'a queued gloat whose webhook will fail' } });
+ok(failG.body.gloat === true, 'another gloat is accepted while the webhook endpoint is failing');
+ok(await waitHooks(before + 1), 'the failed push was still attempted');
+const failRow = (await req('/api/admin/gloats', { key: KEY })).body.items.find((r) => r.id && hooks[before] && r.id === hooks[before].body.id);
+ok(failRow && failRow.status === 'queued' && failRow.webhook_sent === 0, 'failed webhook leaves the gloat queued with webhook_sent=0 (friends still see nothing)');
+hookStatus = 200;
+const sw = await req('/api/admin/gloats/sweep', { key: KEY, body: {} });
+ok(sw.body.ok && sw.body.sent >= 1, `fallback sweep retries the missed push (sent=${sw.body && sw.body.sent})`);
+ok((await req('/api/admin/gloats', { key: KEY })).body.items.find((r) => r.id === failRow.id).webhook_sent === 1, 'sweep marks webhook_sent=1 after a 2xx retry');
+ok((await req('/api/admin/gloats/sweep', { key: KEY, body: {} })).body.sent === 0, 'a second sweep does not fire again');
 
 // --- loss-only display
 const forB = await req(`/api/gloat/for?code=${CODE}&day=${day}&playerId=${B}`);
@@ -134,5 +158,6 @@ ok(st.count === 20 && st.open === false, `status at the cap: ${JSON.stringify(st
 const late = pid('late'); await finishAs(late, 0.3);
 ok((await req('/api/gloat', { body: { day, playerId: late, text: 'too late' } })).body.reason === 'cap', 'the 21st gloat is refused server-side');
 
+hookServer.close();
 console.log(fails ? `\n${fails} FAILED` : '\nall gloat API checks passed');
 process.exit(fails ? 1 : 0);

@@ -2,12 +2,15 @@
 //   GET  /api/gloat/status?playerId=       -> { cap, count, open, mine }     (pop-up shows only if open && !mine)
 //   POST /api/gloat  { day, playerId, text } -> { url, gloat: bool, reason? } (always returns the player's share link)
 //   GET  /api/gloat/for?code=&day=&playerId= -> { show: false } | { show: true, text, scene, theirs, yours }
-//        show is true ONLY when the gloat is built, it is the same puzzle day, and this player's SAVED score is below the sender's.
+//        show is true ONLY when a custom scene has been uploaded (status ready), it is the same puzzle day, and this player's SAVED score is below the sender's.
+//   After a gloat is accepted under the cap, the Worker POSTs {event,id,text} to the Cursor automation webhook in ctx.waitUntil
+//   (never blocks or fails share creation). A 30-min fallback sweep retries undelivered pushes: POST /api/admin/gloats/sweep.
 //   Admin (x-admin-key header or ?key=, the SOURCES_KEY):
 //   GET  /api/admin/gloats                 -> counts + every row (for Logan)
-//   GET  /api/admin/gloats/queue           -> [{ id, text, attempts }] jobs to build (id + text only: no player data)
-//   POST /api/admin/gloats/<id>            { status: 'building' } | { status: 'failed', error } | { scene }
+//   GET  /api/admin/gloats/queue           -> [{ id, text, attempts, created_at }] still-pending gloats (id + text only)
+//   POST /api/admin/gloats/<id>            { scene } (validated; marks ready) | { status: 'building'|'failed' } (legacy)
 //   POST /api/admin/gloats/switch          { enabled: true|false }   kill switch (no deploy)
+//   POST /api/admin/gloats/sweep           retry webhooks for queued gloats whose create-time push did not land
 // Gloat text is untrusted DATA: stored as given (cleaned, <= 200 chars), returned only as JSON, never put into HTML here.
 import { GLOAT_CAP, GLOAT_MAX_CHARS, cleanGloatText, gloatLength, validateScene } from '../src/gloat/scene.js';
 import { readUid } from './uid.js';
@@ -40,6 +43,40 @@ const json = (body, status = 200) => new Response(JSON.stringify(body).replace(/
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
 });
 const bad = (msg, status = 400) => json({ error: msg }, status);
+
+const GLOAT_WEBHOOK_URL = 'https://api2.cursor.sh/automations/webhook/2518ad4d-fb11-5493-9ec5-4c964e1d807b';
+
+/** Fire-and-forget create notification. Never throws to the caller. Marks webhook_sent=1 only after a 2xx. */
+async function sendGloatWebhook(env, { id, text }) {
+  const secret = String(env.GLOAT_WEBHOOK_SECRET || '').trim();
+  if (!secret) { console.log('gloat webhook skipped: no GLOAT_WEBHOOK_SECRET'); return { ok: false, skipped: true }; }
+  if (!ID_RE.test(id) || typeof text !== 'string') return { ok: false };
+  const url = String(env.GLOAT_WEBHOOK_URL || GLOAT_WEBHOOK_URL).trim();
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + secret },
+      body: JSON.stringify({ event: 'gloat.created', id, text }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) {
+      console.log('gloat webhook failed', id, r.status);
+      return { ok: false, status: r.status };
+    }
+    try { await env.DB.prepare('UPDATE gloats SET webhook_sent = 1, updated_at = ?2 WHERE id = ?1 AND webhook_sent = 0').bind(id, Date.now()).run(); } catch (e) {
+      console.log('gloat webhook mark failed', id, String(e && e.message || e).slice(0, 120));
+    }
+    return { ok: true, status: r.status };
+  } catch (e) {
+    console.log('gloat webhook error', id, String(e && e.message || e).slice(0, 160));
+    return { ok: false };
+  }
+}
+function notifyGloatCreated(env, ctx, job) {
+  const run = sendGloatWebhook(env, job);
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(run);
+  return run;
+}
 
 export async function handleGloat(request, env, ctx, url, { shareFor, keyOk, checkDay }) {
   const p = url.pathname, m = request.method;
@@ -91,6 +128,7 @@ export async function handleGloat(request, env, ctx, url, { shareFor, keyOk, che
       return json({ url: share.url, gloat: false, reason: n >= GLOAT_CAP ? 'cap' : 'exists' });
     }
     trackServer(env, ctx, request, 'gloat_created', { day, share_code: share.code, chars: gloatLength(text) }, { idParts: ['gloat', id] });
+    notifyGloatCreated(env, ctx, { id, text });
     return json({ url: share.url, gloat: true });
   }
 
@@ -119,15 +157,25 @@ async function admin(request, env, url, { keyOk }) {
   if (!adminOk(request, url, env, keyOk)) return bad('not found', 404);
   const p = url.pathname, m = request.method;
   if (p === '/api/admin/gloats' && m === 'GET') {
-    const rows = await env.DB.prepare('SELECT id, code, day, score, text, status, attempts, error, shown, created_at, updated_at FROM gloats ORDER BY created_at').all();
+    const rows = await env.DB.prepare('SELECT id, code, day, score, text, status, attempts, error, shown, webhook_sent, created_at, updated_at FROM gloats ORDER BY created_at').all();
     const items = rows.results || [];
     return json({ cap: GLOAT_CAP, count: items.length, enabled: await enabled(env), open: (await enabled(env)) && items.length < GLOAT_CAP,
       by_status: items.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {}), shown_total: items.reduce((a, r) => a + (r.shown || 0), 0), items });
   }
   if (p === '/api/admin/gloats/queue' && m === 'GET') {
     const stale = Date.now() - STALE_BUILD_MS;
-    const rows = await env.DB.prepare(`SELECT id, text, attempts FROM gloats WHERE (status = 'queued' OR (status = 'building' AND updated_at < ?1)) AND attempts < ?2 ORDER BY created_at LIMIT 5`).bind(stale, MAX_ATTEMPTS).all();
+    const rows = await env.DB.prepare(`SELECT id, text, attempts, created_at FROM gloats WHERE status = 'queued' OR (status = 'building' AND updated_at < ?1) ORDER BY created_at LIMIT 20`).bind(stale).all();
     return json({ jobs: rows.results || [] });
+  }
+  if (p === '/api/admin/gloats/sweep' && m === 'POST') {
+    const rows = await env.DB.prepare("SELECT id, text FROM gloats WHERE status = 'queued' AND IFNULL(webhook_sent, 0) = 0 ORDER BY created_at LIMIT 20").all();
+    const pending = rows.results || [];
+    const results = [];
+    for (const job of pending) {
+      const r = await sendGloatWebhook(env, { id: job.id, text: job.text });
+      results.push({ id: job.id, ok: !!r.ok, skipped: !!r.skipped });
+    }
+    return json({ ok: true, pending: pending.length, sent: results.filter((x) => x.ok).length, results });
   }
   if (p === '/api/admin/gloats/switch' && m === 'POST') {
     let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }

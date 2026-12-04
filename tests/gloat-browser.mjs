@@ -1,14 +1,14 @@
 // Browser end-to-end for custom gloats with a fake second player, against a LOCAL `wrangler dev` with a FRESH D1.
 // Usage: BASE=http://127.0.0.1:8847 KEY=<local SOURCES_KEY> OUT=shots/gloat node tests/gloat-browser.mjs
-// Sender finishes -> pop-up ~2 s later (copy checked) -> types a gloat -> Share (link copied, gloat queued) -> builder pass ->
-// friend opens the /s/ link and LOSES -> "A gloat from your friend" screen (escaped text, live canvas) -> back to results.
+// Sender finishes -> pop-up ~2 s later (copy checked) -> types a gloat -> Share (link copied, gloat queued) ->
+// a custom scene is uploaded via the admin endpoint -> friend opens the /s/ link and LOSES ->
+// "A gloat from your friend" screen (escaped text, live canvas) -> back to results.
 // No-change paths: a friend who wins or ties, an unbuilt gloat, the X, an empty-box Share, and the cap (no pop-up at 20).
 import { chromium, devices } from 'playwright-core';
 import sharp from 'sharp';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { composeGloat } from '../src/gloat/compose.js';
+import { validateScene } from '../src/gloat/scene.js';
 const BASE = (process.env.BASE || 'http://127.0.0.1:8787').replace(/\/$/, '');
 const KEY = process.env.KEY || '';
 const OUT = process.env.OUT || 'shots/gloat'; mkdirSync(OUT, { recursive: true });
@@ -59,7 +59,7 @@ const clip = await S.page.evaluate(() => navigator.clipboard.readText()).catch((
 const CODE = (clip.match(/\/s\/([2-9A-HJ-NP-Z]{5,6})\s*$/) || [])[1];
 ok(!!CODE && clip.startsWith('KYTHEROS #'), `Share copied the normal share text with the link (${CODE})`);
 let A = await admin(); const g = A.items.find((r) => r.code === CODE);
-ok(A.count === 1 && g && g.status === 'queued' && g.text === GLOAT, 'gloat saved for that link, verbatim, queued for the builder');
+ok(A.count === 1 && g && g.status === 'queued' && g.text === GLOAT, 'gloat saved for that link, verbatim, queued pending a custom scene');
 await S.page.waitForSelector('#share-nudge', { state: 'detached', timeout: 4000 });
 ok(!(await popupVisible(S.page)), 'pop-up gone');
 await S.page.reload({ waitUntil: 'networkidle' }); await S.page.waitForTimeout(3000);
@@ -90,10 +90,11 @@ const early = await player('early', 0.3, { viaLink: CODE });
 await early.page.waitForTimeout(1500);
 ok(!(await early.page.$('#gloat-loss')), 'friend who loses BEFORE the gloat is built: no gloat screen');
 
-// ---- 5. build it (one sandboxed builder pass)
-const out = mkdtempSync(join(tmpdir(), 'gloat-web-'));
-const b = spawnSync(process.execPath, ['scripts/gloat-builder.mjs'], { env: { PATH: process.env.PATH, HOME: process.env.HOME, BASE, ONCE: '1', OUT: out, GLOAT_ADMIN_KEY: KEY, STATUS_FILE: join(out, 's.json') }, encoding: 'utf8', timeout: 120000 });
-ok(b.status === 0 && /built g/.test(b.stdout), 'builder pass built the gloat: ' + (b.stdout.match(/built .*/) || [''])[0]);
+// ---- 5. upload a custom scene through the validated admin endpoint (the auto-composer does not publish)
+const sceneV = validateScene(composeGloat(GLOAT));
+ok(sceneV.ok, 'hand-authored scene (compose helper used only in this test) is valid');
+const up = await fetch(BASE + '/api/admin/gloats/' + g.id, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-key': KEY }, body: JSON.stringify({ scene: sceneV.scene }) }).then((r) => r.json());
+ok(up.status === 'ready', 'admin upload marks the gloat ready: ' + JSON.stringify(up));
 
 // ---- 6. friend who LOSES via the real link: the gloat screen
 const L = await player('loser', 0.45, { viaLink: CODE });

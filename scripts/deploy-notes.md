@@ -707,3 +707,10 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
 - Builder: `scripts/gloat-builder-start.sh start` (box; clean env; restarts itself). Status: `scripts/gloat-builder-start.sh status`
   (also `/home/box/claude-inbox/kytheros-gloat-builder-status.json`). Log `/workspace/kytheros-logs/gloat-builder.log`.
 - Kill switch: `POST /api/admin/gloats/switch {"enabled":false}` (x-admin-key = SOURCES_KEY). No deploy needed.
+
+
+## Custom gloat typography + push webhook (2026-12-03)
+- Pop-up and friend-loss text is 1.75× (title, body, field, Share / Back labels, quote, score). Tightened padding to fit 390px phones.
+- Auto keyword-composer no longer publishes. Gloats stay queued until a custom scene is POSTed to `/api/admin/gloats/<id>`.
+- Create-time push: Worker `ctx.waitUntil` POSTs `{event:"gloat.created",id,text}` to the Cursor automation webhook. Secret is Worker secret `GLOAT_WEBHOOK_SECRET` (from `.deploy/gloat-webhook-secret`, never committed). Optional `GLOAT_WEBHOOK_URL` overrides the URL for local tests only.
+- D1 `0018_gloat_webhook.sql` adds `webhook_sent`. Fallback sweep: `POST /api/admin/gloats/sweep` / `scripts/gloat-sweep.mjs` (every 30 min). The 20 s box poller is stopped.
