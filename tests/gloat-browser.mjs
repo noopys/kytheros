@@ -23,7 +23,7 @@ const pid = (t) => `gloatweb-${t}-${crypto.randomUUID()}`.slice(0, 64);
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--font-render-hinting=none'] });
 
 /** A player whose finished-but-unsaved day is seeded in localStorage, so loading / runs the real finish(): score saved, then the gloat flow. */
-async function player(tag, k, { viaLink = null } = {}) {
+async function player(tag, k, { viaLink = null, waitRank = true } = {}) {
   const ctx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/Los_Angeles', locale: 'en-US', permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   const id = pid(tag); const results = await resultsFor(k);
@@ -31,8 +31,10 @@ async function player(tag, k, { viaLink = null } = {}) {
   await page.evaluate(({ id, day, results }) => { const s = JSON.parse(localStorage.getItem('kytheros:v1') || '{}'); s.playerId = id; s.seenHelp = 1; s.days = { [day]: { results, done: true } }; localStorage.setItem('kytheros:v1', JSON.stringify(s)); }, { id, day, results });
   const t0 = Date.now();
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.res'); await page.waitForFunction(() => / of [0-9,]+ today|first player/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 });
-  return { ctx, page, errs, id, t0, score: results.reduce((a, r) => a + r.points, 0) };
+  await page.waitForSelector('.res');
+  const resAt = Date.now();
+  if (waitRank) await page.waitForFunction(() => / of [0-9,]+ today|first player/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 });
+  return { ctx, page, errs, id, t0, resAt, score: results.reduce((a, r) => a + r.points, 0) };
 }
 const popupVisible = (page) => page.evaluate(() => !!document.querySelector('#share-nudge.on'));
 
@@ -97,9 +99,11 @@ const up = await fetch(BASE + '/api/admin/gloats/' + g.id, { method: 'POST', hea
 ok(up.status === 'ready', 'admin upload marks the gloat ready: ' + JSON.stringify(up));
 
 // ---- 6. friend who LOSES via the real link: the gloat screen
-const L = await player('loser', 0.45, { viaLink: CODE });
-await L.page.waitForSelector('#gloat-loss.on', { timeout: 8000 });
-await L.page.waitForTimeout(2200);
+const L = await player('loser', 0.45, { viaLink: CODE, waitRank: false });
+await L.page.waitForSelector('#gloat-loss.on', { timeout: 4000 });
+const lossMs = Date.now() - L.resAt;
+ok(lossMs < 800, `gloat screen appears immediately as results load (${lossMs} ms after .res; not a 1–3 s wait)`);
+await L.page.waitForTimeout(800);
 const loss = await L.page.evaluate(() => ({ title: document.querySelector('#gl-title').textContent, quote: document.querySelector('.gl-quote').textContent, quoteHtml: document.querySelector('.gl-quote').innerHTML, imgs: document.querySelectorAll('#gloat-loss img').length, pwned: window.__pwned, score: document.querySelector('.gl-score').textContent }));
 ok(loss.title === 'A gloat from your friend', `loss screen title: ${loss.title}`);
 ok(loss.quote === `“${GLOAT}”` && loss.quoteHtml.includes('&lt;img') && loss.imgs === 0 && loss.pwned === undefined, 'gloat text shown as text (escaped; the <img onerror> never ran)');

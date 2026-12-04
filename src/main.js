@@ -250,6 +250,7 @@ const unitText = (q) => q.unit ? ` ${esc(q.unit)}` : '';
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return 'source'; } };
 
 function renderQuestion() {
+  armGloatPrefetch();
   const i = day.results.length, q = puzzle.questions[i];
   clearStage();
   prefetchAnswerAnim(q, { index: i, date: puzzle.date });
@@ -292,6 +293,7 @@ async function submitGuess(i, guess) {
     if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     showScore(res, true);
     renderReveal(i, true);
+    if (day.results.length === QUESTIONS_PER_DAY) armGloatPrefetch();
   } catch (e) { toast('Network hiccup. Try again.'); $('#gobtn').disabled = false; }
   busy = false;
 }
@@ -320,31 +322,62 @@ async function finish() {
   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   renderResults(null);
   if (PREVIEW) return;
+  armGloatPrefetch();
+  gloatFlow(true); // start the loss screen as soon as the prefetched check lands; do not wait on rank
   try {
-    const a = store.attribution || {};
-    const r = await api('/api/score', { day: DAY, playerId: store.playerId, guesses: day.results.map(x => x.guess), source: a.source || '', referrer: a.referrer || '', shareCode: a.shareCode || '', clickShareCode: recentShareCode() });
+    const r = await saveScore();
     day.rank = pickStats(r); save();
     renderResults(day.rank);
-    gloatFlow(true);
   } catch { renderResults({ error: true }); }
 }
 
 // ---------- custom gloats ----------
-// The ONLY additions to the daily finish: (1) a friend who came through a gloat link and LOST sees the sender's gloat screen
-// (the server decides, from saved scores); (2) ~2 s after the results open, the "custom gloat animation" share pop-up, while
-// the global cap of 20 isn't reached. Errors anywhere here change nothing.
-let gloatStarted = false;
+// The ONLY additions to the daily finish: (1) a friend who came through a gloat link and LOST sees the sender's gloat
+// screen immediately as the results appear (the server decides, from saved scores; the check and renderer are prefetched
+// while they play or as the last answer is submitted); (2) ~2 s after the results open, the "custom gloat animation"
+// share pop-up for the creator, while the global cap of 20 isn't reached. The 2 s delay is only for that pop-up.
+// Errors anywhere here change nothing.
+let gloatStarted = false, gloatModsP = null, gloatForP = null, scoreP = null;
+function gloatShareCode() {
+  return recentShareCode() || ((store.attribution || {}).shareCode && Date.now() - (store.attribution.at || 0) < SHARE_TOUCH_MS ? store.attribution.shareCode : '') || '';
+}
+function saveScore() {
+  if (scoreP) return scoreP;
+  const a = store.attribution || {};
+  scoreP = api('/api/score', { day: DAY, playerId: store.playerId, guesses: day.results.map((x) => x.guess), source: a.source || '', referrer: a.referrer || '', shareCode: a.shareCode || '', clickShareCode: recentShareCode() })
+    .catch((e) => { scoreP = null; throw e; });
+  return scoreP;
+}
+function prefetchGloatModules() {
+  if (PREVIEW || ARC || OG || DASH) return;
+  if (!gloatModsP) gloatModsP = import('./gloat/loss.js').then((m) => { try { m.prefetchGloatLoss(); } catch {} return m; }).catch(() => null);
+}
+/** If this player came in on a share link, start loading the loss renderer (and, once all 6 answers exist, save the
+ *  score and run /api/gloat/for) so a loss screen can paint the instant the results card is on screen. */
+function armGloatPrefetch() {
+  if (PREVIEW || ARC || OG || DASH || day.gloatChecked) return;
+  const code = gloatShareCode(); if (!code) return;
+  prefetchGloatModules();
+  if (gloatForP || day.results.length < QUESTIONS_PER_DAY) return;
+  const url = `/api/gloat/for?code=${encodeURIComponent(code)}&day=${DAY}&playerId=${encodeURIComponent(store.playerId)}`;
+  gloatForP = saveScore()
+    .then(() => fetch(url, { headers: { accept: 'application/json' } }))
+    .then((r) => r.ok ? r.json() : null)
+    .catch(() => { gloatForP = null; return null; });
+}
 function gloatFlow(fresh) {
   if (gloatStarted || PREVIEW || ARC || OG || DASH || !day.done) return; gloatStarted = true;
   const opened = Date.now();
   let lossP = Promise.resolve(false);
-  const code = fresh && !day.gloatChecked ? (recentShareCode() || ((store.attribution || {}).shareCode && Date.now() - (store.attribution.at || 0) < SHARE_TOUCH_MS ? store.attribution.shareCode : '')) : '';
+  const code = fresh && !day.gloatChecked ? gloatShareCode() : '';
   if (code) {
     day.gloatChecked = 1; save();
-    lossP = fetch(`/api/gloat/for?code=${encodeURIComponent(code)}&day=${DAY}&playerId=${encodeURIComponent(store.playerId)}`, { headers: { accept: 'application/json' } })
-      .then((r) => r.ok ? r.json() : null)
-      .then((g) => g && g.show === true ? import('./gloat/loss.js').then((m) => m.showGloatLoss(g)) : false)
-      .catch(() => false);
+    prefetchGloatModules();
+    if (!gloatForP) {
+      const url = `/api/gloat/for?code=${encodeURIComponent(code)}&day=${DAY}&playerId=${encodeURIComponent(store.playerId)}`;
+      gloatForP = fetch(url, { headers: { accept: 'application/json' } }).then((r) => r.ok ? r.json() : null).catch(() => null);
+    }
+    lossP = Promise.all([gloatForP, gloatModsP]).then(([g, m]) => (g && g.show === true && m && m.showGloatLoss ? m.showGloatLoss(g) : false)).catch(() => false);
   }
   const status = fetch(`/api/gloat/status?playerId=${encodeURIComponent(store.playerId)}`).then((r) => r.ok ? r.json() : null).catch(() => null);
   lossP.then((shown) => scheduleShareNudge({
@@ -618,6 +651,7 @@ async function api(path, body) {
 
 // ---------- boot ----------
 async function boot() {
+  armGloatPrefetch();
   const d = new Date(dateForPuzzle(DAY) + 'T12:00:00Z'); $('#sub').textContent = ARC ? `Archive · Daily #${DAY}` : `Daily #${DAY} · ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
   if (PREVIEW) $('#sub').textContent = `${FAST_FORWARD ? 'FAST-FORWARD' : 'PREVIEW'} · Daily #${DAY}`;
   updateScale(false);

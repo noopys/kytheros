@@ -9,6 +9,11 @@ const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function webglOk() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
 
+/** Pull the renderer chunk (and three.js) early so showGloatLoss can paint on the first frame of the results screen. */
+export function prefetchGloatLoss() {
+  return import('./player.js').catch(() => null);
+}
+
 /** Resolves when the screen is closed (true) or was never shown (false). */
 export async function showGloatLoss({ text, scene, theirs, yours }) {
   const v = validateScene(scene);

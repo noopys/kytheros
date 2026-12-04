@@ -4,7 +4,7 @@ Logan's spec (2026-12-03): a small pop-up on the daily results screen ~2 s after
 custom gloat animation", white body "Create a share link. When your friend loses to you, they'll get your custom voxel gloat
 animation.", a box "Describe your gloat animation", and a button that always says "Share". Empty box -> the normal share link.
 Text -> the same link, with the gloat saved and queued. A friend who opens the link and LOSES (saved score below the sender's,
-same puzzle) sees "A gloat from your friend" with the animation — but only once a hand-built custom scene has been uploaded.
+same puzzle) sees "A gloat from your friend" with the animation immediately as the results appear (the check and renderer are prefetched while they play or as the last answer is submitted) — but only once a hand-built custom scene has been uploaded. The ~2 s delay is only for the creator's share pop-up.
 Win, tie, or not built yet: nothing is different. Global cap: 20 gloats ever, one per player/browser; at 20 the pop-up stops
 for everyone. Type in the pop-up and the loss screen is 1.75× the original sizes.
 
