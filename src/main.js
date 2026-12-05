@@ -599,7 +599,6 @@ function renderResults(rank) {
     $('#replay').onclick = () => location.reload();
     return;
   }
-  const overs = day.results.filter(r => r.over).length;
   const curve = rank && !rank.error && rank.total && rank.counts ? curveHtml(rank.counts, t, rank.average, youLabel(rank)) : '';
   card.innerHTML = `
   <div class="res">
@@ -610,7 +609,6 @@ function renderResults(rank) {
     <button class="go" id="share">SHARE</button>${arcShareLine()}
     <button class="go cal-btn" id="cal-open">Add to my calendar</button>
     <div class="next">Next questions in <b id="cd">--:--:--</b></div>
-    ${overs === 0 ? '<div class="muted small">Never went over today. Nice.</div>' : ''}
   </div>`;
   const sfx = shareFx($('#share'), { theme: 'kytheros', copiedLabel: 'COPIED!', sharedLabel: 'SHARED!' });
   // The clipboard call starts synchronously inside the tap (no await before it) so iOS Safari keeps the user gesture.
