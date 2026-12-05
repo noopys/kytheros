@@ -27,13 +27,15 @@ const BIPED = {
   // caricature of a famous US president: blond swoop, orange tan with pale goggle patches, navy suit, white shirt, long red tie
   // bunny: warm grey-brown fur, cream muzzle/belly/feet/tail, tall ears with pink insides (one flops), pink nose, buck teeth
   bunny: (c) => ({ skin: c || '#c9a47e', body: c || '#c9a47e', legs: c || '#c9a47e', feet: '#fff6ea', hair: null, face: 'bunny' }),
+  // eggplant mascot: glossy deep-purple teardrop body (fat bottom), leafy green calyx cap + stem, big eyes, grin, white gloves/sneakers
+  eggplant: (c) => ({ skin: c || '#5b2a86', body: c || '#5b2a86', legs: shade(c || '#5b2a86', 0.75), feet: '#f6f6f2', hand: '#f6f6f2', hair: null, face: 'eggplant', egg: true }),
   president: (c) => ({ skin: '#f39a4f', body: c || '#1d2a5e', legs: '#1a2552', feet: '#141018', hair: '#f7d56a', face: 'president' }),
 };
 export const isBiped = (k) => k in BIPED;
 
 export function biped(kind, color) {
-  const p = BIPED[kind](color); const bird = !!p.bird;
-  const legH = bird ? 3 : 6, torsoH = bird ? 8 : 7, torsoW = bird ? 8 : 6, armH = bird ? 5 : 6, headS = bird ? 6 : 6;
+  const p = BIPED[kind](color); const bird = !!p.bird, egg = !!p.egg;
+  const legH = bird ? 3 : egg ? 4 : 6, torsoH = bird ? 8 : 7, torsoW = bird ? 8 : 6, armH = bird ? 5 : 6, headS = bird ? 6 : 6;
   const hipY = legH, shoulderY = hipY + torsoH - 1;
   const legW = bird ? 1 : 2;
   const legL = p.legs ? centerX(limb(legW, legH, 2, p.legs, p.feet, -1), legW) : new Vox();
@@ -54,14 +56,22 @@ export function biped(kind, color) {
     torso.set(4, 5, 4, '#ff2a34');                                        // lapel pin
   }
   if (kind === 'bunny') { torso.box(1, 0, 4, tw - 2, torsoH - 2, 4, '#fff6ea'); torso.box(2, 0, -1, 3, 2, -1, '#ffffff'); torso.box(2, 1, -2, 3, 2, -2, '#ffffff'); torso.set(2.5, 1.5, -3, '#ffffff'); }
+  if (egg) {
+    // the fat bottom of the eggplant: rings that bulge out past the shoulders, rounded at the base, with a glossy streak
+    const PU = p.body, PD = shade(PU, 0.8), GL = shade(PU, 1.55), cx = (tw - 1) / 2, cz = 1.5;
+    const ring = (y, rx, rz, col) => { for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) for (let z = Math.floor(cz - rz); z <= Math.ceil(cz + rz); z++) { const dx = (x - cx) / (rx + 0.5), dz = (z - cz) / (rz + 0.5); if (dx * dx + dz * dz <= 1.0) torso.set(x, y, z, col); } };
+    ring(-2, 2, 1.2, PD); ring(-1, 3.4, 2.2, PU); ring(0, 4.2, 2.8, PU); ring(1, 4.6, 3.2, PU); ring(2, 4.6, 3.2, PU); ring(3, 4.2, 2.8, PU); ring(4, 3.6, 2.4, PU); ring(5, 3, 2, PU);
+    for (let y = 0; y <= 4; y++) torso.set(cx - 2.5, y, cz + 3 - (y === 0 || y === 4 ? 0.5 : 0), GL);  // shine
+    torso.set(cx - 1.5, 3, cz + 3, GL); torso.set(cx - 3.5, 2, cz + 2, GL);
+  }
   if (kind === 'robot') { torso.box(1, 2, 4, tw - 2, 4, 4, '#4a4f66'); torso.set(2, 3, 4, '#5fd4f4', true); torso.set(3, 3, 4, '#ff5a5a', true); }
   if (kind === 'frog' || kind === 'bear' || kind === 'monkey' || kind === 'penguin') torso.box(1, 0, 4, tw - 2, torsoH - 2, 4, kind === 'penguin' ? '#ffffff' : kind === 'frog' ? '#c8ec8a' : '#c89a6a');
   if (kind === 'ghost') { for (let x = 0; x < tw; x++) for (let z = 0; z < 4; z++) torso.set(x, -1 - ((x + z) % 2), z, p.body); torso.box(0, -1, 0, tw - 1, -1, 3, p.body); }
   const T = new Vox(); for (const c of torso.m.values()) T.set(c.x - (tw - 1) / 2, c.y, c.z - 1.5, c.hex, c.glow);
   const armCol = bird ? p.body : p.body;
-  const handCol = bird ? shade(p.body, 0.85) : p.skin;
-  const armL = centerX(limb(2, armH, 2, armCol, handCol, 0), 2);
-  const armR = centerX(limb(2, armH, 2, armCol, handCol, 0), 2);
+  const handCol = p.hand || (bird ? shade(p.body, 0.85) : p.skin);
+  const armL = centerX(limb(2, egg ? 5 : armH, 2, armCol, handCol, 0), 2);
+  const armR = centerX(limb(2, egg ? 5 : armH, 2, armCol, handCol, 0), 2);
   const head = new Vox(); const hs = headS, hx = (hs - 1) / 2;
   head.box(0, 0, 0, hs - 1, hs - 1, hs - 1, p.skin);
   const F = hs; // front z
@@ -105,11 +115,28 @@ export function biped(kind, color) {
       head.box(-1, 1, 3, -1, 1, 4, '#fff6ea'); head.box(hs, 1, 3, hs, 1, 4, '#fff6ea');                                               // cheek fluff
       break;
     }
+    case 'eggplant': {
+      const PU = p.skin, GL = shade(PU, 1.55), G = '#3fae3a', GD = '#2a7f2a', GL2 = '#6fd04a', ST = '#5e8a2a';
+      head.box(0, hs - 1, 0, 0, hs - 1, 0, null); head.box(hs - 1, hs - 1, 0, hs - 1, hs - 1, 0, null);           // round the top corners a bit
+      head.box(0, hs - 1, hs - 1, 0, hs - 1, hs - 1, null); head.box(hs - 1, hs - 1, hs - 1, hs - 1, hs - 1, hs - 1, null);
+      head.box(0, hs, 0, hs - 1, hs, hs - 1, G); head.box(1, hs + 1, 1, hs - 2, hs + 1, hs - 2, GD);                   // calyx cap
+      for (const [x, z] of [[-1, 1], [-1, 4], [hs, 1], [hs, 4]]) head.box(x, hs - 2, z, x, hs, z, G);                // leaf points drooping down the sides
+      for (const [x, z] of [[1, -1], [4, -1]]) head.box(x, hs - 2, z, x, hs, z, G);
+      head.box(0, hs, F, 1, hs, F, G); head.box(4, hs, F, 5, hs, F, G); head.set(0, hs - 1, F, G); head.set(5, hs - 1, F, G); // front leaf tips frame the face
+      head.set(-1, hs - 3, 1, GL2); head.set(hs, hs - 3, 4, GL2);
+      head.box(2, hs + 2, 2, 3, hs + 3, 3, ST); head.box(3, hs + 4, 3, 3, hs + 4, 3, ST); head.set(4, hs + 5, 3, ST); // stem with a little curl
+      head.box(1, eyeY, F, 2, eyeY + 1, F, '#ffffff'); head.box(3, eyeY, F, 4, eyeY + 1, F, '#ffffff');               // big googly eyes
+      head.set(2, eyeY, F + 0.01, INK); head.set(3, eyeY, F + 0.01, INK); head.set(2, eyeY + 1, F, INK); head.set(3, eyeY + 1, F, INK);
+      head.set(1, 1, F, '#3a0a14'); head.set(4, 1, F, '#3a0a14'); head.box(2, 1, F, 3, 1, F, '#ffffff'); head.box(2, 0, F, 3, 0, F, '#3a0a14'); // big grin with teeth
+      head.set(0, 2, F, '#ff8ab8'); head.set(5, 2, F, '#ff8ab8');                                                      // blush
+      head.box(0, 2, F, 0, 4, F, GL);                                                                                  // gloss
+      break;
+    }
     case 'duck': head.set(1, eyeY, F, INK); head.set(4, eyeY, F, INK); head.box(1, 1, F, 4, 1, F + 2, '#ff8a1f'); break;
   }
   const H = new Vox(); for (const c of head.m.values()) H.set(c.x - hx, c.y, c.z - hx, c.hex, c.glow);
   return { type: 'biped', kind, legL, legR, torso: T, armL, armR, head: H, hipY, shoulderY, shoulderX: tw / 2 + 0.5, legX: bird ? 1.5 : 1.5,
-    headY: shoulderY + 1, headTop: hs + 0.5, headFront: hx + 1, armH, mouth: p.face === 'human' || p.face === 'president' || p.face === 'monkey' || p.face === 'bear' || p.face === 'skull' || p.face === 'ghost' ? { y: 1, x: 0, z: hx + 1 } : null };
+    headY: shoulderY + 1, headTop: hs + 0.5, headFront: hx + 1, armH: egg ? 5 : armH, mouth: p.face === 'human' || p.face === 'president' || p.face === 'monkey' || p.face === 'bear' || p.face === 'skull' || p.face === 'ghost' ? { y: 1, x: 0, z: hx + 1 } : null };
 }
 
 // Four-legged (or no-legged) animals: { type: 'quad', body, head, tail, legs:[4], bodyY, headPos, tailPos, headTop }
@@ -192,7 +219,18 @@ export function prop(kind, color) {
     case 'flag': v.box(0, 0, 0, 0, 14, 0, '#c8cede'); v.box(1, 9, 0, 7, 13, 0, c || '#e8403a'); break;
     case 'balloon': v.box(-2, 6, -2, 2, 11, 2, c || '#ff4a6a'); v.box(-1, 12, -1, 1, 12, 1, c || '#ff4a6a'); v.set(-1, 10, 2.5, '#ffd0d8', true); v.box(0, 0, 0, 0, 5, 0, '#f6f6f2'); break;
     case 'banana': for (let i = 0; i < 9; i++) v.box(i - 4, Math.round(((i - 4) / 2.2) ** 2), -1, i - 4, Math.round(((i - 4) / 2.2) ** 2) + 1, 1, '#ffd23f'); v.set(-4, 5, 0, '#5a3218'); break;
-    case 'eggplant': for (let y = 0; y < 10; y++) { const r = y < 6 ? 2 : 1.5; v.box(-r, y, -r, r, y, r, c || '#7a3ab0'); } v.box(-2, 10, -2, 2, 10, 2, '#3fbf4a'); v.box(0, 11, 0, 0, 12, 0, '#3fbf4a'); break;
+    case 'eggplant': {
+      // glossy teardrop: fat rounded bottom, narrowing neck that leans, leafy calyx + stem
+      const PU = c || '#6a2c9a', GL = shade(PU, 1.6), PD = shade(PU, 0.8);
+      const R = [1.6, 2.9, 3.5, 3.6, 3.4, 3.0, 2.5, 2.1, 1.9, 1.7, 1.5];
+      R.forEach((r, y) => { const ox = Math.round(y > 5 ? (y - 5) * 0.4 : 0); for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) if (x * x + z * z <= r * r) v.set(x + ox, y, z, y === 0 ? PD : PU); });
+      for (let y = 2; y <= 6; y++) v.set(-1 + Math.round(y > 5 ? 0.4 : 0), y, Math.floor(R[y]) , GL); v.set(-2, 3, 2, GL);
+      const tx = 2, ty = R.length;
+      v.box(tx - 1, ty, -1, tx + 1, ty, 1, '#3fae3a');                                                    // small calyx cap hugging the neck
+      for (const [x, z] of [[tx - 2, 0], [tx + 2, 0], [tx, -2], [tx, 2]]) v.box(x, ty - 2, z, x, ty - 1, z, '#2f9a2f'); // leaf points down the neck
+      v.box(tx, ty + 1, 0, tx, ty + 2, 0, '#5e8a2a'); v.set(tx + 1, ty + 3, 0, '#5e8a2a');
+      break;
+    }
     case 'peach': for (let y = 0; y < 7; y++) { const r = Math.round(Math.sqrt(Math.max(0, 12 - (y - 3) ** 2))); v.box(-r, y, -r, r, y, r, c || '#ff9a6a'); } v.box(0, 0, 0, 0, 6, 3.5, '#e86a5a'); v.box(1, 7, 0, 3, 7, 0, '#3fbf4a'); break;
     case 'diamond': for (let y = 0; y < 8; y++) { const r = y < 5 ? y : 7 - y + 2; v.box(-r / 2, y, -r / 2, r / 2, y, r / 2, c || '#7fe8ff', y > 3); } break;
     case 'bomb': for (let y = 0; y < 7; y++) { const r = Math.round(Math.sqrt(Math.max(0, 10 - (y - 3) ** 2))); v.box(-r, y, -r, r, y, r, '#2a2440'); } v.box(0, 7, 0, 0, 8, 0, '#9aa0b4'); v.set(1, 9, 0, '#ffd23f', true); v.set(1, 10, 0, '#ff8a1f', true); v.set(-2, 5, 2.5, '#6f7488'); break;

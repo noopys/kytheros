@@ -13,7 +13,7 @@ export const SCENE_MAX_BYTES = 4096;
 
 export const SKIES = ['night', 'dusk', 'day', 'party', 'space', 'storm', 'hell'];
 export const GROUNDS = ['podium', 'grass', 'stage', 'moon', 'sand', 'snow', 'lava', 'none'];
-export const HEROES = ['person', 'robot', 'alien', 'skeleton', 'monkey', 'bear', 'frog', 'ghost', 'cat', 'dog', 'chicken', 'penguin', 'duck', 'dino', 'pig', 'goat', 'unicorn', 'shark', 'president', 'bunny'];
+export const HEROES = ['person', 'robot', 'alien', 'skeleton', 'monkey', 'bear', 'frog', 'ghost', 'cat', 'dog', 'chicken', 'penguin', 'duck', 'dino', 'pig', 'goat', 'unicorn', 'shark', 'president', 'bunny', 'eggplant'];
 export const HERO_ANIMS = ['dance', 'flex', 'jump', 'spin', 'dab', 'laugh', 'wave', 'moonwalk', 'twerk', 'float', 'headbang', 'takethel'];
 export const HATS = ['none', 'crown', 'cap', 'party', 'wizard', 'cowboy', 'tophat', 'halo', 'horns', 'shades'];
 export const MOODS = ['sad', 'cry', 'flat', 'angry'];
