@@ -1,0 +1,50 @@
+[
+  {
+    "q": "To the nearest million dollars, what did Leonardo da Vinci's Salvator Mundi sell for at auction in 2017?",
+    "a": 450,
+    "unit": "million $",
+    "icon": "paint",
+    "src": "https://www.christies.com/en/stories/leonardo-and-post-war-results-new-york-ad70dd5889e64989a76c94e4358c760d",
+    "fact": "It set the record for the most expensive painting ever sold at auction, after a 19-minute bidding battle."
+  },
+  {
+    "q": "How many branches does a Hanukkah menorah have?",
+    "a": 9,
+    "unit": "branches",
+    "icon": "candle",
+    "src": "https://en.wikipedia.org/wiki/Hanukkah_menorah",
+    "fact": "Eight lights stand for the eight nights. The ninth, the shamash, is used to light the others."
+  },
+  {
+    "q": "In what year was Magna Carta first sealed?",
+    "a": 1215,
+    "unit": "",
+    "icon": "scroll",
+    "src": "https://en.wikipedia.org/wiki/Magna_Carta",
+    "fact": "King John sealed it at Runnymede, near Windsor, on 15 June 1215, under pressure from rebel barons."
+  },
+  {
+    "q": "At about what temperature, in °C, does a popcorn kernel's hull burst?",
+    "a": 180,
+    "unit": "°C",
+    "icon": "corn",
+    "src": "https://en.wikipedia.org/wiki/Popcorn",
+    "fact": "The hull gives way when the steam inside reaches about 930 kPa (135 psi)."
+  },
+  {
+    "q": "How many floors does the Burj Khalifa have above ground?",
+    "a": 163,
+    "unit": "floors",
+    "icon": "building",
+    "src": "https://en.wikipedia.org/wiki/Burj_Khalifa",
+    "fact": "It has been the world's tallest building since 2010."
+  },
+  {
+    "q": "How many carats was the largest gem diamond ever found?",
+    "a": 3106,
+    "unit": "carats",
+    "icon": "gem",
+    "src": "https://en.wikipedia.org/wiki/Cullinan_Diamond",
+    "fact": "The Cullinan was found in South Africa in 1905. Its biggest cut stones are in the British Crown Jewels."
+  }
+]

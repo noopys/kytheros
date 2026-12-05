@@ -57,6 +57,27 @@ async function run(label, ctxOpts, plan, tag) {
   check(clip.includes(`KYTHEROS #${day}`) && clip.includes(`Total ${total}/900`) && clip.split('\n').length === 4 && clip.split('\n')[1].split(' · ').length === 6 && (/\/s\/[2-9A-HJ-NP-Z]{5,6}$/.test(shareLine) || /\/r\/share$/.test(shareLine)), 'share text copied (emoji scores + total + short link)');
   console.log(clip.split('\n').map(l => '      | ' + l).join('\n'));
   check(await page.getAttribute('.promo', 'href') === 'https://paxle.kytheros.app/?utm_source=kytheros', 'cross-promo links to Paxle with utm_source');
+  // Custom gloat pop-up (~2 s after the finish) while gloats are open; closing it must leave the results untouched.
+  const gst = await fetch(BASE + '/api/gloat/status').then((r) => r.json()).catch(() => null);
+  if (gst && gst.open === true) {
+    const resSig = () => page.evaluate(() => [document.querySelector('#bigt')?.textContent, document.querySelector('.place')?.textContent, !!document.querySelector('.curve svg'), !!document.querySelector('#share')].join('|'));
+    const resHtml = await resSig();
+    const shown = await page.waitForSelector('#share-nudge.on', { timeout: 6000 }).then(() => true, () => false);
+    check(shown, `gloat pop-up appears after the finish (${gst.count}/${gst.cap} gloats made)`);
+    if (shown) {
+      check(await page.textContent('#sn-title') === 'Create a share link. When your friend loses to you, they’ll get your custom gloat animation.' && await page.textContent('#sn-share') === 'Share' && await page.locator('.sn-body').count() === 0, 'gloat pop-up copy');
+      await page.click('#share-nudge .sn-x'); await page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
+      check(await resSig() === resHtml && await page.isVisible('#share'), 'X closes the gloat pop-up; results untouched');
+      check(await page.locator('#gloat-reopen').count() === 1, 'Gloat button appears after closing the pop-up');
+      await page.click('#gloat-reopen');
+      const reopened = await page.waitForSelector('#share-nudge.on', { timeout: 4000 }).then(() => true, () => false);
+      check(reopened, 'Gloat button reopens the pop-up');
+      if (reopened) {
+        await page.click('#share-nudge .sn-x'); await page.waitForSelector('#share-nudge', { state: 'detached', timeout: 3000 });
+        check(await page.locator('#gloat-reopen').count() === 1, 'Gloat button returns after closing again');
+      }
+    }
+  } else { await page.waitForTimeout(3000); check(await page.locator('#share-nudge').count() === 0, 'no gloat pop-up while gloats are closed'); }
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/${tag}-results.png` });
   await page.screenshot({ path: `${OUT}/${tag}-results-full.png`, fullPage: true });

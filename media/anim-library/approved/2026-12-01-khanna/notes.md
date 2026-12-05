@@ -1,0 +1,6 @@
+# 2026-12-01 (Kytheros Day 22) Q1 (index 0): "AI critic Ro Khanna admits his photo watching Michigan–Ohio State with Dad was AI-edited. The blowout was real. Michigan lost by how many points?" (unit points)
+Idea: Ro Khanna + Dad couch selfie: living room at night, Ro (black side part, grey temples, toothy grin, navy blazer, flag pin) holds up a phone; Dad in a navy Michigan cap/block-M sweatshirt sinks as the wall-TV score bug 'OSU <count> / MICH 0' climbs; facepalm + phone flash on the guess; one pixel-blurred shelf photo nods to the AI edit.
+Registry: { id: 'khanna', date: '2026-12-01', index: 0, text: /Ro Khanna.*Michigan|Michigan.*Ro Khanna/i, from: 0, load: () => import('./d01-khanna.js') } (no max)
+Scene: src/anim/d01-khanna.js (+ shared ./n27-rig.js, ./d01-pixfont.js). D 3.45. Shipped in e0d3447 (live b480be22).
+Tests: edge checker h/cc2 (guesses 0,1,2,3,7,30,400,9999,1e6,1e9,1e15, full + lite): last count == guess, monotonic, no NaN, seek-safe, 0 errors. Real-UI full turn (local, /api mocked, fake answer 52, guess 38): lands on 38, result card, 0 console errors -> turn-khanna.mp4 / turn-contact.png / still.png.
+Review: self-review against kytheros-review-voxel-animation criteria on stills + full-turn video (no separate reviewer agent available). Recognition checked at phone size; clear of counter and Daily Dash sign; plays for any guess.

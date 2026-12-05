@@ -5,7 +5,7 @@ const page = (title, desc, path, body, ld) => `<!doctype html><html lang="en"><h
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${ORIGIN}${path}">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}">
-<meta property="og:image" content="${ORIGIN}/og.png"><meta property="og:url" content="${ORIGIN}${path}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kytheros"><meta property="og:image" content="${ORIGIN}/og-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${ORIGIN}${path}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${ORIGIN}/og-v2.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><script src="/kmig.js"></script><script type="application/ld+json">${JSON.stringify(ld)}</script>
 <style>body{margin:0;background:#0b1030;color:#e9ecff;font:17px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:680px;margin:0 auto;padding:32px 20px 60px}h1{color:#f7c531;font-size:30px;letter-spacing:2px}h2{color:#ffd95e;margin-top:32px}
@@ -32,6 +32,7 @@ function howToPlay() {
 <li>After six questions, see your total out of 900 and where you place among today's players.</li></ul>
 <h2>FAQ</h2>${FAQ.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}
 <div class="card">Also try <a href="https://paxle.kytheros.app/?utm_source=kytheros"><strong>Paxle</strong></a><br>Region guessing game</div>
+<div class="card">Also try <a href="https://nudge.kytheros.app/?utm_source=kytheros"><strong>Nudge</strong></a><br>Daily word game</div>
 <p class="muted" style="margin-top:36px"><a href="/">Play Kytheros</a> · <a href="/#feedback">Leave feedback</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
   return html(page('How to play Kytheros: the daily closest-without-going-over number game', HOW_DESC, '/how-to-play', body, ld));

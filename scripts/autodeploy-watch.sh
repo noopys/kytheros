@@ -48,6 +48,9 @@ health() {  # health <version>: live API/puzzle/homepage/browser smoke, and the 
 test_tree() {  # test_tree <dir>: build + local wrangler dev + unit + e2e + smoke. Tokens scrubbed from the env: this is contributor code.
   local d=$1 rc=0 pid day; local B="http://127.0.0.1:$PORT"
   ln -sfn "$REPO/node_modules" "$d/node_modules"
+  if ! "$REPO/scripts/ensure-node-modules.sh" > "$LOGDIR/autodeploy-npm-ci.log" 2>&1; then
+    log "npm ci failed: $(tail -3 "$LOGDIR/autodeploy-npm-ci.log" | tr '\n' ' ')"; return 1
+  fi
   ( cd "$d" && env -u GITHUB_TOKEN_PAXLE -u GITHUB_TOKEN_KYTHEROS npm run build ) > "$LOGDIR/autodeploy-build.log" 2>&1 || { log "build failed: $(tail -3 "$LOGDIR/autodeploy-build.log" | tr '\n' ' ')"; return 1; }
   ( cd "$d" && env -u GITHUB_TOKEN_PAXLE -u GITHUB_TOKEN_KYTHEROS "$WR" d1 migrations apply kytheros --local >/dev/null 2>&1 ) || { log "local migrations failed"; return 1; }
   ( cd "$d" && node tests/day.mjs ) > "$LOGDIR/autodeploy-test-unit.log" 2>&1 && ! grep -q '^FAIL' "$LOGDIR/autodeploy-test-unit.log" \

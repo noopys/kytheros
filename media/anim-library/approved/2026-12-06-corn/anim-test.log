@@ -1,0 +1,40 @@
+       turn took 0.1 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d06-corn-DSA_Xbka.js
+  ok   no console errors
+
+== exact ==
+  ok   Q1: normal result (1 vs 5 -> 20)
+  ok   Q1: stage restored
+  ok   Q1: no animation
+       turn took 0.2 s
+  ok   Q2: normal result (1 vs 894 -> 0)
+  ok   Q2: stage restored
+  ok   Q2: no animation
+       turn took 0.5 s
+  ok   Q3: normal result (1 vs 12 -> 8)
+  ok   Q3: stage restored
+  ok   Q3: no animation
+       turn took 0.4 s
+  ok   Q4: normal result (1 vs 8 -> 13)
+  ok   Q4: stage restored
+  ok   Q4: no animation
+       turn took 0.4 s
+  ok   Q5: animation starts
+  ok   count visible on screen while playing (top 95 px)
+  FAIL Q5: star badge popped
+  ok   Q5: normal result (800 vs 800 -> 150)
+  FAIL Q5: stage restored
+  FAIL Q5: anim length 0.00 s 
+  FAIL Q5: result badge star (got none)
+  ok   Q5: count 0 -> 800 (9 steps: 0,6,254,402...800)
+       turn took 13.8 s
+  ok   Q6: normal result (1 vs 36 -> 3)
+  ok   Q6: stage restored
+  ok   Q6: no animation
+       turn took 0.1 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d06-corn-DSA_Xbka.js
+  ok   no console errors
+
+13 FAIL

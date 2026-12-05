@@ -1,0 +1,89 @@
+
+== scoring ==
+  ok   Q1: normal result (400 vs 5 -> 0)
+  FAIL Q1: stage restored
+       turn took 5.6 s
+  ok   Q2: normal result (40 vs 894 -> 4)
+  FAIL Q2: stage restored
+       turn took 4.1 s
+  ok   Q3: normal result (12 vs 12 -> 150)
+  FAIL Q3: stage restored
+       turn took 4.5 s
+  ok   Q4: normal result (70 vs 8 -> 0)
+  FAIL Q4: stage restored
+       turn took 5.6 s
+  ok   Q5: normal result (15 vs 800 -> 2)
+  FAIL Q5: stage restored
+       turn took 4.3 s
+  ok   Q6: animation starts
+  ok   count visible on screen while playing (top 96 px)
+  FAIL Q6: check badge popped
+  ok   Q6: normal result (24 vs 36 -> 67)
+  FAIL Q6: stage restored
+  FAIL Q6: anim length 0.00 s 
+  FAIL Q6: result badge check (got none)
+  ok   Q6: count 0 -> 24 (10 steps: 0,4,8,11...24)
+       turn took 10.2 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d06-rockettes-ncQUc29r.js
+  ok   no console errors
+
+== over ==
+  ok   Q1: normal result (1 vs 5 -> 20)
+  FAIL Q1: stage restored
+       turn took 4.0 s
+  ok   Q2: normal result (1 vs 894 -> 0)
+  FAIL Q2: stage restored
+       turn took 4.9 s
+  ok   Q3: normal result (1 vs 12 -> 8)
+  FAIL Q3: stage restored
+       turn took 4.2 s
+  ok   Q4: normal result (1 vs 8 -> 13)
+  FAIL Q4: stage restored
+       turn took 4.2 s
+  ok   Q5: normal result (1 vs 800 -> 0)
+  FAIL Q5: stage restored
+       turn took 5.0 s
+  ok   Q6: animation starts
+  ok   count visible on screen while playing (top 96 px)
+  FAIL Q6: x badge popped
+  ok   Q6: normal result (50 vs 36 -> 0)
+  FAIL Q6: stage restored
+  FAIL Q6: anim length 0.00 s 
+  FAIL Q6: result badge x (got none)
+  ok   Q6: count 0 -> 50 (10 steps: 0,2,19,27...50)
+       turn took 10.6 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d06-rockettes-ncQUc29r.js
+  ok   no console errors
+
+== exact ==
+  ok   Q1: normal result (1 vs 5 -> 20)
+  FAIL Q1: stage restored
+       turn took 3.9 s
+  ok   Q2: normal result (1 vs 894 -> 0)
+  FAIL Q2: stage restored
+       turn took 4.2 s
+  ok   Q3: normal result (1 vs 12 -> 8)
+  FAIL Q3: stage restored
+       turn took 4.1 s
+  ok   Q4: normal result (1 vs 8 -> 13)
+  FAIL Q4: stage restored
+       turn took 4.7 s
+  ok   Q5: normal result (1 vs 800 -> 0)
+  FAIL Q5: stage restored
+       turn took 4.3 s
+  ok   Q6: animation starts
+  ok   count visible on screen while playing (top 96 px)
+  FAIL Q6: star badge popped
+  ok   Q6: normal result (36 vs 36 -> 150)
+  FAIL Q6: stage restored
+  FAIL Q6: anim length 0.00 s 
+  FAIL Q6: result badge star (got none)
+  ok   Q6: count 0 -> 36 (9 steps: 0,11,16,22...36)
+       turn took 10.6 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d06-rockettes-ncQUc29r.js
+  ok   no console errors
+
+27 FAIL

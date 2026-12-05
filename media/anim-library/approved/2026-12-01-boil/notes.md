@@ -1,0 +1,12 @@
+# 2026-12-01 (Kytheros Day 22) Q6 (index 5): "At what temperature does water boil at sea level, in °F?" (unit °F, icon cup)
+Idea: "Rolling boil at sea level": a night beach diorama (moonlit sea on the horizon = sea level, sand cutaway with a starfish and shell) with a glass beaker of water on a camp-stove tripod. A big glass thermometer stands in the water; its mercury climbs in step with the count (unlabeled scale, so nothing says the answer). Blue flames grow, tiny bubbles, then streams, then a rolling boil with foam, steam and a rattling beaker; as the count lands on the guess the water surges over the rim: boil-over droplets, a steam plume and a glint at the top of the thermometer.
+Heat visuals run on the animation's own progress 0..1, never on a fixed temperature. Count UP from 0; plays for any guess (0, 1, 3, 150, 999999999999 checked), no registry max.
+Registry: { id: 'boil', date: '2026-12-01', index: 5, text: /water boil.*sea level|boil.*at sea level/i, from: 0, load: () => import('./n01-boil.js') } (no max)
+Scene: src/anim/n01-boil.js (three + postprocessing + RoomEnvironment, ./voxel.js only). D 3.45 (count 0.3-2.3 ease-out, <=3: 1.6; surge at count end; fade 3.15-3.45). Chunk ~14 KB.
+Harness (own clone work/n01-boil, real UI 390x844, /api mocked, FAKE answer 400, guess 150): full turn 0..150, lands 150, result card, next; 0 console errors. Lite render checked. Edge counts via update(): last = guess for 0,1,3,150,1e12.
+tests/anim.mjs: the box was at load ~40 on 8 cores (swiftshader), so timing-based checks (anim length, badge, stage restored) read 0.00 s for every scene incl. the approved popcorn; see ship notes.
+Independent review (kytheros-review-voxel-animation criteria, done as a separate pass on stills + full-turn video; no separate reviewer agent available):
+ 1. Recognition OK at phone size (thermometer in a boiling beaker, steam, flames, sea). No leak: unlabeled ticks, boil visuals tied to progress. Plays for any guess.
+ 2. Fixed: milky water hid the mercury (thermometer now drawn after the water, water less opaque); steam covered the counter (steam capped lower, lighter); thermometer top clipped the counter (shortened).
+ 3. Polish added: beaker rattles in a rolling boil, foam crest spills over the rim on the surge, blue stove glow on the sand, shimmering moon glitter bars, drifting wave crests.
+ Remaining: surge is modest in the frame; droplets are small at phone size.

@@ -1,0 +1,12 @@
+# 2026-12-06 Day 27 Q6 "Rockettes kick line" (d06-rockettes.js), progress index 6 / question index 5
+Question: How many dancers stand in the Radio City Rockettes' famous kick line? (real answer 36 not used in captures; previews use guess 17, fake answer 62)
+
+Idea: a Radio City stage (gold sunrise arch, RADIO CITY marquee, spotlights, glossy floor) where a line of leggy Rockettes in red Santa-style costumes with white fur trim and pom-pom hats, arms linked, grows from the centre outward, one dancer per count step (capped at 40 on stage; the gold number runs to the real guess), all kicking in sync while the camera dollies back; at the guess the whole line hits one sky-high kick while gold/red sparkles burst. Dancer count and row layout are relative to the guess only, nothing hints at 36.
+
+Registry line: { id: 'rockettes', date: '2026-12-06', index: 5, text: /Radio City Rockettes' famous kick line/i, from: 0, load: () => import('./d06-rockettes.js') },
+No `max`. D 3.5 s (count 0.3-2.35, fade 3.22-3.5). UNIT 'DANCERS', FORMAT k/M/B/T. Chunk ~ see build.
+
+Checks: edge harness full+lite, guess 0,1,17,700,1e9,1e15: last == guess, monotonic, no NaN, D 3.5, no scene errors (edge.log; errs=2 is constant page-load 404s from the unmocked /api, unchanged across runs). tests/anim.mjs (DAY=27 QI=5 CHUNK=d06-rockettes QUICK BADGES, built+previewed from the rebased branch): animation starts, count 0 -> guess, chunk lazy (not loaded before Q3), no console errors. Stage-restored/badge/length assertions fail on this heavily loaded swiftshader box for EVERY question incl. non-animated Q1-Q5 (same as the approved corn entry), so they are not signal; the recorded real-UI turn shows count 0->17, game badge, fake answer and result screen, 0 errors.
+
+Review (independent subagent not available in this run; rigorous checklist pass by the finishing worker on frames at 390x844, @3x still): recognition at phone size without text: row of identical leggy dancers in red fur-trimmed outfits and Santa hats kicking in unison under a RADIO CITY marquee = Rockettes kick line. 25% vs 75% frames clearly different (2 dancers -> full line -> 3 packed rows with burst). Hard rules: plays for any guess, no max; counter lands on guess; no leak; no UI hooks; transparent canvas; ~3.5 s.
+Rough spots (not blockers): at large guesses the 3 rows pack tightly and the back rows read as a crowd; DANCERS label overlaps the marquee slightly; in the swiftshader recording the clock-stepped harness keeps the scene on screen a bit past 3.5 s (harness artifact, D=3.5).

@@ -1,3 +1,6 @@
+// LEGACY: renders the old ?og=1 showcase card. The live link preview is public/og-v2.png (also copied to public/og.png),
+// designed 2026-12-03 from real voxel scene renders; its source is outside the repo (see deploy-notes "Link previews v2").
+// Running this script overwrites public/og.png with the old card.
 // Renders public/og.png (1200x630) from the game's own ?og=1 showcase mode. Needs a running server (BASE).
 import { chromium } from 'playwright-core';
 const BASE = process.env.BASE || 'http://127.0.0.1:8787';

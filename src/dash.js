@@ -1,5 +1,6 @@
 // Daily Dash UI (added 2026-11-20): the gold "DAILY DASH / click me" sign beside the ? block, the enroll dialog
 // (How-to-play style), and the /dash answer page. Server side: worker/dash.js.
+import { track as ph } from './analytics.js';
 import './dash.css';
 import { qToggleHead, bindQToggle } from './qtoggle.js';
 
@@ -37,8 +38,10 @@ const PHONE_HELP = 'We will only ever text you for the Daily Dash', NAME_HELP = 
 const fmtPhone = (v) => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : v; };
 const validPhone = (v) => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return /^[2-9]\d{2}[2-9]\d{6}$/.test(d); };
 
-/** Private funnel stat. Fire-and-forget; never awaited, never shown. */
+/** Private funnel stat. Fire-and-forget; never awaited, never shown. Mirrored to PostHog as dash_<step>. */
+const PH_DASH = { impression: 'dash_sign_seen', click: 'dash_clicked', open: 'dash_enroll_opened', submit: 'dash_enroll_submitted', enrolled: 'dash_enrolled' };
 function track(ctx, event, src) {
+  if (PH_DASH[event]) ph(PH_DASH[event], { src: src || '' });
   try {
     const playerId = ctx.store && ctx.store.playerId;
     if (!playerId) return;
@@ -273,6 +276,7 @@ export async function dashPage(ctx) {
         if (j.result === 'none') { D = { state: 'none' }; return render(); }
         if (!j.result) { ctx.toast(j.error || 'Network hiccup. Try again.'); btn.disabled = false; return; }
         keepWho(store, j, phone10);
+        ph('dash_answered', { result: j.result, correct: j.correct === true, late: !!j.late, new_enrollment: !known });
         if (j.result === 'won') { store.dash.name = j.name || store.dash.name; }
         store.dash.tries[D.id] = { result: j.result, late: !!j.late, guess: j.result === 'already' ? undefined : g, elapsed: j.elapsed, correct: j.correct === true, answer: j.answer, range: j.range || null, reveal: j.reveal || '', source: j.source, winner: j.winner || null, at: Date.now() }; save();
         if (j.result === 'won') return renderWon(store.dash.tries[D.id], { burst: true });
@@ -302,6 +306,7 @@ export async function dashPage(ctx) {
     const sh = $('#dash-share');
     sh.onclick = async () => {
       const text = `I won Kytheros gold in today's Daily Dash! Think you're faster? ${location.origin}/dash`;
+      ph('share_clicked', { mode: 'dash_win' });
       try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(text); ctx.toast('Copied! Paste it anywhere.'); } catch { ctx.toast(text); }
     };

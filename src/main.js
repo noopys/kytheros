@@ -8,10 +8,15 @@ import { shareFx } from './share-fx.js';
 import { isDashPath, dashSign, dashPage } from './dash.js';
 import { qToggleHead, bindQToggle } from './qtoggle.js';
 import { playAnswerAnim, prefetchAnswerAnim, speculateAnswerAnim, skipAnswerAnim } from './anim/index.js'; // per-question voxel answer animations (lazy; see src/anim/README.md)
+import { initAnalytics, track } from './analytics.js'; // PostHog (off until the Worker has POSTHOG_KEY)
 import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtml, archiveListHtml, archiveResultsHtml } from './archive-client.js'; // share-to-unlock archive
+import { scheduleShareNudge, prepareShareNudge, setNudgeDraft, armNudgeReopen } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
+import { syncGloatReopen } from './gloat/reopen.js';
 
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
+const NUDGE = 'https://nudge.kytheros.app/?utm_source=kytheros'; // sister game: Nudge (word game), same footer card as Paxle
+const SPEEDOMETER = 'https://speedometer.kytheros.app/?utm_source=kytheros';
 // Preview play keeps progress in memory and skips daily rankings, sharing and feedback.
 const PAIR_PREVIEW = /^\/preview\/?$/.test(location.pathname) && (import.meta.env.DEV || window.__KY_PREVIEW?.paired === true);
 const PREVIEW = Number.isInteger(window.__KY_PREVIEW?.day) ? window.__KY_PREVIEW : PAIR_PREVIEW ? { day: 22 } : null;
@@ -47,7 +52,7 @@ const SHARE_TOUCH_MS = 24 * 3600 * 1000;
   // Last share link opened (every visit, not just the first): lets a returning player who taps a friend's link count as a share play.
   try {
     const s = (new URLSearchParams(location.search).get('s') || '').trim().toUpperCase();
-    if (SHARE_CODE_RE.test(s)) store.lastShare = { code: s, at: Date.now() };
+    if (SHARE_CODE_RE.test(s)) { store.lastShare = { code: s, at: Date.now() }; } // share_link_opened is sent by the Worker (/s/<code>)
   } catch {}
   if (!store.attribution) {
     const p = new URLSearchParams(location.search);
@@ -98,11 +103,21 @@ app.innerHTML = `
       <span class="promo-txt"><b>Also try Paxle</b><span class="promo-kicker">Region guessing game</span></span>
       <span class="promo-go" aria-hidden="true">▸</span>
     </a>
-    <a class="promo promo-listdle" href="https://listdle.com/games/kytheros/" target="_blank" rel="noopener" aria-label="Rate on Listdle">
-      <span class="ld-copy">Rate on <b>Listdle</b></span>
-      <span class="ld-stars" aria-hidden="true">★★★★★</span>
+    <a class="promo promo-nudge" href="${NUDGE}" rel="noopener">
+      <span class="promo-ico" aria-hidden="true">✏️</span>
+      <span class="promo-txt"><b>Also try Nudge</b><span class="promo-kicker">Daily word game</span></span>
+      <span class="promo-go" aria-hidden="true">▸</span>
+    </a>
+    <a class="promo promo-speedometer" href="${SPEEDOMETER}" rel="noopener">
+      <span class="promo-ico" aria-hidden="true">🎯</span>
+      <span class="promo-txt"><b>Also try Speedometer</b><span class="promo-kicker">Daily percent game</span></span>
+      <span class="promo-go" aria-hidden="true">▸</span>
     </a>
   </div>
+  <a class="promo promo-listdle" href="https://listdle.com/games/kytheros/" target="_blank" rel="noopener" aria-label="Rate on Listdle">
+    <span class="ld-copy">Rate on <b>Listdle</b></span>
+    <span class="ld-stars" aria-hidden="true">★★★★★</span>
+  </a>
   <nav class="links"><a href="/how-to-play" id="howto">How to play</a> · <a href="#feedback" id="leavefb">Leave feedback</a> · <span>New questions every day at midnight PT</span></nav>
 </footer>
 <dialog id="helpdlg"><div class="dlg">
@@ -115,7 +130,7 @@ app.innerHTML = `
     <li>Get it exact and you get <b>150</b>.</li>
     <li>Max score: <b>900</b>.</li>
   </ul>
-  <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game.</p>
+  <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, <a href="${NUDGE}" rel="noopener">Nudge</a>, a daily word game, and <a href="${SPEEDOMETER}" rel="noopener">Speedometer</a>, a daily percent game.</p>
   <form method="dialog"><button class="go">LET'S PLAY</button></form>
 </div></dialog>
 <dialog id="fbdlg" aria-labelledby="fb-h"><div class="dlg">
@@ -146,8 +161,8 @@ const tower = $('#tower'), towerwrap = $('#towerwrap'), stage = $('#stage'), car
 const qb = document.createElement('div'); qb.className = 'qblock';
 let releaseScene = null; // clears the answer scene held in the stage
 
-$('#help').onclick = () => $('#helpdlg').showModal();
-$('#howto').onclick = (e) => { e.preventDefault(); $('#helpdlg').showModal(); };
+$('#help').onclick = () => { $('#helpdlg').showModal(); track('help_opened', { from: 'header' }); };
+$('#howto').onclick = (e) => { e.preventDefault(); $('#helpdlg').showModal(); track('help_opened', { from: 'footer' }); };
 function openFeedback(e) {
   e?.preventDefault?.();
   $('#helpdlg')?.close?.();
@@ -156,6 +171,7 @@ function openFeedback(e) {
   form.reset();
   $('#fbsend').disabled = false;
   $('#fbdlg').showModal();
+  track('feedback_opened');
   try { if (location.hash === '#feedback') history.replaceState(null, '', location.pathname + location.search); } catch {}
 }
 $('#leavefb').onclick = openFeedback;
@@ -181,6 +197,7 @@ $('#fbform').onsubmit = async (e) => {
       err.textContent = msg; err.hidden = false; btn.disabled = false; return;
     }
     form.hidden = true; $('#fbthanks').hidden = false;
+    track('feedback_sent', { with_email: !!email });
   } catch {
     err.textContent = 'Could not send — try again?'; err.hidden = false; btn.disabled = false;
   }
@@ -234,6 +251,7 @@ const unitText = (q) => q.unit ? ` ${esc(q.unit)}` : '';
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return 'source'; } };
 
 function renderQuestion() {
+  armGloatPrefetch();
   const i = day.results.length, q = puzzle.questions[i];
   clearStage();
   prefetchAnswerAnim(q, { index: i, date: puzzle.date });
@@ -264,6 +282,7 @@ async function submitGuess(i, guess) {
     const anim = playAnswerAnim(puzzle.questions[i], resP, { index: i, date: puzzle.date, guess, keep: true }); // plays only if this question has a scene; never throws
     let res; try { res = await resP; } catch (e) { skipAnswerAnim(); await anim; throw e; }
     day.results.push(res); save();
+    // game_started / question_answered are sent by the Worker (/api/guess), not the browser.
     releaseScene = (await anim) || null; // the scene stays on screen until the next question
     if (res.over) {
       try {
@@ -275,6 +294,7 @@ async function submitGuess(i, guess) {
     if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     showScore(res, true);
     renderReveal(i, true);
+    if (day.results.length === QUESTIONS_PER_DAY) armGloatPrefetch();
   } catch (e) { toast('Network hiccup. Try again.'); $('#gobtn').disabled = false; }
   busy = false;
 }
@@ -298,16 +318,108 @@ function renderReveal(i, fresh) {
 }
 
 async function finish() {
+  // game_finished is sent by the Worker when it saves the score (/api/score, /api/archive/score): ad blockers cannot hide it.
   day.done = true; save(); clearStage();
   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   renderResults(null);
   if (PREVIEW) return;
+  armGloatPrefetch();
+  gloatFlow(true); // start the loss screen as soon as the prefetched check lands; do not wait on rank
   try {
-    const a = store.attribution || {};
-    const r = await api('/api/score', { day: DAY, playerId: store.playerId, guesses: day.results.map(x => x.guess), source: a.source || '', referrer: a.referrer || '', shareCode: a.shareCode || '', clickShareCode: recentShareCode() });
+    const r = await saveScore();
     day.rank = pickStats(r); save();
     renderResults(day.rank);
   } catch { renderResults({ error: true }); }
+}
+
+// ---------- custom gloats ----------
+// The ONLY additions to the daily finish: (1) a friend who came through a gloat link and LOST sees the sender's gloat
+// screen immediately as the results appear (the server decides, from saved scores; the check and renderer are prefetched
+// while they play or as the last answer is submitted); (2) ~2 s after the results open, the "custom gloat animation"
+// share pop-up for the creator, while the global cap of 20 isn't reached. The 2 s delay is only for that pop-up.
+// Errors anywhere here change nothing.
+let gloatStarted = false, gloatModsP = null, gloatForP = null, scoreP = null;
+function gloatShareCode() {
+  return recentShareCode() || ((store.attribution || {}).shareCode && Date.now() - (store.attribution.at || 0) < SHARE_TOUCH_MS ? store.attribution.shareCode : '') || '';
+}
+function saveScore() {
+  if (scoreP) return scoreP;
+  const a = store.attribution || {};
+  scoreP = api('/api/score', { day: DAY, playerId: store.playerId, guesses: day.results.map((x) => x.guess), source: a.source || '', referrer: a.referrer || '', shareCode: a.shareCode || '', clickShareCode: recentShareCode() })
+    .catch((e) => { scoreP = null; throw e; });
+  return scoreP;
+}
+function prefetchGloatModules() {
+  if (PREVIEW || ARC || OG || DASH) return;
+  if (!gloatModsP) gloatModsP = import('./gloat/loss.js').then((m) => { try { m.prefetchGloatLoss(); } catch {} return m; }).catch(() => null);
+}
+/** If this player came in on a share link, start loading the loss renderer (and, once all 6 answers exist, save the
+ *  score and run /api/gloat/for) so a loss screen can paint the instant the results card is on screen. */
+function armGloatPrefetch() {
+  if (PREVIEW || ARC || OG || DASH || day.gloatChecked) return;
+  const code = gloatShareCode(); if (!code) return;
+  prefetchGloatModules();
+  if (gloatForP || day.results.length < QUESTIONS_PER_DAY) return;
+  const url = `/api/gloat/for?code=${encodeURIComponent(code)}&day=${DAY}&playerId=${encodeURIComponent(store.playerId)}`;
+  gloatForP = saveScore()
+    .then(() => fetch(url, { headers: { accept: 'application/json' } }))
+    .then((r) => r.ok ? r.json() : null)
+    .catch(() => { gloatForP = null; return null; });
+}
+function gloatFlow(fresh) {
+  if (gloatStarted || PREVIEW || ARC || OG || DASH || !day.done) return; gloatStarted = true;
+  const opened = Date.now();
+  const status = fetch(`/api/gloat/status?playerId=${encodeURIComponent(store.playerId)}`).then((r) => r.ok ? r.json() : null).catch(() => null);
+  let lossP = Promise.resolve(false);
+  const code = fresh && !day.gloatChecked ? gloatShareCode() : '';
+  if (code) {
+    day.gloatChecked = 1; save();
+    prefetchGloatModules();
+    if (!gloatForP) {
+      const url = `/api/gloat/for?code=${encodeURIComponent(code)}&day=${DAY}&playerId=${encodeURIComponent(store.playerId)}`;
+      gloatForP = fetch(url, { headers: { accept: 'application/json' } }).then((r) => r.ok ? r.json() : null).catch(() => null);
+    }
+    lossP = Promise.all([gloatForP, gloatModsP]).then(([g, m]) => {
+      if (!(g && g.show === true && m && m.showGloatLoss)) return false;
+      return m.showGloatLoss(g).then((shown) => {
+        if (shown) { day.gloatReceived = 1; save(); }
+        return shown;
+      });
+    }).catch(() => false);
+  }
+  prepareShareNudge({
+    onShare: nudgeShare,
+    onClosed: (draft) => { day.nudgeClosed = 1; day.nudgeDraft = typeof draft === 'string' ? draft : (day.nudgeDraft || ''); save(); },
+  });
+  setNudgeDraft(day.nudgeDraft || '');
+  const canMakeGloat = (s) => !!(s && s.open === true && s.mine === false);
+  // One Gloat button, opening the existing share pop-up: after that pop-up is closed, and for players who arrived via a gloat.
+  if (day.nudgeClosed || day.gloatReceived || day.gloatLoss) {
+    status.then((s) => { if (canMakeGloat(s)) armNudgeReopen(); });
+  }
+  lossP.then((shown) => {
+    if (shown) status.then((s) => { if (canMakeGloat(s)) armNudgeReopen(); });
+    scheduleShareNudge({
+      ready: status.then((s) => !!(canMakeGloat(s) && !day.nudgeClosed)),
+      delay: shown ? 2000 : Math.max(0, 2000 - (Date.now() - opened)),
+      onShare: nudgeShare,
+      onShown: () => track('gloat_popup_shown'),
+      onClosed: (draft) => { day.nudgeClosed = 1; day.nudgeDraft = typeof draft === 'string' ? draft : (day.nudgeDraft || ''); save(); },
+    });
+  });
+}
+/** The pop-up's Share: the same share flow as the results button. With text, the link is made through /api/gloat (same link, gloat saved). */
+function nudgeShare(text) {
+  const t = day.results.reduce((a, r) => a + r.points, 0);
+  const urlP = text
+    ? api('/api/gloat', { day: DAY, playerId: store.playerId, text }).then((r) => { if (r && r.url) { day.shareUrl = r.url; save(); return r.url; } return resolveShareUrl(); }).catch(() => resolveShareUrl())
+    : resolveShareUrl();
+  track('gloat_popup_share', { with_gloat: !!text, score: t });
+  return share(urlP.then((u) => shareText(u)), { copiedToast: 'Copied! Your friend will see your animation on loss' }).then((kind) => {
+    logSharePress(kind || 'failed');
+    if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending();
+    return kind;
+  });
 }
 
 const pickStats = (r) => ({ place: r.place, total: r.total, avg: r.avg, average: r.average, counts: r.counts, betterThan: r.betterThan, lower: r.lower, enough: r.enough,
@@ -405,10 +517,11 @@ async function archiveInit() {
   if (st.unlocked) { store.arch = { unlocked: 1 }; save(); } else if (store.arch) { delete store.arch; save(); }
   if (!st.unlocked) document.querySelector('.tabs')?.remove(); // stale cache (cookie lost)
   if (ARC && !st.unlocked) { location.replace('/'); return; } // locked: nothing to see here
-  if (st.unlocked) { insertTabs(ARC ? 'archive' : 'today'); if (st.toast) showUnlockToast(); }
+  if (st.unlocked) { insertTabs(ARC ? 'archive' : 'today'); if (st.toast) { showUnlockToast(); /* archive_unlocked is sent by the Worker when the unlock is saved */ } }
   arcRefreshLine();
 }
 async function archiveList() {
+  track('archive_list_viewed');
   stage.hidden = true; qb.hidden = true; $('#sub').textContent = 'Archive';
   card.innerHTML = '<p class="muted" style="text-align:center">Loading the archive…</p>';
   try {
@@ -454,28 +567,31 @@ function renderResults(rank) {
   // The clipboard call starts synchronously inside the tap (no await before it) so iOS Safari keeps the user gesture.
   $('#share').onclick = () => {
     const textP = day.shareUrl ? Promise.resolve(shareText(day.shareUrl)) : resolveShareUrl().then((u) => shareText(u));
-    share(textP).then((kind) => { if (kind === 'copied' || kind === 'shared') sfx.done(kind); logSharePress(kind || 'failed'); if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending(); });
+    share(textP).then((kind) => { if (kind === 'copied' || kind === 'shared') sfx.done(kind); logSharePress(kind || 'failed');
+      /* share_clicked is sent by the Worker (/api/share/press) */ if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending(); });
   };
   if (day.done && puzzle) resolveShareUrl(); // prefetch the short link
   tick();
+  syncGloatReopen();
 }
 
 /** Copy the share text. Order: ClipboardItem with a pending blob (keeps the tap's user activation on iOS Safari while the link
  *  resolves) -> clipboard.writeText -> hidden-textarea execCommand -> share sheet -> a visible box to copy by hand.
  *  Returns 'copied' | 'shared' | 'manual' | 'failed'. */
-async function share(textP) {
+async function share(textP, opts = {}) {
+  const copiedToast = opts.copiedToast || 'Copied! Paste it anywhere.';
   textP = Promise.resolve(textP);
   if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'text/plain': textP.then((t) => new Blob([t], { type: 'text/plain' })) })]);
-      toast('Copied! Paste it anywhere.'); return 'copied';
+      toast(copiedToast); return 'copied';
     } catch {}
   }
   let text = '';
   try { text = await textP; } catch {}
   if (!text) { toast('Couldn\'t make your share text. Try again.'); return 'failed'; }
-  try { await navigator.clipboard.writeText(text); toast('Copied! Paste it anywhere.'); return 'copied'; } catch {}
-  if (copyViaTextarea(text)) { toast('Copied! Paste it anywhere.'); return 'copied'; }
+  try { await navigator.clipboard.writeText(text); toast(copiedToast); return 'copied'; } catch {}
+  if (copyViaTextarea(text)) { toast(copiedToast); return 'copied'; }
   if (navigator.share) {
     try { await navigator.share({ text }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') { showManualCopy(text); return 'manual'; } }
   }
@@ -517,7 +633,7 @@ function showManualCopy(text) {
 function logSharePress(outcome) {
   try {
     const code = ((day.shareUrl || '').match(/\/s\/([2-9A-HJ-NP-Z]{5,6})$/) || [])[1] || '';
-    if (!PREVIEW) fetch('/api/share/press', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: DAY, code, outcome }) }).catch(() => {});
+    if (!PREVIEW) fetch('/api/share/press', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: DAY, code, outcome, mode: ARC ? 'archive' : 'daily', score: day.results.reduce((a, r) => a + (r.points || 0), 0) }) }).catch(() => {});
   } catch {}
 }
 
@@ -557,6 +673,7 @@ async function api(path, body) {
 
 // ---------- boot ----------
 async function boot() {
+  armGloatPrefetch();
   const d = new Date(dateForPuzzle(DAY) + 'T12:00:00Z'); $('#sub').textContent = ARC ? `Archive · Daily #${DAY}` : `Daily #${DAY} · ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
   if (PREVIEW) $('#sub').textContent = `${FAST_FORWARD ? 'FAST-FORWARD' : 'PREVIEW'} · Daily #${DAY}`;
   updateScale(false);
@@ -566,7 +683,7 @@ async function boot() {
   if (day.done) {
     renderResults(day.rank || null);
     if (!day.rank || day.rank.error) finish();
-    else api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}&playerId=${encodeURIComponent(store.playerId || '')}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {});
+    else { api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}&playerId=${encodeURIComponent(store.playerId || '')}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {}); gloatFlow(false); }
   } else if (day.results.length === QUESTIONS_PER_DAY) finish();
   else if (day.results.length) { renderReveal(day.results.length - 1, false); showScore(day.results[day.results.length - 1], false); }
   else renderQuestion();
@@ -577,6 +694,10 @@ function og() {
   document.body.classList.add('og');
   card.innerHTML = `<div class="ogtag">How close can you get<br/><b>without going over?</b></div><div class="ogsub">6 number questions a day</div><div class="ogurl">kytheros.app</div>`;
   showScore({ points: 96, guess: 96, answer: 100 }, false);
+}
+if (!OG && !PREVIEW) {
+  const a = store.attribution || {};
+  initAnalytics({ page: DASH ? 'dash' : ARC ? 'archive' : 'game', player_id: store.playerId, first_source: a.source, first_referrer: a.referrer, first_share_code: a.shareCode });
 }
 if (OG) og();
 else if (PAIR_PREVIEW) {
@@ -600,6 +721,14 @@ else if (DASH) {
   if (!PREVIEW) { if (arcState.unlocked) insertTabs(ARC ? 'archive' : 'today'); archiveInit(); } // cached unlock shows the tabs at once (no layout jump)
 }
 addEventListener('resize', () => updateScale(false));
+// Outbound links: sister-game promos and question sources.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+  const href = a.getAttribute('href') || '';
+  const game = /paxle\.kytheros\.app/.test(href) ? 'paxle' : /nudge\.kytheros\.app/.test(href) ? 'nudge' : /speedometer\.kytheros\.app/.test(href) ? 'speedometer' : '';
+  if (game) track('promo_clicked', { target: game, where: a.closest('dialog') ? 'help' : 'footer' });
+  else if (a.classList.contains('src')) track('source_clicked', { day: DAY, host: (() => { try { return new URL(href).hostname; } catch { return ''; } })() });
+}, true);
 
 // Mobile answer entry (game + /dash): while an answer field in the card has focus (keyboard up), hide the footer
 // (Made Of card) so only the question, input and the submit button sit above the keyboard; it comes back on blur.

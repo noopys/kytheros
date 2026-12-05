@@ -6,9 +6,12 @@
     "run_worker_first": true },
   "d1_databases": [
     { "binding": "DB", "database_name": "kytheros", "database_id": "010a629d-c6f7-404a-baa3-84d088884dd7", "migrations_dir": "migrations" },
-    { "binding": "PAXLE_DB", "database_name": "paxle", "database_id": "263321db-74aa-4736-9cab-a7a453d0c609" }
+    { "binding": "PAXLE_DB", "database_name": "paxle", "database_id": "263321db-74aa-4736-9cab-a7a453d0c609" },
+    { "binding": "NUDGE_DB", "database_name": "nudge", "database_id": "90ec8e01-7b84-4184-ae48-8b03948ab12f" }
   ],
   "observability": { "enabled": true },
+  // PostHog product analytics (worker/analytics.js). The project token is public (it ships to browsers); US cloud.
+  "vars": { "POSTHOG_KEY": "phc_oebW3A9XeCFFievSZJidocZokLACeQU7Ez8zp3UvNfz4", "POSTHOG_REGION": "us" },
   "send_email": [
     { "name": "EMAIL", "destination_address": "loganschottland@gmail.com", "allowed_sender_addresses": ["feedback@kytheros.app"] }
   ]

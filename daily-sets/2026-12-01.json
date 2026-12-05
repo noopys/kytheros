@@ -1,0 +1,50 @@
+[
+  {
+    "q": "AI critic Ro Khanna admits his photo watching Michigan–Ohio State with Dad was AI-edited. The blowout was real. Michigan lost by how many points?",
+    "a": 45,
+    "unit": "points",
+    "icon": "ball",
+    "src": "https://www.clickondetroit.com/all-about-ann-arbor/2026/11/28/ohio-state-crushes-michigan-football-45-0-setting-record-for-largest-shutout-win-in-the-game/",
+    "fact": "Ohio State won 45-0 on Nov. 28, the biggest margin in 122 meetings. Khanna says his dad was tempted to turn it off at halftime."
+  },
+  {
+    "q": "How many countries are in the European Union?",
+    "a": 27,
+    "unit": "countries",
+    "icon": "flag",
+    "src": "https://en.wikipedia.org/wiki/Member_state_of_the_European_Union",
+    "fact": "Croatia was the most recent to join, in 2013."
+  },
+  {
+    "q": "How many points does the maple leaf on Canada's flag have?",
+    "a": 11,
+    "unit": "points",
+    "icon": "leaf",
+    "src": "https://en.wikipedia.org/wiki/Flag_of_Canada",
+    "fact": "The Maple Leaf flag was adopted in 1965."
+  },
+  {
+    "q": "How many Ford Model Ts were built, to the nearest million?",
+    "a": 15,
+    "unit": "million cars",
+    "icon": "car",
+    "src": "https://en.wikipedia.org/wiki/Ford_Model_T",
+    "fact": "It was the best-selling car in history until the Volkswagen Beetle passed it in 1972."
+  },
+  {
+    "q": "How many islands make up the Philippines, by the official national count?",
+    "a": 7641,
+    "unit": "islands",
+    "icon": "wave",
+    "src": "https://en.wikipedia.org/wiki/Geography_of_the_Philippines",
+    "fact": "The count rose from 7,107 after new mapping surveys found hundreds more islands."
+  },
+  {
+    "q": "At what temperature does water boil at sea level, in °F?",
+    "a": 212,
+    "unit": "°F",
+    "icon": "cup",
+    "src": "https://en.wikipedia.org/wiki/Fahrenheit",
+    "fact": "Water freezes at 32 °F, so there are 180 degrees between freezing and boiling."
+  }
+]

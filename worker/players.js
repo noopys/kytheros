@@ -14,6 +14,7 @@ const SCORE_SQL = `SELECT player_id, created_at, source, share_code
     AND IFNULL(source, '') NOT IN ('e2etest', 'zz-test-ignore')
     AND IFNULL(source, '') NOT LIKE 'zz-test%'`;
 // Kytheros and Paxle (both have click_share_code). Paxle replaced Made Of on this page 2026-11-27 (read-only PAXLE_DB binding).
+// Nudge (nudge.kytheros.app) is read the same way through an optional read-only NUDGE_DB binding; without it the Nudge numbers show as —.
 const KY_SCORE_SQL = SCORE_SQL.replace('SELECT player_id, created_at, source, share_code', 'SELECT player_id, created_at, source, share_code, click_share_code');
 const DASH_SQL = `SELECT opted_in_at FROM dash_enrollments
   WHERE phone NOT LIKE '+120255501%'`;
@@ -205,15 +206,18 @@ function countPlayersBySource(rows, start, end) {
 
 /** Distinct finishers in the last 7 days (today + previous 6), by `source`. Null/empty source stays "untagged".
  *  A game cannot refer itself: kytheros-column on the "kytheros" row and paxle-column on the "paxle" row are null (shown as n/a). */
-export function weekSources(kyRows, pxRows, today) {
+export function weekSources(kyRows, pxRows, today, nuRows = null) {
   const start = last7Start(today);
   const ky = countPlayersBySource(kyRows, start, today);
   const px = countPlayersBySource(pxRows, start, today);
-  const names = new Set([...ky.keys(), ...px.keys()]);
+  const nu = nuRows ? countPlayersBySource(nuRows, start, today) : new Map();
+  const names = new Set([...ky.keys(), ...px.keys(), ...nu.keys()]);
   const rows = [...names].map((source) => {
     const kytheros = source === 'kytheros' ? null : (ky.get(source) || new Set()).size;
     const paxle = source === 'paxle' ? null : (px.get(source) || new Set()).size;
-    return { source, kytheros, paxle, total: (kytheros || 0) + (paxle || 0) };
+    const row = { source, kytheros, paxle, total: (kytheros || 0) + (paxle || 0) };
+    if (nuRows) { row.nudge = source === 'nudge' ? null : (nu.get(source) || new Set()).size; row.total += row.nudge || 0; }
+    return row;
   });
   rows.sort((a, b) => b.total - a.total || a.source.localeCompare(b.source));
   return { start, end: today, rows };
@@ -226,12 +230,13 @@ function cumulative(nums) {
 
 async function loadStats(env) {
   const today = ptDate(Date.now());
-  const [paxle, kytheros, dash] = await Promise.all([
+  const [paxle, kytheros, dash, nudge] = await Promise.all([
     loadGame(env.PAXLE_DB, KY_SCORE_SQL.replace('click_share_code', 'click_share_code, uid, area')),
     loadGame(env.DB, KY_SCORE_SQL),
     loadDash(env.DB),
+    loadGame(env.NUDGE_DB, KY_SCORE_SQL.replace('click_share_code', 'click_share_code, uid, area')),
   ]);
-  const starts = [paxle?.first, kytheros?.first, dash?.first].filter(Boolean).sort();
+  const starts = [paxle?.first, kytheros?.first, dash?.first, nudge?.first].filter(Boolean).sort();
   const start = starts[0] || today;
   const days = rangeDays(start, today);
   const cohortLoaded = await loadCohort(env.DB, days);
@@ -239,7 +244,10 @@ async function loadStats(env) {
   return {
     today,
     paxleAvailable: !!paxle,
+    nudgeAvailable: !!nudge,
     totals: {
+      nudge: nudge ? nudge.total : null,
+      nudgeToday: nudge ? (nudge.playersByDay.get(today) || 0) : null,
       paxle: paxle ? paxle.total : null,
       kytheros: kytheros ? kytheros.total : 0,
       dash: dash.total,
@@ -250,30 +258,34 @@ async function loadStats(env) {
     players: {
       paxle: paxle ? seriesFor(days, paxle.playersByDay) : null,
       kytheros: kytheros ? seriesFor(days, kytheros.playersByDay) : days.map(() => 0),
+      nudge: nudge ? seriesFor(days, nudge.playersByDay) : null,
     },
     shares: {
       paxle: paxle ? seriesFor(days, paxle.sharesByDay) : null,
       kytheros: kytheros ? seriesFor(days, kytheros.sharesByDay) : days.map(() => 0),
+      nudge: nudge ? seriesFor(days, nudge.sharesByDay) : null,
     },
     dash: cumulative(seriesFor(days, dash.byDay)),
     cohort,
-    weekSources: weekSources(kytheros?.rows, paxle?.rows, today),
+    weekSources: weekSources(kytheros?.rows, paxle?.rows, today, nudge ? nudge.rows : null),
     day1Retention: day1Retention(cohortRows, today),
     paxleDetail: paxle ? await loadPaxleDetail(env.PAXLE_DB, paxle.rows, cohortRows, today) : null,
+    nudgeDetail: nudge ? await loadPaxleDetail(env.NUDGE_DB, nudge.rows, cohortRows, today, NUDGE_START) : null,
   };
 }
 
 export const PAXLE_START = '2026-11-27';   // Paxle launch (Pacific); its uid/visitor tables start here
+export const NUDGE_START = '2026-11-29';   // Nudge's first puzzle day (Pacific). Same tables as Paxle (visitors, visit_days, shares, share_clicks)
 const PAXLE_TEST_UID = "uid NOT LIKE '00000000-7e57-%'";
 
 /** Paxle-only numbers, read live from the paxle D1 (same uid cookie as Kytheros, Domain=kytheros.app).
  *  visitors: uids seen by the Paxle worker (any page load). New = the uid's first Paxle day (visitors.first_day);
  *  returning = in visit_days that day with an earlier first day. Finishers split new/returning by uid like Kytheros.
  *  Cross-game = uids that finished both games (Kytheros scores.uid ∩ Paxle scores.uid). */
-export async function loadPaxleDetail(db, pxRows, kyUidRows, today) {
+export async function loadPaxleDetail(db, pxRows, kyUidRows, today, startDay = PAXLE_START) {
   const q = async (sql, ...args) => { try { return (await db.prepare(sql).bind(...args).all()).results || []; } catch { return []; } };
   const one = async (sql, ...args) => (await q(sql, ...args))[0] || {};
-  const days = rangeDays(PAXLE_START, today);
+  const days = rangeDays(startDay > today ? today : startDay, today);   // never empty (charts need at least one day)
   const [firsts, visitRows, sharesMade, clicks, unlocks, sharesToday, clicksToday, unlocksToday] = await Promise.all([
     q(`SELECT first_day AS day, COUNT(*) AS n FROM visitors WHERE ${PAXLE_TEST_UID} GROUP BY 1`),
     q(`SELECT v.day, COUNT(*) AS visitors, SUM(CASE WHEN u.first_day = v.day OR u.first_day IS NULL THEN 1 ELSE 0 END) AS neu
@@ -342,6 +354,7 @@ function publicPayload(data) {
     weekSources: data.weekSources,
     day1Retention: data.day1Retention,
     paxle: data.paxleDetail,
+    nudge: data.nudgeDetail,
   };
 }
 
@@ -382,6 +395,7 @@ function html(body, status = 200) {
 
 const COLORS = {
   paxle: '#e07a3d',
+  nudge: '#7fd1c7',
   kytheros: '#ffc21a',
   dash: '#a99bff',
   neu: '#4cd137',
@@ -406,7 +420,7 @@ function renderPage(data) {
   body { font: 17px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; padding: 24px 16px 48px; }
   main { max-width: 720px; margin: 0 auto; }
   h1 { font: 14px/1 'Press Start 2P', system-ui, sans-serif; color: var(--gold); letter-spacing: 1px; margin: 0 0 18px; }
-  .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 28px; }
+  .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 28px; }
   .tot { background: var(--panel); border: 2px solid var(--edge); border-radius: 12px; padding: 14px 14px 12px; }
   .tot .name { color: var(--muted); font-size: 14px; margin: 0 0 4px; }
   .tot .n { font: 28px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: -0.5px; }
@@ -443,14 +457,21 @@ function renderPage(data) {
       <div class="n">${n(t.kytheros)}</div>
       <div class="today">${t.kytherosToday} today</div>
     </div>
+    <div class="tot">
+      <div class="name">Nudge</div>
+      <div class="n">${n(t.nudge)}</div>
+      <div class="today">${t.nudgeToday == null ? '' : t.nudgeToday + ' today'}</div>
+    </div>
   </div>
   ${chartBlock('Players per day', data.days, [
     data.players.paxle ? { name: 'Paxle', color: COLORS.paxle, values: data.players.paxle, shape: 'circle' } : null,
     { name: 'Kytheros', color: COLORS.kytheros, values: data.players.kytheros, shape: 'square' },
+    data.players.nudge ? { name: 'Nudge', color: COLORS.nudge, values: data.players.nudge, shape: 'circle' } : null,
   ])}
   ${chartBlock('Share-link plays', data.days, [
     data.shares.paxle ? { name: 'Paxle', color: COLORS.paxle, values: data.shares.paxle, shape: 'circle' } : null,
     { name: 'Kytheros', color: COLORS.kytheros, values: data.shares.kytheros, shape: 'square' },
+    data.shares.nudge ? { name: 'Nudge', color: COLORS.nudge, values: data.shares.nudge, shape: 'circle' } : null,
   ])}
   ${chartBlock('Dash sign-ups', data.days, [
     { name: 'Total', color: COLORS.dash, values: data.dash, shape: 'circle' },
@@ -462,28 +483,30 @@ function renderPage(data) {
   ${refsTable(data.weekSources)}
   ${retentionBlock(data.day1Retention)}
   ${paxleBlock(data.paxleDetail)}
+  ${paxleBlock(data.nudgeDetail, 'Nudge')}
 </main>
 </body>
 </html>`;
 }
 
-function paxleBlock(px) {
+function paxleBlock(px, name = 'Paxle') {
   if (!px) return '';
+  const isPaxle = name === 'Paxle';
   const row = (label, a, b) => `<tr><td>${esc(label)}</td><td>${a}</td><td>${b}</td></tr>`;
   const t = px.today, all = px.all;
   const areas = px.topAreas.length
     ? px.topAreas.map((r) => `<tr><td>${esc(r.area)}</td><td>${r.players}</td></tr>`).join('')
     : '<tr><td class="empty" colspan="2">No finishes yet today.</td></tr>';
-  return `${chartBlock('Paxle visitors, new vs returning', px.days, [
+  return `${chartBlock(`${name} visitors, new vs returning`, px.days, [
     { name: 'New', color: COLORS.neu, values: px.visitors.new, shape: 'circle' },
     { name: 'Returning', color: COLORS.returning, values: px.visitors.returning, shape: 'square' },
   ])}
-  ${chartBlock('Paxle finishers, new vs returning', px.days, [
+  ${chartBlock(`${name} finishers, new vs returning`, px.days, [
     { name: 'New', color: COLORS.neu, values: px.finishers.new, shape: 'circle' },
     { name: 'Returning', color: COLORS.returning, values: px.finishers.returning, shape: 'square' },
   ])}
   <section class="chart">
-  <h2>Paxle</h2>
+  <h2>${name}</h2>
   <table class="refs">
     <thead><tr><th></th><th>Today</th><th>All time</th></tr></thead>
     <tbody>
@@ -493,13 +516,13 @@ function paxleBlock(px) {
       ${row('Share links made', t.sharesMade, all.sharesMade)}
       ${row('Share link clicks (unique)', t.shareClicks, all.shareClicks)}
       ${row('Share-link plays', t.sharePlays, all.sharePlays)}
-      ${row('Archive unlocks', t.archiveUnlocks, all.archiveUnlocks)}
+      ${isPaxle ? row('Archive unlocks', t.archiveUnlocks, all.archiveUnlocks) : ''}
       ${row('Also finished Kytheros', t.crossGame, all.crossGame)}
     </tbody>
   </table>
 </section>
   <section class="chart">
-  <h2>Paxle finishers by area, today</h2>
+  <h2>${name} finishers by area, today</h2>
   <table class="refs">
     <thead><tr><th>Area</th><th>Players</th></tr></thead>
     <tbody>${areas}</tbody>
@@ -530,14 +553,16 @@ function refsTable(week) {
   const range = week?.start && week?.end
     ? `<div class="legend"><span>${esc(labelDay(week.start))} – ${esc(labelDay(week.end))}</span></div>`
     : '';
+  const withNudge = (week?.rows || []).some((r) => 'nudge' in r);
+  const cell = (v) => `<td>${v == null ? '<span class="na">n/a</span>' : v}</td>`;
   const body = (week?.rows || []).length
-    ? week.rows.map((r) => `<tr><td>${esc(r.source)}</td><td>${r.kytheros == null ? '<span class="na">n/a</span>' : r.kytheros}</td><td>${r.paxle == null ? '<span class="na">n/a</span>' : r.paxle}</td><td>${r.total}</td></tr>`).join('')
-    : '<tr><td class="empty" colspan="4">No finishes in the last 7 days.</td></tr>';
+    ? week.rows.map((r) => `<tr><td>${esc(r.source)}</td>${cell(r.kytheros)}${cell(r.paxle)}${withNudge ? cell(r.nudge) : ''}<td>${r.total}</td></tr>`).join('')
+    : `<tr><td class="empty" colspan="${withNudge ? 5 : 4}">No finishes in the last 7 days.</td></tr>`;
   return `<section class="chart">
   <h2>Referrals, last 7 days</h2>
   ${range}
   <table class="refs">
-    <thead><tr><th>Source</th><th>Kytheros</th><th>Paxle</th><th>Total</th></tr></thead>
+    <thead><tr><th>Source</th><th>Kytheros</th><th>Paxle</th>${withNudge ? '<th>Nudge</th>' : ''}<th>Total</th></tr></thead>
     <tbody>${body}</tbody>
   </table>
 </section>`;

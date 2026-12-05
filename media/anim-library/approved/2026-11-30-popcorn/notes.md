@@ -1,0 +1,10 @@
+# 2026-11-30 (Kytheros Day 21) Q5 (index 4): "At about what temperature, in °C, does a popcorn kernel's hull burst?" (unit °C)
+Idea: "Pop!" A night stove-top diorama: a big voxel popcorn kernel stands in hot oil in a cast-iron pan over a gas flame. As the temperature counter climbs, flames rise, the iron glows, oil bubbles race up the cutaway, steam hisses off the hull, the kernel rattles harder, and small kernels pop on the way (fluffy pieces hop out). The count lands on the guess, the hull cracks (glow seam), POP: the kernel flips into a big fluffy popcorn piece that hops up, lands in the oil, with hull shards, steam and gold sparks.
+Heat visuals run on the animation's own progress 0..1, never on a fixed temperature: nothing says what the real answer is. Count UP from 0; plays for any guess (0, 1, 3, 150, 999999999999 checked), no registry max.
+Registry: { id: 'popcorn', date: '2026-11-30', index: 4, text: /popcorn kernel.s hull burst/i, from: 0, load: () => import('./n30-popcorn.js') } (no max)
+Scene: src/anim/n30-popcorn.js (three + postprocessing + RoomEnvironment, ./voxel.js only). D 3.45 (count 0.3-2.3 ease-out, <=3: 1.6; pop at count end; fade 3.15-3.45).
+Tests (own clone work/n30-q5, real UI 390x844, /api mocked, FAKE answer 230, guess 150): full turn 0..150 monotonic, lands 150, result card, next question; 0 console errors. Edge counts via update(): last = guess for 0,1,3,150,1e12.
+Self-review (no review subagent available; done rigorously from stills, edge contact sheets and the full-turn video):
+ - hard rules OK: kernel + popped corn recognizable at phone size; no leak; no max; ~3.45 s.
+ - polish left: flames are low (pan underside is close to the stove top); kernel hull shows faint contour rings; pan glow reads as a flat red wash; popped piece is pale against the oil.
+Review pass 2 (independent-style, Nov 29 10:50-11:20 MT): flames raised (24 voxel tall), pan glow halved (less flat red wash), popped corn warmed (golden speckle) for contrast on the oil. Hard rules re-checked: recognizable, no leak, no max, 3.45 s.

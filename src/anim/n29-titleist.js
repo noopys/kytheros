@@ -213,7 +213,9 @@ export function createScene({ canvas, W, H, from = 0, to, lite }) {
   disp.push(gTex);
 
   // ---- camera: ortho side view, a touch above ----
-  const VW = 124, aspect = W / H, hh = VW / aspect / 2, pxPerUnit = W / VW;
+  // Width 124 on tall stages; on wide/short stages (small phones, laptops) keep at least MINH of height so the ball's top
+  // and the counter above it are never cropped (the frame widens instead, like n24-alcatraz / n25-edison).
+  const MINH = 140, aspect = W / H, hh = Math.max(124 / aspect, MINH) / 2, VW = 2 * hh * aspect, pxPerUnit = W / VW;
   const cam = new THREE.OrthographicCamera(-VW / 2, VW / 2, hh, -hh, 1, 2000);
   const dir = new THREE.Vector3(0, 0.2, 1).normalize(), tgt = new THREE.Vector3();
   const look = (x, y, z, zoom) => { tgt.set(x, y, z); cam.position.copy(tgt).addScaledVector(dir, 800); cam.lookAt(tgt); cam.zoom = zoom; cam.updateProjectionMatrix(); };

@@ -1,0 +1,84 @@
+/* Custom gloat pop-up (share nudge) + the friend's loss screen. Kytheros pixel style: navy card, periwinkle border, gold title.
+   Type is 1.75× the original sizes (title 11, body/field 16, quote 18, score 14, Share/Back labels as shown on live at 22).
+   Spacing is tightened so the sheet still fits a 390×664 phone (iPhone 13 CSS viewport) with no overflow. */
+#share-nudge { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
+#share-nudge .sn-backdrop { position: absolute; top: 0; left: 0; right: 0; bottom: var(--sn-footer, 16px); background: rgba(5, 8, 25, .68); pointer-events: auto; opacity: 0; transition: opacity .28s ease; }
+#share-nudge.on .sn-backdrop { opacity: 1; }
+#share-nudge.off .sn-backdrop { opacity: 0; }
+#share-nudge .sn-sheet, #gloat-loss .gl-card {
+  position: relative; z-index: 1; pointer-events: auto;
+  width: calc(100% - 20px); max-width: 420px; margin: 0 auto calc(var(--sn-footer, 16px) + 6px);
+  background: #1a1f45; color: #eef0ff;
+  border: 3px solid #7d82ff; border-radius: 16px;
+  box-shadow: 0 6px 0 #23257a, 0 10px 0 rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.05);
+  padding: 12px 12px 12px; text-align: left;
+  transform: translateY(18px); opacity: 0;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s ease;
+  max-height: calc(100dvh - var(--sn-footer, 16px) - 8px);
+  box-sizing: border-box;
+}
+#share-nudge.on .sn-sheet, #gloat-loss.on .gl-card { transform: translateY(0); opacity: 1; }
+#share-nudge.off .sn-sheet, #gloat-loss.off .gl-card { transform: translateY(10px); opacity: 0; }
+#share-nudge .sn-x, #gloat-loss .gl-x {
+  position: absolute; top: 8px; right: 8px; width: 36px; height: 36px;
+  border-radius: 8px; border: 2px solid #3a4378; background: #1a1f45; color: #a99bff;
+  font: 22px/1 'Press Start 2P', monospace; cursor: pointer; box-shadow: 0 3px 0 #090c26;
+  display: flex; align-items: center; justify-content: center; padding: 0 0 2px;
+}
+#share-nudge .sn-x:active, #gloat-loss .gl-x:active { transform: translateY(2px); box-shadow: none; }
+#share-nudge .sn-x:focus-visible, #gloat-loss .gl-x:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
+#share-nudge #sn-title {
+  /* Same face as results-card copy (.cmp / "You're one of the first players today"): --read, not the chunky 28px+shadow look. */
+  font: var(--read-w, 500) 22px/1.35 var(--read, 'Pixelify Sans', system-ui, sans-serif);
+  color: #ffc21a; margin: 0 40px 10px 0; letter-spacing: 0; text-wrap: pretty;
+}
+#share-nudge textarea {
+  display: block; width: 100%; min-height: 78px; resize: none; margin: 0 0 8px;
+  background: #fff; border-radius: 10px; padding: 8px 10px; border: 3px solid #cfd4ee;
+  box-shadow: inset 0 3px 0 rgba(0,0,0,.08); box-sizing: border-box;
+  font: 400 28px/1.25 'Pixelify Sans', system-ui, sans-serif; color: #101740;
+}
+#share-nudge textarea::placeholder { color: #a7acc2; }
+#share-nudge textarea:focus { outline: 2px solid #7d82ff; outline-offset: 1px; }
+#share-nudge .sn-share, #gloat-loss .gl-ok {
+  margin-top: 0; height: 70px; font-size: 38.5px; letter-spacing: 0; font-weight: 700;
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+#gloat-loss { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; justify-content: center; }
+#gloat-loss .gl-backdrop { position: absolute; inset: 0; background: rgba(5, 8, 25, .78); opacity: 0; transition: opacity .26s ease; }
+#gloat-loss.on .gl-backdrop { opacity: 1; }
+#gloat-loss .gl-card {
+  margin: 8px auto; max-width: 440px; padding: 12px 10px 12px; text-align: center;
+  display: flex; flex-direction: column; max-height: calc(100dvh - 16px);
+}
+#gloat-loss #gl-title {
+  /* Same readable --read face as the share pop-up title (VT323 when FONT_OPTION is a), no chunky pixel shadow. */
+  font: var(--read-w, 500) 24px/1.25 var(--read, 'Pixelify Sans', system-ui, sans-serif);
+  color: #ffc21a; margin: 2px 40px 8px; letter-spacing: 0; text-wrap: balance; text-align: center;
+}
+#gloat-loss .gl-stage { width: 100%; aspect-ratio: 6 / 5; max-height: 22vh; flex: 1 1 auto; min-height: 110px; border-radius: 10px; overflow: hidden; border: 3px solid #3a4378; background: #0b1033; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+#gloat-loss .gl-canvas { display: block; width: 100%; height: 100%; }
+#gloat-loss .gl-quote { font: var(--read-w, 500) 22px/1.3 var(--read, 'Pixelify Sans', system-ui, sans-serif); color: #eef0ff; margin: 8px 4px 2px; overflow-wrap: anywhere; max-height: 30vh; overflow-y: auto; flex: 0 1 auto; }
+#gloat-loss .gl-prompt { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+#gloat-loss .gl-score { font: var(--read-w, 500) 20px/1.3 var(--read, 'Pixelify Sans', system-ui, sans-serif); color: #9aa3d6; margin: 0 0 8px; min-height: 1px; }
+#gloat-loss .gl-ok { margin-top: 0; height: 70px; flex: 0 0 auto; white-space: nowrap; padding: 0 6px; font-size: min(38.5px, 6.6vw); }
+@media (max-height: 640px) { #gloat-loss .gl-stage { max-height: 20vh; min-height: 96px; } #gloat-loss .gl-quote { max-height: 28vh; } }
+@media (prefers-reduced-motion: reduce) {
+  #share-nudge .sn-backdrop, #share-nudge .sn-sheet, #gloat-loss .gl-backdrop, #gloat-loss .gl-card { transition: none; }
+}
+
+/* Reopen button left on the results screen after a gloat pop-up is dismissed. Gold, to sit under the green SHARE button. */
+#gloat-reopen, .gloat-reopen {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 12px; height: 52px;
+  border: 3px solid #ffd86a; border-radius: 12px;
+  background: linear-gradient(#ffd23f, #e8a800); color: #3b1f0a;
+  font: 16px/1 'Press Start 2P', var(--btn, monospace);
+  letter-spacing: 1px; text-shadow: 0 2px 0 #fff3b0;
+  box-shadow: 0 5px 0 #8a5a12, 0 7px 0 rgba(0,0,0,.25);
+  cursor: pointer; padding: 0;
+}
+#gloat-reopen:active, .gloat-reopen:active { transform: translateY(2px); box-shadow: 0 3px 0 #8a5a12, 0 4px 0 rgba(0,0,0,.25); }
+#gloat-reopen:focus-visible, .gloat-reopen:focus-visible { outline: 2px solid #7d82ff; outline-offset: 2px; }
+html.font-a #gloat-reopen, html.font-a .gloat-reopen { font-size: 20px; font-weight: 700; }
+html.font-b #gloat-reopen, html.font-b .gloat-reopen { font-size: 20px; font-weight: 700; letter-spacing: .06em; text-shadow: 0 2px 0 #c98900; }

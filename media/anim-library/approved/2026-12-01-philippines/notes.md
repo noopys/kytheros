@@ -1,0 +1,6 @@
+# 2026-12-01 (Kytheros Day 22) Q5 (index 4): "How many islands make up the Philippines, by the official national count?" (unit islands)
+Idea: Real Natural Earth Philippine coastline: islands rise out of a translucent sea in size order (up to 48 landmasses + 360 islets, cube-root progress for big guesses), Philippine flag over Luzon, a banca off Palawan, gold shimmer on the guess.
+Registry: { id: 'philippines', date: '2026-12-01', index: 4, text: /islands make up the Philippines/i, from: 0, load: () => import('./d01-philippines.js') } (no max)
+Scene: src/anim/d01-philippines.js (+ shared ./n27-rig.js, ./d01-pixfont.js). D 3.45. Shipped in 339958c.
+Tests: edge checker h/cc2 (guesses 0,1,2,3,7,30,400,9999,1e6,1e9,1e15, full + lite): last count == guess, monotonic, no NaN, seek-safe, 0 errors. Real-UI full turn (local, /api mocked, fake answer 5200, guess 3000): lands on 3000, result card, 0 console errors -> turn-philippines.mp4 / turn-contact.png / still.png.
+Review: self-review against kytheros-review-voxel-animation criteria on stills + full-turn video (no separate reviewer agent available). Recognition checked at phone size; clear of counter and Daily Dash sign; plays for any guess.

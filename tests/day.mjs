@@ -39,5 +39,8 @@ eq(puzzleNumbersForIso('2026-11-10'), [], 'before epoch');
 
 eq(zonedDateToMs(2026, 11, 12, 16, 0, 0), EXTRA, 'zonedDateToMs 4 PM Nov 12');
 
+// custom gloats: scene format, composer (injection + fuzz), escaping, cap constants
+await import('./gloat-unit.mjs');
+
 if (process.exitCode) console.error('\nSome Kytheros day tests failed');
 else console.log('\nAll Kytheros day tests passed');

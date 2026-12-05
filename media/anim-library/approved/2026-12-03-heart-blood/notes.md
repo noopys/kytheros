@@ -1,0 +1,1 @@
+Independent review (Game bot, Dec 2): PASS after fixes. Fixes: removed gold "crack" line on heart (read as broken heart) -> short salmon coronary branch; heart front less pale (lit curve lowered); blood in jug/stream more saturated; jug glass tint kept subtle. Counter lands on guess, no registry max, no answer leak (fake 1,300 in video).

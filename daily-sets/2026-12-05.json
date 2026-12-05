@@ -1,0 +1,50 @@
+[
+  {
+    "q": "A senator asked Jensen Huang if he thinks Elvis is alive. How many years did Elvis live?",
+    "a": 42,
+    "unit": "years",
+    "icon": "music",
+    "src": "https://www.graceland.com/elvis-faq",
+    "fact": "Elvis was born January 8, 1935, and died August 16, 1977, at 42. Sen. Kennedy also asked Huang if you can land on the sun at night."
+  },
+  {
+    "q": "How many pounds does the Vince Lombardi Trophy, given to the Super Bowl winner, weigh?",
+    "a": 7,
+    "unit": "lb",
+    "icon": "trophy",
+    "src": "https://en.wikipedia.org/wiki/Vince_Lombardi_Trophy",
+    "fact": "It is solid sterling silver, made by Tiffany & Co."
+  },
+  {
+    "q": "How many peanuts does it take to make a 12-ounce jar of peanut butter?",
+    "a": 540,
+    "unit": "peanuts",
+    "icon": "food",
+    "src": "https://www.nationalpeanutboard.org/articles/fun-facts/",
+    "fact": "By US rules, peanut butter must be at least 90% peanuts."
+  },
+  {
+    "q": "How many Earths could line up side by side across the width of the Sun?",
+    "a": 109,
+    "unit": "Earths",
+    "icon": "sun",
+    "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+    "fact": "The Sun is about 109 times wider than Earth, and its volume could hold over a million Earths."
+  },
+  {
+    "q": "How many stars are on the flag of Brazil?",
+    "a": 27,
+    "unit": "stars",
+    "icon": "flag",
+    "src": "https://en.wikipedia.org/wiki/Flag_of_Brazil",
+    "fact": "One star for each of the 26 states, plus one for the Federal District around Brasilia."
+  },
+  {
+    "q": "How many pounds does one million dollars weigh when it is all in $100 bills?",
+    "a": 22,
+    "unit": "lb",
+    "icon": "coin",
+    "src": "https://www.bep.gov/currency/faqs/",
+    "fact": "That is 10,000 bills at about 1 gram each, roughly 10 kilograms."
+  }
+]
