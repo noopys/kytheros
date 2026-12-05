@@ -1,6 +1,6 @@
 /* Share-to-unlock archive. Everything is new classes; nothing in style.css is changed. */
-.unlockline { margin: 10px 0 0; font-size: 26.25px; line-height: 1.25; color: var(--muted); text-align: center; text-wrap: balance; }
-html.font-a .unlockline { font-size: 31.5px; }
+.unlockline { margin: 10px 0 0; font-size: 22.5px; line-height: 1.25; color: var(--muted); text-align: center; text-wrap: balance; }
+html.font-a .unlockline { font-size: 27px; }
 .unlockline.pending { color: #b8c0ff; }
 .unlockdots { white-space: nowrap; }
 .unlockline.pending .unlockdots::after { content: ''; display: inline-block; width: 1em; text-align: left; animation: arcdots 1.4s steps(4) infinite; }
