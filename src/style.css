@@ -206,22 +206,17 @@ html.font-b #gin { font-size: 32px; letter-spacing: -.01em; }
 html.font-b .go { font-size: 20px; font-weight: 700; letter-spacing: .06em; text-shadow: 0 2px 0 #1d6b14; }
 html.font-b .fact { font-size: 16px; line-height: 1.45; } html.font-b .cmp { font-size: 18px; }
 
-/* Calendar subscription button and chooser modal */
-.cal-btn { width: 100%; height: 48px; border: 3px solid #8fc1ff; border-radius: 12px; background: linear-gradient(#5a9edb, #3a7eb8); color: #fff; font: 15px var(--pixel); letter-spacing: 1px; text-shadow: 0 3px 0 #1d4a6e; box-shadow: 0 5px 0 #1d4a6e, 0 7px 0 rgba(0,0,0,.25); cursor: pointer; margin-top: 10px; }
+/* Calendar subscription button and logo chooser */
+.cal-btn { width: 100%; height: 48px; border: 3px solid #8fc1ff; border-radius: 12px; background: linear-gradient(#5a9edb, #3a7eb8); color: #fff; font-family: var(--read); font-weight: 700; font-size: 18px; letter-spacing: .2px; text-shadow: 0 2px 0 #1d4a6e; box-shadow: 0 5px 0 #1d4a6e, 0 7px 0 rgba(0,0,0,.25); cursor: pointer; margin-top: 10px; }
 .cal-btn:active { transform: translateY(2px); box-shadow: none; }
 .cal-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-
 #caldlg { max-width: min(380px, 92vw); }
-#caldlg .dlg { padding: 18px 18px 20px; }
-#caldlg h2 { font: 14px var(--pixel); color: #8fc1ff; margin: 0 0 8px; text-shadow: 0 2px 0 #1d4a6e; text-align: center; }
-#caldlg p { font-size: 15px; line-height: 1.35; color: var(--muted); text-align: center; margin: 0 0 16px; }
-.cal-opts { display: grid; gap: 10px; }
-.cal-opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #121738; border: 2px solid #2d3566; border-radius: 10px; text-decoration: none; color: #fff; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 #090c26; transition: transform .1s; }
-.cal-opt:hover { background: #1a2050; }
-.cal-opt:active { transform: translateY(2px); box-shadow: none; }
-.cal-opt:focus-visible { outline: 2px solid #8fc1ff; outline-offset: 2px; }
-.cal-ico { font-size: 24px; line-height: 1; flex-shrink: 0; }
-.cal-label { flex: 1; }
-.cal-label b { display: block; font-weight: 700; color: #fff; margin-bottom: 2px; }
-.cal-label small { font-size: 13px; color: var(--muted); }
-.cal-cancel { display: block; width: 100%; margin: 12px 0 0; padding: 0; border: 0; background: none; color: #b8c0ff; font: 15px var(--read); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; text-align: center; }
+#caldlg .dlg { padding: 18px 18px 16px; }
+#caldlg h2 { font: 14px var(--pixel); color: #8fc1ff; margin: 0 0 16px; text-shadow: 0 2px 0 #1d4a6e; text-align: center; }
+.cal-opts { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.cal-logo { display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; padding: 10px; background: #121738; border: 2px solid #2d3566; border-radius: 14px; box-shadow: 0 3px 0 #090c26; text-decoration: none; }
+.cal-logo svg { width: 48px; height: 48px; display: block; }
+.cal-logo:hover { background: #1a2050; }
+.cal-logo:active { transform: translateY(2px); box-shadow: none; }
+.cal-logo:focus-visible { outline: 2px solid #8fc1ff; outline-offset: 2px; }
+.cal-cancel { display: block; width: 100%; margin: 14px 0 0; padding: 0; border: 0; background: none; color: #b8c0ff; font: 15px var(--read); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; text-align: center; }

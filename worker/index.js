@@ -398,7 +398,7 @@ async function getSources(url, env) {
 
 async function handleRequest(request, env, ctx, url) {
     // Calendar subscription feed
-    if (url.pathname === '/daily.ics' && request.method === 'GET') return handleCalendarFeed(request);
+    if (url.pathname === '/daily.ics' && request.method === 'GET') return handleCalendarFeed(url);
     const click = url.pathname.match(/^\/r\/([^/]+)\/?$/);
     if (click && (request.method === 'GET' || request.method === 'HEAD')) return redirectClick(request, env, click[1], request.method === 'GET');
     const sharePath = url.pathname.match(/^\/s\/([^/]+)\/?$/);

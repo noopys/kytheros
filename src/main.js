@@ -147,31 +147,12 @@ app.innerHTML = `
     <form method="dialog"><button class="go">OK</button></form>
   </div>
 </div></dialog>
-<dialog id="caldlg"><div class="dlg">
-  <h2>ADD TO CALENDAR</h2>
-  <p>Get a daily reminder at 9 AM</p>
+<dialog id="caldlg" aria-labelledby="cal-h"><div class="dlg">
+  <h2 id="cal-h">ADD TO CALENDAR</h2>
   <div class="cal-opts">
-    <a href="#" class="cal-opt" id="cal-google" target="_blank" rel="noopener">
-      <span class="cal-ico" aria-hidden="true">📅</span>
-      <span class="cal-label">
-        <b>Google Calendar</b>
-        <small>Subscribe in your browser</small>
-      </span>
-    </a>
-    <a href="#" class="cal-opt" id="cal-outlook" target="_blank" rel="noopener">
-      <span class="cal-ico" aria-hidden="true">🗓️</span>
-      <span class="cal-label">
-        <b>Outlook</b>
-        <small>Add from the web</small>
-      </span>
-    </a>
-    <a href="webcal://kytheros.app/daily.ics" class="cal-opt" id="cal-apple">
-      <span class="cal-ico" aria-hidden="true">📆</span>
-      <span class="cal-label">
-        <b>Apple Calendar / Other</b>
-        <small>Subscribe via webcal://</small>
-      </span>
-    </a>
+    <a class="cal-logo" id="cal-apple" href="#" title="Apple Calendar" aria-label="Apple Calendar">${appleCalSvg()}</a>
+    <a class="cal-logo" id="cal-google" href="#" target="_blank" rel="noopener" title="Google Calendar" aria-label="Google Calendar">${googleCalSvg()}</a>
+    <a class="cal-logo" id="cal-outlook" href="#" target="_blank" rel="noopener" title="Outlook" aria-label="Outlook">${outlookCalSvg()}</a>
   </div>
   <button class="cal-cancel" id="cal-cancel">Cancel</button>
 </div></dialog>`;
@@ -202,18 +183,28 @@ function openFeedback(e) {
 $('#leavefb').onclick = openFeedback;
 $('#fbcancel').onclick = () => $('#fbdlg').close();
 
-// Calendar subscription dialog handlers
+// Apple Calendar, Google Calendar, and Outlook marks, drawn small so the chooser is logos only.
+function appleCalSvg() {
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#fff"/><path fill="#ff3b30" d="M13 3h22a10 10 0 0 1 10 10v6H3v-6A10 10 0 0 1 13 3z"/><rect x="12" y="26" width="6" height="6" rx="1" fill="#d1d1d6"/><rect x="21" y="26" width="6" height="6" rx="1" fill="#d1d1d6"/><rect x="30" y="26" width="6" height="6" rx="1" fill="#d1d1d6"/><rect x="12" y="35" width="6" height="6" rx="1" fill="#d1d1d6"/><rect x="21" y="35" width="6" height="6" rx="1" fill="#ff3b30"/><rect x="30" y="35" width="6" height="6" rx="1" fill="#d1d1d6"/></svg>`;
+}
+function googleCalSvg() {
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285f4" d="M38 44H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6h28a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6z"/><path fill="#1967d2" d="M38 6H10a4 4 0 0 0-4 4v6h36v-6a4 4 0 0 0-4-4z"/><path fill="#ea4335" d="M34 4h4a6 6 0 0 1 6 6v4h-10V4z"/><rect x="8" y="16" width="32" height="24" rx="1" fill="#fff"/><text x="24" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#1967d2">31</text><path fill="#fbbc04" d="M8 36h8v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><path fill="#34a853" d="M16 38h10v6H16z"/><path fill="#4285f4" d="M26 38h8v6h-8z"/><path fill="#ea4335" d="M34 36h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-6z"/></svg>`;
+}
+function outlookCalSvg() {
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="6" fill="#0f6cbd"/><rect x="18" y="13" width="24" height="22" rx="1.5" fill="#28a8ea"/><path fill="#0b5cab" d="M18 15.5 31.5 24 18 32.5z"/><ellipse cx="16.5" cy="24" rx="12" ry="14" fill="#0f6cbd"/><ellipse cx="16.5" cy="24" rx="6.2" ry="7.6" fill="none" stroke="#fff" stroke-width="2.4"/></svg>`;
+}
 function openCalendar(e) {
   e?.preventDefault?.();
-  const icsUrl = `${location.origin}/daily.ics`;
-  // Google Calendar: add by URL
-  $('#cal-google').href = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(icsUrl)}`;
-  // Outlook: add from web
-  $('#cal-outlook').href = `https://outlook.live.com/calendar/0/addcalendar?url=${encodeURIComponent(icsUrl)}`;
-  // Apple/Other: webcal:// protocol
-  $('#cal-apple').href = `webcal://${location.host}/daily.ics`;
+  let tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+  if (!/^[A-Za-z0-9_+-]{1,32}(?:\/[A-Za-z0-9_+-]{1,32}){0,2}$/.test(tz)) tz = '';
+  const q = tz ? `?tz=${encodeURIComponent(tz)}` : '';
+  const httpsUrl = `${location.origin}/daily.ics${q}`;
+  $('#cal-google').href = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(httpsUrl)}`;
+  $('#cal-outlook').href = `https://outlook.live.com/calendar/0/addcalendar?url=${encodeURIComponent(httpsUrl)}`;
+  $('#cal-apple').href = `webcal://${location.host}/daily.ics${q}`;
   $('#caldlg').showModal();
-  track('calendar_opened');
+  track('calendar_opened', tz ? { timezone: tz } : {});
 }
 $('#cal-cancel').onclick = () => $('#caldlg').close();
 $('#fbform').onsubmit = async (e) => {
@@ -605,7 +596,7 @@ function renderResults(rank) {
     <div class="place cmp">${compareHtml(rank)}</div>
     ${curve}
     <button class="go" id="share">SHARE</button>${arcShareLine()}
-    <button class="cal-btn" id="cal-open">📅 ADD TO CALENDAR</button>
+          <button class="cal-btn" id="cal-open">Add to my calendar</button>
     <div class="next">Next questions in <b id="cd">--:--:--</b></div>
     ${overs === 0 ? '<div class="muted small">Never went over today. Nice.</div>' : ''}
   </div>`;
