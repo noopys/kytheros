@@ -1,0 +1,20 @@
+<!doctype html><html><head><style>
+body{margin:0;background:#0b1030}#wrap{position:relative;width:370px;height:420px;background:radial-gradient(#111842,#0b1030);overflow:hidden}
+#wrap i{position:absolute;width:2px;height:2px;background:#cfd6ff;opacity:.6}
+canvas{position:absolute;inset:0;width:370px;height:420px}
+#cnt{position:absolute;top:6px;left:0;right:0;text-align:center;font:34px 'Press Start 2P',monospace;color:#ffc21a;text-shadow:0 4px 0 #6b4300;z-index:3}
+#cnt span{font:12px 'Press Start 2P',monospace;color:#9aa3d6;margin-left:6px}
+</style></head><body><div id="wrap"><canvas id="cv"></canvas><div id="cnt"><b></b><span></span></div></div>
+<script type="module">
+import '@fontsource/press-start-2p/400.css';
+const P=new URLSearchParams(location.search);
+const wrap=document.getElementById('wrap');for(let i=0;i<46;i++){const s=document.createElement('i');s.style.left=(Math.random()*100)+'%';s.style.top=(Math.random()*92)+'%';wrap.appendChild(s);}
+const mod=await import(/* @vite-ignore */ '/src/anim/'+P.get('scene')+'.js');
+const cv=document.getElementById('cv');const W=740,H=840;cv.width=W;cv.height=H;
+const sc=mod.createScene({canvas:cv,W,H,from:Number(P.get('from')||0),to:Number(P.get('to')||10),lite:P.has('lite')});
+document.querySelector('#cnt span').textContent=(mod.UNIT||P.get('unit')||'').toUpperCase();
+const F=mod.FORMAT||((n)=>String(n));
+window.D=sc.D;
+window.renderAt=(t)=>{const s=sc.update(t);sc.render();document.querySelector('#cnt b').textContent=F(s.count);window.lastFade=s.fadeOut??0;const g=(s.fadeIn??1)*(1-(s.fadeOut??0));cv.style.opacity=g;document.querySelector('#cnt').style.opacity=g;return s.count;};
+window.ready=true;
+</script></body></html>
