@@ -71,14 +71,17 @@ export async function eventUuid(...parts) {
 
 /** Fire-and-forget server event for something the Worker just saw (score saved, share made, ...). Never throws, never awaits:
  *  the send runs in ctx.waitUntil so it cannot slow or break the request. Live sites only (same gate as visit_server).
- *  opts: uid (default: the request's uid cookie), idParts (-> deterministic uuid), noIp (event is about a different person than this request). */
+ *  opts: uid (default: the request's uid cookie), anonParts (hashed distinct id when there is no cookie), idParts (-> deterministic uuid), noIp (event is about a different person than this request). */
 export function trackServer(env, ctx, request, event, props = {}, opts = {}) {
   try {
     if (!posthogKey(env) || !request) return;
     if (!isLiveRequest(request, new URL(request.url))) return;
-    const who = opts.uid || readUid(request);
-    if (!who) return;
+    // Calendar apps fetch /daily.ics with no uid cookie. opts.anonParts still gives them a distinct id (hashed, not a shared one).
+    const cookieUid = opts.uid || readUid(request);
+    if (!cookieUid && !(opts.anonParts && opts.anonParts.length)) return;
     const send = (async () => {
+      const who = cookieUid || await eventUuid('anon', ...opts.anonParts);
+      if (!who) return;
       const uuid = opts.idParts ? await eventUuid(GAME, event, ...opts.idParts) : null;
       const r = await captureServer(env, who, event, opts.noIp ? { $geoip_disable: true, ...props } : props, opts.noIp ? null : request, uuid);
       try { await r.arrayBuffer(); } catch { /* body not needed */ }
