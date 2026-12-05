@@ -16,6 +16,7 @@ import { handleFeedback } from './feedback.js';
 import { areaFor, isArea } from './area.js';
 import { handleArchive, maybeUnlock } from './archive.js';
 import { handleGloat, isGloatPath } from './gloat.js';
+import { handleCalendarFeed } from './calendar.js';
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
@@ -396,6 +397,8 @@ async function getSources(url, env) {
 }
 
 async function handleRequest(request, env, ctx, url) {
+    // Calendar subscription feed
+    if (url.pathname === '/daily.ics' && request.method === 'GET') return handleCalendarFeed(request);
     const click = url.pathname.match(/^\/r\/([^/]+)\/?$/);
     if (click && (request.method === 'GET' || request.method === 'HEAD')) return redirectClick(request, env, click[1], request.method === 'GET');
     const sharePath = url.pathname.match(/^\/s\/([^/]+)\/?$/);

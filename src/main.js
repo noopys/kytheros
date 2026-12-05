@@ -146,6 +146,34 @@ app.innerHTML = `
     <p>Thanks — we got it.</p>
     <form method="dialog"><button class="go">OK</button></form>
   </div>
+</div></dialog>
+<dialog id="caldlg"><div class="dlg">
+  <h2>ADD TO CALENDAR</h2>
+  <p>Get a daily reminder at 9 AM</p>
+  <div class="cal-opts">
+    <a href="#" class="cal-opt" id="cal-google" target="_blank" rel="noopener">
+      <span class="cal-ico" aria-hidden="true">📅</span>
+      <span class="cal-label">
+        <b>Google Calendar</b>
+        <small>Subscribe in your browser</small>
+      </span>
+    </a>
+    <a href="#" class="cal-opt" id="cal-outlook" target="_blank" rel="noopener">
+      <span class="cal-ico" aria-hidden="true">🗓️</span>
+      <span class="cal-label">
+        <b>Outlook</b>
+        <small>Add from the web</small>
+      </span>
+    </a>
+    <a href="webcal://kytheros.app/daily.ics" class="cal-opt" id="cal-apple">
+      <span class="cal-ico" aria-hidden="true">📆</span>
+      <span class="cal-label">
+        <b>Apple Calendar / Other</b>
+        <small>Subscribe via webcal://</small>
+      </span>
+    </a>
+  </div>
+  <button class="cal-cancel" id="cal-cancel">Cancel</button>
 </div></dialog>`;
 
 (function stars() {
@@ -173,6 +201,21 @@ function openFeedback(e) {
 }
 $('#leavefb').onclick = openFeedback;
 $('#fbcancel').onclick = () => $('#fbdlg').close();
+
+// Calendar subscription dialog handlers
+function openCalendar(e) {
+  e?.preventDefault?.();
+  const icsUrl = `${location.origin}/daily.ics`;
+  // Google Calendar: add by URL
+  $('#cal-google').href = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(icsUrl)}`;
+  // Outlook: add from web
+  $('#cal-outlook').href = `https://outlook.live.com/calendar/0/addcalendar?url=${encodeURIComponent(icsUrl)}`;
+  // Apple/Other: webcal:// protocol
+  $('#cal-apple').href = `webcal://${location.host}/daily.ics`;
+  $('#caldlg').showModal();
+  track('calendar_opened');
+}
+$('#cal-cancel').onclick = () => $('#caldlg').close();
 $('#fbform').onsubmit = async (e) => {
   e.preventDefault();
   const form = $('#fbform'), err = $('#fberr'), btn = $('#fbsend');
@@ -562,6 +605,7 @@ function renderResults(rank) {
     <div class="place cmp">${compareHtml(rank)}</div>
     ${curve}
     <button class="go" id="share">SHARE</button>${arcShareLine()}
+    <button class="cal-btn" id="cal-open">📅 ADD TO CALENDAR</button>
     <div class="next">Next questions in <b id="cd">--:--:--</b></div>
     ${overs === 0 ? '<div class="muted small">Never went over today. Nice.</div>' : ''}
   </div>`;
@@ -572,6 +616,7 @@ function renderResults(rank) {
     share(textP).then((kind) => { if (kind === 'copied' || kind === 'shared') sfx.done(kind); logSharePress(kind || 'failed');
       /* share_clicked is sent by the Worker (/api/share/press) */ if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending(); });
   };
+  $('#cal-open').onclick = openCalendar;
   if (day.done && puzzle) resolveShareUrl(); // prefetch the short link
   tick();
   syncGloatReopen();
