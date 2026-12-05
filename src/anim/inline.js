@@ -29,20 +29,11 @@ function holdVisibleFrame(sc, frame) {
   if (b) b.style.opacity = '1';
 }
 
-// The Daily Dash sign sits fixed in the stage's top-left corner (it never moves). While a scene plays, keep the count,
-// unit and result badge clear of it: centre the count in the space right of the sign (leaving room for the badge on the
-// right) and shrink the digits only if the widest number + unit + badge won't fit. Layers (inline.css): scene canvas <
-// sign < count/badge, so the sign is never painted over by a scene and the settle bounce never hides a digit. No sign (hidden/finished) -> unchanged.
+// Shrink the on-screen count if the widest number + unit + badge won't fit the stage.
 const BADGE_ROOM = 66;   // 12 px gap + ~46 px badge + 8 px margin
-function clearSign(stage, box, cnt, num, widestText, hasBadge) {
-  const sign = stage.querySelector('.dashsign');
-  const br = box.getBoundingClientRect(), sr = sign && !sign.hidden ? sign.getBoundingClientRect() : null;
-  if (!sr || !sr.width || sr.top - br.top > 120) { fitOnly(cnt, num, widestText, br.width - 16 - (hasBadge ? 2 * BADGE_ROOM : 0)); return; }
-  const L = Math.ceil(sr.right - br.left + 12), R = br.width - 4 - (hasBadge ? BADGE_ROOM : 8);
-  if (R - L < 80) return;
-  box.dataset.safeL = String(L);
-  cnt.style.left = L + 'px'; cnt.style.right = (br.width - R) + 'px';
-  fitOnly(cnt, num, widestText, R - L);
+function fitCount(stage, box, cnt, num, widestText, hasBadge) {
+  const br = box.getBoundingClientRect();
+  fitOnly(cnt, num, widestText, br.width - 16 - (hasBadge ? 2 * BADGE_ROOM : 0));
 }
 // shrink the digits (and unit) only if the widest label won't fit in `avail` px. Floor 0.3 so very long exact labels
 // (e.g. '$3.791234567B') still fit a phone; typical labels never shrink.
@@ -125,7 +116,7 @@ export async function playInline(mod, { q, from, to, cap = null, res: resIn, pre
     const num = box.querySelector('.kyi-count b'), cnt = box.querySelector('.kyi-count');
     let kind0 = null; try { kind0 = resDone ? outcome(resv) : 'pending'; } catch {}   // badge unknown yet: reserve its room (it shows for almost every guess)
     const widest = Math.max(Number(from) || 0, Number(to) || 0);
-    clearSign(stage, box, cnt, num, typeof mod.WIDEST === 'function' ? mod.WIDEST(widest) : F(widest), !!kind0);   // WIDEST: a scene's longest label (e.g. mid-count '$8.99B')
+    fitCount(stage, box, cnt, num, typeof mod.WIDEST === 'function' ? mod.WIDEST(widest) : F(widest), !!kind0);   // WIDEST: a scene's longest label (e.g. mid-count '$8.99B')
     const frame = (t) => {
       const s = sc.update(t);
       const dc = realCount(s.count, vto, to);   // what the player sees (the real guess when it lands)

@@ -1,13 +1,12 @@
 // /review: private question-review page (served only with ?key=<SOURCES_KEY>), added 2026-11-20.
 // Lists every bank question from the day AFTER tomorrow (today+2; tomorrow's animations may already be built) through the end
-// of the bank, in day order, plus queued Daily Dash drafts at the bottom. Approve ('yes') / Reject ('no') votes with an optional typed
+// of the bank, in day order. Approve ('yes') / Reject ('no') votes with an optional typed
 // or dictated reason are saved (v3: Reject or a 1-5 star rating, each with an optional comment; stars = approval; migrations/0014_review_stars.sql) to D1 table question_reviews (migrations/0005_reviews.sql). API values stay 'yes'/'no'.
 // scripts/reflow-bank.mjs consumes the votes; scripts/rejection-stats.mjs and taste-rules.md log them.
 // API: GET /api/review and POST /api/review {qid, vote, stars, reason|comment}, both with the key in the x-dash-key header.
-// Same auth as /dash/admin: anything without the key is a 404.
+// Auth: SOURCES_KEY via ?key= or the x-dash-key header; anything without the key is a 404.
 import DAYS from './questions.json';
 import { puzzleNumber, dateForPuzzle } from '../src/core.js';
-import { keyOk } from './dash.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' },
@@ -15,21 +14,20 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 const bad = (msg, status = 400) => json({ error: msg }, status);
 const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 const adminKey = (request, url) => request.headers.get('x-dash-key') || url.searchParams.get('key') || '';
-const domainOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
-const QID_RE = /^(?:\d{1,3}\.\d|dash:\d{1,9})$/;
-const MAX_REASON = 2000;
-
-async function dashDrafts(env) {
-  try {
-    const r = await env.DB.prepare('SELECT id, question, unit, answer, source FROM dash_questions WHERE date IS NULL ORDER BY id').all();
-    return r.results || [];
-  } catch { return []; }
+function keyOk(given, env) {
+  const want = env.SOURCES_KEY || '';
+  if (!want || typeof given !== 'string' || given.length !== want.length) return false;
+  let x = 0; for (let i = 0; i < want.length; i++) x |= given.charCodeAt(i) ^ want.charCodeAt(i);
+  return x === 0;
 }
+const domainOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const QID_RE = /^\d{1,3}\.\d$/;
+const MAX_REASON = 2000;
 
 /** First reviewable day: today + 2 (tomorrow is excluded; its answer animations may already exist). */
 export const reviewFirstDay = (today) => today + 2;
 
-/** Current items: bank days from today+2 to the end of the bank, then queued Dash drafts. */
+/** Current items: bank days from today+2 to the end of the bank. */
 async function currentItems(env, now = Date.now()) {
   const items = [];
   const today = puzzleNumber(new Date(now));
@@ -37,10 +35,6 @@ async function currentItems(env, now = Date.now()) {
     const date = dateForPuzzle(day);
     DAYS[day - 1].forEach((q, i) => items.push({ qid: `${day}.${i + 1}`, group: `Day ${day}`, date, day, n: i + 1,
       question: q.q, answer: String(q.a), unit: q.unit || '', source: q.src || '', domain: domainOf(q.src), fact: q.fact || '' }));
-  }
-  for (const d of await dashDrafts(env)) {
-    items.push({ qid: `dash:${d.id}`, group: 'Daily Dash (queued)', date: null, day: null, n: null,
-      question: d.question, answer: String(d.answer), unit: d.unit || '', source: d.source || '', domain: domainOf(d.source), fact: '' });
   }
   return { today, items };
 }
@@ -82,7 +76,7 @@ async function postReview(request, env) {
   const reason = typeof note === 'string' ? note.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').trim().slice(0, MAX_REASON) : '';
   const { items } = await currentItems(env);
   const it = items.find(x => x.qid === qid);
-  if (!it) return bad('unknown qid (not an upcoming question or queued Dash draft)', 404);
+  if (!it) return bad('unknown qid (not an upcoming question)', 404);
   const now = Date.now();
   await env.DB.prepare(`INSERT INTO question_reviews (qid, question, answer, vote, reason, stars, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?7, ?6)
     ON CONFLICT(qid) DO UPDATE SET question = excluded.question, answer = excluded.answer, vote = excluded.vote, reason = excluded.reason, stars = excluded.stars, updated_at = excluded.updated_at`)

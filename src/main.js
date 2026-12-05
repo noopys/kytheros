@@ -6,7 +6,6 @@ import './fonts.js';
 import { puzzleNumber, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover, dateForPuzzle, TIERS, TIER_ORDER, scoreOf, tierEmoji } from './core.js';
 import { emblemHtml, playTierPop, warmTierArt } from './tiers.js'; // ranked tiers: voxel emblems + the pop-up after each answer
 import { shareFx } from './share-fx.js';
-import { isDashPath, dashSign, dashPage } from './dash.js';
 import { qToggleHead, bindQToggle } from './qtoggle.js';
 import { playAnswerAnim, prefetchAnswerAnim, speculateAnswerAnim, skipAnswerAnim } from './anim/index.js'; // per-question voxel answer animations (lazy; see src/anim/README.md)
 import { initAnalytics, track } from './analytics.js'; // PostHog (off until the Worker has POSTHOG_KEY)
@@ -74,9 +73,6 @@ const recentShareCode = () => {
 };
 
 const OG = !PAIR_PREVIEW && new URLSearchParams(location.search).has('og');
-const DASH = !OG && isDashPath();
-let syncDashSign = null; // Daily Dash sign in the stage corner (game screen only)
-const dashCtx = { dashHideQ: false };
 const DAY = PREVIEW ? PREVIEW.day : ARC && ARC.mode === 'play' ? ARC.day : puzzleNumber(new Date());
 const day = store.days[DAY] = store.days[DAY] || { results: [], done: false };
 let puzzle = null;
@@ -163,7 +159,6 @@ app.innerHTML = `
 })();
 const tower = $('#tower'), towerwrap = $('#towerwrap'), stage = $('#stage'), card = $('#card');
 // No tower: after each answer the stage keeps that question's voxel scene on screen with an x/100 score box (src/anim, keep mode).
-// `qb` is never drawn; it stays as the "game in progress" flag the Daily Dash sign follows (dash.js: sign hidden <=> qb.hidden).
 const qb = document.createElement('div'); qb.className = 'qblock';
 let releaseScene = null; // clears the answer scene held in the stage
 
@@ -234,7 +229,7 @@ $('#fbform').onsubmit = async (e) => {
   if (!message) { err.textContent = 'Please write a message.'; err.hidden = false; return; }
   const email = ($('#fbemail').value || '').trim();
   err.hidden = true; btn.disabled = true;
-  const page = `daily #${DAY}` + (DASH ? ' · dash' : '') + (day.done ? ' · finished' : '');
+  const page = `daily #${DAY}` + (day.done ? ' · finished' : '');
   try {
     if (PREVIEW) throw new Error('preview');
     const r = await fetch('/api/feedback', {
@@ -267,14 +262,11 @@ function wordmarkSvg() {
 }
 
 // ---------- stage: answer scene + score box ----------
-// Empty until the first answer (just tall enough for the Daily Dash sign when it shows). While a scene plays or is held,
-// src/anim/inline.js owns the stage height.
+// Empty until the first answer. While a scene plays or is held, src/anim/inline.js owns the stage height.
 function updateScale() {
-  qb.hidden = DASH ? dashCtx.dashHideQ : day.done;
-  if (syncDashSign) syncDashSign();
-  if (OG || DASH || stage.classList.contains('kyi-on') || stage.classList.contains('kyi-held')) return;
-  const sign = stage.querySelector('.dashsign');
-  stage.style.height = (stage.querySelector('.scorebox') ? 112 : sign && !sign.hidden ? 72 : 0) + 'px';
+  qb.hidden = day.done;
+  if (OG || stage.classList.contains('kyi-on') || stage.classList.contains('kyi-held')) return;
+  stage.style.height = (stage.querySelector('.scorebox') ? 112 : 0) + 'px';
 }
 
 function clearStage() {
@@ -407,13 +399,13 @@ function saveScore() {
   return scoreP;
 }
 function prefetchGloatModules() {
-  if (PREVIEW || ARC || OG || DASH) return;
+  if (PREVIEW || ARC || OG) return;
   if (!gloatModsP) gloatModsP = import('./gloat/loss.js').then((m) => { try { m.prefetchGloatLoss(); } catch {} return m; }).catch(() => null);
 }
 /** If this player came in on a share link, start loading the loss renderer (and, once all 6 answers exist, save the
  *  score and run /api/gloat/for) so a loss screen can paint the instant the results card is on screen. */
 function armGloatPrefetch() {
-  if (PREVIEW || ARC || OG || DASH || day.gloatChecked) return;
+  if (PREVIEW || ARC || OG || day.gloatChecked) return;
   const code = gloatShareCode(); if (!code) return;
   prefetchGloatModules();
   if (gloatForP || day.results.length < QUESTIONS_PER_DAY) return;
@@ -424,7 +416,7 @@ function armGloatPrefetch() {
     .catch(() => { gloatForP = null; return null; });
 }
 function gloatFlow(fresh) {
-  if (gloatStarted || PREVIEW || ARC || OG || DASH || !day.done) return; gloatStarted = true;
+  if (gloatStarted || PREVIEW || ARC || OG || !day.done) return; gloatStarted = true;
   const opened = Date.now();
   const status = fetch(`/api/gloat/status?playerId=${encodeURIComponent(store.playerId)}`).then((r) => r.ok ? r.json() : null).catch(() => null);
   let lossP = Promise.resolve(false);
@@ -755,7 +747,7 @@ function og() {
 }
 if (!OG && !PREVIEW) {
   const a = store.attribution || {};
-  initAnalytics({ page: DASH ? 'dash' : ARC ? 'archive' : 'game', player_id: store.playerId, first_source: a.source, first_referrer: a.referrer, first_share_code: a.shareCode });
+  initAnalytics({ page: ARC ? 'archive' : 'game', player_id: store.playerId, first_source: a.source, first_referrer: a.referrer, first_share_code: a.shareCode });
 }
 if (OG) og();
 else if (PAIR_PREVIEW) {
@@ -767,13 +759,7 @@ else if (PAIR_PREVIEW) {
     startPairPreview({ card, stage, help: $('#helpdlg .dlg'), esc, showStage });
   });
 }
-else if (DASH) {
-  Object.assign(dashCtx, { $, esc, api, toast, store, save, card, qb, stage, fmt, updateScale, showStage: () => showStage(), setSub: (t) => { $('#sub').textContent = t; } });
-  $('#sub').textContent = 'Daily Dash';
-  updateScale(false);
-  dashPage(dashCtx);
-} else {
-  if (!PREVIEW && !ARC) syncDashSign = dashSign({ $, esc, api, toast, store, save }, stage, qb);
+else {
   if (ARC && ARC.mode === 'list') archiveList(); else boot();
   if (!ARC) scheduleRollover();
   if (!PREVIEW) { if (arcState.unlocked) insertTabs(ARC ? 'archive' : 'today'); archiveInit(); } // cached unlock shows the tabs at once (no layout jump)
@@ -788,8 +774,8 @@ document.addEventListener('click', (e) => {
   else if (a.classList.contains('src')) track('source_clicked', { day: DAY, host: (() => { try { return new URL(href).hostname; } catch { return ''; } })() });
 }, true);
 
-// Mobile answer entry (game + /dash): while an answer field in the card has focus (keyboard up), hide the footer
-// (Made Of card) so only the question, input and the submit button sit above the keyboard; it comes back on blur.
+// Mobile answer entry: while an answer field in the card has focus (keyboard up), hide the footer
+// so only the question, input and the submit button sit above the keyboard; it comes back on blur.
 const touchUI = matchMedia('(hover: none) and (pointer: coarse)');
 function kbSync() {
   const el = document.activeElement;
@@ -807,8 +793,8 @@ addEventListener('focusin', kbSync);
 addEventListener('resize', kbSync);
 window.visualViewport?.addEventListener('resize', kbSync);
 
-// Submit / keyboard close (game + /dash): scroll back to the top so the stage, where the answer animation, the new block
-// and the Dash trophy play, is on screen from the start. The keyboard (iOS especially) closes late and may restore its
+// Submit / keyboard close: scroll back to the top so the stage, where the answer animation and the new block
+// play, is on screen from the start. The keyboard (iOS especially) closes late and may restore its
 // own scroll, so the scroll is re-asserted on every viewport resize until the keyboard is down and the page sits at
 // the top (capped at 3 s; a couple of fallback checks cover browsers that never fire a late resize).
 const kbOpen = () => { const vv = window.visualViewport; return !!vv && innerHeight - vv.height > 120; };
@@ -831,7 +817,7 @@ function showStage({ blur = true } = {}) {
 }
 window.visualViewport?.addEventListener('resize', settleStage);
 
-// Open dialogs (Dash sign-up) with the keyboard up: pin the dialog to the visible area (visualViewport, which iOS shrinks
+// Open dialogs with the keyboard up: pin the dialog to the visible area (visualViewport, which iOS shrinks
 // for the keyboard + AutoFill bar while the layout viewport stays full height), scroll inside it, keep the submit button
 // stuck to its bottom, and show the title + start of the instructions whenever the focused field still fits under them.
 function fitDialogs() {

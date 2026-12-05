@@ -35,7 +35,7 @@ Last rewrite: 2026-11-27 (Day 19 Q1: Nike swoosh over Musk). Batch 2026-11-26 re
 
 15. **Spread categories:** food, money, brands, movies and TV, music, animals with a story, space, geography, inventions, everyday life, pop culture. Don't over-index on body parts, countries, sports or dates.
 16. **No near-repeats:** never two of a kind within a day or nearby days (squid after starfish, two "countries bordering X", two "steps up a landmark"), and no repeat of a story, number or topic already in `scripts/questions.src.mjs`, `current-events-log.md` or `taste-log.md`.
-17. **Current-events Q1, and famous people:** mainstream story, a number players can reason to, short. **Keep Q1 subjects varied. Don't let the same personality show up often** (Musk was already Day 7 Q1; a later midterm-spending Q1 was dropped; Logan then swapped a Day 19 SpaceX-shares Q1 for the Nike swoosh: "Musk is showing up too much", and he wants more variety). Same subject never on back-to-back days. Trump and Huang are fine, just not every day. Daily Dash questions: hard, mainstream, and not answerable from a Google AI summary.
+17. **Current-events Q1, and famous people:** mainstream story, a number players can reason to, short. **Keep Q1 subjects varied. Don't let the same personality show up often** (Musk was already Day 7 Q1; a later midterm-spending Q1 was dropped; Logan then swapped a Day 19 SpaceX-shares Q1 for the Nike swoosh: "Musk is showing up too much", and he wants more variety). Same subject never on back-to-back days. Trump and Huang are fine, just not every day.
 
 ## Star ratings
 

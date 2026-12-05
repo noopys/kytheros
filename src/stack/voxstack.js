@@ -1,7 +1,7 @@
 // Voxel tower: every stacked piece (plinth, ? block, each answer block, the crumbling block) is re-rendered as a three.js
 // voxel model in the answer-animation style (chunky cubes, baked AO, soft shadows, site palette) and baked ONCE into a
 // sprite canvas inside the existing DOM element. The DOM keeps doing all layout + motion (drop, squash, wobble,
-// crumble, tower scale, Dash sign, labels), so behaviour is unchanged and nothing renders while the tower is idle.
+// crumble, tower scale, labels), so behaviour is unchanged and nothing renders while the tower is idle.
 // One shared offscreen WebGLRenderer bakes every sprite. If WebGL is missing, start() returns false and the
 // pixel-art canvases simply stay visible.
 import * as THREE from 'three';

@@ -5,7 +5,7 @@ are drawn as three.js voxels in the answer-animation style. `voxstack.js` loads 
 (`main.js`: one dynamic import), with `three` and `voxkit` as shared lazy chunks. If WebGL is missing it changes nothing,
 and the pixel-art tower stays.
 
-How it works: the DOM tower still does everything (layout, drop/squash, wobble/crumble, labels, Dash sign, tower
+How it works: the DOM tower still does everything (layout, drop/squash, wobble/crumble, labels, tower
 scale). For each piece, `voxstack.js` reads its pixel-art canvas, extrudes it into voxels (puffy depth from the
 silhouette, full-depth slab, outline pixels → darkened body colour), and renders it ONCE with one shared offscreen
 WebGLRenderer (cabinet projection, baked AO, soft shadow from the upper left, no tone mapping, so the site palette stays exact)

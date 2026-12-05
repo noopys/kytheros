@@ -1,3 +1,9 @@
+## Daily Dash retired (2026-12-05)
+
+- Removed the Daily Dash feature from the game, worker, tests, and docs. The gold "DAILY DASH / click me" sign, `/dash` page, `/d/<token>` personal links, enroll/SMS/Twilio sending, and the scheduled auto-send hook are gone. Old `/dash` and `/d/<token>` URLs 301 to `/`. `/api/dash*` returns 404.
+- D1 tables (`dash_enrollments`, `dash_questions`, `dash_attempts`, `dash_winners`, `dash_events`, `dash_invites`, `dash_link_opens`, and related columns/indexes from migrations 0003–0009) are left in place. No data was dropped.
+- PostHog: `dash_sign_seen`, `dash_clicked`, `dash_enroll_opened`, `dash_enroll_submitted`, and `dash_enrolled` are no longer captured. Raw historical events stay in PostHog (it cannot delete them). The "Daily Dash sign-ups (cumulative)" insight was soft-deleted and removed from the Games overview dashboard.
+
 # Deploying Kytheros (production)
 
 > **Question work:** read `taste-rules.md` first (Logan's taste rules plus the log of rejected questions and reasons). Generate, swap and reflow questions against it.

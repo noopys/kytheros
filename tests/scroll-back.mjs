@@ -1,6 +1,6 @@
 // Scroll-back check (2026-11-21): on a short mobile viewport, focusing the answer scrolls the page down to the input;
-// after submitting (STACK IT / GO FOR GOLD) the input is blurred and the page returns to the top so the stage (answer
-// animation, new block, Dash trophy) is on screen from the start. Also simulates a late keyboard close that restores
+// after submitting (STACK IT) the input is blurred and the page returns to the top so the stage (answer
+// animation, new block) is on screen from the start. Also simulates a late keyboard close that restores
 // the old scroll (iOS) and a keyboard still up (visual viewport shorter than the layout viewport).
 // /api is mocked in the browser; nothing is written. Usage: BASE=http://127.0.0.1:4173 TAG=after node tests/scroll-back.mjs
 import { chromium } from 'playwright-core';
@@ -14,9 +14,7 @@ const STRICT = TAG !== 'before';
 let fails = 0; const check = (c, m) => { if (!STRICT) return console.log('  info ' + m + ' = ' + !!c); console.log((c ? '  ok  ' : '  FAIL') + ' ' + m); if (!c) fails++; };
 const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const H = 520, MOBILE = { viewport: { width: 390, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
-const DASH = { id: 'd-test', state: 'open', question: 'On each of the 7 continents, find the tallest mountain whose name contains the letter A. Add up their heights in meters.', unit: 'm' };
-
-async function open(browser, path, seed, dashAnswer) {
+async function open(browser, path, seed) {
   const ctx = await browser.newContext({ ...MOBILE, timezoneId: 'America/Los_Angeles' });
   const p = await ctx.newPage();
   await p.addInitScript((s) => { localStorage.setItem('kytheros:v1', JSON.stringify(s)); }, { seenHelp: 1, playerId: 'scrollback-test', ...seed });
@@ -25,13 +23,11 @@ async function open(browser, path, seed, dashAnswer) {
     if (u.pathname === '/api/guess') { const { i, guess } = JSON.parse(r.request().postData()); const a = bank[i].a, over = guess > a;
       await new Promise((ok) => setTimeout(ok, 250));
       return r.fulfill({ json: { answer: a, points: over ? 0 : guess === a ? 150 : Math.round(100 * guess / a), over, src: bank[i].src, fact: bank[i].fact } }); }
-    if (u.pathname === '/api/dash') return r.fulfill({ json: DASH });
-    if (u.pathname === '/api/dash/me') return r.fulfill({ json: { name: 'Pat', last4: '0100' } });
-    if (u.pathname === '/api/dash/answer') { await new Promise((ok) => setTimeout(ok, 250)); return r.fulfill({ json: dashAnswer }); }
     return r.fulfill({ json: { ok: true } }); });
   await p.goto(BASE + path, { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
   return p;
 }
+
 const view = (p) => p.evaluate(() => { const s = document.getElementById('stage').getBoundingClientRect(); const a = document.activeElement;
   return { y: Math.round(scrollY), stageTop: Math.round(s.top), stageBottom: Math.round(s.bottom), h: innerHeight, typingField: !!a?.matches?.('input, textarea') }; });
 const stageOnScreen = (v) => v.y <= 2 && v.stageTop >= 0 && v.stageTop < v.h * 0.4;
@@ -80,25 +76,6 @@ const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome'
   await p.tap('.sub'); await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(700);
   const v3 = await view(p);
   check(v3.y <= 2, `game: dismissing the keyboard without submitting goes back to the top (scrollY ${v3.y})`);
-  await p.context().close(); }
-// ---- Daily Dash: personal-link player wins (trophy in the stage) ----
-{ console.log('== dash win ==');
-  const p = await open(browser, '/dash', { dash: { token: 'x'.repeat(24), name: 'Pat', last4: '0100', tries: {} } }, { result: 'won', name: 'Pat', elapsed: '4m 2s', answer: 39619, range: { min: 39500, max: 39750 }, token: 'x'.repeat(24) });
-  await typeAndSubmit(p, { name: 'dash', guess: 39619 });
-  await p.waitForSelector('.wintitle', { timeout: 6000 }); await p.waitForTimeout(700);
-  const v = await view(p);
-  check(!v.typingField, 'dash: input blurred on submit');
-  check(stageOnScreen(v), `dash: back at the top with the stage (trophy) on screen (scrollY ${v.y}, stage top ${v.stageTop})`);
-  await p.screenshot({ path: `${OUT}/${TAG}-dash-2-after-submit-win${SUF}.png` });
-  await p.context().close(); }
-// ---- Daily Dash: wrong answer ----
-{ console.log('== dash wrong ==');
-  const p = await open(browser, '/dash', { dash: { token: 'x'.repeat(24), name: 'Pat', last4: '0100', tries: {} } }, { result: 'wrong', token: 'x'.repeat(24) });
-  await typeAndSubmit(p, { name: 'dash-wrong', guess: 100 });
-  await p.waitForTimeout(900);
-  const v = await view(p);
-  check(stageOnScreen(v) && !v.typingField, `dash wrong: back at the top (scrollY ${v.y})`);
-  await p.screenshot({ path: `${OUT}/${TAG}-dash-wrong-2-after-submit${SUF}.png` });
   await p.context().close(); }
 await browser.close();
 console.log(fails ? `\n${fails} FAILED` : '\nall ok'); process.exit(fails ? 1 : 0);

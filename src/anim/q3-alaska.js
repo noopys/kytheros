@@ -29,7 +29,7 @@ export function FORMAT(n) {
   const k = n >= 1e12 ? 12 : n >= 1e9 ? 9 : 6, fr = trim(s.slice(s.length - k));
   return '$' + Number(s.slice(0, s.length - k)).toLocaleString('en-US') + (fr ? '.' + fr : '') + (k === 12 ? 'T' : k === 9 ? 'B' : 'M');
 }
-/** Longest label the count shows on the way to `to` (inline.js sizes the count to fit it next to the Daily Dash sign). */
+/** Longest label the count shows on the way to `to` (inline.js sizes the count to fit it). */
 export function WIDEST(to) { const a = FORMAT(to), b = FORMAT(sig3(to * 0.999)); return b.length > a.length ? b : a; }
 
 export function createAlaskaScene({ canvas, W, H, from = 0, to = 100, lite = false, ao = !lite }) {

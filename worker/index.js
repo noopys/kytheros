@@ -4,7 +4,6 @@ import { validDays, puzzleNumber, pointsFor, tierFor, dateForPuzzle, QUESTIONS_P
 import { rescoreDay } from './rescore.js';
 import { handleSeo } from './seo.js';
 import { routeHost, CANONICAL } from './domain.js';
-import { handleDash, dashCron, dashFunnel } from './dash.js';
 import { handleLegal } from './legal.js';
 import { handleReview } from './review.js';
 import { handlePreview, isFastForward, previewHeaderOk } from './preview.js';
@@ -392,7 +391,6 @@ async function getSources(url, env) {
     by_day: [...days.entries()].sort((a, b) => a[0] - b[0]).map(([day, sources]) => ({ day, sources })),
     untagged_referrers: refs,
     shares: await shareStats(env),
-    dash_funnel: await dashFunnel(env),
   });
 }
 
@@ -416,8 +414,9 @@ async function handleRequest(request, env, ctx, url) {
     if (isPairPreview(url.pathname) || isFastForward(url.pathname) || url.pathname.startsWith('/preview/')) {
       try { const r = await handlePreview(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     }
-    if (url.pathname.startsWith('/api/dash') || url.pathname.startsWith('/dash/admin')) {
-      try { const r = await handleDash(request, env, ctx, url); if (r) return r; } catch (e) { return bad('server error', 500); }
+    // Daily Dash is retired: old /dash and /d/<token> links go to the daily game. /api/dash* 404s with the other APIs.
+    if (/^\/dash(\/|$)/.test(url.pathname) || /^\/d\/[A-Za-z0-9_-]{8,}\/?$/.test(url.pathname)) {
+      return Response.redirect(new URL('/', url).href, 301);
     }
     try { const r = await handlePlayers(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     if (url.pathname.startsWith('/api/archive')) {
@@ -469,9 +468,5 @@ export default {
     try { res = await handleRequest(req, env, ctx, url); }
     catch { res = bad('server error', 500); }
     return finalizeUid(req, url, res, env, ctx, uid, issued);
-  },
-  // Daily Dash auto-send hook. Inert until TWILIO_* secrets + DASH_AUTO_SEND=1 exist and a cron trigger (e.g. */5 * * * *) is added.
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(dashCron(env, ctx, event.scheduledTime || Date.now()).catch(() => {}));
   },
 };

@@ -1,8 +1,0 @@
-Daily Dash build estimate
-SMS via Twilio (toll-free verification or A2P 10DLC). Approval is typically 1–2 weeks. About $0.01 per text, plus a number (~$1–2/mo) and small monthly 10DLC fees.
-D1 stores enrollments (phone, display name, opt-in time).
-A cron picks a random send time between 9 AM and 9 PM PT.
-A Durable Object judges answers so the first correct one wins; later correct answers get “already taken.”
-Enroll sends a verification code before the number is saved. STOP/START are honored.
-Winner-submitted questions go through moderation before they can appear in the next day’s standard game.
-Rough effort: 8–10 engineering days, plus the 1–2 week wait for SMS registration.

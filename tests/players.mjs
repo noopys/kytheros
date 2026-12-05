@@ -8,25 +8,22 @@ const UA = { headers: { 'user-agent': 'Mozilla/5.0 KytherosPlayersTest' } };
 
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
-{ console.log('== footer: no Daily Dash or Players links ==');
-  for (const path of ['/', '/dash']) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'America/Los_Angeles' });
-    const p = await ctx.newPage();
-    await p.addInitScript(() => { localStorage.setItem('kytheros:v1', JSON.stringify({ seenHelp: 1, playerId: 'playerpage-test-000000' })); });
-    await p.route(/\/api\//, (r) => {
-      const u = new URL(r.request().url());
-      if (u.pathname === '/api/players') return r.continue();
-      if (u.pathname === '/api/dash') return r.fulfill({ json: { state: 'none' } });
-      if (u.pathname === '/api/puzzle') return r.fulfill({ json: { day: 1, questions: [] } });
-      return r.fulfill({ json: { ok: true } });
-    });
-    await p.goto(BASE + path, { waitUntil: 'networkidle' });
-    await p.waitForTimeout(600);
-    const hrefs = await p.evaluate(() => [...document.querySelectorAll('footer a, .foot a, .links a')].map((a) => ({ href: a.getAttribute('href') || '', text: (a.textContent || '').trim() })));
-    const bad = hrefs.filter((a) => /\/dash\/?$/.test(a.href) || /\/players\/?$/.test(a.href) || /daily dash/i.test(a.text) || /^players$/i.test(a.text));
-    check(!bad.length, `${path} footer has no Daily Dash or Players link (${JSON.stringify(bad)})`);
-    await ctx.close();
-  }
+{ console.log('== footer: no Players links ==');
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'America/Los_Angeles' });
+  const p = await ctx.newPage();
+  await p.addInitScript(() => { localStorage.setItem('kytheros:v1', JSON.stringify({ seenHelp: 1, playerId: 'playerpage-test-000000' })); });
+  await p.route(/\/api\//, (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === '/api/players') return r.continue();
+    if (u.pathname === '/api/puzzle') return r.fulfill({ json: { day: 1, questions: [] } });
+    return r.fulfill({ json: { ok: true } });
+  });
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await p.waitForTimeout(600);
+  const hrefs = await p.evaluate(() => [...document.querySelectorAll('footer a, .foot a, .links a')].map((a) => ({ href: a.getAttribute('href') || '', text: (a.textContent || '').trim() })));
+  const bad = hrefs.filter((a) => /\/dash\/?$/.test(a.href) || /\/players\/?$/.test(a.href) || /daily dash/i.test(a.text) || /^players$/i.test(a.text));
+  check(!bad.length, `/ footer has no Daily Dash or Players link (${JSON.stringify(bad)})`);
+  await ctx.close();
 }
 
 { console.log('== /players ==');
@@ -41,8 +38,9 @@ const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome'
   const body = await p.locator('body').innerText();
   check(/Paxle/i.test(body) && /Kytheros/i.test(body), 'visible Paxle + Kytheros totals');
   const titles = await p.locator('h2').allTextContents();
-  check(titles.includes('Players per day') && titles.includes('Share-link plays') && titles.includes('Dash sign-ups') && titles.includes('Kytheros new vs returning') && titles.includes('Referrals, last 7 days') && titles.includes('Day-1 return'), 'four charts + referrals + day-1 titles: ' + JSON.stringify(titles));
-  check(await p.locator('svg').count() === 6, 'exactly 6 charts (4 + 2 Paxle)');
+  check(titles.includes('Players per day') && titles.includes('Share-link plays') && titles.includes('Kytheros new vs returning') && titles.includes('Referrals, last 7 days') && titles.includes('Day-1 return'), 'three charts + referrals + day-1 titles: ' + JSON.stringify(titles));
+  check(!titles.includes('Dash sign-ups'), 'no Dash sign-ups chart');
+  check(await p.locator('svg').count() === 5, 'exactly 5 charts (3 + 2 Paxle)');
   check(await p.locator('table.refs').count() === 4, 'referrals, day-1, Paxle and Paxle-areas tables');
   const heads = await p.locator('table.refs:not(.retain)').first().locator('thead th').allTextContents();
   check(heads.map((s) => s.trim()).join('|') === 'Source|Kytheros|Paxle|Total', 'table columns: ' + JSON.stringify(heads));
@@ -61,7 +59,7 @@ const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome'
   const retainRows = await p.locator('table.retain tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.children].map((td) => td.textContent.trim())));
   check(retainRows.length === 3, 'three day-1 rows: ' + JSON.stringify(retainRows));
   check(retainRows.every((r) => r.length >= 2 && (/→/.test(r[0]) || /->/.test(r[0])) && (r.includes('no data') || /^\d+\/\d+$/.test(r[1]))), 'each row is a day pair with x/y or no data: ' + JSON.stringify(retainRows));
-  check(!(await p.locator('a[href="/dash"], a[href="/players"], footer, .foot').count()), 'page has no site footer or self/dash links');
+  check(!(await p.locator('a[href="/dash"], a[href="/players"], footer, .foot').count()), 'page has no site footer or self links');
   const n = await p.locator('.tot .n').allTextContents();
   check(n.length >= 2 && n.every((s) => /^(—|\d+)$/.test(s.trim())), 'totals are visible numbers: ' + JSON.stringify(n));
   await p.screenshot({ path: `${OUT}/${TAG}-players-phone${SUF}.png`, fullPage: true });
@@ -80,7 +78,7 @@ const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome'
   const j = await r.json();
   const hdr = r.headers.get('x-robots-tag') || '';
   check(r.ok && /noindex/i.test(hdr), '/api/players ok + noindex');
-  check(j.days && j.totals && j.players && j.shares && j.dash && j.cohort && j.weekSources && j.day1Retention, 'payload has days, totals, players, shares, dash, cohort, weekSources, day1Retention');
+  check(j.days && j.totals && j.players && j.shares && j.cohort && j.weekSources && j.day1Retention && j.dash == null, 'payload has days, totals, players, shares, cohort, weekSources, day1Retention (no dash)');
   check(j.paxle && j.paxle.today && j.paxle.all && Array.isArray(j.paxle.topAreas) && j.paxle.visitors.new.length === j.paxle.days.length, 'payload has Paxle detail (aggregates only)');
   check(j.weekSources.start && j.weekSources.end === j.today && Array.isArray(j.weekSources.rows), 'weekSources has start, end=today, rows');
   const srcOk = (j.weekSources.rows || []).every((r) => {

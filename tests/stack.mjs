@@ -51,7 +51,6 @@ async function day(label, ctxOpts, { webgl = true, shots = true } = {}) {
     const lbl = await p.evaluate(() => [...document.querySelectorAll('#tower .lbl')].map((l) => l.textContent));
     if (i === 5) check(lbl.join(',') === GUESSES.map((x, k) => x > bank[k].a ? null : '+' + pointsFor(x, bank[k].a)).filter(Boolean).join(','), `score badges ${lbl.join(' ')}`);
     if (i === 2 && shots) await p.screenshot({ path: `${OUT}/${label}-2-midday.png` });
-    if (i === 0) check(await p.locator('.dashsign').first().isVisible().catch(() => false), 'Daily Dash card visible');
     await p.click('#next');
   }
   await p.waitForFunction(() => /Better than|first players|average is/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 }).catch(async (e) => { await p.screenshot({ path: '/tmp/stack-fail.png' }); console.log('place:', await p.evaluate(() => document.querySelector('.place')?.textContent), errs); throw e; });

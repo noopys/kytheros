@@ -1,4 +1,3 @@
-// Count/badge vs fixed Daily Dash sign check (Nov 25 scenes). /api mocked in the browser with FAKE answers.
 // Usage: CASES='0:140,5:1500,1:7' OUT=dir node tests/n25-overlap.mjs
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -32,17 +31,12 @@ for (const [QI, g] of CASES) {
   await p.waitForTimeout(250);
   const geo = await p.evaluate(() => { const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
     const b = document.querySelector('.kyi-badge'); let br = null; if (b) { const r = b.parentElement.getBoundingClientRect(); const t = b.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px/); const x = r.left + Number(t?.[1] || 0), y = r.top + Number(t?.[2] || 0); br = [x, y, x + b.offsetWidth, y + b.offsetHeight].map(Math.round); }
-    const sign = document.querySelector('.dashsign'); const num = document.querySelector('.kyi-count b'), unit = document.querySelector('.kyi-count span');
+    const num = document.querySelector('.kyi-count b'), unit = document.querySelector('.kyi-count span');
     // what's on top at the centre of each digit / the badge
-    const topAt = (x, y) => { const e = document.elementFromPoint(x, y); return e?.closest('.dashsign') ? 'sign' : 'other'; };
     const nr = num.getBoundingClientRect(), ur = unit.getBoundingClientRect();
-    return { sign: sign && !sign.hidden ? R(sign) : null, num: R(num), unit: R(unit), badge: br, text: num.textContent + ' ' + unit.textContent, vw: innerWidth,
-      hits: [nr.left + 3, nr.left + nr.width / 2, ur.left + 2, ur.right - 2].map((x) => topAt(x, nr.top + nr.height / 2)) }; });
-  const ov = (a, b) => a && b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    return { num: R(num), unit: R(unit), badge: br, text: num.textContent + ' ' + unit.textContent, vw: innerWidth }; });
   const label = `q${QI + 1}-${g}-${kind}`;
-  console.log(`\n== ${label}: "${geo.text}" sign ${geo.sign} num ${geo.num} unit ${geo.unit} badge ${geo.badge}`);
-  check(!ov(geo.sign, geo.num) && !ov(geo.sign, geo.unit), `${label}: count + unit clear of the sign`);
-  check(!geo.badge || !ov(geo.sign, geo.badge), `${label}: badge clear of the sign`);
+  console.log(`\n== ${label}: "${geo.text}" num ${geo.num} unit ${geo.unit} badge ${geo.badge}`);
   check(!geo.badge || (geo.badge[0] >= 0 && geo.badge[2] <= geo.vw), `${label}: badge inside viewport`);
   check(geo.num[0] >= 0 && geo.unit[2] <= geo.vw, `${label}: count inside viewport`);
   check(errs.length === 0, `${label}: no console errors ${errs.join(' | ')}`);

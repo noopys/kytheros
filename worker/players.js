@@ -16,8 +16,6 @@ const SCORE_SQL = `SELECT player_id, created_at, source, share_code
 // Kytheros and Paxle (both have click_share_code). Paxle replaced Made Of on this page 2026-11-27 (read-only PAXLE_DB binding).
 // Nudge (nudge.kytheros.app) is read the same way through an optional read-only NUDGE_DB binding; without it the Nudge numbers show as —.
 const KY_SCORE_SQL = SCORE_SQL.replace('SELECT player_id, created_at, source, share_code', 'SELECT player_id, created_at, source, share_code, click_share_code');
-const DASH_SQL = `SELECT opted_in_at FROM dash_enrollments
-  WHERE phone NOT LIKE '+120255501%'`;
 
 const ptFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
 const ptDate = (ms) => ptFmt.format(new Date(effectiveMs(+ms)));
@@ -161,22 +159,6 @@ async function loadGame(db, sql = SCORE_SQL) {
   }
 }
 
-async function loadDash(db) {
-  try {
-    const { results } = await db.prepare(DASH_SQL).all();
-    const byDay = new Map();
-    let first = null;
-    for (const row of results || []) {
-      const date = ptDate(row.opted_in_at);
-      if (!first || date < first) first = date;
-      byDay.set(date, (byDay.get(date) || 0) + 1);
-    }
-    return { first, total: (results || []).length, byDay };
-  } catch {
-    return { first: null, total: 0, byDay: new Map() };
-  }
-}
-
 function seriesFor(days, map) {
   return days.map((d) => map.get(d) || 0);
 }
@@ -223,20 +205,14 @@ export function weekSources(kyRows, pxRows, today, nuRows = null) {
   return { start, end: today, rows };
 }
 
-function cumulative(nums) {
-  let n = 0;
-  return nums.map((v) => (n += v));
-}
-
 async function loadStats(env) {
   const today = ptDate(Date.now());
-  const [paxle, kytheros, dash, nudge] = await Promise.all([
+  const [paxle, kytheros, nudge] = await Promise.all([
     loadGame(env.PAXLE_DB, KY_SCORE_SQL.replace('click_share_code', 'click_share_code, uid, area')),
     loadGame(env.DB, KY_SCORE_SQL),
-    loadDash(env.DB),
     loadGame(env.NUDGE_DB, KY_SCORE_SQL.replace('click_share_code', 'click_share_code, uid, area')),
   ]);
-  const starts = [paxle?.first, kytheros?.first, dash?.first, nudge?.first].filter(Boolean).sort();
+  const starts = [paxle?.first, kytheros?.first, nudge?.first].filter(Boolean).sort();
   const start = starts[0] || today;
   const days = rangeDays(start, today);
   const cohortLoaded = await loadCohort(env.DB, days);
@@ -250,7 +226,6 @@ async function loadStats(env) {
       nudgeToday: nudge ? (nudge.playersByDay.get(today) || 0) : null,
       paxle: paxle ? paxle.total : null,
       kytheros: kytheros ? kytheros.total : 0,
-      dash: dash.total,
       paxleToday: paxle ? (paxle.playersByDay.get(today) || 0) : null,
       kytherosToday: kytheros ? (kytheros.playersByDay.get(today) || 0) : 0,
     },
@@ -265,7 +240,6 @@ async function loadStats(env) {
       kytheros: kytheros ? seriesFor(days, kytheros.sharesByDay) : days.map(() => 0),
       nudge: nudge ? seriesFor(days, nudge.sharesByDay) : null,
     },
-    dash: cumulative(seriesFor(days, dash.byDay)),
     cohort,
     weekSources: weekSources(kytheros?.rows, paxle?.rows, today, nudge ? nudge.rows : null),
     day1Retention: day1Retention(cohortRows, today),
@@ -349,7 +323,6 @@ function publicPayload(data) {
     days: data.days,
     players: data.players,
     shares: data.shares,
-    dash: data.dash,
     cohort: data.cohort,
     weekSources: data.weekSources,
     day1Retention: data.day1Retention,
@@ -397,7 +370,6 @@ const COLORS = {
   paxle: '#e07a3d',
   nudge: '#7fd1c7',
   kytheros: '#ffc21a',
-  dash: '#a99bff',
   neu: '#4cd137',
   returning: '#7d9bff',
 };
@@ -440,7 +412,7 @@ function renderPage(data) {
   table.refs .empty { text-align: left; color: var(--muted); }
   table.refs .na { color: var(--muted); font-variant-numeric: normal; }
   table.retain td:last-child { width: 4.5em; }
-  table.retain .nodata, table.retain .dash { color: var(--muted); }
+  table.retain .nodata { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -473,9 +445,6 @@ function renderPage(data) {
     { name: 'Kytheros', color: COLORS.kytheros, values: data.shares.kytheros, shape: 'square' },
     data.shares.nudge ? { name: 'Nudge', color: COLORS.nudge, values: data.shares.nudge, shape: 'circle' } : null,
   ])}
-  ${chartBlock('Dash sign-ups', data.days, [
-    { name: 'Total', color: COLORS.dash, values: data.dash, shape: 'circle' },
-  ], t.dash)}
   ${chartBlock('Kytheros new vs returning', data.cohort.days, [
     { name: 'New', color: COLORS.neu, values: data.cohort.new, shape: 'circle' },
     { name: 'Returning', color: COLORS.returning, values: data.cohort.returning, shape: 'square' },
@@ -536,7 +505,7 @@ function retentionBlock(pairs) {
       return `<tr><td>${esc(r.label)}</td><td class="nodata" colspan="2">no data</td></tr>`;
     }
     const counts = `${r.returned}/${r.first}`;
-    const pct = r.pct == null ? '<span class="dash">—</span>' : `${r.pct}%`;
+    const pct = r.pct == null ? '<span class="nodata">—</span>' : `${r.pct}%`;
     return `<tr><td>${esc(r.label)}</td><td>${esc(counts)}</td><td>${pct}</td></tr>`;
   }).join('') || '<tr><td class="empty" colspan="3">No days to show.</td></tr>';
   return `<section class="chart">
