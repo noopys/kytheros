@@ -70,7 +70,7 @@ async function turn(label, { guesses, reduced = false, tapSkip = false, expectAn
     const st = await p.evaluate(() => ({ dbg: [window.__kyiT0, window.__kyiSeen, window.__kyiT1].map(Math.round), t: window.__kyiT1 && window.__kyiT0 ? (window.__kyiT1 - window.__kyiT0) / 1000 : 0, log: window.__kyiLog, left: !!document.querySelector('.kyi'), tw: document.getElementById('towerwrap').style.opacity }));
     const you = await p.textContent('.you'); const a = bank[i].a, g = guesses[i];
     const exp = pointsFor(g, a);
-    check(g > a ? you.includes('over') : you.includes(scoreOf(g, a).name), `Q${i + 1}: normal result (${g} vs ${a} -> ${exp})`);
+    check(you.includes(scoreOf(g, a).name), `Q${i + 1}: normal result (${g} vs ${a} -> ${exp})`);
     check(!st.left && st.tw === '', `Q${i + 1}: stage restored`);
     if (i === QI && expectAnim && !tapSkip) {
       check(st.t > 3.3 && st.t < 4.5, `Q${QI + 1}: anim length ${st.t.toFixed(2)} s ${process.env.DEBUG ? st.dbg : ''}`);

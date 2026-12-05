@@ -37,9 +37,9 @@ const DURATION = 1600, DURATION_RM = 1200;
 
 /**
  * The tier pop-up for one answer (never for Bust: that keeps the OVER banner). Resolves when it has gone (≈1.6 s), or
- * sooner if the player taps. `off` is the plain distance line ("12 under", "Exact").
+ * sooner if the player taps. The band shows the tier name and points only (no "N under" / "Exact").
  */
-export function playTierPop(container, { tier, pts, off }) {
+export function playTierPop(container, { tier, pts }) {
   return new Promise((resolve) => {
     const t = TIERS[tier];
     if (!container || !t || tier === 'bust') { resolve(); return; }
@@ -50,7 +50,7 @@ export function playTierPop(container, { tier, pts, off }) {
     root.setAttribute('aria-label', `${t.name}, ${pts} points`);
     // layers, back to front: tint flash, Diamond rays, voxel-cube burst, the band, the emblem
     root.innerHTML = `<div class="tpop-flash"></div>${tier === 'diamond' ? '<i class="tpop-rays"></i>' : ''}<canvas class="tpop-fx"></canvas>
-      <div class="tpop-band"><b class="tpop-name">${t.name.toUpperCase()}</b><span class="tpop-line">${pts ? `<i>+${pts}</i>` : '<i>0 pts</i>'} · ${off === 'Exact' ? 'Exact!' : off}</span></div>
+      <div class="tpop-band"><b class="tpop-name">${t.name.toUpperCase()}</b><span class="tpop-line">${pts ? `<i>+${pts}</i>` : '<i>0 pts</i>'}</span></div>
       <div class="tpop-em"><img src="${tierArt(tier, 'lg')}" alt="" draggable="false"><i class="tpop-shine" style="--m:url(${tierArt(tier, 'lg')})"></i>${tier === 'diamond' || tier === 'platinum' ? '<i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i>' : ''}</div>`;
     container.append(root);
     let done = false;

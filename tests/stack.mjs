@@ -44,7 +44,7 @@ async function day(label, ctxOpts, { webgl = true, shots = true } = {}) {
     await p.waitForSelector('.reveal', { timeout: 15000 });
     const exp = pointsFor(g, a); total += exp;
     const you = await p.textContent('.you');
-    check(g > a ? you.includes('over') : you.includes(scoreOf(g, a).name), `Q${i + 1}: ${g} vs ${a} -> ${exp}`);
+    check(you.includes(scoreOf(g, a).name), `Q${i + 1}: ${g} vs ${a} -> ${exp}`);
     await p.waitForTimeout(1300);
     if (webgl) { const n = await p.evaluate(() => [...document.querySelectorAll('#tower > .block')].map((b) => !!b.querySelector('canvas.vx')));
       check(n.length === i + 1 - GUESSES.slice(0, i + 1).filter((x, k) => x > bank[k].a).length && n.every(Boolean), `Q${i + 1}: every stacked block is voxel (${n.length})`); }

@@ -39,8 +39,8 @@ async function run(label, ctxOpts, plan, tag) {
     answers.push(ans);
     const s = scoreOf(g, ans), expected = s.pts;
     const you = await page.textContent('.you');
-    check(g > ans ? you.includes('over') && you.includes('0 pts') : you.includes(s.name) && you.includes(s.off === 'Exact' ? 'exact' : s.off), `Q${i + 1}: guess ${g} vs ${ans} -> ${s.name} ${expected} (${you.trim()})`);
-    if (g <= ans) check(await page.locator(`.you .yt-${s.tier} img.tem`).count() === 1, `Q${i + 1}: ${s.name} emblem in the reveal line`);
+    check(you.includes('You said') && you.includes(s.name) && !/exact|under|\dover|0 pts/i.test(you), `Q${i + 1}: guess ${g} vs ${ans} -> You said ${g} → ${s.name} (${you.trim()})`);
+    check(await page.locator(`.you .yt-${s.tier} img.tem`).count() === 1, `Q${i + 1}: ${s.name} emblem in the reveal line`);
     const nPops = plan.guesses.slice(0, i + 1).filter((x, k) => k < answers.length && x <= answers[k]).length;
     if (g <= ans) check(await page.waitForFunction(([n, t]) => window.__tpops.length >= n && window.__tpops.at(-1) === t, [nPops, 't-' + s.tier], { timeout: 8000 }).then(() => true, () => false), `Q${i + 1}: ${s.name} pop-up`);
     else { await page.waitForTimeout(1500); check(await page.evaluate((n) => window.__tpops.length === n, nPops), `Q${i + 1}: no tier pop-up on a bust`); }

@@ -309,7 +309,7 @@ function renderReveal(i, fresh) {
   <p class="qtext small" id="qbody" hidden>${esc(q.q)}</p>
   <div class="reveal ${r.over ? 'over' : ''}">
     <div class="ans"><span class="k">ANSWER</span><b>${fmt(r.answer)}</b>${unitText(q)}</div>
-    <div class="you">You said ${fmt(r.guess)} → ${(() => { const s = sc(r); return s.tier === 'bust' ? `<b class="bad">${s.off}! 0 pts</b>` : `${s.tier === 'diamond' ? '<b class="good">exact!</b>' : `<b>${s.off}</b>`}<span class="yt yt-${s.tier}">${emblemHtml(s.tier)}<b>${s.name}</b></span>`; })()}</div>
+    <div class="you">You said ${fmt(r.guess)}${(() => { const s = sc(r); return `<span class="you-to yt yt-${s.tier}">→${emblemHtml(s.tier)}<b>${s.name}</b></span>`; })()}</div>
     <p class="fact">${esc(r.fact)}</p>
     <a class="src" href="${esc(r.src)}" target="_blank" rel="noopener">Source: ${esc(host(r.src))} ↗</a>
   </div>

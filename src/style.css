@@ -88,10 +88,12 @@ header.top { display: grid; grid-template-columns: 40px 1fr auto; align-items: c
 .ans { font-size: 18px; color: #d7dbff; }
 .ans .k { font: 10px var(--pixel); color: var(--muted); margin-right: 8px; }
 .ans b { font: 22px var(--pixel); color: var(--gold); text-shadow: 0 3px 0 #6b4300; }
-.you { margin-top: 8px; font-size: 17px; }
+.you { margin-top: 8px; font-size: 17px; line-height: 1.5; }
 .good { color: #6ef05a; } .bad { color: #ff6b6b; }
-.yt { display: block; margin-top: 6px; white-space: nowrap; } .yt b { margin-left: 6px; } .yt .tem { height: 1.5em; vertical-align: -0.42em; }
-.yt-diamond b { color: #9cefff; } .yt-platinum b { color: #8ff0e2; } .yt-gold b { color: #ffd23f; } .yt-silver b { color: #dfe6f2; } .yt-bronze b { color: #f2ae7a; }
+/* arrow + emblem + tier name stay on one line and wrap as a unit after "You said N" */
+.you-to { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; white-space: nowrap; vertical-align: middle; }
+.you-to .tem { height: 1.55em; width: auto; flex: none; }
+.yt-diamond b { color: #9cefff; } .yt-platinum b { color: #8ff0e2; } .yt-gold b { color: #ffd23f; } .yt-silver b { color: #dfe6f2; } .yt-bronze b { color: #f2ae7a; } .yt-bust b { color: #ff7d6e; }
 .fact { margin: 10px 0 8px; font-size: 16px; line-height: 1.4; color: #e3e6ff; }
 .src { color: #8fd3ff; font-size: 14px; text-decoration: none; border-bottom: 1px dashed #4b7fae; }
 .res { text-align: center; }
