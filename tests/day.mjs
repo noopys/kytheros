@@ -45,5 +45,8 @@ await import('./gloat-unit.mjs');
 // Scoring v2 (ranked tiers): boundaries, tiny answers, SQL re-score parity
 await import('./tiers.mjs');
 
+// Calendar subscription feed and subscribe-link shapes
+await import('./calendar.mjs');
+
 if (process.exitCode) console.error('\nSome Kytheros day tests failed');
 else console.log('\nAll Kytheros day tests passed');

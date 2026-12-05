@@ -396,13 +396,16 @@ async function getSources(url, env) {
 
 async function handleRequest(request, env, ctx, url) {
     // Calendar subscription feed
-    if (url.pathname === '/daily.ics' && request.method === 'GET') {
+    if (url.pathname === '/daily.ics' && (request.method === 'GET' || request.method === 'HEAD')) {
       // No uid on most calendar-app fetches, so anonParts keeps them countable. Each fetch is its own event (no idParts).
-      trackServer(env, ctx, request, 'calendar_feed_fetched', {
-        tz: validTimeZone(url.searchParams.get('tz')) || 'floating',
-        ua_family: calendarUaFamily(request.headers.get('user-agent') || ''),
-      }, { anonParts: ['calendar-feed', request.headers.get('cf-connecting-ip') || '', request.headers.get('user-agent') || ''] });
-      return handleCalendarFeed(url);
+      // HEAD is for Google and other probes; same feed headers, no body, no analytics event.
+      if (request.method === 'GET') {
+        trackServer(env, ctx, request, 'calendar_feed_fetched', {
+          tz: validTimeZone(url.searchParams.get('tz')) || 'floating',
+          ua_family: calendarUaFamily(request.headers.get('user-agent') || ''),
+        }, { anonParts: ['calendar-feed', request.headers.get('cf-connecting-ip') || '', request.headers.get('user-agent') || ''] });
+      }
+      return handleCalendarFeed(url, request.method);
     }
     const click = url.pathname.match(/^\/r\/([^/]+)\/?$/);
     if (click && (request.method === 'GET' || request.method === 'HEAD')) return redirectClick(request, env, click[1], request.method === 'GET');

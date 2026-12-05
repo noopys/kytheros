@@ -226,14 +226,20 @@ export function generateCalendarFeed(rawTz, now = Date.now()) {
   return timeZone ? zonedFeed(timeZone, now) : floatingFeed(now);
 }
 
-export function handleCalendarFeed(url) {
+export function calendarFeedHeaders(byteLength) {
+  return {
+    'content-type': 'text/calendar; charset=utf-8',
+    'cache-control': 'public, max-age=3600',
+    'content-length': String(byteLength),
+  };
+}
+
+export function handleCalendarFeed(url, method = 'GET') {
   const ics = generateCalendarFeed(url.searchParams.get('tz'));
-  return new Response(ics, {
-    status: 200,
-    headers: {
-      'content-type': 'text/calendar; charset=utf-8',
-      'content-disposition': 'attachment; filename="kytheros-daily.ics"',
-      'cache-control': 'public, max-age=3600',
-    },
-  });
+  const bytes = new TextEncoder().encode(ics);
+  const headers = calendarFeedHeaders(bytes.byteLength);
+  // HEAD must use the same headers and no body. Skip Content-Disposition: attachment;
+  // Google's fetcher (and other subscribers) treat that as a file download, not a feed.
+  if (method === 'HEAD') return new Response(null, { status: 200, headers });
+  return new Response(ics, { status: 200, headers });
 }

@@ -195,9 +195,12 @@ function openCalendar(e) {
   if (!/^[A-Za-z0-9_+-]{1,32}(?:\/[A-Za-z0-9_+-]{1,32}){0,2}$/.test(tz)) tz = '';
   const q = tz ? `?tz=${encodeURIComponent(tz)}` : '';
   const httpsUrl = `${location.origin}/daily.ics${q}`;
-  $('#cal-google').href = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(httpsUrl)}`;
-  $('#cal-outlook').href = `https://outlook.live.com/calendar/0/addcalendar?url=${encodeURIComponent(httpsUrl)}`;
-  $('#cal-apple').href = `webcal://${location.host}/daily.ics${q}`;
+  const webcalUrl = `webcal://${location.host}/daily.ics${q}`;
+  // Google rejects an https cid ("Unable to add calendar"). Its own UI uses render?cid= with the webcal form.
+  $('#cal-google').href = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcalUrl)}`;
+  // addcalendar is a dead path. addfromweb opens "Subscribe from web" with the URL and name filled in.
+  $('#cal-outlook').href = `https://outlook.live.com/calendar/0/addfromweb/?url=${encodeURIComponent(httpsUrl)}&name=${encodeURIComponent('Kytheros')}`;
+  $('#cal-apple').href = webcalUrl;
   $('#caldlg').showModal();
   track('calendar_button_clicked', { day: DAY });
 }
