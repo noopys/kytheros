@@ -206,17 +206,10 @@ html.font-b #gin { font-size: 32px; letter-spacing: -.01em; }
 html.font-b .go { font-size: 20px; font-weight: 700; letter-spacing: .06em; text-shadow: 0 2px 0 #1d6b14; }
 html.font-b .fact { font-size: 16px; line-height: 1.45; } html.font-b .cmp { font-size: 18px; }
 
-/* Calendar subscription button and logo chooser */
-.cal-btn { width: 100%; height: 48px; border: 3px solid #8fc1ff; border-radius: 12px; background: linear-gradient(#5a9edb, #3a7eb8); color: #fff; font-family: var(--read); font-weight: 700; font-size: 18px; letter-spacing: .2px; text-shadow: 0 2px 0 #1d4a6e; box-shadow: 0 5px 0 #1d4a6e, 0 7px 0 rgba(0,0,0,.25); cursor: pointer; margin-top: 10px; }
-.cal-btn:active { transform: translateY(2px); box-shadow: none; }
-.cal-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-#caldlg { max-width: min(380px, 92vw); }
-#caldlg .dlg { padding: 18px 18px 16px; }
-#caldlg h2 { font: 14px var(--pixel); color: #8fc1ff; margin: 0 0 16px; text-shadow: 0 2px 0 #1d4a6e; text-align: center; }
-.cal-opts { display: flex; justify-content: center; align-items: center; gap: 14px; }
-.cal-logo { display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; padding: 10px; background: #121738; border: 2px solid #2d3566; border-radius: 14px; box-shadow: 0 3px 0 #090c26; text-decoration: none; }
-.cal-logo svg { width: 48px; height: 48px; display: block; }
-.cal-logo:hover { background: #1a2050; }
+/* Same button as .go (font, size, weight, tracking, padding, height). Only the color changes. */
+.cal-btn { margin-top: 10px; border-color: #8fc1ff; background: linear-gradient(#5a9edb, #3a7eb8); text-shadow: 0 3px 0 #1d4a6e; box-shadow: 0 5px 0 #1d4a6e, 0 7px 0 rgba(0,0,0,.25); }
+.cal-opts { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 2px 0 0; }
+.cal-logo { display: flex; align-items: center; justify-content: center; width: 76px; height: 72px; padding: 12px; background: #121738; border: 3px solid var(--edge); border-radius: 12px; box-shadow: 0 4px 0 #090c26; text-decoration: none; }
+.cal-logo svg { width: 44px; height: 44px; display: block; }
 .cal-logo:active { transform: translateY(2px); box-shadow: none; }
-.cal-logo:focus-visible { outline: 2px solid #8fc1ff; outline-offset: 2px; }
-.cal-cancel { display: block; width: 100%; margin: 14px 0 0; padding: 0; border: 0; background: none; color: #b8c0ff; font: 15px var(--read); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; text-align: center; }
+.cal-logo:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }

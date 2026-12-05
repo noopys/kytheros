@@ -150,11 +150,11 @@ app.innerHTML = `
 <dialog id="caldlg" aria-labelledby="cal-h"><div class="dlg">
   <h2 id="cal-h">ADD TO CALENDAR</h2>
   <div class="cal-opts">
-    <a class="cal-logo" id="cal-apple" href="#" title="Apple Calendar" aria-label="Apple Calendar">${appleCalSvg()}</a>
-    <a class="cal-logo" id="cal-google" href="#" target="_blank" rel="noopener" title="Google Calendar" aria-label="Google Calendar">${googleCalSvg()}</a>
-    <a class="cal-logo" id="cal-outlook" href="#" target="_blank" rel="noopener" title="Outlook" aria-label="Outlook">${outlookCalSvg()}</a>
+    <a class="cal-logo" id="cal-apple" href="#" title="Apple Calendar" aria-label="Apple Calendar">${appleMarkSvg()}</a>
+    <a class="cal-logo" id="cal-google" href="#" target="_blank" rel="noopener" title="Google Calendar" aria-label="Google Calendar">${googleMarkSvg()}</a>
+    <a class="cal-logo" id="cal-outlook" href="#" target="_blank" rel="noopener" title="Outlook" aria-label="Outlook">${outlookMarkSvg()}</a>
   </div>
-  <button class="cal-cancel" id="cal-cancel">Cancel</button>
+  <button type="button" class="linkish" id="cal-cancel">Cancel</button>
 </div></dialog>`;
 
 (function stars() {
@@ -183,15 +183,15 @@ function openFeedback(e) {
 $('#leavefb').onclick = openFeedback;
 $('#fbcancel').onclick = () => $('#fbdlg').close();
 
-// Apple Calendar, Google Calendar, and Outlook marks, drawn small so the chooser is logos only.
-function appleCalSvg() {
-  return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#fff"/><path fill="#ff3b30" d="M13 3h22a10 10 0 0 1 10 10v6H3v-6A10 10 0 0 1 13 3z"/><rect x="12" y="26" width="6" height="6" rx="1" fill="#d1d1d6"/><rect x="21" y="26" width="6" height="6" rx="1" fill="#d1d1d6"/><rect x="30" y="26" width="6" height="6" rx="1" fill="#d1d1d6"/><rect x="12" y="35" width="6" height="6" rx="1" fill="#d1d1d6"/><rect x="21" y="35" width="6" height="6" rx="1" fill="#ff3b30"/><rect x="30" y="35" width="6" height="6" rx="1" fill="#d1d1d6"/></svg>`;
+// Brand marks only: the Apple silhouette, the four-color Google G, and the Outlook tile.
+function appleMarkSvg() {
+  return `<svg viewBox="0 0 17 20" aria-hidden="true"><path fill="#f2f2f4" d="M13.55 10.55c-.02-2.28 1.86-3.37 1.95-3.42-1.06-1.55-2.71-1.76-3.3-1.79-1.4-.14-2.74.83-3.45.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.29 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.24-.02 2.02-1.12 2.78-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.43-3.73zM11.7 3.9c.63-.76 1.05-1.82.94-2.88-1 .04-2.2.66-2.91 1.42-.64.7-1.2 1.82-1.05 2.89 1.11.09 2.24-.56 3.02-1.43z"/></svg>`;
 }
-function googleCalSvg() {
-  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285f4" d="M38 44H10a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6h28a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6z"/><path fill="#1967d2" d="M38 6H10a4 4 0 0 0-4 4v6h36v-6a4 4 0 0 0-4-4z"/><path fill="#ea4335" d="M34 4h4a6 6 0 0 1 6 6v4h-10V4z"/><rect x="8" y="16" width="32" height="24" rx="1" fill="#fff"/><text x="24" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#1967d2">31</text><path fill="#fbbc04" d="M8 36h8v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><path fill="#34a853" d="M16 38h10v6H16z"/><path fill="#4285f4" d="M26 38h8v6h-8z"/><path fill="#ea4335" d="M34 36h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-6z"/></svg>`;
+function googleMarkSvg() {
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C43.4 37.36 46.98 31.45 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
 }
-function outlookCalSvg() {
-  return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="6" fill="#0f6cbd"/><rect x="18" y="13" width="24" height="22" rx="1.5" fill="#28a8ea"/><path fill="#0b5cab" d="M18 15.5 31.5 24 18 32.5z"/><ellipse cx="16.5" cy="24" rx="12" ry="14" fill="#0f6cbd"/><ellipse cx="16.5" cy="24" rx="6.2" ry="7.6" fill="none" stroke="#fff" stroke-width="2.4"/></svg>`;
+function outlookMarkSvg() {
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="6" fill="#0F6CBD"/><path fill="#28A8EA" d="M20 12h22.5a1.5 1.5 0 0 1 1.5 1.5v21a1.5 1.5 0 0 1-1.5 1.5H20V12z"/><path fill="#50C2F7" d="M20 12.8 32.2 23.2 44 12.8z"/><path fill="#0A4E96" d="M20 35.2 31.2 24.6 20 16.2z" opacity=".35"/><circle cx="18.5" cy="24" r="14" fill="#0F6CBD"/><circle cx="18.5" cy="24" r="8.2" fill="none" stroke="#fff" stroke-width="2.7"/></svg>`;
 }
 function openCalendar(e) {
   e?.preventDefault?.();
@@ -206,7 +206,11 @@ function openCalendar(e) {
   $('#caldlg').showModal();
   track('calendar_opened', tz ? { timezone: tz } : {});
 }
+// Same close paths as the other modal dialogs: Escape is the dialog's own cancel,
+// the text button calls close(), and a click on the backdrop (the dialog element
+// itself, not the panel) dismisses it.
 $('#cal-cancel').onclick = () => $('#caldlg').close();
+$('#caldlg').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $('#fbform').onsubmit = async (e) => {
   e.preventDefault();
   const form = $('#fbform'), err = $('#fberr'), btn = $('#fbsend');
@@ -596,7 +600,7 @@ function renderResults(rank) {
     <div class="place cmp">${compareHtml(rank)}</div>
     ${curve}
     <button class="go" id="share">SHARE</button>${arcShareLine()}
-          <button class="cal-btn" id="cal-open">Add to my calendar</button>
+    <button class="go cal-btn" id="cal-open">Add to my calendar</button>
     <div class="next">Next questions in <b id="cd">--:--:--</b></div>
     ${overs === 0 ? '<div class="muted small">Never went over today. Nice.</div>' : ''}
   </div>`;
