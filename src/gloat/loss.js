@@ -4,6 +4,7 @@
 import './gloat.css';
 import { validateScene } from './scene.js';
 import { hideGloatReopen, onGloatLossClosed } from './reopen.js';
+import { MAX_TOTAL } from '../core.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,7 +39,7 @@ export async function showGloatLoss({ text, scene, theirs, yours }) {
   prompt.className = 'gl-prompt';
   prompt.textContent = `\u201c${text}\u201d`;
   quote.append(prompt);
-  if (Number.isInteger(theirs) && Number.isInteger(yours)) root.querySelector('.gl-score').textContent = `Their score ${theirs} \u00b7 Yours ${yours}`;
+  if (Number.isInteger(theirs) && Number.isInteger(yours)) root.querySelector('.gl-score').textContent = `Their score ${theirs}/${MAX_TOTAL} \u00b7 Yours ${yours}/${MAX_TOTAL}`;
   document.body.appendChild(root);
   const canvas = root.querySelector('canvas'); const stageEl = root.querySelector('.gl-stage');
   const size = () => { const r = stageEl.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); return [Math.max(2, Math.round(r.width * dpr)), Math.max(2, Math.round(r.height * dpr))]; };

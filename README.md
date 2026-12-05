@@ -1,7 +1,10 @@
 # KYTHEROS
 Live at https://kytheros.app (old https://kytheros.madeofgame.workers.dev redirects there; see scripts/deploy-notes.md "Custom domain").
-Daily number trivia: six questions a day, every answer a whole number. Closest without going over. Each question scores
-round(100 × guess ÷ answer), or 0 if over (that block crumbles; the rest of the tower stands). Max 600.
+Daily number trivia: six questions a day, every answer a whole number. Closest without going over. Each answer earns a
+ranked tier (scoring v2, `src/core.js` `tierFor`): 💎 Diamond exact = 100, 💠 Platinum within 20% under = 80, 🥇 Gold within
+50% under = 50, 🥈 Silver within 80% under = 20, 🥉 Bronze further under = 0, 💥 Bust (over) = 0. On answers 2–4, 1 under is
+Platinum; a guess of 0 never scores. Max 600 a day. Tier emblems are prerendered voxel sprites (`scripts/tiers/`, `src/tiers/`);
+old score rows are re-scored from their guesses (`worker/rescore.js`, migration 0019).
 Sister game of Made Of (https://madeof.kytheros.app); each footer cross-promotes the other.
 
 - `src/` front end (Vite, no framework): `main.js` game + UI, `pixel.js` canvas pixel-art blocks, `core.js` shared scoring/day logic.

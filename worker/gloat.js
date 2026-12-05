@@ -144,6 +144,9 @@ export async function handleGloat(request, env, ctx, url, { shareFor, keyOk, che
     const uid = readUid(request);
     if (uid && g.uid && uid === g.uid) return none; // the sender on another device
     const mine = await env.DB.prepare('SELECT score FROM scores WHERE day = ?1 AND player_id = ?2').bind(day, pid).first();
+    // compare against the sender's CURRENT saved score (re-scored if the gloat was made under scoring v1), else the one stored with the gloat
+    const theirs = await env.DB.prepare('SELECT score FROM scores WHERE day = ?1 AND player_id = ?2').bind(day, g.player_id).first().catch(() => null);
+    if (theirs && Number.isInteger(theirs.score)) g.score = theirs.score;
     if (!mine || !Number.isInteger(mine.score) || !(mine.score < g.score)) return none; // only a LOSS; a win or tie changes nothing
     const v = validateScene(g.scene); if (!v.ok) return none;
     try { await env.DB.prepare('UPDATE gloats SET shown = shown + 1 WHERE id = ?1').bind(g.id).run(); } catch {}

@@ -1,7 +1,7 @@
 // Over-guess flash + first-visit landing. /api/* is mocked in the browser; nothing is written anywhere.
 // Usage: BASE=http://127.0.0.1:4173 node tests/over-flash.mjs
 import { chromium } from 'playwright-core';
-import { puzzleNumber } from '../src/core.js';
+import { pointsFor, puzzleNumber, scoreOf, tierFor } from '../src/core.js';
 import fs from 'node:fs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:4173';
@@ -38,7 +38,7 @@ async function freshPage(opts) {
       const { i, guess } = JSON.parse(r.request().postData());
       const a = bank[i].a;
       const over = guess > a;
-      return r.fulfill({ json: { answer: a, points: over ? 0 : guess === a ? 150 : Math.round(100 * guess / a), over, src: bank[i].src, fact: bank[i].fact } });
+      return r.fulfill({ json: { answer: a, points: pointsFor(guess, a), tier: tierFor(guess, a), over, src: bank[i].src, fact: bank[i].fact } });
     }
     return r.fulfill({ json: { ok: true } });
   });

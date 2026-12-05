@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>tier emblem lab</title>
+<style>body{margin:0;background:#141a46;font:12px system-ui;color:#c9cff5} .row{display:flex;gap:18px;padding:14px;align-items:flex-end;flex-wrap:wrap}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px} canvas.flat{image-rendering:pixelated;width:150px} .vx{display:block}
+.small img,.small canvas{height:28px;width:auto}</style>
+<div class="row" id="flat"></div><div class="row" id="vox"></div><div class="row small" id="small"></div>
+<script type="module">
+import { tierPixels, TIER_KEYS } from '/scripts/tiers/tier-art.js';
+import { emblemVox, bakeEmblem, outlineSprite } from '/scripts/tiers/emblem-vox.js';
+const qs = new URLSearchParams(location.search), PX = Number(qs.get('px') || 12), DEPTH = Number(qs.get('depth') || 8);
+const keys = (qs.get('tiers') || TIER_KEYS.join(',')).split(',');
+window.__out = {};
+for (const k of keys) {
+  const pix = tierPixels(k);
+  const cv = document.createElement('canvas'); cv.className = 'flat'; cv.width = pix.W; cv.height = pix.H; const g = cv.getContext('2d');
+  pix.px.forEach((c, i) => { if (c) { g.fillStyle = c; g.fillRect(i % pix.W, Math.floor(i / pix.W), 1, 1); } });
+  const a = document.createElement('div'); a.className = 'cell'; a.append(cv, k); document.getElementById('flat').append(a);
+  const m = emblemVox(pix, { depth: Number(qs.get('depth') || 3) });
+  const s = { canvas: outlineSprite(bakeEmblem(m.vox, pix.W, pix.H, m.depth, PX), PX * 0.75) };
+  s.canvas.className = 'vx'; s.canvas.style.width = (s.canvas.width / 2.5) + 'px'; s.canvas.style.height = 'auto';
+  const b = document.createElement('div'); b.className = 'cell'; b.append(s.canvas, k); document.getElementById('vox').append(b);
+  const sm = document.createElement('img'); sm.src = s.canvas.toDataURL('image/png'); document.getElementById('small').append(sm);
+  window.__out[k] = s.canvas.toDataURL('image/png');
+}
+window.__ready = true;
+</script>

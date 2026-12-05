@@ -12,9 +12,9 @@ main{max-width:680px;margin:0 auto;padding:32px 20px 60px}h1{color:#f7c531;font-
 a{color:#8fd3ff}.play{display:inline-block;margin:16px 0;padding:14px 24px;background:#4cc23a;color:#0b1a05;font-weight:800;border-radius:8px;text-decoration:none;box-shadow:0 4px 0 #2a7a1d}
 li{margin:6px 0}.card{background:#151b46;border:2px solid #2a3270;border-radius:12px;padding:16px 18px;margin-top:28px}.muted{color:#9aa3d6}</style></head>
 <body><main>${body}</main></body></html>`;
-const HOW_DESC = 'Kytheros is a free daily number trivia game by Annapurna Games. Six questions a day, each answer a whole number. Get as close as you can without going over and stack the tallest tower.';
+const HOW_DESC = 'Kytheros is a free daily number trivia game by Annapurna Games. Six questions a day, each answer a whole number. Get as close as you can without going over and rank up from Bronze to Diamond.';
 const FAQ = [
-  ['How does Kytheros scoring work?', 'Each of the six daily questions is scored as your guess divided by the answer, times 100, rounded. Get it exact and you get 150. Go over the real answer and that question scores 0. The best possible day is 900.'],
+  ['How does Kytheros scoring work?', 'Each of the six daily questions earns a rank by how close you get without going over: Diamond for the exact answer (100 points), Platinum within 20% under (80), Gold within 50% under (50), Silver within 80% under (20), Bronze further under (0). Go over the answer and it is a Bust (0). The best possible day is 600.'],
   ['When does a new puzzle come out?', 'A new set of six questions unlocks every day at midnight Pacific Time. Everyone plays the same questions on the same day.'],
   ['Do I need an account?', 'No. Kytheros is free, needs no sign-up, and works in any modern browser on phone or desktop.'],
   ['Where do the answers come from?', 'Every answer is checked against a published source, which is linked after you guess, along with a fun fact.'],
@@ -25,11 +25,10 @@ function howToPlay() {
 <a class="play" href="/">Play today's Kytheros</a>
 <h2 id="how-to-play">The rules</h2><ul>
 <li>Read the question and type a whole number.</li>
-<li>Your score is <em>guess ÷ answer × 100</em>.</li>
-<li>Go over the answer and that block crumbles for 0.</li>
-<li>Get it exact and you get 150.</li>
-<li>Each answer drops a block on your tower. Bigger scores make bigger blocks.</li>
-<li>After six questions, see your total out of 900 and where you place among today's players.</li></ul>
+<li>Each answer earns a rank, out of 100 points:
+<ul><li>💎 <strong>Diamond</strong>: exact, 100</li><li>💠 <strong>Platinum</strong>: within 20% under, 80</li><li>🥇 <strong>Gold</strong>: within 50% under, 50</li><li>🥈 <strong>Silver</strong>: within 80% under, 20</li><li>🥉 <strong>Bronze</strong>: more than 80% under, 0</li><li>💥 <strong>Bust</strong>: over the answer, 0</li></ul></li>
+<li>On tiny answers (2 to 4), being 1 under still counts as Platinum.</li>
+<li>After six questions, see your total out of 600 and where you place among today's players.</li></ul>
 <h2>FAQ</h2>${FAQ.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}
 <div class="card">Also try <a href="https://paxle.kytheros.app/?utm_source=kytheros"><strong>Paxle</strong></a><br>Region guessing game</div>
 <div class="card">Also try <a href="https://nudge.kytheros.app/?utm_source=kytheros"><strong>Nudge</strong></a><br>Daily word game</div>

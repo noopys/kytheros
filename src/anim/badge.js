@@ -1,14 +1,15 @@
 // Result badge: one reusable chunky voxel badge that pops in next to the count when it settles on the guess.
 //   red X       over (the block crumbles)
 //   green check under and scored
-//   gold star   exact (150) or very close: points >= STAR_MIN (90 = the top share-bar tier, five full squares)
+//   gold star   Diamond or Platinum tier (exact, or within 20% under); green check = Gold / Silver; Bronze = no badge
 // Used automatically by inline.js for every scene (zero per-scene work). The badge is extruded from a small pixel mask
 // and baked once per kind with the voxel tower's shared offscreen renderer (same baked AO / soft shadows / site
 // palette as the stacked pieces), so playing it costs only a CSS transform + a tiny 2D particle burst per frame.
 // Scoring is untouched: the kind is read from the /api/guess result (res.over, res.points).
 import { extrude, bake } from '../stack/voxstack.js';
+import { tierFor } from '../core.js';
 
-export const STAR_MIN = 90;
+export const STAR_MIN = 80;   // fallback when only points are known (v2: Platinum = 80)
 const OUTLINE = '#17122b';
 // site palette (src/pixel.js C): r/R, g/G, y/Y plus a light highlight
 export const PAL = {
@@ -21,8 +22,11 @@ export const PAL = {
 export function outcome(res) {
   if (!res) return null;
   if (res.over === true) return 'x';
+  // scoring v2 tiers (core.js): Diamond / Platinum -> star, Gold / Silver -> check, Bronze (0 points) -> no badge
+  const tier = res.tier || (Number.isFinite(res.guess) && Number.isFinite(res.answer) ? tierFor(res.guess, res.answer) : null);
+  if (tier) return tier === 'bust' ? 'x' : tier === 'diamond' || tier === 'platinum' ? 'star' : tier === 'gold' || tier === 'silver' ? 'check' : null;
   const p = Number(res.points) || 0;
-  if (p >= 150 || p >= STAR_MIN) return 'star';
+  if (p >= STAR_MIN) return 'star';
   return p > 0 ? 'check' : null;
 }
 

@@ -2,6 +2,7 @@
 // cross-promo, SEO routes. Usage: BASE=https://kytheros.madeofgame.workers.dev node tests/e2e.mjs
 import { chromium, devices } from 'playwright-core';
 import fs from 'node:fs';
+import { pointsFor, scoreOf, tierEmoji, MAX_TOTAL } from '../src/core.js';
 const BASE = process.env.BASE || 'http://127.0.0.1:8787';
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const OUT = process.env.OUT || 'marketing';
@@ -14,6 +15,8 @@ async function run(label, ctxOpts, plan, tag) {
   const browser = await chromium.launch({ executablePath: CHROME, args: ['--font-render-hinting=none'] });
   const ctx = await browser.newContext({ ...ctxOpts, timezoneId: 'America/Los_Angeles', locale: 'en-US', permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+  // Record every tier pop-up as it mounts (it can finish before .reveal shows, so polling the DOM afterwards would miss it).
+  await page.addInitScript(() => { window.__tpops = []; new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('tpop')) window.__tpops.push([...n.classList].find((c) => c.startsWith('t-'))); }).observe(document, { childList: true, subtree: true }); });
   await page.goto(BASE + '/?ref=e2etest', { waitUntil: 'networkidle' });
   const landed = await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem('kytheros:v1') || '{}');
@@ -34,9 +37,16 @@ async function run(label, ctxOpts, plan, tag) {
     await page.waitForSelector('.reveal');
     const ans = Number((await page.textContent('.ans b')).replace(/,/g, ''));
     answers.push(ans);
-    const expected = g > ans ? 0 : g === ans ? 150 : Math.round(100 * g / ans);
+    const s = scoreOf(g, ans), expected = s.pts;
     const you = await page.textContent('.you');
-    check(g > ans ? you.includes('over') : you.includes('+' + expected), `Q${i + 1}: guess ${g} vs ${ans} -> ${expected}`);
+    check(g > ans ? you.includes('over') && you.includes('0 pts') : you.includes(s.name) && you.includes(s.off === 'Exact' ? 'exact' : s.off), `Q${i + 1}: guess ${g} vs ${ans} -> ${s.name} ${expected} (${you.trim()})`);
+    if (g <= ans) check(await page.locator(`.you .yt-${s.tier} img.tem`).count() === 1, `Q${i + 1}: ${s.name} emblem in the reveal line`);
+    const nPops = plan.guesses.slice(0, i + 1).filter((x, k) => k < answers.length && x <= answers[k]).length;
+    if (g <= ans) check(await page.waitForFunction(([n, t]) => window.__tpops.length >= n && window.__tpops.at(-1) === t, [nPops, 't-' + s.tier], { timeout: 8000 }).then(() => true, () => false), `Q${i + 1}: ${s.name} pop-up`);
+    else { await page.waitForTimeout(1500); check(await page.evaluate((n) => window.__tpops.length === n, nPops), `Q${i + 1}: no tier pop-up on a bust`); }
+    await page.waitForSelector('.scorebox', { timeout: 8000 }).catch(() => {});
+    const sb = (await page.textContent('.scorebox').catch(() => '')) || '';
+    check(g > ans ? /OVER/i.test(sb) : sb.includes(String(expected)) && /\/\s*100/.test(sb) && !/150/.test(sb), `Q${i + 1}: scorebox ${sb.replace(/\s+/g, ' ').trim()}`);
     check((await page.getAttribute('.src', 'href')).startsWith('https://'), `Q${i + 1}: source link`);
     check((await page.textContent('.fact')).length > 20, `Q${i + 1}: fun fact`);
     if (g > ans) { await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/${tag}-crumble.png` }); }
@@ -47,14 +57,16 @@ async function run(label, ctxOpts, plan, tag) {
   await page.waitForFunction(() => / of [0-9,]+ today|first player/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 });
   await page.waitForTimeout(900);
   const total = Number(await page.textContent('#bigt'));
-  const exp = plan.guesses.reduce((a, g, i) => a + (g > answers[i] ? 0 : g === answers[i] ? 150 : Math.round(100 * g / answers[i])), 0);
-  check(total === exp, `total ${total} == expected ${exp}`);
+  const exp = plan.guesses.reduce((a, g, i) => a + pointsFor(g, answers[i]), 0);
+  check(total === exp && total <= MAX_TOTAL, `total ${total} == expected ${exp} (of ${MAX_TOTAL})`);
+  check(await page.locator('.recap, .res img.tem').count() === 0, 'results screen has no tier visuals (unchanged layout)');
   check(await page.locator('.curve svg').count() === 1, 'distribution curve rendered');
   check(/ of /.test(await page.textContent('.place')) || /first/.test(await page.textContent('.place')), 'shows X of N today: ' + (await page.textContent('.place')).trim());
   await page.click('#share'); await page.waitForTimeout(300);
   const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
-  const shareLine = (clip.split('\n')[3] || '').trim();
-  check(clip.includes(`KYTHEROS #${day}`) && clip.includes(`Total ${total}/900`) && clip.split('\n').length === 4 && clip.split('\n')[1].split(' · ').length === 6 && (/\/s\/[2-9A-HJ-NP-Z]{5,6}$/.test(shareLine) || /\/r\/share$/.test(shareLine)), 'share text copied (emoji scores + total + short link)');
+  const shareLine = (clip.split('\n')[2] || '').trim();
+  const emo = plan.guesses.map((g, i) => tierEmoji(scoreOf(g, answers[i]).tier)).join('');
+  check(clip.split('\n')[0] === `KYTHEROS #${day} · ${total}/${MAX_TOTAL}` && clip.split('\n').length === 3 && clip.split('\n')[1] === emo && (/\/s\/[2-9A-HJ-NP-Z]{5,6}$/.test(shareLine) || /\/r\/share$/.test(shareLine)), 'share text copied (title + total, one tier emoji per question, short link)');
   console.log(clip.split('\n').map(l => '      | ' + l).join('\n'));
   check(await page.getAttribute('.promo', 'href') === 'https://paxle.kytheros.app/?utm_source=kytheros', 'cross-promo links to Paxle with utm_source');
   // Custom gloat pop-up (~2 s after the finish) while gloats are open; closing it must leave the results untouched.

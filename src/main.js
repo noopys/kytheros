@@ -3,7 +3,8 @@ import '@fontsource/pixelify-sans/500.css';
 import '@fontsource/pixelify-sans/700.css';
 import './style.css';
 import './fonts.js';
-import { puzzleNumber, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover, dateForPuzzle } from './core.js';
+import { puzzleNumber, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover, dateForPuzzle, TIERS, TIER_ORDER, scoreOf, tierEmoji } from './core.js';
+import { emblemHtml, playTierPop, warmTierArt } from './tiers.js'; // ranked tiers: voxel emblems + the pop-up after each answer
 import { shareFx } from './share-fx.js';
 import { isDashPath, dashSign, dashPage } from './dash.js';
 import { qToggleHead, bindQToggle } from './qtoggle.js';
@@ -122,14 +123,10 @@ app.innerHTML = `
 </footer>
 <dialog id="helpdlg"><div class="dlg">
   <h2>HOW TO PLAY</h2>
-  <p>Six questions a day. Every answer is a <b>whole number</b>.</p>
-  <ul>
-    <li>Guess as close as you can <b>without going over</b>.</li>
-    <li>Score = guess ÷ answer × 100.</li>
-    <li>Go over and you score <b>0</b>.</li>
-    <li>Get it exact and you get <b>150</b>.</li>
-    <li>Max score: <b>900</b>.</li>
+  <p>Six questions a day. Every answer is a <b>whole number</b>. Guess as close as you can <b>without going over</b>.</p>
+  <ul class="tierlist">${TIER_ORDER.map((k) => `<li class="tl-${k}">${emblemHtml(k)}<b>${TIERS[k].name}</b><span>${TIERS[k].rule}</span><i>${TIERS[k].pts}</i></li>`).join('')}
   </ul>
+  <p class="tl-max">Points out of 100 a question. Best day: <b>${MAX_TOTAL}</b>.</p>
   <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, <a href="${NUDGE}" rel="noopener">Nudge</a>, a daily word game, and <a href="${SPEEDOMETER}" rel="noopener">Speedometer</a>, a daily percent game.</p>
   <form method="dialog"><button class="go">LET'S PLAY</button></form>
 </div></dialog>
@@ -233,14 +230,17 @@ function clearStage() {
   updateScale();
 }
 
-/** The x/100 box for one answer (exact answers score 150). Sits over the bottom of the held scene, or alone when there's no scene. */
+/** The answer's tier, points and distance, always from the guess and answer (so results saved under the old rule show the new one). */
+const sc = (r) => scoreOf(r.guess, r.answer);
+const dayTotal = () => day.results.reduce((a, r) => a + sc(r).pts, 0);
+/** The tier + x/100 box for one answer. Sits over the bottom of the held scene, or alone when there's no scene. */
 function showScore(r, animate) {
   stage.querySelector('.scorebox')?.remove();
-  const exact = !r.over && r.guess === r.answer;
+  const s = sc(r);
   const el = document.createElement('div');
-  el.className = 'scorebox' + (r.over ? ' over' : exact ? ' exact' : '');
-  el.setAttribute('aria-label', `${r.points} out of 100`);
-  el.innerHTML = `${exact ? '<span class="sb-tag">EXACT</span>' : r.over ? '<span class="sb-tag">OVER</span>' : ''}<b>${r.points}</b><span class="sb-of">/100</span>`;
+  el.className = `scorebox sb-${s.tier}` + (s.tier === 'bust' ? ' over' : '');
+  el.setAttribute('aria-label', `${s.tier === 'bust' ? 'Over' : s.name}: ${s.pts} out of 100`);
+  el.innerHTML = `${s.tier === 'bust' ? '<span class="sb-tag">OVER</span>' : `${emblemHtml(s.tier, 'sb-em')}<span class="sb-tag">${s.name.toUpperCase()}</span>`}<b>${s.pts}</b><span class="sb-of">/100</span>`;
   stage.appendChild(el);
   updateScale();
   if (animate && !reduceMotion) el.animate([{ transform: 'translateX(-50%) scale(.4)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.12)', opacity: 1, offset: .65 }, { transform: 'translateX(-50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'ease-out' });
@@ -252,6 +252,7 @@ const host = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catc
 
 function renderQuestion() {
   armGloatPrefetch();
+  warmTierArt();
   const i = day.results.length, q = puzzle.questions[i];
   clearStage();
   prefetchAnswerAnim(q, { index: i, date: puzzle.date });
@@ -276,7 +277,7 @@ async function submitGuess(i, guess) {
   if (busy) return; busy = true; $('#gobtn').disabled = true;
   try {
     // The animation starts the instant the player submits, in parallel with the request (it only needs the result for the badge).
-    const resP = api('/api/guess', { day: DAY, i, guess }).then((r) => ({ guess, answer: r.answer, points: r.points, over: r.over, src: r.src, fact: r.fact }));
+    const resP = api('/api/guess', { day: DAY, i, guess }).then((r) => ({ guess, answer: r.answer, points: r.points, tier: r.tier, over: r.over, src: r.src, fact: r.fact }));
     resP.catch(() => {});
     clearStage();
     const anim = playAnswerAnim(puzzle.questions[i], resP, { index: i, date: puzzle.date, guess, keep: true }); // plays only if this question has a scene; never throws
@@ -290,6 +291,8 @@ async function submitGuess(i, guess) {
         if (!overFlashPlayed()) await playOverFlash(document.getElementById('stage'));
         resetOverFlash();
       } catch {}
+    } else {
+      try { await playTierPop(stage, sc(res)); } catch {}   // the tier emblem pops where the OVER banner would
     }
     if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     showScore(res, true);
@@ -306,7 +309,7 @@ function renderReveal(i, fresh) {
   <p class="qtext small" id="qbody" hidden>${esc(q.q)}</p>
   <div class="reveal ${r.over ? 'over' : ''}">
     <div class="ans"><span class="k">ANSWER</span><b>${fmt(r.answer)}</b>${unitText(q)}</div>
-    <div class="you">You said ${fmt(r.guess)} → ${r.over ? '<b class="bad">over! 0 pts</b>' : r.guess === r.answer ? '<b class="good">exact! +150</b>' : `<b class="good">+${r.points}</b>`}</div>
+    <div class="you">You said ${fmt(r.guess)} → ${(() => { const s = sc(r); return s.tier === 'bust' ? `<b class="bad">${s.off}! 0 pts</b>` : `${s.tier === 'diamond' ? '<b class="good">exact!</b>' : `<b>${s.off}</b>`}<span class="yt yt-${s.tier}">${emblemHtml(s.tier)}<b>${s.name}</b></span>`; })()}</div>
     <p class="fact">${esc(r.fact)}</p>
     <a class="src" href="${esc(r.src)}" target="_blank" rel="noopener">Source: ${esc(host(r.src))} ↗</a>
   </div>
@@ -410,7 +413,7 @@ function gloatFlow(fresh) {
 }
 /** The pop-up's Share: the same share flow as the results button. With text, the link is made through /api/gloat (same link, gloat saved). */
 function nudgeShare(text) {
-  const t = day.results.reduce((a, r) => a + r.points, 0);
+  const t = dayTotal();
   const urlP = text
     ? api('/api/gloat', { day: DAY, playerId: store.playerId, text }).then((r) => { if (r && r.url) { day.shareUrl = r.url; save(); return r.url; } return resolveShareUrl(); }).catch(() => resolveShareUrl())
     : resolveShareUrl();
@@ -435,10 +438,9 @@ function compareLine(s) {
 const ICON_EMOJI = { plane:'✈️', flag:'🚩', candy:'🍬', trophy:'🏆', moon:'🌙', castle:'🏰', ball:'⚽', bone:'🦴', music:'🎵', globe:'🌍', bolt:'⚡', medal:'🏅', fish:'🐟', film:'🎬', rocket:'🚀', mountain:'⛰️', food:'🍔', atom:'⚛️', game:'🎮', clock:'⏰', wave:'🌊', chess:'♟️', paw:'🐾', scroll:'📜', star:'⭐', crown:'👑', letter:'🔤', book:'📚', planet:'🪐', building:'🏢', brick:'🧱', ship:'🚢', dice:'🎲', bee:'🐝', bridge:'🌉', card:'🃏', target:'🎯', leaf:'🍃', cup:'☕',
   // Added Nov 2026 (category expansion)
   tree:'🌳', forest:'🌲', flower:'🌸', bird:'🐦', cat:'🐱', horse:'🐴', whale:'🐋', butterfly:'🦋', dinosaur:'🦕', egg:'🥚', snake:'🐍', turtle:'🐢', penguin:'🐧', spider:'🕷️', mushroom:'🍄', cactus:'🌵', sun:'☀️', cloud:'☁️', snow:'❄️', fire:'🔥', volcano:'🌋', rainbow:'🌈', island:'🏝️', pizza:'🍕', apple:'🍎', bread:'🍞', cheese:'🧀', cake:'🎂', chili:'🌶️', corn:'🌽', train:'🚂', car:'🚗', bike:'🚲', helicopter:'🚁', balloon:'🎈', guitar:'🎸', violin:'🎻', drum:'🥁', trumpet:'🎺', camera:'📷', paint:'🎨', theater:'🎭', microphone:'🎤', computer:'💻', phone:'📱', robot:'🤖', satellite:'🛰️', battery:'🔋', radio:'📻', telescope:'🔭', microscope:'🔬', flask:'🧪', dna:'🧬', key:'🔑', lamp:'💡', umbrella:'☂️', hat:'🎩', shoe:'👟', candle:'🕯️', bell:'🔔', gift:'🎁', ring:'💍', coin:'🪙', map:'🗺️', pyramid:'🔺', compass:'🧭', anchor:'⚓', hourglass:'⏳', thermometer:'🌡️', gem:'💎', magnet:'🧲', shell:'🐚', mailbox:'📬', ice:'🧊' };
+/** KYTHEROS #26 · 330/600, then one tier emoji per question (💎💠🥇🥈🥉💥), then the link. */
 function shareText(url = SITE) {
-  const t = day.results.reduce((a, r) => a + r.points, 0);
-  const cats = day.results.map((r, i) => `${ICON_EMOJI[puzzle.questions[i].icon] || '🧱'} ${r.points}`).join(' · ');
-  return [`KYTHEROS #${DAY}`, cats, `Total ${t}/${MAX_TOTAL}`, url].join('\n');
+  return [`KYTHEROS #${DAY} · ${dayTotal()}/${MAX_TOTAL}`, day.results.map((r) => tierEmoji(sc(r).tier)).join(''), url].join('\n');
 }
 const fallbackShareUrl = () => SITE + '/r/share';
 let shareUrlP = null;
@@ -448,7 +450,7 @@ function resolveShareUrl() {
   if (!shareUrlP) {
     shareUrlP = (async () => {
       try {
-        const t = day.results.reduce((a, r) => a + r.points, 0);
+        const t = dayTotal();
         const r = await api('/api/share', { day: DAY, playerId: store.playerId, score: t });
         if (r && r.url) { day.shareUrl = r.url; save(); return r.url; }
       } catch {}
@@ -530,17 +532,17 @@ async function archiveList() {
   } catch (e) { card.innerHTML = '<p class="qtext">Couldn\'t load the archive. Check your connection and refresh.</p>'; }
 }
 function renderArchiveResults(rank) {
-  const t = day.results.reduce((a, r) => a + r.points, 0);
+  const t = dayTotal();
   const ok = rank && !rank.error && rank.total != null;
   const top = ok && rank.enough && rank.betterThan > 0 ? Math.max(1, 100 - rank.betterThan) : 0;
   const curve = ok && rank.total && rank.counts ? curveHtml(rank.counts, t, rank.average, top ? `You'd be top ${top}%` : 'You') : '';
-  card.innerHTML = archiveResultsHtml({ day: DAY, date: puzzle && puzzle.date, total: t, stats: ok ? rank : null, curve });
+  card.innerHTML = archiveResultsHtml({ day: DAY, date: puzzle && puzzle.date, total: t, max: MAX_TOTAL, stats: ok ? rank : null, curve });
   if (rank && rank.error) card.querySelector('.cmp').innerHTML = '<span class="muted">Couldn\'t reach that day\'s stats. Your score is saved.</span>';
 }
 
 function renderResults(rank) {
   if (ARC && ARC.mode === 'play') return renderArchiveResults(rank);
-  const t = day.results.reduce((a, r) => a + r.points, 0);
+  const t = dayTotal();
   if (FAST_FORWARD) {
     card.innerHTML = `
     <div class="res">
@@ -633,7 +635,7 @@ function showManualCopy(text) {
 function logSharePress(outcome) {
   try {
     const code = ((day.shareUrl || '').match(/\/s\/([2-9A-HJ-NP-Z]{5,6})$/) || [])[1] || '';
-    if (!PREVIEW) fetch('/api/share/press', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: DAY, code, outcome, mode: ARC ? 'archive' : 'daily', score: day.results.reduce((a, r) => a + (r.points || 0), 0) }) }).catch(() => {});
+    if (!PREVIEW) fetch('/api/share/press', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: DAY, code, outcome, mode: ARC ? 'archive' : 'daily', score: dayTotal() }) }).catch(() => {});
   } catch {}
 }
 
@@ -683,7 +685,7 @@ async function boot() {
   if (day.done) {
     renderResults(day.rank || null);
     if (!day.rank || day.rank.error) finish();
-    else { api(`/api/today?day=${DAY}&score=${day.results.reduce((a, r) => a + r.points, 0)}&playerId=${encodeURIComponent(store.playerId || '')}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {}); gloatFlow(false); }
+    else { api(`/api/today?day=${DAY}&score=${dayTotal()}&playerId=${encodeURIComponent(store.playerId || '')}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {}); gloatFlow(false); }
   } else if (day.results.length === QUESTIONS_PER_DAY) finish();
   else if (day.results.length) { renderReveal(day.results.length - 1, false); showScore(day.results[day.results.length - 1], false); }
   else renderQuestion();

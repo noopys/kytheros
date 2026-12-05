@@ -1,4 +1,5 @@
 // Share-to-unlock archive: pure markup builders (no DOM access), shared by the game and the mockup renderer.
+import { MAX_TOTAL } from './core.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n) => Number(n).toLocaleString('en-US');
 
@@ -29,7 +30,7 @@ export function shortDate(iso) {
 }
 
 /** days: [{ day, date, score|null }] newest first. */
-export function archiveListHtml(days, max = 900) {
+export function archiveListHtml(days, max = MAX_TOTAL) {
   const rows = days.map((d) => {
     const played = Number.isInteger(d.score);
     return `<a class="arow${played ? ' played' : ''}" href="/archive/${d.day}">
@@ -56,7 +57,7 @@ export function topPercentText(s) {
 }
 
 /** Archive results card. curve = pre-built curve html (the game's own curveHtml). */
-export function archiveResultsHtml({ day, date, total, max = 900, stats, curve = '' }) {
+export function archiveResultsHtml({ day, date, total, max = MAX_TOTAL, stats, curve = '' }) {
   return `<div class="res arcres">
     <div class="restitle">ARCHIVE · DAILY #${day}</div>
     <div class="arcdate muted small">${esc(shortDate(date))}</div>

@@ -40,6 +40,13 @@ header.top { display: grid; grid-template-columns: 40px 1fr auto; align-items: c
 .scorebox.exact { background: #2f9e3a; border-color: #8ef07a; box-shadow: 0 4px 0 #1d6b14, 0 7px 0 rgba(0,0,0,.25); }
 .scorebox.over { background: #b8323b; border-color: #ff8f8f; box-shadow: 0 4px 0 #6e1218, 0 7px 0 rgba(0,0,0,.25); }
 .scorebox.over b { color: #fff; text-shadow: 0 3px 0 #6e1218; }
+/* tier score box (scoring v2): emblem + tier name + x/100, coloured like the tier's pop-up band */
+.scorebox .sb-em { height: 34px; align-self: center; margin: -6px -2px -6px -6px; }
+.sb-diamond  { background: #1d7fc0; border-color: #9cefff; box-shadow: 0 4px 0 #0a3a66, 0 7px 0 rgba(0,0,0,.25); } .sb-diamond b { color: #fff; text-shadow: 0 3px 0 #0a3a66; }
+.sb-platinum { background: #26857f; border-color: #a6f3ea; box-shadow: 0 4px 0 #0d4446, 0 7px 0 rgba(0,0,0,.25); } .sb-platinum b { color: #eafffb; text-shadow: 0 3px 0 #0d4446; }
+.sb-gold     { background: #b87400; border-color: #ffe27a; box-shadow: 0 4px 0 #5a3500, 0 7px 0 rgba(0,0,0,.25); } .sb-gold b { color: #fff1a0; text-shadow: 0 3px 0 #5a3500; }
+.sb-silver   { background: #5a6580; border-color: #dfe6f2; box-shadow: 0 4px 0 #242a3e, 0 7px 0 rgba(0,0,0,.25); } .sb-silver b { color: #fff; text-shadow: 0 3px 0 #242a3e; }
+.sb-bronze   { background: #7a4120; border-color: #f2ae7a; box-shadow: 0 4px 0 #351707, 0 7px 0 rgba(0,0,0,.25); } .sb-bronze b { color: #ffd9b8; text-shadow: 0 3px 0 #351707; }
 .tower { position: absolute; left: 0; right: 0; bottom: 0; top: 0; }
 .plinth { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); line-height: 0; filter: drop-shadow(0 6px 0 rgba(0,0,0,.25)); }
 .block { position: absolute; left: 50%; line-height: 0; transform-origin: 50% 100%; filter: drop-shadow(0 3px 0 rgba(0,0,0,.28)); }
@@ -83,6 +90,8 @@ header.top { display: grid; grid-template-columns: 40px 1fr auto; align-items: c
 .ans b { font: 22px var(--pixel); color: var(--gold); text-shadow: 0 3px 0 #6b4300; }
 .you { margin-top: 8px; font-size: 17px; }
 .good { color: #6ef05a; } .bad { color: #ff6b6b; }
+.yt { display: block; margin-top: 6px; white-space: nowrap; } .yt b { margin-left: 6px; } .yt .tem { height: 1.5em; vertical-align: -0.42em; }
+.yt-diamond b { color: #9cefff; } .yt-platinum b { color: #8ff0e2; } .yt-gold b { color: #ffd23f; } .yt-silver b { color: #dfe6f2; } .yt-bronze b { color: #f2ae7a; }
 .fact { margin: 10px 0 8px; font-size: 16px; line-height: 1.4; color: #e3e6ff; }
 .src { color: #8fd3ff; font-size: 14px; text-decoration: none; border-bottom: 1px dashed #4b7fae; }
 .res { text-align: center; }
@@ -122,6 +131,17 @@ dialog { border: 3px solid var(--edge); border-radius: 16px; background: var(--p
 dialog::backdrop { background: rgba(5, 8, 25, .7); }
 .dlg { padding: 18px 18px 16px; } .dlg h2 { font: 14px var(--pixel); color: var(--gold); margin: 0 0 12px; text-shadow: 0 2px 0 #6b4300; }
 .dlg p, .dlg li { font-size: 17px; line-height: 1.4; } .dlg ul { padding-left: 18px; } .dlg b { color: #ffd95e; }
+/* how-to-play tier table */
+.dlg ul.tierlist { list-style: none; padding: 0; margin: 10px 0 6px; display: grid; gap: 2px; }
+.tierlist li { display: grid; grid-template-columns: 40px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 4px 6px; border-radius: 8px; line-height: 1.2; }
+.tierlist li:nth-child(odd) { background: rgba(255,255,255,.04); }
+.tierlist .tem { grid-row: 1 / 3; height: 34px; vertical-align: 0; }
+.tierlist b { font: 10px var(--pixel); letter-spacing: 1px; }
+.tierlist span { grid-column: 2; font-size: 15px; color: var(--muted); }
+.tierlist i { grid-row: 1 / 3; grid-column: 3; font: 13px var(--pixel); font-style: normal; color: #fff; }
+.tl-diamond b { color: #9cefff !important; } .tl-platinum b { color: #8ff0e2 !important; } .tl-gold b { color: #ffd23f !important; } .tl-silver b { color: #dfe6f2 !important; } .tl-bronze b { color: #f2ae7a !important; } .tl-bust b { color: #ff7d6e !important; }
+.tl-bronze i, .tl-bust i { color: var(--muted); }
+.dlg p.tl-max { font-size: 15px; color: var(--muted); margin: 6px 0 0; }
 .dlg-about { margin: 14px 0 0; color: var(--muted); font-size: 15px; } .dlg-about a { color: #8fd3ff; }
 #fbdlg { max-width: min(420px, 92vw); max-height: calc(100dvh - 24px); overflow: auto; }
 #fbdlg textarea {

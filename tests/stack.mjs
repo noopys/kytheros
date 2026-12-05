@@ -1,6 +1,7 @@
 // Voxel tower check: a full mocked day (exact / under / over guesses, crumble, Q3 ship animation, results, share) on
 // mobile 390x844 and desktop, plus the no-WebGL fallback. /api is mocked in the browser, so nothing is written anywhere.
 // Usage: BASE=http://127.0.0.1:4173 node tests/stack.mjs   (LIVE=1 BASE=https://kytheros.app for prod: real /api/puzzle only)
+import { pointsFor, tierFor, scoreOf } from '../src/core.js';
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 const BASE = process.env.BASE || 'http://127.0.0.1:4173';
@@ -22,7 +23,7 @@ async function day(label, ctxOpts, { webgl = true, shots = true } = {}) {
     if (u.pathname === '/api/puzzle' && process.env.LIVE) return r.continue();
     if (u.pathname === '/api/puzzle') return r.fulfill({ json: { day: DAYN, date: DATE, questions: bank.map(({ q, unit, icon }) => ({ q, unit, icon })) } });
     if (u.pathname === '/api/guess') { const { i, guess } = JSON.parse(r.request().postData()); const a = bank[i].a; const over = guess > a;
-      return r.fulfill({ json: { answer: a, points: over ? 0 : guess === a ? 150 : Math.round(100 * guess / a), over, src: bank[i].src, fact: bank[i].fact } }); }
+      return r.fulfill({ json: { answer: a, points: pointsFor(guess, a), tier: tierFor(guess, a), over, src: bank[i].src, fact: bank[i].fact } }); }
     if (u.pathname === '/api/score' || u.pathname === '/api/today') return r.fulfill({ json: { ok: true, total: 30, average: 400, avg: 400, counts: [{ score: 220, n: 4 }, { score: 380, n: 9 }, { score: 450, n: 12 }, { score: 610, n: 5 }], place: 4, lower: 20, betterThan: 66, enough: true } });
     if (u.pathname === '/api/share') return r.fulfill({ json: { url: 'https://kytheros.app/s/TEST22' } });
     return r.fulfill({ json: { ok: true } }); });
@@ -41,14 +42,14 @@ async function day(label, ctxOpts, { webgl = true, shots = true } = {}) {
     await p.fill('#gin', String(g)); await p.click('#gobtn');
     if (g > a && shots) { await p.waitForSelector('.block.vx-crumble', { timeout: 8000 }); await p.waitForTimeout(700); await p.screenshot({ path: `${OUT}/${label}-crumble.png` }); }
     await p.waitForSelector('.reveal', { timeout: 15000 });
-    const exp = g > a ? 0 : g === a ? 150 : Math.round(100 * g / a); total += exp;
+    const exp = pointsFor(g, a); total += exp;
     const you = await p.textContent('.you');
-    check(g > a ? you.includes('over') : you.includes('+' + exp), `Q${i + 1}: ${g} vs ${a} -> ${exp}`);
+    check(g > a ? you.includes('over') : you.includes(scoreOf(g, a).name), `Q${i + 1}: ${g} vs ${a} -> ${exp}`);
     await p.waitForTimeout(1300);
     if (webgl) { const n = await p.evaluate(() => [...document.querySelectorAll('#tower > .block')].map((b) => !!b.querySelector('canvas.vx')));
       check(n.length === i + 1 - GUESSES.slice(0, i + 1).filter((x, k) => x > bank[k].a).length && n.every(Boolean), `Q${i + 1}: every stacked block is voxel (${n.length})`); }
     const lbl = await p.evaluate(() => [...document.querySelectorAll('#tower .lbl')].map((l) => l.textContent));
-    if (i === 5) check(lbl.join(',') === GUESSES.map((x, k) => x > bank[k].a ? null : '+' + (x === bank[k].a ? 150 : Math.round(100 * x / bank[k].a))).filter(Boolean).join(','), `score badges ${lbl.join(' ')}`);
+    if (i === 5) check(lbl.join(',') === GUESSES.map((x, k) => x > bank[k].a ? null : '+' + pointsFor(x, bank[k].a)).filter(Boolean).join(','), `score badges ${lbl.join(' ')}`);
     if (i === 2 && shots) await p.screenshot({ path: `${OUT}/${label}-2-midday.png` });
     if (i === 0) check(await p.locator('.dashsign').first().isVisible().catch(() => false), 'Daily Dash card visible');
     await p.click('#next');
@@ -60,7 +61,7 @@ async function day(label, ctxOpts, { webgl = true, shots = true } = {}) {
   if (shots) { await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: `${OUT}/${label}-3-full.png` }); await p.screenshot({ path: `${OUT}/${label}-4-results-full.png`, fullPage: true }); }
   const shareBtn = p.locator('#share'); if (await shareBtn.count()) { await shareBtn.click(); await p.waitForTimeout(800);
     const txt = await p.evaluate(() => navigator.clipboard.readText()).catch(() => '');
-    check(/^KYTHEROS #\d+\n.+\nTotal \d+\/900\n\S+$/.test(txt), 'share text format unchanged: ' + JSON.stringify(txt)); }
+    check(/^KYTHEROS #\d+ · \d+\/600\n(?:💎|💠|🥇|🥈|🥉|💥){6}\n\S+$/u.test(txt), 'share text format: ' + JSON.stringify(txt)); }
   // reload restores the finished tower (voxel)
   await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(webgl ? 2500 : 800);
   const blocks = await p.locator('#tower > .block').count(), vx = await p.locator('#tower > .block canvas.vx').count();

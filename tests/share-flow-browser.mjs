@@ -3,6 +3,7 @@
 // Usage: BASE=http://127.0.0.1:8797 DAY=<n> [ENGINE=chromium|webkit] node tests/share-flow-browser.mjs   (LOCAL only: writes rows)
 import { chromium, webkit } from 'playwright-core';
 import fs from 'node:fs';
+import { scoreOf, tierEmoji, MAX_TOTAL } from '../src/core.js';
 const BASE = (process.env.BASE || 'http://127.0.0.1:8797').replace(/\/$/, '');
 const DAY = Number(process.env.DAY);
 const ENGINE = process.env.ENGINE || 'chromium';
@@ -15,7 +16,7 @@ const sharer = 'sharetest-' + crypto.randomUUID();
 const code = ((await post('/api/share', { day: DAY, playerId: sharer, score: 300 })).url || '').match(/\/s\/(\w+)$/)?.[1];
 check(!!code, 'sharer code ' + code);
 const results = [];
-for (let i = 0; i < 6; i++) { const a = (await post('/api/guess', { day: DAY, i, guess: 0 })).answer; results.push(await post('/api/guess', { day: DAY, i, guess: Math.floor(a * 0.8) })); }
+for (let i = 0; i < 6; i++) { const a = (await post('/api/guess', { day: DAY, i, guess: 0 })).answer; const guess = Math.floor(a * 0.8); results.push({ guess, ...(await post('/api/guess', { day: DAY, i, guess })) }); }
 const puzzle = await fetch(`${BASE}/api/puzzle?day=${DAY}`).then((r) => r.json());
 
 const launch = ENGINE === 'webkit' ? () => webkit.launch() : () => chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -58,14 +59,14 @@ async function run(label, { breakCopy }) {
   await p.waitForTimeout(700);
   const btnTxt = await p.locator('#share').innerText();
   await p.screenshot({ path: `${OUT}/${ENGINE}-${label}-2-after-tap.png` });
-  const expected = [`KYTHEROS #${DAY}`, results.map((r, i) => `${'x'} ${r.points}`).join(' · '), `Total ${results.reduce((a, r) => a + r.points, 0)}/900`, st.days[DAY].shareUrl];
+  const expected = [`KYTHEROS #${DAY} · ${results.reduce((a, r) => a + scoreOf(r.guess, r.answer).pts, 0)}/${MAX_TOTAL}`, results.map((r) => tierEmoji(scoreOf(r.guess, r.answer).tier)).join(''), st.days[DAY].shareUrl];
   if (!breakCopy) {
     check(/COPIED/i.test(btnTxt), `${label}: button shows COPIED! (${btnTxt.replace(/\s+/g, ' ')})`);
     if (ENGINE === 'chromium') {
       const clip = await p.evaluate(() => navigator.clipboard.readText());
       const lines = clip.split('\n');
-      check(lines.length === 4 && lines[0] === expected[0] && lines[2] === expected[2] && lines[3] === expected[3], `${label}: clipboard has exact 4-line share text`);
-      check(lines[1].split(' · ').length === 6 && lines[1].split(' · ').every((c, i) => c.endsWith(' ' + results[i].points)), `${label}: six "<emoji> <points>" joined by " · ": ${lines[1]}`);
+      check(lines.length === 3 && lines.every((l, k) => l === expected[k]), `${label}: clipboard has exact 3-line share text`);
+      check([...lines[1]].length === 6, `${label}: one tier emoji per question: ${lines[1]}`);
       fs.writeFileSync(`${OUT}/${ENGINE}-${label}-clipboard.txt`, clip);
     }
     check(presses.length === 1 && presses[0].outcome === 'copied' && presses[0].code === st.days[DAY].shareUrl.split('/').pop() && !('playerId' in presses[0]), `${label}: press logged ${JSON.stringify(presses[0])}`);
@@ -73,7 +74,7 @@ async function run(label, { breakCopy }) {
     const box = p.locator('#sharebox');
     check(await box.isVisible(), `${label}: manual-copy box visible`);
     const v = await box.inputValue();
-    check(v.split('\n').length === 4 && v.split('\n')[3] === expected[3], `${label}: box holds the share text`);
+    check(v.split('\n').length === 3 && v.split('\n')[2] === expected[2], `${label}: box holds the share text`);
     check(presses.length === 1 && presses[0].outcome === 'manual', `${label}: press logged ${JSON.stringify(presses[0])}`);
     await box.scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/${ENGINE}-${label}-3-manual-box.png` });
   }

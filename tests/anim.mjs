@@ -2,6 +2,7 @@
 // Usage: BASE=http://127.0.0.1:4173 node tests/anim.mjs     (or BASE=https://kytheros.app for a no-side-effects live check)
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
+import { pointsFor, scoreOf, tierFor } from '../src/core.js';
 const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const DAYN = Number(process.env.DAY || 12), DATE = process.env.DATE || '2026-11-21';
 // the animated question (0-based QI), its start count, and its scene chunk name; defaults = Magellan ship
@@ -10,11 +11,10 @@ const ANIM_RE = new RegExp(`/${CHUNK}-[^/]*\\.js`);   // the scene chunk (three 
 const OUT = process.env.OUT || 'shots/anim'; fs.mkdirSync(OUT, { recursive: true });
 // result-badge stills (src/anim/badge.js): <BADGE_OUT>/<chunk>-<kind>[-live].png
 const BADGE_OUT = process.env.BADGE_OUT || '/workspace/kytheros-anim-library/badge'; fs.mkdirSync(BADGE_OUT, { recursive: true });
-const STAR_MIN = 90;
 // FMT=usd: the scene exports FORMAT (compact exact dollars, e.g. '$14.5B'); otherwise the count is the plain number
 const usd = (n) => { n = Math.max(0, Math.round(Number(n) || 0)); if (n < 1e6) return '$' + n.toLocaleString('en-US'); const s = String(n), k = n >= 1e12 ? 12 : n >= 1e9 ? 9 : 6, fr = s.slice(s.length - k).replace(/0+$/, ''); return '$' + Number(s.slice(0, s.length - k)).toLocaleString('en-US') + (fr ? '.' + fr : '') + (k === 12 ? 'T' : k === 9 ? 'B' : 'M'); };
 const lab = (n) => process.env.FMT === 'usd' ? usd(n) : String(n);
-const expKind = (g, a) => g > a ? 'x' : (g === a || Math.round(100 * g / a) >= STAR_MIN) ? 'star' : (g === a ? 150 : Math.round(100 * g / a)) > 0 ? 'check' : null;
+const expKind = (g, a) => { const t = tierFor(g, a); return t === 'bust' ? 'x' : t === 'diamond' || t === 'platinum' ? 'star' : t === 'gold' || t === 'silver' ? 'check' : null; };   // src/anim/badge.js outcome()
 const bank = JSON.parse(fs.readFileSync(new URL('../worker/questions.json', import.meta.url), 'utf8'))[DAYN - 1];
 // questions that have a scene in src/anim/index.js (by its text regexes): those may animate too
 const REG = fs.readFileSync(new URL('../src/anim/index.js', import.meta.url), 'utf8');
@@ -35,7 +35,7 @@ async function turn(label, { guesses, reduced = false, tapSkip = false, expectAn
     if (u.pathname === '/api/puzzle' && process.env.LIVE) return r.continue();   // real, read-only
     if (u.pathname === '/api/puzzle') return r.fulfill({ json: { day: DAYN, date: DATE, questions: bank.map(({ q, unit, icon }) => ({ q, unit, icon })) } });
     if (u.pathname === '/api/guess') { const { i, guess } = JSON.parse(r.request().postData()); const a = bank[i].a; const over = guess > a;
-      return r.fulfill({ json: { answer: a, points: over ? 0 : guess === a ? 150 : Math.round(100 * guess / a), over, src: bank[i].src, fact: bank[i].fact } }); }
+      return r.fulfill({ json: { answer: a, points: pointsFor(guess, a), tier: tierFor(guess, a), over, src: bank[i].src, fact: bank[i].fact } }); }
     if (u.pathname === '/api/today') return r.fulfill({ json: { total: 1, average: 300, counts: [], place: 1, lower: 0, betterThan: 0 } });
     return r.fulfill({ json: { ok: true } }); });
   // record count text + .kyi lifetime from inside the page
@@ -69,8 +69,8 @@ async function turn(label, { guesses, reduced = false, tapSkip = false, expectAn
     await p.waitForSelector('.reveal', { timeout: 15000 });
     const st = await p.evaluate(() => ({ dbg: [window.__kyiT0, window.__kyiSeen, window.__kyiT1].map(Math.round), t: window.__kyiT1 && window.__kyiT0 ? (window.__kyiT1 - window.__kyiT0) / 1000 : 0, log: window.__kyiLog, left: !!document.querySelector('.kyi'), tw: document.getElementById('towerwrap').style.opacity }));
     const you = await p.textContent('.you'); const a = bank[i].a, g = guesses[i];
-    const exp = g > a ? 0 : g === a ? 150 : Math.round(100 * g / a);
-    check(g > a ? you.includes('over') : you.includes('+' + exp), `Q${i + 1}: normal result (${g} vs ${a} -> ${exp})`);
+    const exp = pointsFor(g, a);
+    check(g > a ? you.includes('over') : you.includes(scoreOf(g, a).name), `Q${i + 1}: normal result (${g} vs ${a} -> ${exp})`);
     check(!st.left && st.tw === '', `Q${i + 1}: stage restored`);
     if (i === QI && expectAnim && !tapSkip) {
       check(st.t > 3.3 && st.t < 4.5, `Q${QI + 1}: anim length ${st.t.toFixed(2)} s ${process.env.DEBUG ? st.dbg : ''}`);

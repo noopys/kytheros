@@ -93,10 +93,10 @@ function rimColour(at, x, y) {
 
 // ---------- bake a voxel model to a 2D sprite ----------
 /** Render vox (front face z=0, depth back to -depth, x 0..W, y 0..H in voxels) to a canvas. */
-export function bake(vox, W, H, depth) {
+export function bake(vox, W, H, depth, { px = VPX * dpr } = {}) {   // px: device px per voxel (tier emblem prerender uses a bigger one)
   if (!initRenderer()) return null;
   const ex = W + depth * KX + 1, ey = H + depth * KY + 1;      // sprite extent in voxels
-  const cw = Math.ceil(ex * VPX * dpr), ch = Math.ceil(ey * VPX * dpr);
+  const cw = Math.ceil(ex * px), ch = Math.ceil(ey * px);
   renderer.setSize(cw, ch, false);
   const { solid, glow } = mesh(vox, { jitter: 0.045, center: [-0.5, -0.5, 0.5] });   // voxel (x,y,-z) occupies [x,x+1]x[y,y+1]x[-z-1,-z]
   const objs = [];
