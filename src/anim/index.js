@@ -103,6 +103,7 @@ const SCENES = [
   { id: 'gretzky-goals', date: '2026-12-06', index: 1, text: /regular-season goals did Wayne Gretzky/i, from: 0, load: () => import('./d06-gretzky.js') },
   { id: 'hercules', date: '2026-12-06', index: 2, text: /labors did Hercules/i, from: 0, load: () => import('./d06-hercules.js') },
   { id: 'waltz-days', date: '2026-12-06', index: 0, text: /Mike Waltz, who once added a journalist/i, from: 0, load: () => import('./d06-waltz-days.js') },
+  { id: 'rockettes', date: '2026-12-06', index: 5, text: /Radio City Rockettes' famous kick line/i, from: 0, load: () => import('./d06-rockettes.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
