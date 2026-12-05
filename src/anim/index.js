@@ -97,6 +97,7 @@ const SCENES = [
   { id: 'sun-earths', date: '2026-12-05', index: 3, text: /Earths could line up side by side across the width of the Sun/i, from: 0, load: () => import('./d05-sun-earths.js') },
   { id: 'bills-scale', date: '2026-12-05', index: 5, text: /pounds does one million dollars weigh/i, from: 0, load: () => import('./d05-bills-scale.js') },
   { id: 'brazil-flag', date: '2026-12-05', index: 4, text: /stars are on the flag of Brazil/i, from: 0, load: () => import('./d05-brazil-flag.js') },
+  { id: 'wiffle', date: '2026-12-06', index: 3, text: /oblong holes are cut into a Wiffle ball/i, from: 0, load: () => import('./d06-wiffle.js') },
   { id: 'pb-jar', date: '2026-12-05', index: 2, text: /12-ounce jar of peanut butter/i, from: 0, load: () => import('./d05-pb-jar.js') },
   { id: 'corn-kernels', date: '2026-12-06', index: 4, text: /kernels are on an average ear of corn/i, from: 0, load: () => import('./d06-corn.js') },
   { id: 'gretzky-goals', date: '2026-12-06', index: 1, text: /regular-season goals did Wayne Gretzky/i, from: 0, load: () => import('./d06-gretzky.js') },

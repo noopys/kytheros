@@ -1,0 +1,11 @@
+# 2026-12-06 Day 27 Q4 — "Wiffle ball holes" (d06-wiffle.js)
+Question: How many oblong holes are cut into a Wiffle ball? (real answer 8 not used anywhere; full-turn capture uses fake answer 14, guess 6)
+
+Idea: a big white hollow plastic Wiffle ball on backyard grass, white picket fence behind, yellow plastic bat leaning on it. Slots are really carved out of the voxel shell (dark inside); each is covered by a flush plug that pops off with a puff of plastic chips and a small squash, one per count step (ring of radial slots for <=10, golden-angle spiral for more, capped at 24 drawn, shaped only by the guess so nothing hints at the real number; counter runs to the real guess). At the guess the ball hops and spins a full turn, the slots glow warm, golden sparkle burst, holey face held to the camera.
+
+Registry line: { id: 'wiffle', date: '2026-12-06', index: 3, text: /oblong holes are cut into a Wiffle ball/i, from: 0, load: () => import('./d06-wiffle.js') },
+No `max`. D 3.5 s (count 0.3-2.2, hop/spin 2.28-2.9, glow 2.7+, fade 3.22-3.5). UNIT 'HOLES', FORMAT k/M/B/T. Chunk 9.7 kB.
+
+Checks: edge harness (full + lite) guess 0,1,8,640,1e15: last count == guess, monotonic, no NaN, D 3.5, degrade+dispose OK. tests/anim.mjs QUICK (DAY=27 QI=3 CHUNK=d06-wiffle): animation starts, count visible, count 0->5, chunk lazy, no console errors; timing/badge/stage assertions fail on this heavily loaded (load ~50) swiftshader box the same as for other shipped scenes (measured length 0.00 s). Real-UI full turn recorded (mocked /api, 390x844@3x), 0 errors, badge/stage restore visible in video.
+
+Review (against kytheros-review-voxel-animation checklist, done by the builder; no separate reviewer agent was available): hard rules pass (plays for any guess, no max, counter lands on guess, no leak of 8, recognizable at phone size: white ball + oblong slots + fence + yellow bat reads "Wiffle"). Fixes made during review: holes were decal stickers (jagged, unreadable) -> carved real slots with flush plugs; ring too far off-pole/small -> bigger radial slots centered on the camera-facing pole; grey plug blotches -> plugs built from the exact carved voxels; spin hold too short -> spin moved earlier to leave a held payoff frame. Leftover polish: mid-spin frames show the far side of the shell briefly.
