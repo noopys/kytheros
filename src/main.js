@@ -150,9 +150,9 @@ app.innerHTML = `
 <dialog id="caldlg" aria-labelledby="cal-h"><div class="dlg">
   <h2 id="cal-h">ADD TO CALENDAR</h2>
   <div class="cal-opts">
-    <a class="cal-logo" id="cal-apple" href="#" title="Apple Calendar" aria-label="Apple Calendar">${appleMarkSvg()}</a>
-    <a class="cal-logo" id="cal-google" href="#" target="_blank" rel="noopener" title="Google Calendar" aria-label="Google Calendar">${googleMarkSvg()}</a>
-    <a class="cal-logo" id="cal-outlook" href="#" target="_blank" rel="noopener" title="Outlook" aria-label="Outlook">${outlookMarkSvg()}</a>
+    <a class="cal-logo" id="cal-apple" data-provider="apple" href="#" title="Apple Calendar" aria-label="Apple Calendar">${appleMarkSvg()}</a>
+    <a class="cal-logo" id="cal-google" data-provider="google" href="#" target="_blank" rel="noopener" title="Google Calendar" aria-label="Google Calendar">${googleMarkSvg()}</a>
+    <a class="cal-logo" id="cal-outlook" data-provider="outlook" href="#" target="_blank" rel="noopener" title="Outlook" aria-label="Outlook">${outlookMarkSvg()}</a>
   </div>
   <button type="button" class="linkish" id="cal-cancel">Cancel</button>
 </div></dialog>`;
@@ -204,13 +204,29 @@ function openCalendar(e) {
   $('#cal-outlook').href = `https://outlook.live.com/calendar/0/addcalendar?url=${encodeURIComponent(httpsUrl)}`;
   $('#cal-apple').href = `webcal://${location.host}/daily.ics${q}`;
   $('#caldlg').showModal();
-  track('calendar_opened', tz ? { timezone: tz } : {});
+  track('calendar_button_clicked', { day: DAY });
 }
-// Same close paths as the other modal dialogs: Escape is the dialog's own cancel,
-// the text button calls close(), and a click on the backdrop (the dialog element
-// itself, not the panel) dismisses it.
-$('#cal-cancel').onclick = () => $('#caldlg').close();
-$('#caldlg').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+// Send the choice before leaving the page. sendBeacon survives the navigation; a new tab also keeps a queued event alive.
+function chooseCalendar(e) {
+  e.preventDefault();
+  const a = e.currentTarget;
+  track('calendar_option_selected', { day: DAY, provider: a.dataset.provider }, { transport: 'sendBeacon' });
+  if (a.target === '_blank') window.open(a.href, '_blank', 'noopener');
+  else location.href = a.href;
+}
+for (const id of ['cal-apple', 'cal-google', 'cal-outlook']) $('#' + id).addEventListener('click', chooseCalendar);
+// close() does not fire cancel, so each path names itself. Escape is the dialog's own cancel event.
+let calDismiss = '';
+function dismissCalendar(method) { calDismiss = method; $('#caldlg').close(); }
+$('#cal-cancel').onclick = () => dismissCalendar('cancel');
+$('#caldlg').addEventListener('click', (e) => { if (e.target === e.currentTarget) dismissCalendar('backdrop'); });
+$('#caldlg').addEventListener('cancel', () => { calDismiss = 'escape'; });
+$('#caldlg').addEventListener('close', () => {
+  if (!calDismiss) return;
+  const method = calDismiss;
+  calDismiss = '';
+  track('calendar_chooser_dismissed', { day: DAY, method });
+});
 $('#fbform').onsubmit = async (e) => {
   e.preventDefault();
   const form = $('#fbform'), err = $('#fberr'), btn = $('#fbsend');

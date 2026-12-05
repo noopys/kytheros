@@ -7,6 +7,15 @@ const SITE = 'https://kytheros.app';
 const DAYS = 14;
 const TZ_RE = /^[A-Za-z0-9_+-]{1,32}(?:\/[A-Za-z0-9_+-]{1,32}){0,2}$/;
 
+/** Which calendar app fetched the feed. Chrome and Safari both contain "AppleWebKit", so Apple is only the calendar agents. */
+export function calendarUaFamily(ua) {
+  const s = String(ua || '');
+  if (/outlook|microsoft/i.test(s)) return 'Microsoft';
+  if (/google/i.test(s)) return 'Google';
+  if (/calendaragent|dataaccessd|cfnetwork/i.test(s)) return 'Apple';
+  return 'other';
+}
+
 /** IANA zone the runtime actually accepts, or null. */
 export function validTimeZone(tz) {
   if (typeof tz !== 'string' || !TZ_RE.test(tz) || tz === 'local') return null;

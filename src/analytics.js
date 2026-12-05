@@ -9,11 +9,12 @@ let ph = null;
 let queue = [];
 let off = false;
 
-/** Record an event. Safe to call any time; dropped if analytics is off. */
-export function track(event, props = {}) {
+/** Record an event. Safe to call any time; dropped if analytics is off.
+ *  opts is passed to posthog-js capture (for example { transport: 'sendBeacon' } so the event leaves before a navigation). */
+export function track(event, props = {}, opts) {
   if (off) return;
-  if (ph) { try { ph.capture(event, props); } catch {} return; }
-  if (queue.length < 50) queue.push([event, props]);
+  if (ph) { try { ph.capture(event, props, opts); } catch {} return; }
+  if (queue.length < 50) queue.push([event, props, opts]);
 }
 
 /** Start analytics once per page. `context` becomes properties on every event. */
@@ -56,7 +57,7 @@ export async function initAnalytics(context = {}) {
     posthog.register(props);
     ph = posthog;
     ph.capture('$pageview');
-    for (const [e, p] of queue) ph.capture(e, p);
+    for (const [e, p, o] of queue) ph.capture(e, p, o);
     queue = [];
   } catch { off = true; queue = []; }
 }
