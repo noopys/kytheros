@@ -49,6 +49,7 @@ export function handleSeo(url) {
   if (p === '/about' || p === '/about/' || p === '/how-to-play' || p === '/how-to-play/') return howToPlay();
   if (p === '/robots.txt') return text(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /r/\nDisallow: /players\nSitemap: ${ORIGIN}/sitemap.xml\n`, 'text/plain; charset=utf-8');
   if (p === '/google005493f7c8060400.html') return new Response('google-site-verification: google005493f7c8060400.html', { headers: { 'content-type': 'text/html', 'cache-control': 'public, max-age=3600' } });
+  if (p === '/googlec9a5383b681ae95e.html') return new Response('google-site-verification: googlec9a5383b681ae95e.html', { headers: { 'content-type': 'text/html', 'cache-control': 'public, max-age=3600' } });
   if (p === '/sitemap.xml') {
     const today = new Date().toISOString().slice(0, 10);
     return text(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${ORIGIN}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n<url><loc>${ORIGIN}/how-to-play</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>\n<url><loc>${ORIGIN}/privacy</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>\n<url><loc>${ORIGIN}/terms</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>\n</urlset>\n`, 'application/xml; charset=utf-8');

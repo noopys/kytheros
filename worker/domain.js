@@ -48,7 +48,7 @@ export function routeHost(request, url) {
   if (!OLD_HOSTS.has(host)) return null;
   const p = url.pathname;
   if (p.startsWith('/api/') || /^\/(r|s)\/[^/]+\/?$/.test(p)) return null;
-  if (p === '/google005493f7c8060400.html') return null; // keep the old Search Console property verified (for Change of Address)
+  if (p === '/google005493f7c8060400.html' || p === '/googlec9a5383b681ae95e.html') return null; // keep Search Console HTML files verified (old property + new)
   if (GOOGLE_ASNS.has(Number(request.cf?.asn))) return permanent(url);
   if (isBrowserPageLoad(request)) return migrationPage(url);
   return permanent(url);
