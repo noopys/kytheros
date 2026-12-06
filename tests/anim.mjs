@@ -2,9 +2,10 @@
 // Usage: BASE=http://127.0.0.1:4173 node tests/anim.mjs     (or BASE=https://kytheros.app for a no-side-effects live check)
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
-import { pointsFor, scoreOf, tierFor } from '../src/core.js';
+import { pointsFor, scoreOf, tierFor, scoringVersionForDay } from '../src/core.js';
 const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const DAYN = Number(process.env.DAY || 12), DATE = process.env.DATE || '2026-11-21';
+const VER = scoringVersionForDay(DAYN);
 // the animated question (0-based QI), its start count, and its scene chunk name; defaults = Magellan ship
 const QI = Number(process.env.QI ?? 2), FROM = String(process.env.FROM ?? 270), CHUNK = process.env.CHUNK || 'style-ship';
 const ANIM_RE = new RegExp(`/${CHUNK}-[^/]*\\.js`);   // the scene chunk (three + voxkit now load on page load for the voxel tower)
@@ -35,7 +36,7 @@ async function turn(label, { guesses, reduced = false, tapSkip = false, expectAn
     if (u.pathname === '/api/puzzle' && process.env.LIVE) return r.continue();   // real, read-only
     if (u.pathname === '/api/puzzle') return r.fulfill({ json: { day: DAYN, date: DATE, questions: bank.map(({ q, unit, icon }) => ({ q, unit, icon })) } });
     if (u.pathname === '/api/guess') { const { i, guess } = JSON.parse(r.request().postData()); const a = bank[i].a; const over = guess > a;
-      return r.fulfill({ json: { answer: a, points: pointsFor(guess, a), tier: tierFor(guess, a), over, src: bank[i].src, fact: bank[i].fact } }); }
+      return r.fulfill({ json: { answer: a, points: pointsFor(guess, a, VER), tier: tierFor(guess, a), over, src: bank[i].src, fact: bank[i].fact } }); }
     if (u.pathname === '/api/today') return r.fulfill({ json: { total: 1, average: 300, counts: [], place: 1, lower: 0, betterThan: 0 } });
     return r.fulfill({ json: { ok: true } }); });
   // record count text + .kyi lifetime from inside the page
@@ -69,8 +70,8 @@ async function turn(label, { guesses, reduced = false, tapSkip = false, expectAn
     await p.waitForSelector('.reveal', { timeout: 15000 });
     const st = await p.evaluate(() => ({ dbg: [window.__kyiT0, window.__kyiSeen, window.__kyiT1].map(Math.round), t: window.__kyiT1 && window.__kyiT0 ? (window.__kyiT1 - window.__kyiT0) / 1000 : 0, log: window.__kyiLog, left: !!document.querySelector('.kyi'), tw: document.getElementById('towerwrap').style.opacity }));
     const you = await p.textContent('.you'); const a = bank[i].a, g = guesses[i];
-    const exp = pointsFor(g, a);
-    check(you.includes(scoreOf(g, a).name), `Q${i + 1}: normal result (${g} vs ${a} -> ${exp})`);
+    const exp = pointsFor(g, a, VER);
+    check(you.includes(scoreOf(g, a, VER).name), `Q${i + 1}: normal result (${g} vs ${a} -> ${exp})`);
     check(!st.left && st.tw === '', `Q${i + 1}: stage restored`);
     if (i === QI && expectAnim && !tapSkip) {
       check(st.t > 3.3 && st.t < 4.5, `Q${QI + 1}: anim length ${st.t.toFixed(2)} s ${process.env.DEBUG ? st.dbg : ''}`);

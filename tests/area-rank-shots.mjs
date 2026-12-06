@@ -2,11 +2,12 @@
 // (fresh --persist-to dir). Seeds fake players with x-test-cf. Usage: BASE=http://127.0.0.1:8833 node tests/area-rank-shots.mjs
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
-import { puzzleNumber, pointsFor } from '../src/core.js';
+import { puzzleNumber, pointsFor, scoringVersionForDay } from '../src/core.js';
 const BASE = process.env.BASE || 'http://127.0.0.1:8833';
 const OUT = process.env.OUT || '/workspace/kytheros-shots/local-rank'; fs.mkdirSync(OUT, { recursive: true });
 if (!/127\.0\.0\.1|localhost/.test(BASE)) throw new Error('local only');
 const DAY = puzzleNumber(new Date());
+const VER = scoringVersionForDay(DAY);
 const bank = JSON.parse(fs.readFileSync(new URL('../worker/questions.json', import.meta.url), 'utf8'))[(DAY - 1) % 30];
 const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const MOBILE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
@@ -31,7 +32,7 @@ async function run(lbl, opts, pid, cf, name) {
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   let hdr = JSON.stringify(cf);
   await p.route('**/api/{score,today}*', (r) => r.continue({ headers: { ...r.request().headers(), 'x-test-cf': hdr } }));
-  const results = guessesMine.map((g, i) => { const a = bank[i].a, over = g > a; return { guess: g, answer: a, over, points: pointsFor(g, a) }; });
+  const results = guessesMine.map((g, i) => { const a = bank[i].a, over = g > a; return { guess: g, answer: a, over, points: pointsFor(g, a, VER) }; });
   await p.addInitScript(([s, k]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('kytheros:v1', JSON.stringify(s)); sessionStorage.setItem('seeded', '1'); } }, [{ seenHelp: 1, playerId: pid, days: { [DAY]: { results, done: false } } }]);
   await p.goto(BASE + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
   const read = () => p.evaluate(() => ({ lines: [...document.querySelectorAll('.cmp small')].map(e => ({ t: e.textContent, fs: getComputedStyle(e).fontSize, ff: getComputedStyle(e).fontFamily, c: getComputedStyle(e).color, w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height })), cmp: document.querySelector('.cmp')?.textContent, you: document.querySelector('.curve text.youlab')?.textContent, youBox: (() => { const t = document.querySelector('.curve text.youlab'), s = document.querySelector('.curve svg'); if (!t || !s) return null; const a = t.getBoundingClientRect(), b = s.getBoundingClientRect(); return { l: a.left - b.left, r: b.right - a.right, fs: getComputedStyle(t).fontSize }; })(), other: getComputedStyle(document.querySelector('.curve text:not(.youlab)') || document.body).fontSize }));

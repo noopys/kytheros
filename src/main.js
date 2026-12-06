@@ -3,7 +3,7 @@ import '@fontsource/pixelify-sans/500.css';
 import '@fontsource/pixelify-sans/700.css';
 import './style.css';
 import './fonts.js';
-import { puzzleNumber, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover, dateForPuzzle, TIERS, TIER_ORDER, scoreOf, tierEmoji } from './core.js';
+import { puzzleNumber, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover, dateForPuzzle, TIERS, TIER_ORDER, scoreOf, tierEmoji, scoringVersionForDay, tierPoints } from './core.js';
 import { emblemHtml, playTierPop, warmTierArt } from './tiers.js'; // ranked tiers: voxel emblems + the pop-up after each answer
 import { shareFx } from './share-fx.js';
 import { qToggleHead, bindQToggle } from './qtoggle.js';
@@ -74,6 +74,7 @@ const recentShareCode = () => {
 
 const OG = !PAIR_PREVIEW && new URLSearchParams(location.search).has('og');
 const DAY = PREVIEW ? PREVIEW.day : ARC && ARC.mode === 'play' ? ARC.day : puzzleNumber(new Date());
+const SCORING = scoringVersionForDay(DAY);
 const day = store.days[DAY] = store.days[DAY] || { results: [], done: false };
 let puzzle = null;
 let busy = false;
@@ -120,7 +121,7 @@ app.innerHTML = `
 <dialog id="helpdlg"><div class="dlg">
   <h2>HOW TO PLAY</h2>
   <p>Six questions a day. Every answer is a <b>whole number</b>. Guess as close as you can <b>without going over</b>.</p>
-  <ul class="tierlist">${TIER_ORDER.map((k) => `<li class="tl-${k}">${emblemHtml(k)}<b>${TIERS[k].name}</b><span>${TIERS[k].rule}</span><i>${TIERS[k].pts}</i></li>`).join('')}
+  <ul class="tierlist">${TIER_ORDER.map((k) => `<li class="tl-${k}">${emblemHtml(k)}<b>${TIERS[k].name}</b><span>${TIERS[k].rule}</span><i>${tierPoints(k, SCORING)}</i></li>`).join('')}
   </ul>
   <p class="tl-max">Points out of 100 a question. Best day: <b>${MAX_TOTAL}</b>.</p>
   <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, <a href="${NUDGE}" rel="noopener">Nudge</a>, a daily word game, and <a href="${SPEEDOMETER}" rel="noopener">Speedometer</a>, a daily percent game.</p>
@@ -279,8 +280,8 @@ function clearStage() {
   updateScale();
 }
 
-/** The answer's tier, points and distance, always from the guess and answer (so results saved under the old rule show the new one). */
-const sc = (r) => scoreOf(r.guess, r.answer);
+/** The answer's tier, points and distance, from the guess and answer under this day's scoring version. */
+const sc = (r) => scoreOf(r.guess, r.answer, SCORING);
 const dayTotal = () => day.results.reduce((a, r) => a + sc(r).pts, 0);
 /** The tier + x/100 box for one answer. Sits over the bottom of the held scene, or alone when there's no scene. */
 function showScore(r, animate) {

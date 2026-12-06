@@ -1,11 +1,12 @@
 // Over-guess flash + first-visit landing. /api/* is mocked in the browser; nothing is written anywhere.
 // Usage: BASE=http://127.0.0.1:4173 node tests/over-flash.mjs
 import { chromium } from 'playwright-core';
-import { pointsFor, puzzleNumber, scoreOf, tierFor } from '../src/core.js';
+import { pointsFor, puzzleNumber, scoreOf, tierFor, scoringVersionForDay } from '../src/core.js';
 import fs from 'node:fs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const DAYN = Number(process.env.DAY || puzzleNumber(new Date()));
+const VER = scoringVersionForDay(DAYN);
 const DATE = process.env.DATE || '2026-11-22';
 const bank = JSON.parse(fs.readFileSync(new URL('../worker/questions.json', import.meta.url), 'utf8'))[DAYN - 1];
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
@@ -38,7 +39,7 @@ async function freshPage(opts) {
       const { i, guess } = JSON.parse(r.request().postData());
       const a = bank[i].a;
       const over = guess > a;
-      return r.fulfill({ json: { answer: a, points: pointsFor(guess, a), tier: tierFor(guess, a), over, src: bank[i].src, fact: bank[i].fact } });
+      return r.fulfill({ json: { answer: a, points: pointsFor(guess, a, VER), tier: tierFor(guess, a), over, src: bank[i].src, fact: bank[i].fact } });
     }
     return r.fulfill({ json: { ok: true } });
   });

@@ -1,15 +1,24 @@
-// Scoring v2 (ranked tiers) unit checks: every tier boundary, the tiny-answer rule, guess 0, big numbers, the share emoji,
-// and that the Worker's SQL re-score (worker/rescore.js) matches core.js exactly. Run: node tests/tiers.mjs (also run by tests/day.mjs).
-import { tierFor, pointsFor, scoreOf, tierEmoji, TIERS, TIER_ORDER, MAX_POINTS, MAX_TOTAL, SCORING_VERSION } from '../src/core.js';
+// Scoring unit checks: every tier boundary, the tiny-answer rule, guess 0, big numbers, v2 vs v3 points, the share emoji,
+// and that the Worker's SQL re-score (worker/rescore.js) matches v2 exactly and never rewrites v2+ rows.
+// Run: node tests/tiers.mjs (also run by tests/day.mjs).
+import { tierFor, pointsFor, scoreOf, tierEmoji, tierPoints, TIERS, TIER_ORDER, MAX_POINTS, MAX_TOTAL, SCORING_VERSION, V3_START_DAY, scoringVersionForDay } from '../src/core.js';
 import { rescoreSql } from '../worker/rescore.js';
 
 const assert = (cond, msg) => { if (!cond) { console.error('FAIL', msg); process.exitCode = 1; } else console.log('OK', msg); };
-const t = (g, a, want, note = '') => assert(tierFor(g, a) === want && pointsFor(g, a) === TIERS[want].pts, `${g} vs ${a} -> ${want} ${TIERS[want].pts}${note ? ' (' + note + ')' : ''}: got ${tierFor(g, a)} ${pointsFor(g, a)}`);
+const t = (g, a, want, note = '', version = SCORING_VERSION) => {
+  const pts = pointsFor(g, a, version);
+  const wantPts = (want === 'bronze' && (!(Number.isFinite(g) && g > 0))) ? 0 : tierPoints(want, version);
+  assert(tierFor(g, a) === want && pts === wantPts, `${g} vs ${a} -> ${want} ${wantPts}${note ? ' (' + note + ')' : ''}: got ${tierFor(g, a)} ${pts}`);
+};
 
 assert(MAX_POINTS === 100 && MAX_TOTAL === 600, 'points out of 100, day out of 600');
-assert(SCORING_VERSION === 2, 'scoring_version 2');
+assert(SCORING_VERSION === 3, 'scoring_version 3');
+assert(V3_START_DAY === 27, 'v3 starts at puzzle #27 (6 Dec 2026)');
+assert(scoringVersionForDay(26) === 2 && scoringVersionForDay(27) === 3 && scoringVersionForDay(28) === 3, 'day 26 stays v2; 27+ is v3');
 assert(TIER_ORDER.join() === 'diamond,platinum,gold,silver,bronze,bust', 'tier order');
-assert(TIER_ORDER.map((k) => TIERS[k].pts).join() === '100,80,50,20,0,0', 'points 100/80/50/20/0/0');
+assert(TIER_ORDER.map((k) => TIERS[k].pts).join() === '100,80,70,50,30,0', 'current points 100/80/70/50/30/0');
+assert(TIER_ORDER.map((k) => tierPoints(k, 2)).join() === '100,80,50,20,0,0', 'v2 points 100/80/50/20/0/0');
+assert(TIER_ORDER.map((k) => tierPoints(k, 3)).join() === '100,80,70,50,30,0', 'v3 points 100/80/70/50/30/0');
 
 // boundaries on 100 (inclusive at 20 / 50 / 80 % under)
 t(100, 100, 'diamond', 'exact');
@@ -34,6 +43,11 @@ t(800000000000000, 1000000000000000, 'platinum', '1e15 scale'); t(79999999999999
 t(999999999999999, 1000000000000000, 'platinum');
 // junk input never throws
 assert(tierFor(NaN, 10) === 'bronze' && tierFor(-1, 10) === 'bronze' && pointsFor(Infinity, 10) === 0, 'non-finite / negative guesses score 0');
+assert(pointsFor(0, 100) === 0 && pointsFor(0, 1) === 0, 'a guess of 0 never scores, even on v3');
+assert(pointsFor(19, 100) === 30 && pointsFor(19, 100, 2) === 0, 'bronze is 30 on v3 and 0 on v2');
+assert(pointsFor(49, 100) === 50 && pointsFor(49, 100, 2) === 20, 'silver is 50 on v3 and 20 on v2');
+assert(pointsFor(79, 100) === 70 && pointsFor(79, 100, 2) === 50, 'gold is 70 on v3 and 50 on v2');
+assert(scoreOf(19, 100).pts === 30 && scoreOf(19, 100, 2).pts === 0, 'scoreOf follows the version');
 
 // scoreOf + share emoji
 const s = scoreOf(42, 52);
@@ -57,7 +71,7 @@ else {
   for (const sql of rescoreSql(26, answers)) db.exec(sql);
   let bad = 0;
   for (const row of db.prepare("SELECT player_id, score, points, scoring_version FROM scores WHERE day = 26 AND player_id NOT IN ('already')").all()) {
-    const want = rows[+row.player_id].map((g, i) => pointsFor(g, answers[i]));
+    const want = rows[+row.player_id].map((g, i) => pointsFor(g, answers[i], 2));
     if (row.points !== JSON.stringify(want) || row.score !== want.reduce((a, b) => a + b, 0) || row.scoring_version !== 2) bad++;
   }
   assert(bad === 0, `SQL re-score matches core.js on ${rows.length} rows`);

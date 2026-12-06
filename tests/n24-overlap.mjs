@@ -1,9 +1,10 @@
 // Usage: CASES='0:140,5:1500,1:7' OUT=dir node tests/n22-overlap.mjs
-import { pointsFor, tierFor, scoreOf } from '../src/core.js';
+import { pointsFor, tierFor, scoreOf, scoringVersionForDay } from '../src/core.js';
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const DAYN = 15, DATE = '2026-11-24';
+const VER = scoringVersionForDay(DAYN);
 const OUT = process.env.OUT || 'shots/n24'; fs.mkdirSync(OUT, { recursive: true });
 const bank = JSON.parse(fs.readFileSync(new URL('../worker/questions.json', import.meta.url), 'utf8'))[DAYN - 1];
 const CASES = (process.env.CASES || '0:500,1:9,2:70,3:30,4:40,5:8').split(',').map((s) => s.split(':').map(Number));
@@ -21,7 +22,7 @@ for (const [QI, g] of CASES) {
   await p.route(/\/api\//, async (r) => { const u = new URL(r.request().url());
     if (u.pathname === '/api/puzzle') return r.fulfill({ json: { day: DAYN, date: DATE, questions: bank.map(({ q, unit, icon }) => ({ q, unit, icon })) } });
     if (u.pathname === '/api/guess') { const { i, guess } = JSON.parse(r.request().postData()); const a = i === QI ? fakeA(g, kind) : guess + 3; const over = guess > a;
-      return r.fulfill({ json: { answer: a, points: pointsFor(guess, a), tier: tierFor(guess, a), over, src: 'https://example.com', fact: 'Test fact.' } }); }
+      return r.fulfill({ json: { answer: a, points: pointsFor(guess, a, VER), tier: tierFor(guess, a), over, src: 'https://example.com', fact: 'Test fact.' } }); }
     if (u.pathname === '/api/today') return r.fulfill({ json: { total: 1, average: 300, counts: [], place: 1, lower: 0, betterThan: 0 } });
     return r.fulfill({ json: { ok: true } }); });
   await p.goto(BASE + '/', { waitUntil: 'networkidle' });

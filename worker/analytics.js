@@ -6,7 +6,7 @@
 // - /ingest/* relays posthog-js traffic to PostHog from our own domain, so most blockers do not drop it.
 //   Cookies are stripped; the client IP is passed on (X-Forwarded-For) so PostHog can geolocate.
 import { readUid } from './uid.js';
-import { SCORING_VERSION } from '../src/core.js';
+import { scoringVersionForDay } from '../src/core.js';
 
 export const GAME = 'kytheros';
 const HOSTS = {
@@ -94,8 +94,8 @@ export function trackServer(env, ctx, request, event, props = {}, opts = {}) {
 export function trackGuess(env, ctx, request, { day, i, points, tier, over, exact, mode }) {
   const props = { day, mode };
   if (i === 0) trackServer(env, ctx, request, 'game_started', props);
-  // scoring_version 2 = ranked tiers (points 100/80/50/20/0); events before it have no scoring_version (v1, 0-150 points)
-  trackServer(env, ctx, request, 'question_answered', { ...props, question: i + 1, points, tier, scoring_version: SCORING_VERSION, over, exact });
+  // scoring_version 3 = 100/80/70/50/30/0 (from puzzle #27); 2 = 100/80/50/20/0/0; events before it have no scoring_version (v1, 0-150 points)
+  trackServer(env, ctx, request, 'question_answered', { ...props, question: i + 1, points, tier, scoring_version: scoringVersionForDay(day), over, exact });
 }
 
 /** /ingest/* → PostHog. Returns null for other paths. */

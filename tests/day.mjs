@@ -42,7 +42,7 @@ eq(zonedDateToMs(2026, 11, 12, 16, 0, 0), EXTRA, 'zonedDateToMs 4 PM Nov 12');
 // custom gloats: scene format, composer (injection + fuzz), escaping, cap constants
 await import('./gloat-unit.mjs');
 
-// Scoring v2 (ranked tiers): boundaries, tiny answers, SQL re-score parity
+// Scoring (ranked tiers v2/v3): boundaries, tiny answers, SQL re-score parity
 await import('./tiers.mjs');
 
 // Calendar subscription feed and subscribe-link shapes

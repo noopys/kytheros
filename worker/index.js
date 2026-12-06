@@ -1,6 +1,6 @@
 // Kytheros — Cloudflare Worker: puzzle + answer API, leaderboard (D1), attribution, SEO pages, static assets.
 import DAYS from './questions.json';
-import { validDays, puzzleNumber, pointsFor, tierFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL, SCORING_VERSION } from '../src/core.js';
+import { validDays, puzzleNumber, pointsFor, tierFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL, scoringVersionForDay } from '../src/core.js';
 import { rescoreDay } from './rescore.js';
 import { handleSeo } from './seo.js';
 import { routeHost, CANONICAL } from './domain.js';
@@ -108,9 +108,10 @@ async function postGuess(request, preview = false, env = null, ctx = null) {
   if (!Number.isInteger(i) || i < 0 || i >= QUESTIONS_PER_DAY) return bad('invalid question index');
   if (!isGuess(guess)) return bad('guess must be a whole number');
   const Q = questionsFor(day)[i];
-  const points = pointsFor(guess, Q.a), tier = tierFor(guess, Q.a);
+  const ver = scoringVersionForDay(day);
+  const points = pointsFor(guess, Q.a, ver), tier = tierFor(guess, Q.a);
   if (!preview && env) trackGuess(env, ctx, request, { day, i, points, tier, over: guess > Q.a, exact: guess === Q.a, mode: 'daily' });
-  return json({ i, guess, answer: Q.a, unit: Q.unit, points, tier, scoring: SCORING_VERSION, over: guess > Q.a, src: Q.src, fact: Q.fact });
+  return json({ i, guess, answer: Q.a, unit: Q.unit, points, tier, scoring: ver, over: guess > Q.a, src: Q.src, fact: Q.fact });
 }
 
 
@@ -155,7 +156,8 @@ async function postScore(request, env, ctx) {
   if (typeof playerId !== 'string' || !PLAYER_RE.test(playerId)) return bad('invalid playerId');
   if (!Array.isArray(guesses) || guesses.length !== QUESTIONS_PER_DAY || !guesses.every(isGuess)) return bad('guesses must be 6 whole numbers');
   const qs = questionsFor(day);
-  const points = guesses.map((g, i) => pointsFor(g, qs[i].a));
+  const ver = scoringVersionForDay(day);
+  const points = guesses.map((g, i) => pointsFor(g, qs[i].a, ver));
   const score = points.reduce((a, c) => a + c, 0);
   const uid = readUid(request);
   const now = Date.now();
@@ -167,7 +169,7 @@ async function postScore(request, env, ctx) {
   const insert = (versioned) => env.DB.prepare(
     `INSERT OR IGNORE INTO scores (day, player_id, score, points, guesses, source, referrer, share_code, created_at, uid, area, click_share_code${versioned ? ', scoring_version' : ''})
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12${versioned ? ', ?13' : ''})`
-  ).bind(...vals, ...(versioned ? [SCORING_VERSION] : [])).run();
+  ).bind(...vals, ...(versioned ? [ver] : [])).run();
   // Before migration 0019 (scoring_version column) is applied, fall back to the old column list so finishes are never lost.
   const ins = await insert(true).catch((e) => /scoring_version/.test(String(e && e.message)) ? insert(false) : Promise.reject(e));
   await rescoreDay(env.DB, day, qs.map((q) => q.a));
@@ -177,7 +179,7 @@ async function postScore(request, env, ctx) {
     // PostHog, from the server (the source of truth: ad blockers cannot stop it). Only a NEW row counts, so a retry or replay is not a second finish.
     // The uuid is derived from the row (day + player), so PostHog treats any repeat of this same row as one event.
     trackServer(env, ctx, request, 'game_finished', {
-      day, mode: 'daily', score, scoring_version: SCORING_VERSION, tiers: guesses.map((g, i) => tierFor(g, qs[i].a)),
+      day, mode: 'daily', score, scoring_version: ver, tiers: guesses.map((g, i) => tierFor(g, qs[i].a)),
       overs: guesses.filter((g, i) => g > qs[i].a).length, exact: guesses.filter((g, i) => g === qs[i].a).length,
       player_id: playerId, ...(sanitizeSource(b.source) ? { first_source: sanitizeSource(b.source) } : {}), ...(area ? { area } : {}),
     }, { idParts: ['daily', day, playerId] });
@@ -186,7 +188,7 @@ async function postScore(request, env, ctx) {
     try { await maybeUnlock(env, request, { uid, playerId, code: clickShare || sanitizeShareCode(b.shareCode || b.share_code), ctx }); } catch { /* archive only */ }
   }
   const existing = await ownRow(env, request, day, playerId);
-  return json({ ...(await todayStats(env.DB, day, existing.score)), ...(await areaStats(env.DB, day, existing.area, existing.score)), points, max: MAX_TOTAL, scoring: SCORING_VERSION });
+  return json({ ...(await todayStats(env.DB, day, existing.score)), ...(await areaStats(env.DB, day, existing.area, existing.score)), points, max: MAX_TOTAL, scoring: ver });
 }
 
 /** This player's row for the day. A row saved before areas existed (area NULL) gets its own label filled from this request, once. */
@@ -215,7 +217,7 @@ async function getToday(request, url, env) {
   const out = await todayStats(env.DB, day, score);
   // unknown player -> no area line
   if (pid && PLAYER_RE.test(pid)) Object.assign(out, row ? await areaStats(env.DB, day, row.area, row.score) : { area: null, areaPlace: null, areaTotal: null });
-  return json({ ...out, scoring: SCORING_VERSION });
+  return json({ ...out, scoring: scoringVersionForDay(day) });
 }
 
 async function redirectClick(request, env, channel, countIt) {
@@ -265,7 +267,7 @@ async function shareFor(request, env, ctx, day, playerId, sc) {
       ).bind(code, Date.now(), playerId, day, sc).run();
       if (r.meta && r.meta.changes === 0) continue;
       await stamp(code);
-      trackServer(env, ctx, request, 'share_created', { day, mode: 'daily', ...(sc != null ? { score: sc, scoring_version: SCORING_VERSION } : {}), share_code: code }, { idParts: [code] });
+      trackServer(env, ctx, request, 'share_created', { day, mode: 'daily', ...(sc != null ? { score: sc, scoring_version: scoringVersionForDay(day) } : {}), share_code: code }, { idParts: [code] });
       return out(code);
     } catch {
       const again = await env.DB.prepare('SELECT code FROM shares WHERE player_id = ?1 AND day = ?2').bind(playerId, day).first();
@@ -287,7 +289,7 @@ async function sharePress(request, env, ctx) {
   // PostHog share_clicked (the Share button), counted here so it does not depend on the browser analytics script. Not capped like the table below.
   trackServer(env, ctx, request, 'share_clicked', {
     day, mode: b.mode === 'archive' ? 'archive' : 'daily', outcome,
-    ...(Number.isInteger(b.score) && b.score >= 0 && b.score <= MAX_TOTAL ? { score: b.score, scoring_version: SCORING_VERSION } : {}),
+    ...(Number.isInteger(b.score) && b.score >= 0 && b.score <= MAX_TOTAL ? { score: b.score, scoring_version: scoringVersionForDay(day) } : {}),
   });
   try {
     const n = await env.DB.prepare(code ? 'SELECT COUNT(*) AS n FROM share_presses WHERE day = ?1 AND code = ?2' : 'SELECT COUNT(*) AS n FROM share_presses WHERE day = ?1 AND code IS NULL')

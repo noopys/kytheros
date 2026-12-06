@@ -2,7 +2,7 @@
 // cross-promo, SEO routes. Usage: BASE=https://kytheros.madeofgame.workers.dev node tests/e2e.mjs
 import { chromium, devices } from 'playwright-core';
 import fs from 'node:fs';
-import { pointsFor, scoreOf, tierEmoji, MAX_TOTAL } from '../src/core.js';
+import { pointsFor, scoreOf, tierEmoji, MAX_TOTAL, scoringVersionForDay } from '../src/core.js';
 const BASE = process.env.BASE || 'http://127.0.0.1:8787';
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const OUT = process.env.OUT || 'marketing';
@@ -25,6 +25,7 @@ async function run(label, ctxOpts, plan, tag) {
   check(landed.source === 'e2etest', 'first-touch source stored from ?ref=');
   check(!/[?&](ref|utm_source|s)=/.test(landed.search) && !/[?&](ref|utm_source|s)=/.test(new URL(landed.href).search), 'tracking params stripped from address bar');
   const day = await page.evaluate(() => Number(document.querySelector('#sub').textContent.match(/#(\d+)/)[1]));
+  const ver = scoringVersionForDay(day);
   check(await page.locator('#helpdlg[open]').count() === 0, 'help dialog does not auto-open on first visit');
   check(await page.locator('#gin').count() === 1, 'first visit lands on the guess screen');
   const answers = [];
@@ -37,7 +38,7 @@ async function run(label, ctxOpts, plan, tag) {
     await page.waitForSelector('.reveal');
     const ans = Number((await page.textContent('.ans b')).replace(/,/g, ''));
     answers.push(ans);
-    const s = scoreOf(g, ans), expected = s.pts;
+    const s = scoreOf(g, ans, ver), expected = s.pts;
     const you = await page.textContent('.you');
     check(you.includes('You said') && you.includes(s.name) && !/exact|under|\dover|0 pts/i.test(you), `Q${i + 1}: guess ${g} vs ${ans} -> You said ${g} → ${s.name} (${you.trim()})`);
     check(await page.locator(`.you .yt-${s.tier} img.tem`).count() === 1, `Q${i + 1}: ${s.name} emblem in the reveal line`);
@@ -57,7 +58,7 @@ async function run(label, ctxOpts, plan, tag) {
   await page.waitForFunction(() => / of [0-9,]+ today|first player/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 });
   await page.waitForTimeout(900);
   const total = Number(await page.textContent('#bigt'));
-  const exp = plan.guesses.reduce((a, g, i) => a + pointsFor(g, answers[i]), 0);
+  const exp = plan.guesses.reduce((a, g, i) => a + pointsFor(g, answers[i], ver), 0);
   check(total === exp && total <= MAX_TOTAL, `total ${total} == expected ${exp} (of ${MAX_TOTAL})`);
   check(await page.locator('.recap, .res img.tem').count() === 0, 'results screen has no tier visuals (unchanged layout)');
   check(await page.locator('.curve svg').count() === 1, 'distribution curve rendered');
@@ -65,7 +66,7 @@ async function run(label, ctxOpts, plan, tag) {
   await page.click('#share'); await page.waitForTimeout(300);
   const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
   const shareLine = (clip.split('\n')[2] || '').trim();
-  const emo = plan.guesses.map((g, i) => tierEmoji(scoreOf(g, answers[i]).tier)).join('');
+  const emo = plan.guesses.map((g, i) => tierEmoji(scoreOf(g, answers[i], ver).tier)).join('');
   check(clip.split('\n')[0] === `KYTHEROS #${day} · ${total}/${MAX_TOTAL}` && clip.split('\n').length === 3 && clip.split('\n')[1] === emo && (/\/s\/[2-9A-HJ-NP-Z]{5,6}$/.test(shareLine) || /\/r\/share$/.test(shareLine)), 'share text copied (title + total, one tier emoji per question, short link)');
   console.log(clip.split('\n').map(l => '      | ' + l).join('\n'));
   check(await page.getAttribute('.promo', 'href') === 'https://paxle.kytheros.app/?utm_source=kytheros', 'cross-promo links to Paxle with utm_source');

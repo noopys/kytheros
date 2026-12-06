@@ -1,7 +1,7 @@
 // Share-to-unlock archive. A player (uid cookie) who shares a result link unlocks the archive for good once someone ELSE opens that link
 // and finishes a game. Unlocked players can play any past day; those plays live in archive_plays and never touch scores.
 import DAYS from './questions.json';
-import { validDays, puzzleNumber, pointsFor, tierFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL, EPOCH, SCORING_VERSION } from '../src/core.js';
+import { validDays, puzzleNumber, pointsFor, tierFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL, EPOCH, scoringVersionForDay } from '../src/core.js';
 import { rescoreDay } from './rescore.js';
 import { readUid } from './uid.js';
 import { trackServer, trackGuess } from './analytics.js';
@@ -109,10 +109,15 @@ export async function handleArchive(request, env, url, ctx) {
 
   const today = validDays(Date.now())[1];
   if (p === '/api/archive/days' && request.method === 'GET') {
-    const plays = await env.DB.prepare('SELECT day, score, guesses FROM archive_plays WHERE uid = ?1').bind(uid).all();
-    // scores come from the stored guesses with today's rule, so plays saved under scoring v1 show on the same /600 scale
-    const v2 = (r) => { try { const g = JSON.parse(r.guesses), qs = questionsFor(r.day); if (Array.isArray(g) && g.length === QUESTIONS_PER_DAY && g.every(isGuess)) return g.reduce((a, x, i) => a + pointsFor(x, qs[i].a), 0); } catch {} return Math.min(r.score, MAX_TOTAL); };
-    const by = new Map((plays.results || []).map(r => [r.day, v2(r)]));
+    const plays = await env.DB.prepare('SELECT day, score, guesses, scoring_version FROM archive_plays WHERE uid = ?1').bind(uid).all();
+    // Use the stored score once a play is on a ranked-tier /600 scale (v2+). Do not recompute with the current rule, or older bronze/gold/silver scores would jump.
+    // Leftover v1 rows (if any) are shown on the v2 scale from their guesses.
+    const playScore = (r) => {
+      if (Number.isInteger(r.scoring_version) && r.scoring_version >= 2 && Number.isInteger(r.score)) return Math.min(r.score, MAX_TOTAL);
+      try { const g = JSON.parse(r.guesses), qs = questionsFor(r.day); if (Array.isArray(g) && g.length === QUESTIONS_PER_DAY && g.every(isGuess)) return g.reduce((a, x, i) => a + pointsFor(x, qs[i].a, 2), 0); } catch {}
+      return Math.min(r.score, MAX_TOTAL);
+    };
+    const by = new Map((plays.results || []).map(r => [r.day, playScore(r)]));
     const days = []; for (let d = today - 1; d >= 1; d--) days.push({ day: d, date: dateForPuzzle(d), score: by.has(d) ? by.get(d) : null });
     return json({ today, max: MAX_TOTAL, days });
   }
@@ -128,9 +133,10 @@ export async function handleArchive(request, env, url, ctx) {
     if (!Number.isInteger(i) || i < 0 || i >= QUESTIONS_PER_DAY) return bad('invalid question index');
     if (!isGuess(guess)) return bad('guess must be a whole number');
     const Q = questionsFor(day)[i];
-    const points = pointsFor(guess, Q.a), tier = tierFor(guess, Q.a);
+    const ver = scoringVersionForDay(day);
+    const points = pointsFor(guess, Q.a, ver), tier = tierFor(guess, Q.a);
     trackGuess(env, ctx, request, { day, i, points, tier, over: guess > Q.a, exact: guess === Q.a, mode: 'archive' });
-    return json({ i, guess, answer: Q.a, unit: Q.unit, points, tier, scoring: SCORING_VERSION, over: guess > Q.a, src: Q.src, fact: Q.fact });
+    return json({ i, guess, answer: Q.a, unit: Q.unit, points, tier, scoring: ver, over: guess > Q.a, src: Q.src, fact: Q.fact });
   }
   if (p === '/api/archive/score' && request.method === 'POST') {
     let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }
@@ -139,15 +145,16 @@ export async function handleArchive(request, env, url, ctx) {
     if (typeof playerId !== 'string' || !PLAYER_RE.test(playerId)) return bad('invalid playerId');
     if (!Array.isArray(guesses) || guesses.length !== QUESTIONS_PER_DAY || !guesses.every(isGuess)) return bad('guesses must be 6 whole numbers');
     const qs = questionsFor(day);
-    const points = guesses.map((g, i) => pointsFor(g, qs[i].a));
+    const ver = scoringVersionForDay(day);
+    const points = guesses.map((g, i) => pointsFor(g, qs[i].a, ver));
     const score = points.reduce((a, c) => a + c, 0);
     const vals = [day, uid, playerId, score, JSON.stringify(points), JSON.stringify(guesses), Date.now()];
     const insert = (versioned) => env.DB.prepare(`INSERT OR IGNORE INTO archive_plays (day, uid, player_id, score, points, guesses, created_at${versioned ? ', scoring_version' : ''}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7${versioned ? ', ?8' : ''})`)
-      .bind(...vals, ...(versioned ? [SCORING_VERSION] : [])).run();
+      .bind(...vals, ...(versioned ? [ver] : [])).run();
     const ins = await insert(true).catch((e) => /scoring_version/.test(String(e && e.message)) ? insert(false) : Promise.reject(e));   // before migration 0019
     if (ins?.meta?.changes > 0) { // a new archive play = a finished game in mode 'archive' (same event the browser sent)
       trackServer(env, ctx, request, 'game_finished', {
-        day, mode: 'archive', score, scoring_version: SCORING_VERSION, tiers: guesses.map((g, i) => tierFor(g, qs[i].a)), overs: guesses.filter((g, i) => g > qs[i].a).length, exact: guesses.filter((g, i) => g === qs[i].a).length, player_id: playerId,
+        day, mode: 'archive', score, scoring_version: ver, tiers: guesses.map((g, i) => tierFor(g, qs[i].a)), overs: guesses.filter((g, i) => g > qs[i].a).length, exact: guesses.filter((g, i) => g === qs[i].a).length, player_id: playerId,
       }, { idParts: ['archive', day, uid] });
     }
     const mine = await env.DB.prepare('SELECT score FROM archive_plays WHERE day = ?1 AND uid = ?2').bind(day, uid).first();

@@ -3,9 +3,10 @@
 // Usage: BASE=http://127.0.0.1:8797 DAY=<n> [ENGINE=chromium|webkit] node tests/share-flow-browser.mjs   (LOCAL only: writes rows)
 import { chromium, webkit } from 'playwright-core';
 import fs from 'node:fs';
-import { scoreOf, tierEmoji, MAX_TOTAL } from '../src/core.js';
+import { scoreOf, tierEmoji, MAX_TOTAL, scoringVersionForDay } from '../src/core.js';
 const BASE = (process.env.BASE || 'http://127.0.0.1:8797').replace(/\/$/, '');
 const DAY = Number(process.env.DAY);
+const VER = scoringVersionForDay(DAY);
 const ENGINE = process.env.ENGINE || 'chromium';
 const OUT = process.env.OUT || '/workspace/kytheros-shots/share-fix'; fs.mkdirSync(OUT, { recursive: true });
 let fails = 0; const check = (c, m) => { console.log((c ? '  ok  ' : '  FAIL') + ' ' + m); if (!c) fails++; };
@@ -59,7 +60,7 @@ async function run(label, { breakCopy }) {
   await p.waitForTimeout(700);
   const btnTxt = await p.locator('#share').innerText();
   await p.screenshot({ path: `${OUT}/${ENGINE}-${label}-2-after-tap.png` });
-  const expected = [`KYTHEROS #${DAY} · ${results.reduce((a, r) => a + scoreOf(r.guess, r.answer).pts, 0)}/${MAX_TOTAL}`, results.map((r) => tierEmoji(scoreOf(r.guess, r.answer).tier)).join(''), st.days[DAY].shareUrl];
+  const expected = [`KYTHEROS #${DAY} · ${results.reduce((a, r) => a + scoreOf(r.guess, r.answer, VER).pts, 0)}/${MAX_TOTAL}`, results.map((r) => tierEmoji(scoreOf(r.guess, r.answer, VER).tier)).join(''), st.days[DAY].shareUrl];
   if (!breakCopy) {
     check(/COPIED/i.test(btnTxt), `${label}: button shows COPIED! (${btnTxt.replace(/\s+/g, ' ')})`);
     if (ENGINE === 'chromium') {

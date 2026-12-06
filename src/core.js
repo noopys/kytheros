@@ -8,8 +8,13 @@ export const QUESTIONS_PER_DAY = 6;
 export const MAX_POINTS = 100;
 export const MAX_TOTAL = QUESTIONS_PER_DAY * MAX_POINTS; // 600
 /** Bump when the per-question rule changes. Stored with every score row and analytics event so old stats never mix with new.
- *  v1 (to Dec 2026): guess÷answer×100, 150 if exact. v2: ranked tiers below. */
-export const SCORING_VERSION = 2;
+ *  v1 (to Dec 2026): guess÷answer×100, 150 if exact. v2: ranked tiers, 100/80/50/20/0/0. v3 (from puzzle #27, 6 Dec 2026): 100/80/70/50/30/0. */
+export const SCORING_VERSION = 3;
+/** First puzzle scored under v3. Earlier days (and their archive plays) stay on v2 so stored results and in-progress games today are unchanged. */
+export const V3_START_DAY = 27;
+export function scoringVersionForDay(day) {
+  return Number.isInteger(day) && day >= V3_START_DAY ? 3 : 2;
+}
 
 // One-off early rollovers: from the given instant the next PT day's puzzle is live.
 // 2026-11-22: rolled at midnight Mountain (07:00Z) instead of midnight Pacific (08:00Z).
@@ -115,19 +120,29 @@ export function puzzleNumbersForIso(iso) {
   return [days + 1];
 }
 
-// ---------- scoring: ranked tiers (v2) ----------
+// ---------- scoring: ranked tiers ----------
 // Closest without going over, in tiers by how far UNDER the answer the guess is. Boundaries are inclusive and pure integer
 // math (no floats): Platinum if 5×(answer−guess) ≤ answer, Gold if 2×guess ≥ answer, Silver if 5×guess ≥ answer.
 // Tiny answers: when 20% of the answer is under 1 (answers 2–4), being 1 under still counts as Platinum. A guess of 0 never scores.
+// Points (v3, from puzzle #27): Diamond 100, Platinum 80, Gold 70, Silver 50, Bronze 30, Bust 0. v2 was 100/80/50/20/0/0.
 export const TIERS = {
   diamond:  { key: 'diamond',  name: 'Diamond',  pts: 100, emoji: '💎', rule: 'Exact' },
   platinum: { key: 'platinum', name: 'Platinum', pts: 80,  emoji: '💠', rule: 'Within 20% under' },
-  gold:     { key: 'gold',     name: 'Gold',     pts: 50,  emoji: '🥇', rule: 'Within 50% under' },
-  silver:   { key: 'silver',   name: 'Silver',   pts: 20,  emoji: '🥈', rule: 'Within 80% under' },
-  bronze:   { key: 'bronze',   name: 'Bronze',   pts: 0,   emoji: '🥉', rule: 'More than 80% under' },
+  gold:     { key: 'gold',     name: 'Gold',     pts: 70,  emoji: '🥇', rule: 'Within 50% under' },
+  silver:   { key: 'silver',   name: 'Silver',   pts: 50,  emoji: '🥈', rule: 'Within 80% under' },
+  bronze:   { key: 'bronze',   name: 'Bronze',   pts: 30,  emoji: '🥉', rule: 'More than 80% under' },
   bust:     { key: 'bust',     name: 'Bust',     pts: 0,   emoji: '💥', rule: 'Over the answer' },
 };
 export const TIER_ORDER = ['diamond', 'platinum', 'gold', 'silver', 'bronze', 'bust'];
+const TIER_PTS = {
+  2: { diamond: 100, platinum: 80, gold: 50, silver: 20, bronze: 0, bust: 0 },
+  3: { diamond: 100, platinum: 80, gold: 70, silver: 50, bronze: 30, bust: 0 },
+};
+/** Points for a named tier on a given scoring version (v2 or current). */
+export function tierPoints(tier, version = SCORING_VERSION) {
+  const table = TIER_PTS[version] || TIER_PTS[SCORING_VERSION];
+  return table[tier] ?? 0;
+}
 /** Tier key for a guess: 'diamond' | 'platinum' | 'gold' | 'silver' | 'bronze' | 'bust'. */
 export function tierFor(guess, answer) {
   if (!Number.isFinite(guess) || !Number.isFinite(answer) || guess < 0) return 'bronze';
@@ -140,16 +155,17 @@ export function tierFor(guess, answer) {
   if (5 * guess >= answer) return 'silver';
   return 'bronze';
 }
-/** Points out of 100 for one guess (the tier's points). */
-export function pointsFor(guess, answer) {
-  return TIERS[tierFor(guess, answer)].pts;
+/** Points out of 100 for one guess (the tier's points on that scoring version). A guess of 0 never scores. */
+export function pointsFor(guess, answer, version = SCORING_VERSION) {
+  if (!Number.isFinite(guess) || guess <= 0) return 0;
+  return tierPoints(tierFor(guess, answer), version);
 }
 /** The guess's tier, points and a plain "how far off" line ("Exact", "12 under", "3 over"). */
-export function scoreOf(guess, answer) {
+export function scoreOf(guess, answer, version = SCORING_VERSION) {
   const tier = tierFor(guess, answer), t = TIERS[tier];
   const d = answer - guess;
   const off = d === 0 ? 'Exact' : d > 0 ? `${fmt(d)} under` : `${fmt(-d)} over`;
-  return { tier, name: t.name, pts: t.pts, emoji: t.emoji, off };
+  return { tier, name: t.name, pts: pointsFor(guess, answer, version), emoji: t.emoji, off };
 }
 /** One emoji per question for the share text. */
 export const tierEmoji = (tier) => (TIERS[tier] || TIERS.bronze).emoji;
