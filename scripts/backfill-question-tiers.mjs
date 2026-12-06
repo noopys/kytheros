@@ -29,7 +29,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const answers = DAYS[(day - 1) % DAYS.length].map((q) => q.a);
     const rows = d1(['--command', `SELECT player_id, guesses, created_at FROM scores WHERE day = ${day}`])[0].results || [];
     const sql = backfillSql(day, answers, rows);
-    if (!dry && sql.length) { const f = `/tmp/qt-backfill-${day}.sql`; fs.writeFileSync(f, sql.join(';\n') + ';\n'); d1(['--file', f]); fs.unlinkSync(f); }
+    if (!dry && sql.length) { const f = `/tmp/qt-backfill-${day}.sql`; fs.writeFileSync(f, sql.join(';\n') + ';\n'); execFileSync(WR, ['d1', 'execute', 'kytheros', where, '--file', f], { encoding: 'utf8', maxBuffer: 1 << 28 }); fs.unlinkSync(f); }   // --file prints progress, not JSON
     const per = d1(['--command', `SELECT q, COUNT(*) AS n FROM question_tiers WHERE day = ${day} GROUP BY q ORDER BY q`])[0].results || [];
     console.log(`day ${day}: ${rows.length} finished plays -> ${sql.length} rows${dry ? ' (dry run, not written)' : ''}; question_tiers now n per q: ${per.map((r) => `Q${r.q + 1}=${r.n}`).join(' ') || 'none'}`);
   }
