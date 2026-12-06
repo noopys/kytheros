@@ -105,6 +105,11 @@ const SCENES = [
   { id: 'waltz-days', date: '2026-12-06', index: 0, text: /Mike Waltz, who once added a journalist/i, from: 0, load: () => import('./d06-waltz-days.js') },
   { id: 'rockettes', date: '2026-12-06', index: 5, text: /Radio City Rockettes' famous kick line/i, from: 0, load: () => import('./d06-rockettes.js') },
   { id: 'viper-wheel', date: '2026-12-07', index: 0, text: /stole a wheel off a moon rover/i, from: 0, load: () => import('./d07-viper-wheel.js') },
+  { id: 'green-eggs', date: '2026-12-07', index: 1, text: /Green Eggs and Ham on a bet/i, from: 0, load: () => import('./d07-green-eggs.js') },
+  { id: 'maple-sap', date: '2026-12-07', index: 2, text: /gallons of maple sap/i, from: 0, load: () => import('./d07-maple-sap.js') },
+  { id: 'rubiks', date: '2026-12-07', index: 3, text: /scrambled Rubik's Cube/i, from: 0, load: () => import('./d07-rubiks.js') },
+  { id: 'big-mac', date: '2026-12-07', index: 4, text: /calories are in a McDonald's Big Mac/i, from: 0, load: () => import('./d07-big-mac.js') },
+  { id: 'monument-steps', date: '2026-12-07', index: 5, text: /steps lead up the inside of the Washington Monument/i, from: 0, load: () => import('./d07-monument.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
