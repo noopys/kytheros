@@ -206,8 +206,25 @@ html.font-b #gin { font-size: 32px; letter-spacing: -.01em; }
 html.font-b .go { font-size: 20px; font-weight: 700; letter-spacing: .06em; text-shadow: 0 2px 0 #1d6b14; }
 html.font-b .fact { font-size: 16px; line-height: 1.45; } html.font-b .cmp { font-size: 18px; }
 
-/* Same button as .go (font, size, weight, tracking, padding, height). Only the color changes. */
-.cal-btn { margin-top: 10px; border-color: #8fc1ff; background: linear-gradient(#5a9edb, #3a7eb8); text-shadow: 0 3px 0 #1d4a6e; box-shadow: 0 5px 0 #1d4a6e, 0 7px 0 rgba(0,0,0,.25); }
+/* Same .go chrome. The longer label stays on one line on a 320px phone: slightly
+   smaller type than SHARE, nowrap, and side padding so it never clips. */
+.go.cal-btn {
+  margin-top: 10px;
+  border-color: #8fc1ff;
+  background: linear-gradient(#5a9edb, #3a7eb8);
+  text-shadow: 0 3px 0 #1d4a6e;
+  box-shadow: 0 5px 0 #1d4a6e, 0 7px 0 rgba(0,0,0,.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  white-space: nowrap;
+  line-height: 1;
+  font-size: 16px;
+  letter-spacing: .5px;
+}
+html.font-a .go.cal-btn { font-size: 18px; font-weight: 700; letter-spacing: .5px; }
+html.font-b .go.cal-btn { font-size: 17px; font-weight: 700; letter-spacing: .04em; }
 .cal-opts { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 2px 0 0; }
 .cal-logo { display: flex; align-items: center; justify-content: center; width: 76px; height: 72px; padding: 12px; background: #121738; border: 3px solid var(--edge); border-radius: 12px; box-shadow: 0 4px 0 #090c26; text-decoration: none; }
 .cal-logo svg { width: 44px; height: 44px; display: block; }

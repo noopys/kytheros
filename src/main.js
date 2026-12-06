@@ -611,7 +611,7 @@ function renderResults(rank) {
     <div class="place cmp">${compareHtml(rank)}</div>
     ${curve}
     <button class="go" id="share">SHARE</button>${arcShareLine()}
-    <button class="go cal-btn" id="cal-open">Add to my calendar</button>
+    <button class="go cal-btn" id="cal-open">Add to calendar</button>
     <div class="next">Next questions in <b id="cd">--:--:--</b></div>
   </div>`;
   const sfx = shareFx($('#share'), { theme: 'kytheros', copiedLabel: 'COPIED!', sharedLabel: 'SHARED!' });
