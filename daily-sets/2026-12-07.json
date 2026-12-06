@@ -1,0 +1,50 @@
+[
+  {
+    "q": "A NASA contractor stole a wheel off a moon rover and listed it on Facebook Marketplace. How many dollars was he asking?",
+    "a": 2000,
+    "unit": "$",
+    "icon": "moon",
+    "src": "https://oig.nasa.gov/news/former-nasa-contractor-admits-to-stealing-lunar-rover-wheel/",
+    "fact": "The wheel, from NASA's VIPER moon rover, was worth an estimated $40,000. A NASA employee spotted the listing; the ex-contractor pleaded guilty."
+  },
+  {
+    "q": "Dr. Seuss wrote Green Eggs and Ham on a bet, using only how many different words?",
+    "a": 50,
+    "unit": "words",
+    "icon": "book",
+    "src": "https://www.snopes.com/fact-check/green-eggs-and-ham/",
+    "fact": "His publisher Bennett Cerf bet him $50. All but one of the words have a single syllable."
+  },
+  {
+    "q": "On average, how many gallons of maple sap must be boiled down to make one gallon of syrup?",
+    "a": 40,
+    "unit": "gallons",
+    "icon": "leaf",
+    "src": "https://vermontmaple.org/learn/how-its-made",
+    "fact": "Sap is only about 2% sugar, while finished syrup is about 66% sugar."
+  },
+  {
+    "q": "What is the fewest moves guaranteed to solve any scrambled Rubik's Cube, counting a half-turn as one move?",
+    "a": 20,
+    "unit": "moves",
+    "icon": "dice",
+    "src": "https://www.cube20.org/",
+    "fact": "Proven in 2010, with Google donating about 35 years of computer time to check every scramble."
+  },
+  {
+    "q": "How many calories are in a McDonald's Big Mac in the US?",
+    "a": 580,
+    "unit": "calories",
+    "icon": "food",
+    "src": "https://www.mcdonalds.com/us/en-us/product/big-mac.html",
+    "fact": "The two-patty burger also has 34 grams of fat and 1,060 milligrams of sodium."
+  },
+  {
+    "q": "How many steps lead up the inside of the Washington Monument to its observation level?",
+    "a": 896,
+    "unit": "steps",
+    "icon": "building",
+    "src": "https://www.nps.gov/wamo/faqs.htm",
+    "fact": "Today most visitors ride the elevator instead. The observation level sits about 500 feet up."
+  }
+]
