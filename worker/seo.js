@@ -37,6 +37,7 @@ function howToPlay() {
 <h2>FAQ</h2>${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}
 <div class="card">Also try <a href="https://paxle.kytheros.app/?utm_source=kytheros"><strong>Paxle</strong></a><br>Region guessing game</div>
 <div class="card">Also try <a href="https://nudge.kytheros.app/?utm_source=kytheros"><strong>Nudge</strong></a><br>Daily word game</div>
+<div class="card">Also try <a href="https://speedometer.kytheros.app/?utm_source=kytheros"><strong>Speedometer</strong></a><br>Daily percent game</div>
 <p class="muted" style="margin-top:36px"><a href="/">Play Kytheros</a> · <a href="/#feedback">Leave feedback</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
   return html(page('How to play Kytheros: the daily closest-without-going-over number game', HOW_DESC, '/how-to-play', body, ld));

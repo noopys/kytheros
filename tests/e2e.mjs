@@ -128,8 +128,10 @@ check((await fetch(BASE + '/api/share', { method: 'POST', headers: { 'content-ty
 const html = await (await fetch(BASE + '/')).text();
 check(html.includes('og:image') && html.includes('application/ld+json'), 'index has OG + JSON-LD');
 check(/<h1[^>]*>Kytheros<\/h1>/.test(html) && html.includes('href="/how-to-play"'), 'index has crawlable H1 + how-to-play link');
+check(html.includes('https://paxle.kytheros.app/?utm_source=kytheros') && html.includes('https://nudge.kytheros.app/?utm_source=kytheros') && html.includes('https://speedometer.kytheros.app/?utm_source=kytheros'), 'index pre-js links sister games');
 const how = await (await fetch(BASE + '/how-to-play')).text();
 check(how.includes('<h1>How to play Kytheros</h1>'), 'how-to-play H1 is descriptive');
+check(how.includes('https://paxle.kytheros.app/?utm_source=kytheros') && how.includes('https://nudge.kytheros.app/?utm_source=kytheros') && how.includes('https://speedometer.kytheros.app/?utm_source=kytheros'), 'how-to-play links sister games');
 const priv = await (await fetch(BASE + '/privacy')).text();
 check(priv.includes('name="description" content="Privacy policy for Kytheros') && !priv.includes('for Kytheros for Kytheros'), 'privacy meta description is clean');
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
