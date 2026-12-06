@@ -49,7 +49,8 @@ async function run(label, ctxOpts, plan, tag) {
     const sb = (await page.textContent('.scorebox').catch(() => '')) || '';
     check(g > ans ? /OVER/i.test(sb) : sb.includes(String(expected)) && /\/\s*100/.test(sb) && !/150/.test(sb), `Q${i + 1}: scorebox ${sb.replace(/\s+/g, ' ').trim()}`);
     check((await page.getAttribute('.src', 'href')).startsWith('https://'), `Q${i + 1}: source link`);
-    check((await page.textContent('.fact')).length > 20, `Q${i + 1}: fun fact`);
+    check(await page.locator('.reveal .fact').count() === 0, `Q${i + 1}: no fun-fact line on the answer card`);
+    check(await page.locator('.reveal .td').count() === 0 || (await page.locator('.reveal .td .td-c').count()) === 6, `Q${i + 1}: tier breakdown is hidden (few players) or has 6 tiers`);
     if (g > ans) { await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/${tag}-crumble.png` }); }
     await page.waitForTimeout(1600);
     if (i === 2) await page.screenshot({ path: `${OUT}/${tag}-reveal.png` });

@@ -720,3 +720,12 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
 - Auto keyword-composer no longer publishes. Gloats stay queued until a custom scene is POSTed to `/api/admin/gloats/<id>`.
 - Create-time push: Worker `ctx.waitUntil` POSTs `{event:"gloat.created",id,text}` to the Cursor automation webhook. Secret is Worker secret `GLOAT_WEBHOOK_SECRET` (from `.deploy/gloat-webhook-secret`, never committed). Optional `GLOAT_WEBHOOK_URL` overrides the URL for local tests only.
 - D1 `0018_gloat_webhook.sql` adds `webhook_sent`. Fallback sweep: `POST /api/admin/gloats/sweep` / `scripts/gloat-sweep.mjs` (every 30 min). The 20 s box poller is stopped.
+
+## Answer card: "How players did" (2026-12-06)
+- The per-question answer card no longer shows the fun-fact line. It shows the share of players per tier on that question (columns, own tier boxed) plus the Source link. Source: `src/tier-dist.js` + `.css`.
+- Data: D1 `question_tiers` (migration `0020_question_tiers.sql`, additive): one row per (day, q, player_id), first daily guess wins. `/api/guess` (daily only; never previews, fast-forward or archive) records the tier with `INSERT OR IGNORE`,
+  then returns `dist: { n, pct }` (whole percents summing to 100) or `dist: null`. Logic in `worker/tierdist.js`: counts cached per (day, q) at the edge for 60 s once n >= DIST_MIN (20, `src/core.js`); small samples are never cached;
+  the player's own tier is added to a cached copy; 1.5 s budget; any failure -> `dist: null` (card just has no block, never an error). The client sends `playerId` (the same anonymous id as scores) with the guess.
+- `tierFor` is the same on v2 and v3, so the breakdown does not depend on scoring_version. Old saved results (no `dist`) and archive plays show no block.
+- Backfill from finished plays (`scores.guesses`), idempotent: `node scripts/backfill-question-tiers.mjs --remote` (needs 0020 applied; `--dry` to preview). Apply the migration BEFORE the deploy: `wrangler d1 migrations apply kytheros --remote`.
+- Tests: `tests/tierdist.mjs` (unit, in tests/day.mjs); `BASE=<local wrangler dev> node tests/tier-dist-api.mjs` (local only; refuses non-local BASE).

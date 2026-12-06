@@ -138,6 +138,17 @@ const TIER_PTS = {
   2: { diamond: 100, platinum: 80, gold: 50, silver: 20, bronze: 0, bust: 0 },
   3: { diamond: 100, platinum: 80, gold: 70, silver: 50, bronze: 30, bust: 0 },
 };
+/** Players needed on a question before its tier breakdown is shown (below this the card shows no breakdown). */
+export const DIST_MIN = 20;
+/** Whole-number percent per tier from raw counts, always adding to 100 (largest remainder). All zeros when there are no players. */
+export function tierPcts(counts) {
+  const n = TIER_ORDER.reduce((a, k) => a + (counts?.[k] || 0), 0);
+  if (!n) return Object.fromEntries(TIER_ORDER.map((k) => [k, 0]));
+  const raw = TIER_ORDER.map((k) => ((counts[k] || 0) * 100) / n), out = raw.map(Math.floor);
+  let left = 100 - out.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+  return Object.fromEntries(TIER_ORDER.map((k, i) => [k, out[i]]));
+}
 /** Points for a named tier on a given scoring version (v2 or current). */
 export function tierPoints(tier, version = SCORING_VERSION) {
   const table = TIER_PTS[version] || TIER_PTS[SCORING_VERSION];

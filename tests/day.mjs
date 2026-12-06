@@ -45,6 +45,9 @@ await import('./gloat-unit.mjs');
 // Scoring (ranked tiers v2/v3): boundaries, tiny answers, SQL re-score parity
 await import('./tiers.mjs');
 
+// Tier breakdown (question_tiers): percent rounding, record/dedupe/cache/threshold/failure handling, client block
+await import('./tierdist.mjs');
+
 // Calendar subscription feed and subscribe-link shapes
 await import('./calendar.mjs');
 

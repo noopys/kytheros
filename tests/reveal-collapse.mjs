@@ -53,7 +53,7 @@ const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome'
     await p.waitForSelector('#stage .kyi', { timeout: 6000 }).catch(() => {});
     await p.waitForTimeout(300); await p.locator('#stage').dispatchEvent('pointerdown').catch(() => {}); // skip the animation
     await p.waitForSelector('.reveal', { timeout: 15000 }); await p.waitForTimeout(400);
-    check(await p.locator('.reveal .ans').isVisible() && await p.locator('.reveal .fact').isVisible() && await p.locator('.reveal .src').isVisible() && await p.locator('#next').isVisible(), `Q${i + 1}: answer, guess, fact, source, NEXT kept`);
+    check(await p.locator('.reveal .ans').isVisible() && (await p.locator('.reveal .fact').count()) === 0 && await p.locator('.reveal .src').isVisible() && await p.locator('#next').isVisible(), `Q${i + 1}: answer, guess, source, NEXT kept (no fact line)`);
     check((await p.textContent('.qhead')).includes(`Q${i + 1}`), `Q${i + 1}: label still says Q${i + 1} of 6`);
     if (i === 0) await toggleChecks(p, 'game', bank[0].q, 'Q1 of 6');
     else check(!(await qVisible(p, bank[1].q.slice(0, 40))), 'Q2: collapsed again by default on the next submit');

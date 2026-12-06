@@ -4,6 +4,7 @@ import '@fontsource/pixelify-sans/700.css';
 import './style.css';
 import './fonts.js';
 import { puzzleNumber, fmt, MAX_TOTAL, QUESTIONS_PER_DAY, nextRollover, dateForPuzzle, TIERS, TIER_ORDER, scoreOf, tierEmoji, scoringVersionForDay, tierPoints } from './core.js';
+import { distHtml } from './tier-dist.js';
 import { emblemHtml, playTierPop, warmTierArt } from './tiers.js'; // ranked tiers: voxel emblems + the pop-up after each answer
 import { shareFx } from './share-fx.js';
 import { qToggleHead, bindQToggle } from './qtoggle.js';
@@ -327,7 +328,7 @@ async function submitGuess(i, guess) {
   if (busy) return; busy = true; $('#gobtn').disabled = true;
   try {
     // The animation starts the instant the player submits, in parallel with the request (it only needs the result for the badge).
-    const resP = api('/api/guess', { day: DAY, i, guess }).then((r) => ({ guess, answer: r.answer, points: r.points, tier: r.tier, over: r.over, src: r.src, fact: r.fact }));
+    const resP = api('/api/guess', { day: DAY, i, guess, playerId: store.playerId }).then((r) => ({ guess, answer: r.answer, points: r.points, tier: r.tier, over: r.over, src: r.src, fact: r.fact, dist: r.dist || null }));
     resP.catch(() => {});
     clearStage();
     const anim = playAnswerAnim(puzzle.questions[i], resP, { index: i, date: puzzle.date, guess, keep: true }); // plays only if this question has a scene; never throws
@@ -360,7 +361,7 @@ function renderReveal(i, fresh) {
   <div class="reveal ${r.over ? 'over' : ''}">
     <div class="ans"><span class="k">ANSWER</span><b>${fmt(r.answer)}</b>${unitText(q)}</div>
     <div class="you">You said ${fmt(r.guess)}${(() => { const s = sc(r); return `<span class="you-to yt yt-${s.tier}">→${emblemHtml(s.tier)}<b>${s.name}</b></span>`; })()}</div>
-    <p class="fact">${esc(r.fact)}</p>
+    ${distHtml(r.dist, sc(r).tier)}
     <a class="src" href="${esc(r.src)}" target="_blank" rel="noopener">Source: ${esc(host(r.src))} ↗</a>
   </div>
   <button class="go" id="next">${last ? 'SEE MY SCORE ▸' : 'NEXT QUESTION ▸'}</button>`;

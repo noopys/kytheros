@@ -15,6 +15,7 @@ import { handleFeedback } from './feedback.js';
 import { areaFor, isArea } from './area.js';
 import { handleArchive, maybeUnlock } from './archive.js';
 import { handleGloat, isGloatPath } from './gloat.js';
+import { distFor } from './tierdist.js';
 import { handleCalendarFeed, validTimeZone, calendarUaFamily } from './calendar.js';
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
@@ -111,7 +112,10 @@ async function postGuess(request, preview = false, env = null, ctx = null) {
   const ver = scoringVersionForDay(day);
   const points = pointsFor(guess, Q.a, ver), tier = tierFor(guess, Q.a);
   if (!preview && env) trackGuess(env, ctx, request, { day, i, points, tier, over: guess > Q.a, exact: guess === Q.a, mode: 'daily' });
-  return json({ i, guess, answer: Q.a, unit: Q.unit, points, tier, scoring: ver, over: guess > Q.a, src: Q.src, fact: Q.fact });
+  // Tier breakdown for this question ("How players did"): records this player's tier first, so they are in the numbers. Daily play only, never previews.
+  const playerId = typeof b.playerId === 'string' && PLAYER_RE.test(b.playerId) ? b.playerId : null;
+  const dist = !preview && env ? await distFor(env, ctx, { day, q: i, playerId, tier }) : null;
+  return json({ i, guess, answer: Q.a, unit: Q.unit, points, tier, scoring: ver, over: guess > Q.a, src: Q.src, fact: Q.fact, dist });
 }
 
 
