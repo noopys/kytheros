@@ -1,0 +1,31 @@
+
+== scoring ==
+  ok   Q1: normal result (400 vs 2000 -> 50)
+  FAIL Q1: stage restored
+       turn took 5.9 s
+  ok   Q2: normal result (40 vs 50 -> 80)
+  FAIL Q2: stage restored
+       turn took 6.7 s
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 94 px)
+  FAIL Q3: check badge popped
+  ok   Q3: normal result (26 vs 40 -> 70)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  FAIL Q3: result badge check (got none)
+  ok   Q3: count 0 -> 26 (10 steps: 0,3,8,13...26)
+       turn took 10.8 s
+  ok   Q4: normal result (70 vs 20 -> 0)
+  FAIL Q4: stage restored
+       turn took 7.0 s
+  ok   Q5: normal result (15 vs 580 -> 30)
+  FAIL Q5: stage restored
+       turn took 6.4 s
+  ok   Q6: normal result (200 vs 896 -> 50)
+  FAIL Q6: stage restored
+       turn took 6.5 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d07-maple-sap-CpIPtQdF.js
+  ok   no console errors
+
+9 FAIL

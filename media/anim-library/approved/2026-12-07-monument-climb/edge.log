@@ -1,0 +1,4 @@
+d07-monument 0: D 3.5 counts 0,0,0,0 no errors
+d07-monument 1: D 3.5 counts 0,1,1,1 no errors
+d07-monument 999999999999: D 3.5 counts 0,854206152500,999999999999,999999999999 no errors
+d07-monument lite: D 3.5 counts 0,32,37,37 no errors

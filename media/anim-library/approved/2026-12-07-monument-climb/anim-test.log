@@ -1,0 +1,31 @@
+
+== scoring ==
+  ok   Q1: normal result (400 vs 2000 -> 50)
+  FAIL Q1: stage restored
+       turn took 7.3 s
+  ok   Q2: normal result (40 vs 50 -> 80)
+  FAIL Q2: stage restored
+       turn took 6.8 s
+  ok   Q3: normal result (12 vs 40 -> 50)
+  FAIL Q3: stage restored
+       turn took 7.2 s
+  ok   Q4: normal result (70 vs 20 -> 0)
+  FAIL Q4: stage restored
+       turn took 6.1 s
+  ok   Q5: normal result (15 vs 580 -> 30)
+  FAIL Q5: stage restored
+       turn took 7.5 s
+  ok   Q6: animation starts
+  ok   count visible on screen while playing (top 96 px)
+  FAIL Q6: check badge popped
+  ok   Q6: normal result (591 vs 896 -> 70)
+  FAIL Q6: stage restored
+  FAIL Q6: anim length 0.00 s 
+  FAIL Q6: result badge check (got none)
+  ok   Q6: count 0 -> 591 (11 steps: 0,250,256,410...591)
+       turn took 10.8 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d07-monument-BA4I8Brn.js
+  ok   no console errors
+
+9 FAIL
