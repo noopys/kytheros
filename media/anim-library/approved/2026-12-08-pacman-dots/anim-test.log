@@ -1,0 +1,104 @@
+
+== scoring ==
+  ok   Q1: normal result (400 vs 19 -> 0)
+  ok   Q1: stage restored
+  ok   Q1: no animation
+       turn took 1.9 s
+  ok   Q2: normal result (40 vs 16 -> 0)
+  ok   Q2: stage restored
+  ok   Q2: no animation
+       turn took 2.3 s
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 96 px)
+  FAIL Q3: check badge popped
+  ok   Q3: normal result (161 vs 244 -> 70)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  FAIL Q3: result badge check (got none)
+  ok   Q3: count 0 -> 161 (5 steps: 0,42,136,157...161)
+       turn took 15.0 s
+  ok   Q4: normal result (70 vs 400 -> 30)
+  ok   Q4: stage restored
+  ok   Q4: no animation
+       turn took 2.4 s
+  ok   Q5: normal result (15 vs 36 -> 50)
+  ok   Q5: stage restored
+  ok   Q5: no animation
+       turn took 2.3 s
+  ok   Q6: normal result (200 vs 16 -> 0)
+  ok   Q6: stage restored
+  ok   Q6: no animation
+       turn took 2.3 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d08-pacman-dots-DL_pWgwz.js
+  ok   no console errors
+
+== over ==
+  ok   Q1: normal result (1 vs 19 -> 30)
+  ok   Q1: stage restored
+  ok   Q1: no animation
+       turn took 1.9 s
+  ok   Q2: normal result (1 vs 16 -> 30)
+  ok   Q2: stage restored
+  ok   Q2: no animation
+       turn took 2.7 s
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 96 px)
+  FAIL Q3: x badge popped
+  ok   Q3: normal result (342 vs 244 -> 0)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  FAIL Q3: result badge x (got none)
+  ok   Q3: count 0 -> 342 (6 steps: 0,78,243,340...342)
+       turn took 15.5 s
+  ok   Q4: normal result (1 vs 400 -> 30)
+  ok   Q4: stage restored
+  ok   Q4: no animation
+       turn took 2.4 s
+  ok   Q5: normal result (1 vs 36 -> 30)
+  ok   Q5: stage restored
+  ok   Q5: no animation
+       turn took 2.8 s
+  ok   Q6: normal result (1 vs 16 -> 30)
+  ok   Q6: stage restored
+  ok   Q6: no animation
+       turn took 2.2 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d08-pacman-dots-DL_pWgwz.js
+  ok   no console errors
+
+== exact ==
+  ok   Q1: normal result (1 vs 19 -> 30)
+  ok   Q1: stage restored
+  ok   Q1: no animation
+       turn took 2.0 s
+  ok   Q2: normal result (1 vs 16 -> 30)
+  ok   Q2: stage restored
+  ok   Q2: no animation
+       turn took 2.3 s
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 96 px)
+  FAIL Q3: star badge popped
+  ok   Q3: normal result (244 vs 244 -> 100)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  FAIL Q3: result badge star (got none)
+  ok   Q3: count 0 -> 244 (6 steps: 0,64,229,230...244)
+       turn took 16.1 s
+  ok   Q4: normal result (1 vs 400 -> 30)
+  ok   Q4: stage restored
+  ok   Q4: no animation
+       turn took 1.9 s
+  ok   Q5: normal result (1 vs 36 -> 30)
+  ok   Q5: stage restored
+  ok   Q5: no animation
+       turn took 2.8 s
+  ok   Q6: normal result (1 vs 16 -> 30)
+  ok   Q6: stage restored
+  ok   Q6: no animation
+       turn took 2.8 s
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d08-pacman-dots-DL_pWgwz.js
+  ok   no console errors
+
+12 FAIL
