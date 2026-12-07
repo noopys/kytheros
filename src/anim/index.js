@@ -112,6 +112,7 @@ const SCENES = [
   { id: 'monument-steps', date: '2026-12-07', index: 5, text: /steps lead up the inside of the Washington Monument/i, from: 0, load: () => import('./d07-monument.js') },
   { id: 'iss-orbits', date: '2026-12-08', index: 1, text: /International Space Station orbit the Earth/i, from: 0, load: () => import('./d08-iss-orbits.js') },
   { id: 'pacman-dots', date: '2026-12-08', index: 2, text: /dots, including the four power pellets, must Pac-Man eat to clear a maze/i, from: 0, load: () => import('./d08-pacman-dots.js') },
+  { id: 'shuttlecock', date: '2026-12-08', index: 5, text: /feathers are on a feather badminton shuttlecock/i, from: 0, load: () => import('./d08-shuttlecock.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
