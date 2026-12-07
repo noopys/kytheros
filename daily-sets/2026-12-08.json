@@ -1,0 +1,50 @@
+[
+  {
+    "q": "Fortnite's masked villain was Drake, who played a record-setting in-game concert. To the nearest million, how many players were in at once?",
+    "a": 19,
+    "unit": "million players",
+    "icon": "microphone",
+    "src": "https://www.musicbusinessworldwide.com/drakes-fortnite-concert-drew-more-than-18-million-concurrent-players-says-epic-games-the-games-previous-concert-record-was-14-3-million/",
+    "fact": "Epic called it the largest live event in Fortnite history. Drake sang six songs, including God's Plan and Hotline Bling."
+  },
+  {
+    "q": "How many times a day does the International Space Station orbit the Earth?",
+    "a": 16,
+    "unit": "orbits",
+    "icon": "satellite",
+    "src": "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/",
+    "fact": "Each lap takes about 90 minutes, so the crew sees a sunrise roughly every hour and a half."
+  },
+  {
+    "q": "How many dots, including the four power pellets, must Pac-Man eat to clear a maze?",
+    "a": 244,
+    "unit": "dots",
+    "icon": "game",
+    "src": "https://www.gamedeveloper.com/design/the-pac-man-dossier",
+    "fact": "Clearing all 244 is worth 2,600 points, before any ghosts or fruit."
+  },
+  {
+    "q": "To the nearest thousand dollars, what is the US president's yearly salary?",
+    "a": 400,
+    "unit": "thousand $",
+    "icon": "coin",
+    "src": "https://www.law.cornell.edu/uscode/text/3/102",
+    "fact": "Congress sets it, and by law the pay cannot change during a president's term."
+  },
+  {
+    "q": "How many Doric columns ring the outside of the Lincoln Memorial?",
+    "a": 36,
+    "unit": "columns",
+    "icon": "building",
+    "src": "https://www.nps.gov/linc/learn/historyculture/exterior-features.htm",
+    "fact": "One for each of the 36 states in the Union when Lincoln died in 1865."
+  },
+  {
+    "q": "How many feathers are on a feather badminton shuttlecock?",
+    "a": 16,
+    "unit": "feathers",
+    "icon": "bird",
+    "src": "https://www.worldbadminton.com/rules/",
+    "fact": "Official rules call for exactly 16 feathers fixed into the base."
+  }
+]
