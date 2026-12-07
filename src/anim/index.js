@@ -110,6 +110,7 @@ const SCENES = [
   { id: 'rubiks', date: '2026-12-07', index: 3, text: /scrambled Rubik's Cube/i, from: 0, load: () => import('./d07-rubiks.js') },
   { id: 'big-mac', date: '2026-12-07', index: 4, text: /calories are in a McDonald's Big Mac/i, from: 0, load: () => import('./d07-big-mac.js') },
   { id: 'monument-steps', date: '2026-12-07', index: 5, text: /steps lead up the inside of the Washington Monument/i, from: 0, load: () => import('./d07-monument.js') },
+  { id: 'iss-orbits', date: '2026-12-08', index: 1, text: /International Space Station orbit the Earth/i, from: 0, load: () => import('./d08-iss-orbits.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;

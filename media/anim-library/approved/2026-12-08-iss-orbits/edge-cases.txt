@@ -1,0 +1,21 @@
+{"lite":false,"to":0,"last":0,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":false,"to":1,"last":1,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":false,"to":2,"last":2,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":false,"to":3,"last":3,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":false,"to":16,"last":16,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":false,"to":700,"last":700,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":false,"to":20310,"last":20310,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":false,"to":1000000,"last":1000000,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":false,"to":1000000000,"last":1000000000,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":false,"to":1000000000000000,"last":1000000000000000,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":0,"last":0,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":1,"last":1,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":2,"last":2,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":3,"last":3,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":16,"last":16,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":700,"last":700,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":20310,"last":20310,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":1000000,"last":1000000,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":1000000000,"last":1000000000,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+{"lite":true,"to":1000000000000000,"last":1000000000000000,"mono":true,"bad":false,"D":3.5,"errs":0,"ok":true}
+errors []
