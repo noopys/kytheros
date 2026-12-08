@@ -1,0 +1,30 @@
+
+== scoring ==
+  ok   Q1: normal result (400 vs A -> 0)
+  ok   Q1: stage restored
+  ok   Q1: no animation
+  ok   Q2: normal result (40 vs A -> 80)
+  ok   Q2: stage restored
+  ok   Q2: no animation
+  ok   Q3: animation starts
+  ok   count visible on screen while playing (top 95 px)
+  FAIL Q3: check badge popped
+  ok   Q3: normal result (G vs A -> 70)
+  FAIL Q3: stage restored
+  FAIL Q3: anim length 0.00 s 
+  FAIL Q3: result badge check (got none)
+  ok   Q3: count 0 -> G (8 steps, monotonic, last == G)
+  ok   Q4: normal result (70 vs A -> 30)
+  ok   Q4: stage restored
+  ok   Q4: no animation
+  ok   Q5: normal result (15 vs A -> 0)
+  ok   Q5: stage restored
+  ok   Q5: no animation
+  ok   Q6: normal result (200 vs A -> 0)
+  ok   Q6: stage restored
+  ok   Q6: no animation
+  ok   scene chunk not loaded before Q3
+  ok   anim chunks fetched: d09-titanic-hindenburg-DW7HD70A.js
+  ok   no console errors
+
+4 FAIL

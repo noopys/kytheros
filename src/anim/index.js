@@ -117,6 +117,7 @@ const SCENES = [
   { id: 'president-salary', date: '2026-12-08', index: 3, text: /US president's yearly salary/i, from: 0, load: () => import('./d08-president-salary.js') },
   { id: 'drake-concert', date: '2026-12-08', text: /masked villain was Drake/i, from: 0, load: () => import('./d08-drake-concert.js') },
   { id: 'tootsie-licks', date: '2026-12-09', text: /licks did it take to reach the center of a Tootsie Pop/i, from: 0, load: () => import('./d09-tootsie-licks.js') },
+  { id: 'titanic-hindenburg', date: '2026-12-09', text: /sinking of the Titanic and the Hindenburg/i, from: 0, load: () => import('./d09-titanic-hindenburg.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;

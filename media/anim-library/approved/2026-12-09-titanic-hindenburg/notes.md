@@ -1,0 +1,20 @@
+# 2026-12-09 Day 30 Q3 — "Titanic to Hindenburg" (d09-titanic-hindenburg.js)
+Question: "How many years passed between the sinking of the Titanic and the Hindenburg airship disaster?" (real answer never used in captures; full-turn video: guess 18, FAKE answer 31)
+
+One-line idea: a calm two-era postcard, nothing harmed: the Titanic (black hull with red boot-topping, white superstructure with lit windows, four raked buff funnels with black tops, two masts and an antenna wire, lifeboats, lit portholes) steams right across a voxel night sea, leaving a small iceberg astern on the horizon; as the years count up the seasons roll by (horizon glow + sea tint: night -> spring pink dawn -> summer gold -> autumn orange dusk -> winter pale blue with snow -> night), the stars wheel into long-exposure trails around a pole above the frame, smoke drifts from the three working funnels, and the silver Hindenburg (cigar hull with girder lines, cruciform tail fins, control car, engine pods, lit promenade windows) glides in overhead from the right. At the guess both share the frame under the moon: windows flare, a whistle puff, a gold sparkle burst between them, the airship gives a small nod.
+No fire, explosion, sinking or drowning; no calendar years on screen; no per-year objects (fixed geometry: 4 funnels, 54 star trails, 1 iceberg, 1 moon), so nothing depends on or hints at the real answer.
+
+Registry line (src/anim/index.js), no `index`, no `max`:
+  { id: 'titanic-hindenburg', date: '2026-12-09', text: /sinking of the Titanic and the Hindenburg/i, from: 0, load: () => import('./d09-titanic-hindenburg.js') },
+
+Scene: D 3.5 s (fade in 0-0.25, count 0.3-2.5 eased; small guesses <= 3 end at 1.6; finale at count end; hold; fade 3.22-3.5). UNIT 'YEARS' / UNIT1 'YEAR', FORMAT k/M/B/T/Q for huge guesses.
+Tech: ortho camera pitched onto an instanced voxel sea (GPU swell, horizon haze tinted by the season, moon-glitter column); sky glow, moon and star trails render in their own screen-space scene before the main pass (kept out of GTAO), snow + burst in an overlay scene after it. Bounded instanced smoke/wake puffs. lite: no GTAO/MSAA, 1024 shadow map, coarser sea, fewer particles. Imports only three, three/examples/jsm, ./voxel.js. No debug hooks.
+
+Checks:
+- Harness createScene guess 0 / 1 / 40 / 999,999,999,999 / lite 37 (+ 18, 25000): monotonic, last == guess, no NaN, no errors (edge-cases.png, edge-cases.txt).
+- Real-UI full turn (built site via vite preview, /api mocked in the browser with FAKE answer 31, 390x844, frames stepped on a virtual clock at 30 fps): card -> type 18 -> Lock it in -> scene 0 -> 18 (19 monotonic steps) -> GOLD banner + badge -> held scene with score box + answer card; 0 console errors (turn-titanic-hindenburg.mp4, turn-contact.png, still.png = held reveal, still-mid.png = mid count).
+- tests/anim.mjs (local build, DAY=30 DATE=2026-12-09 QI=2 FROM=0 CHUNK=d09-titanic-hindenburg QUICK=1): animation starts, count visible, count 0 -> guess, other questions not animated, chunk lazy (not loaded before Q3, fetched once), no console errors pass; badge-popped / stage-restored / anim-length assertions FAIL on this loaded swiftshader box exactly as in the previous days' notes (the captured turn shows the badge pop and the stage handled normally). anim-test.log (guess value redacted to G).
+- Build: chunk d09-titanic-hindenburg 18.3 kB (8.2 kB gz); index-*.js only grows by the registry line; no question text or answer in index-*.js beyond the registry regex.
+
+Review: pending (separate reviewer with kytheros-review-voxel-animation).
+Builder self-iterations: sky glow quad was inverted + moon halo square (GTAO) -> sky moved to its own pre-pass; moon glitter too strong -> narrower, fades toward the viewer; sea too bright at night -> darker tint; funnels thin + stair-stepped -> wider oval funnels with a single rake step; zeppelin tail read as a blob and showed only its top -> two-voxel fins and a tilt toward camera to show its side/belly; iceberg cluttered the final frame -> slides astern and out of frame as the years pass.

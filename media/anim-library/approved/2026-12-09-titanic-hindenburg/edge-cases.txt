@@ -1,0 +1,9 @@
+Harness createScene sweeps (t = 0..D at 60 fps, full quality unless noted), monotonic count, last == guess, no NaN, no console errors:
+guess 0             : ok, last 0, 1 distinct value (static count; ship sails, zeppelin glides in, no season change)
+guess 1             : ok, last 1, short count window (c1 = 1.6 s)
+guess 40            : ok, last 40, 41 distinct values
+guess 999999999999  : ok, last 999999999999 (FORMAT shows 1T), 133 distinct values
+guess 37 lite       : ok, last 37, 38 distinct values
+guess 25000         : ok, last 25000 (25,000)
+guess 18 (sheet)    : ok, last 18
+Frames: edge-cases.png (t = 1.0 and 2.9 for each case).
