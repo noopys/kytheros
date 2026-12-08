@@ -317,15 +317,16 @@ function renderQuestion() {
   <div class="qhead"><span class="qpill">Q${i + 1}</span> of ${QUESTIONS_PER_DAY}:</div>
   <p class="qtext">${esc(q.q)}</p>
   <form class="guess" id="gform" autocomplete="off">
-    ${RANGE ? `<div class="range-entry" role="group" aria-label="Your range${q.unit ? ' in ' + esc(q.unit) : ''}" aria-describedby="range-rule range-stakes">
-      <div class="range-caption" aria-hidden="true"><span>Your range</span>${q.unit ? `<span class="range-unit">${esc(q.unit)}</span>` : ''}</div>
-      <p class="range-rule" id="range-rule">Catch the answer inside your range.</p>
+    ${RANGE ? `<div class="range-entry" role="group" aria-label="Answer range${q.unit ? ' in ' + esc(q.unit) : ''}" aria-describedby="range-rule">
+      <div class="range-caption">
+        <p class="range-rule" id="range-rule">Catch the answer</p>
+        ${q.unit ? `<span class="range-unit" aria-hidden="true">${esc(q.unit)}</span>` : ''}
+      </div>
       <div class="range-bounds">
         <label class="range-bound"><span class="range-label">Min</span><span class="inbox"><input id="gin" inputmode="numeric" enterkeyhint="next" placeholder="—" maxlength="1400"></span></label>
         <span class="range-connector" aria-hidden="true">↔</span>
         <label class="range-bound"><span class="range-label">Max</span><span class="inbox"><input id="gin-hi" inputmode="numeric" enterkeyhint="go" placeholder="—" maxlength="1400"></span></label>
       </div>
-      <p class="range-stakes" id="range-stakes"><strong>Tighter hits score more.</strong> <span>Miss the range: 0 pts.</span></p>
     </div>` : `<label class="inbox"><span class="hash" aria-hidden="true">#</span>
       <input id="gin" inputmode="numeric" enterkeyhint="go" aria-label="Your guess${q.unit ? ' in ' + esc(q.unit) : ''}" placeholder="0" maxlength="19" />
       ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</label>`}

@@ -36,10 +36,13 @@ try {
     await page.goto(base+'/preview'); await page.getByLabel('Min',{exact:true}).waitFor();
     assert.deepEqual(await page.evaluate(shell), expected, 'existing header, divider, footer and submit control are identical');
     assert.equal(await page.getByLabel('Max',{exact:true}).count(),1);
-    assert.match(await page.locator('#range-rule').innerText(),/Catch the answer inside your range/);
-    const stakes = await page.locator('#range-stakes').innerText();
-    assert.match(stakes,/Tighter hits score more/);
-    assert.match(stakes,/0 pts/);
+    assert.equal(await page.locator('#range-rule').innerText(),'Catch the answer');
+    const prompt = await page.locator('#range-rule').evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el).getPropertyValue('--lav').trim()]);
+    assert.equal(prompt[0], await page.evaluate(color=>{
+      const probe = document.createElement('span'); probe.style.color=color; document.body.append(probe);
+      const result=getComputedStyle(probe).color; probe.remove(); return result;
+    },prompt[1]),'the prompt uses the existing purple');
+    assert.equal(await page.locator('.range-entry').getByText(/Your range|Tighter hits|Miss the range/).count(),0);
     const bounds = page.locator('.range-entry .inbox');
     assert.equal(await bounds.count(),2);
     for (const el of await bounds.all()) assert.equal(await el.evaluate(e=>e.offsetHeight), dailyHeight, 'each bound uses the normal input-size control');
