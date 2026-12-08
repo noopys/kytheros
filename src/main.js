@@ -19,7 +19,7 @@ const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo
 const NUDGE = 'https://nudge.kytheros.app/?utm_source=kytheros'; // sister game: Nudge (word game), same footer card as Paxle
 const SPEEDOMETER = 'https://speedometer.kytheros.app/?utm_source=kytheros';
 // Preview play keeps progress in memory and skips daily rankings, sharing and feedback.
-const PAIR_PREVIEW = /^\/preview\/?$/.test(location.pathname) && (import.meta.env.DEV || window.__KY_PREVIEW?.paired === true);
+const PAIR_PREVIEW = /^\/preview\/paired\/?$/.test(location.pathname) && (import.meta.env.DEV || window.__KY_PREVIEW?.paired === true);
 const PREVIEW = Number.isInteger(window.__KY_PREVIEW?.day) ? window.__KY_PREVIEW : PAIR_PREVIEW ? { day: 22 } : null;
 const FAST_FORWARD = PREVIEW?.fastForward === true;
 const ARC = PREVIEW ? null : archiveRoute(); // /archive (list) or /archive/<day> (play a past day); null = the normal game

@@ -38,12 +38,15 @@ export function cookieString(uid, url) {
   return parts.join('; ');
 }
 
+const isRedirect = ({ status }) => status >= 300 && status < 400 && status !== 304;
+
 /** HTML, JSON API, or a same-site redirect — not static assets. */
 export function isUidSurface(url, response) {
   if (url.pathname.startsWith('/api/')) return true;
+  if (response.status === 304) return false; // a cache revalidation is not a visit or redirect
   const ct = (response.headers.get('content-type') || '').toLowerCase();
   if (ct.includes('text/html')) return true;
-  if (response.status >= 300 && response.status < 400) return true;
+  if (isRedirect(response)) return true;
   return false;
 }
 
@@ -64,7 +67,7 @@ export function shouldSetCookie(issued, url, response) {
   if (!isUidSurface(url, response)) return false;
   if (issued) return true;
   if (url.pathname.startsWith('/api/')) return true;
-  if (response.status >= 300 && response.status < 400) return true;
+  if (isRedirect(response)) return true;
   return false;
 }
 

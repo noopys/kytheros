@@ -15,7 +15,7 @@ const submit = (runId, round, guess) => fetch(new URL('guess', api), {
 const standings = (run, page = 1) => get('standings?' + new URLSearchParams({ run, page }));
 const answers = PAIR_PREVIEW_ROUNDS.map(({ answer }) => answer);
 
-for (const url of ['/preview', '/preview/']) {
+for (const url of ['/preview/paired', '/preview/paired/']) {
   const page = await fetch(new URL(url, base));
   assert.equal(page.status, 200);
   assert.equal(page.headers.get('x-robots-tag'), 'noindex, nofollow');

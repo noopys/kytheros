@@ -15,7 +15,7 @@ const json = (value, status = 200) => Response.json(value, {
 });
 const error = (message, status = 400) => json({ error: message }, status);
 
-export const isPairPreview = (path) => /^\/preview\/?$/.test(path);
+export const isPairPreview = (path) => /^\/preview\/paired\/?$/.test(path);
 export const isPairPreviewApi = (path) => path.startsWith(API + '/');
 
 function scoreFor(guess, answer) {

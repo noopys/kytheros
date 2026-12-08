@@ -4,4 +4,4 @@ const manualChunks = (id) => {
   if (/\/node_modules\/(posthog-js|@posthog)\//.test(id)) return 'posthog'; // lazy: loaded only when analytics is on
   if (/\/src\/anim\/(voxel|models)\.js$/.test(id)) return 'voxkit';
 };
-export default { build: { outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 700, rollupOptions: { output: { manualChunks } } } };
+export default { build: { outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 700, rollupOptions: { input: { daily: 'index.html', range: 'range-preview.html' }, output: { manualChunks } } } };
