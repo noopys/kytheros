@@ -22,11 +22,11 @@ const smooth = (k) => k * k * (3 - 2 * k); const lerp = (a, b, k) => a + (b - a)
 export const UNIT = 'MILLION PLAYERS';
 export const FORMAT = (n) => { n = Math.round(Number(n)); if (!Number.isFinite(n)) return '0'; if (n < 1e4) return n.toLocaleString('en-US');
   const u = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'k']].find(([v]) => n >= v); const k = n / u[0]; return (k >= 100 ? Math.round(k) : Math.round(k * 10) / 10) + u[1]; };
-export const TL = { D: 3.5, inEnd: 0.2, c0: 0.3, c1: 2.5, outStart: 3.22, rev0: 0.42, rev1: 1.05 };
+export const TL = { D: 3.5, inEnd: 0.2, c0: 0.3, c1: 2.5, outStart: 3.22, rev0: 0.85, rev1: 1.35 };
 const MAXN = 1e15, VW = 78;
 
 // ---------------- palette ----------------
-const SKIN = '#b07a52', SKIN_D = '#93603e', SKIN_L = '#c38b61', HAIR = '#141110', HAIR_F = '#2b2522', BEARD = '#18120f';
+const SKIN = '#9a6646', SKIN_D = '#7f5136', SKIN_L = '#a97452', HAIR = '#141110', HAIR_F = '#2b2522', BEARD = '#18120f';
 const JK = ['#25262f', '#2a2b35', '#21222a'], JK_L = '#3b3c4a', TEE = '#f1efe9', GOLD = '#e3b02c', GOLD_L = '#ffd960', GOLD_D = '#a87a14';
 const PANTS = '#2a2b36', SHOE = '#f3f3f3', SOLE = '#c9c9cf';
 const DECK = ['#24203a', '#27223f', '#211d35'], NEON_C = '#4fe8ff', NEON_M = '#ff4fc8', NEON_V = '#9a6bff';
@@ -46,7 +46,7 @@ function drakeBody() {
   v.box(-7, 10, -3, 6, 20, 3, jk); v.box(-8, 17, -3, 7, 21, 2, jk); v.box(-6, 21, -2, 5, 21, 2, jk);
   v.box(-7, 10, 4, 6, 11, 4, jk);   // jacket hem front
   // open front: white tee + zip edges
-  v.box(-2, 12, 4, 1, 20, 4, TEE); v.box(-3, 12, 4, -3, 20, 4, '#0f0f14'); v.box(2, 12, 4, 2, 20, 4, '#0f0f14');
+  v.box(-2, 12, 4, 1, 21, 4, TEE); v.box(-3, 21, 3, 2, 21, 3, TEE); v.box(-3, 12, 4, -3, 20, 4, '#0f0f14'); v.box(2, 12, 4, 2, 20, 4, '#0f0f14');
   // gold chain (U shape) + pendant
   for (const [x, y] of [[-3, 21], [-3, 20], [-2, 19], [-2, 18], [-1, 17], [0, 17], [1, 18], [1, 19], [2, 20], [2, 21]]) v.set(x, y, 5, (x + y) & 1 ? GOLD : GOLD_L);
   v.box(-1, 15, 5, 0, 16, 5, GOLD_L); v.set(-1, 15, 6, GOLD); v.set(0, 16, 6, '#fff2b0');
@@ -58,30 +58,29 @@ function drakeBody() {
 function drakeHead() {   // head block x -6..5, y 22..34, z -4..5 (face at z 5)
   const v = new Vox();
   const sk = (x, y, z) => (hash3(x, y, z) > 0.85 ? SKIN_L : SKIN);
-  v.box(-6, 22, -4, 5, 32, 5, sk); v.box(-5, 21, -3, 4, 21, 1, SKIN_D);   // neck shadow
+  v.box(-6, 22, -4, 5, 32, 5, sk); v.box(-3, 21, -2, 2, 21, 2, SKIN_D);   // neck (skin strip between the tee and the beard)
   // ears
   v.box(-7, 27, 0, -7, 29, 1, SKIN_D); v.set(-7, 28, 1, SKIN); v.box(6, 27, 0, 6, 29, 1, SKIN_D); v.set(6, 28, 1, SKIN);
-  // hair: short, black, crisp lineup across the forehead and square temple corners; faded sides
+  // hair: short, black, crisp lineup with a small front point and squared, recessed temple corners; faded sides
   const hr = (x, y, z) => (hash3(x, y, z) > 0.8 ? '#251e1b' : HAIR);
   v.box(-6, 33, -3, 5, 33, 4, hr); v.box(-5, 33, -4, 4, 33, -4, hr); v.box(-4, 34, -2, 3, 34, 4, (x, y, z) => (hash3(x, y, z) > 0.6 ? '#2e2622' : HAIR)); v.box(-5, 34, 0, 4, 34, 3, hr);
-  v.box(-6, 33, 5, 5, 33, 5, hr); v.box(-6, 32, 5, -5, 32, 5, hr); v.box(4, 32, 5, 5, 32, 5, hr);
+  v.box(-6, 33, 5, 5, 33, 5, hr); v.set(-6, 32, 5, hr(-6, 32, 5)); v.set(5, 32, 5, hr(5, 32, 5)); v.box(-1, 32, 5, 0, 32, 5, hr);
+  v.set(-5, 33, 5, SKIN); v.set(4, 33, 5, SKIN);   // temple notches
   v.box(-6, 29, -4, -6, 33, 4, (x, y, z) => (y < 31 ? HAIR_F : hr(x, y, z))); v.box(5, 29, -4, 5, 33, 4, (x, y, z) => (y < 31 ? HAIR_F : hr(x, y, z)));
   v.box(-6, 25, -4, 5, 33, -4, (x, y, z) => (y < 29 ? HAIR_F : hr(x, y, z)));
-  // trimmed full beard: jaw + chin, thin cheek line, sideburns into the hair
+  // short groomed beard that follows the jaw: chin band, crisp cheek line, thin moustache, sideburns into the hair
   const bd = (x, y, z) => (hash3(x, y, z) > 0.85 ? '#2a201b' : BEARD);
-  v.box(-6, 22, -1, 5, 24, 5, bd); v.box(-4, 21, 1, 3, 21, 5, bd);
-  v.box(-6, 25, 4, -4, 25, 5, bd); v.box(3, 25, 4, 5, 25, 5, bd); v.box(-6, 26, 4, -5, 27, 5, bd); v.box(4, 26, 4, 5, 27, 5, bd);
-  v.box(-6, 22, -2, -6, 28, 4, bd); v.box(5, 22, -2, 5, 28, 4, bd);
-  v.box(-3, 26, 5, 2, 26, 5, bd);   // moustache
-  // mouth: easy grin
-  v.box(-2, 25, 5, 1, 25, 5, '#ffffff'); v.set(-3, 25, 5, '#5a241c'); v.set(2, 25, 5, '#5a241c');
+  v.box(-5, 22, 1, 4, 23, 5, bd); v.box(-6, 22, -2, -6, 28, 4, bd); v.box(5, 22, -2, 5, 28, 4, bd);
+  v.box(-6, 24, 4, -4, 24, 5, bd); v.box(3, 24, 4, 5, 24, 5, bd); v.box(-6, 25, 4, -5, 26, 5, bd); v.box(4, 25, 4, 5, 26, 5, bd);
+  v.box(-2, 25, 5, 1, 25, 5, bd);   // thin moustache
+  // closed, one-sided smirk
+  v.box(-2, 24, 5, -1, 24, 5, '#6e3b2b'); v.box(0, 24, 5, 1, 24, 5, '#f4f0ea'); v.set(2, 25, 5, '#5a2a20');
   // nose
   v.box(-1, 27, 6, 0, 28, 6, SKIN); v.set(-1, 27, 6, SKIN_D); v.set(0, 27, 6, SKIN_D);
-  // eyes (pupils inward), upper lids
+  // eyes (pupils inward)
   v.set(-4, 29, 5, '#ffffff'); v.set(-3, 29, 5, '#2a1a12'); v.set(2, 29, 5, '#2a1a12'); v.set(3, 29, 5, '#ffffff');
-  v.box(-4, 30, 5, -3, 30, 5, SKIN_D); v.box(2, 30, 5, 3, 30, 5, SKIN_D);
-  // thick dark brows
-  v.box(-5, 31, 5, -2, 31, 6, HAIR); v.box(1, 31, 5, 4, 31, 6, HAIR);
+  // thin relaxed brows (no scowl)
+  v.box(-5, 31, 5, -3, 31, 5, HAIR); v.set(-2, 31, 5, '#3a2a22'); v.box(2, 31, 5, 4, 31, 5, HAIR); v.set(1, 31, 5, '#3a2a22');
   v.set(-5, 28, 5, SKIN_D); v.set(4, 28, 5, SKIN_D);
   return v;
 }
@@ -132,11 +131,12 @@ function stageVox() {   // floating saucer deck, top at y 0, centred on the orig
     if (r < R - 2.5) v.set(x, -3, z, '#141127'); if (r < R - 6) { v.set(x, -4, z, '#120f22'); v.set(x, -5, z, r > R - 7.2 ? NEON_V : '#100d1e', r > R - 7.2); }
     if (r < R - 10) { v.set(x, -6, z, '#0e0c1b'); v.set(x, -7, z, r > R - 11.2 ? NEON_C : '#0c0a18', r > R - 11.2); } if (r < 4) v.set(x, -8, z, '#c8f6ff', true);
   }
-  // speaker stacks (left/right back)
-  for (const sx of [-17, 13]) { v.box(sx, 1, -13, sx + 4, 15, -9, (x, y, z) => (hash3(x, y, z) > 0.8 ? '#1a1a22' : '#15151c'));
-    for (const cy of [4, 10]) for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) { const r = Math.hypot(dx, dy); if (r > 2.3) continue; v.set(sx + 2 + dx, cy + dy, -8, r < 1 ? '#3a3a48' : r < 1.8 ? '#24242e' : '#4a4a5a'); }
-    v.box(sx, 14, -8, sx + 4, 14, -8, NEON_C, true); }
   return v;
+}
+function speakerVox() {   // one speaker stack, x 0..4, y 0..14, front face at z 0
+  const v = new Vox(); v.box(0, 0, -5, 4, 14, -1, (x, y, z) => (hash3(x, y, z) > 0.8 ? '#1a1a22' : '#15151c'));
+  for (const cy of [3, 9]) for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) { const r = Math.hypot(dx, dy); if (r > 2.3) continue; v.set(2 + dx, cy + dy, 0, r < 1 ? '#3a3a48' : r < 1.8 ? '#24242e' : '#4a4a5a'); }
+  v.box(0, 13, 0, 4, 13, 0, NEON_C, true); return v;
 }
 function ringVox() {   // neon ring behind the singer, centre (0, 0, 0), radius 19, in the xy plane
   const v = new Vox(); const R = 19;
@@ -173,7 +173,7 @@ const gradTex = (stops, size = 128) => { const d = new Uint8Array(size * size * 
   const t = new THREE.DataTexture(d, size, size); t.needsUpdate = true; return t; };
 
 // fixed crowd: 20 x 9 slots on the plaza (never depends on the answer), front rows near the stage fill first
-const PLAZA = { y: -7, z: 13 };
+const PLAZA = { y: -5, z: 14, tilt: -0.12 };
 const SLOTS = (() => { const out = []; for (let r = 0; r < 9; r++) for (let c = 0; c < 20; c++) { const x = -30.5 + c * 3.2 + (r & 1 ? 1.4 : 0) + (hash3(c, r, 7) - 0.5) * 1.2; const z = 2.2 + r * 2.6 + (hash3(c, r, 8) - 0.5) * 0.8;
   if (Math.abs(x) > 31) continue; const cx = Math.abs(x) - 26, cz = z - 18.5; if (cx > 0 && cz > 0 && Math.hypot(cx, cz) > 5.5) continue;
   out.push({ x, z, k: (c * 7 + r * 3) % 6, ord: z * 0.06 + Math.abs(x) * 0.012 + hash3(c, r, 9) * 0.55, ph: hash3(c, r, 10), yaw: (hash3(c, r, 11) - 0.5) * 0.5 }); }
@@ -199,14 +199,18 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 1000, lite = 
   const mkHalo = (size, color, x, y, z, op = 1, parent = scene) => { const h = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); h.position.set(x, y, z); parent.add(h); disposables.push(h.geometry, h.material); return h; };
 
   const world = new THREE.Group(); scene.add(world);
+  const shadowTex = gradTex([[0, 1], [0.55, 0.7], [1, 0]]); disposables.push(shadowTex);
   // stage + ring + speakers
   const stage = new THREE.Group(); world.add(stage); stage.position.set(0, 0, -8);
   add(stage, geoOf(stageVox(), { jitter: 0.03 }), true, true);
+  const spG = geoOf(speakerVox(), { jitter: 0.03, center: [2, 0, -2.5] }); const speakers = [-15, 15].map((x) => { const g = add(stage, spG, true, true); g.position.set(x, 1, -10.5); return g; });
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(17, 10), new THREE.MeshBasicMaterial({ map: shadowTex, color: '#05030c', transparent: true, opacity: 0.55, depthWrite: false })); disposables.push(contact.geometry, contact.material);
+  contact.rotation.x = -Math.PI / 2; contact.position.set(-0.5, 0.56, -1.2); stage.add(contact);
   const ringHalo = mkHalo(70, '#ff6fd0', 0, 20, -16, 0.22, stage);
   const ring = add(stage, geoOf(ringVox(), { jitter: 0.01 }), false, false); ring.position.set(0, 19, -14);
   const under = mkHalo(40, '#6fe6ff', 0, -9, 0, 0.35, stage); under.rotation.x = -Math.PI / 2;
   // plaza + crowd
-  const plaza = new THREE.Group(); world.add(plaza); plaza.position.set(0, PLAZA.y, PLAZA.z);
+  const plaza = new THREE.Group(); world.add(plaza); plaza.position.set(0, PLAZA.y, PLAZA.z); plaza.rotation.x = PLAZA.tilt;
   add(plaza, geoOf(plazaVox(), { jitter: 0.03 }), false, true);
   const plazaGlow = mkHalo(80, '#8a6bff', 0, -3, 12, 0.18, plaza); plazaGlow.rotation.x = -Math.PI / 2;
   const AVS = 0.62; const byK = OUTFITS.map(() => []); SLOTS.forEach((s) => byK[s.k].push(s));
@@ -220,6 +224,7 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 1000, lite = 
   const head = add(headG, geoOf(drakeHead(), { jitter: 0.02, center: [0, 22, 0] }), true, true);
   const arms = {}; for (const [s, poses] of [[-1, ['rest', 'mic', 'up']], [1, ['rest', 'point', 'up']]]) for (const p of poses) { const g = add(drake, geoOf(armVox(s, p), { jitter: 0.02 }), true, true); g.visible = false; arms[s + p] = g; }
   const hat = add(drake, geoOf(hatVox(), { jitter: 0.02 }), true, true); const mask = add(drake, geoOf(maskVox(), { jitter: 0.02 }), true, true);
+  const glint = mkHalo(9, '#ff4a3a', 0, 0.3, 2.2, 0, mask);
   const HAT0 = new THREE.Vector3(0, 35, 0), MASK0 = new THREE.Vector3(0, 30, 7);
   const faceLight = new THREE.PointLight('#ffd2a8', 260, 40, 2); faceLight.position.set(0, 34, 18); drake.add(faceLight);
 
@@ -235,6 +240,7 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 1000, lite = 
   Object.assign(key.shadow.camera, { left: -45, right: 45, top: 55, bottom: -35, near: 1, far: 320 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.06; key.shadow.radius = 3; key.target.position.set(0, 5, 0); scene.add(key, key.target);
   const rimM = new THREE.DirectionalLight('#ff5fd0', 2.2); rimM.position.set(-50, 30, -60); scene.add(rimM);
   const rimC = new THREE.DirectionalLight('#5fe6ff', 2.0); rimC.position.set(50, 30, -60); scene.add(rimC);
+  const rimTop = new THREE.DirectionalLight('#7feaff', 1.8); rimTop.position.set(6, 10, -80); rimTop.target.position.set(0, 20, 0); scene.add(rimTop, rimTop.target);
   const flash = mkHalo(110, '#ffe3a0', 0, 22, -20, 0);
 
   // overlay particles
@@ -268,8 +274,8 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 1000, lite = 
     const fin = any ? seg(t, c1, c1 + 0.45) : 0; const cheer = any && t >= c1;
     const beat = Math.abs(Math.sin(t * Math.PI * 2.3)); const live = t > rev0 + 0.15;
     // ---- reveal: shake, then hat + mask fly off ----
-    const shake = seg(t, rev0 - 0.12, rev0) * (1 - seg(t, rev0, rev0 + 0.01)); const off = smooth(seg(t, rev0, rev1)); const offL = seg(t, rev0, rev1);
-    hat.visible = offL < 1; mask.visible = offL < 1;
+    const shake = seg(t, rev0 - 0.14, rev0) * (1 - seg(t, rev0, rev0 + 0.01)) * 2.2; const off = smooth(seg(t, rev0, rev1)); const offL = seg(t, rev0, rev1);
+    hat.visible = offL < 1; mask.visible = offL < 1; glint.material.opacity = 0.9 * Math.sin(Math.PI * seg(t, rev0 - 0.22, rev0 + 0.04)) + 0.25 * seg(t, 0.1, 0.4) * (1 - seg(t, rev0, rev0 + 0.1));
     hat.position.set(HAT0.x - offL * 44, HAT0.y + offL * 8 - offL * offL * 10 + Math.sin(t * 70) * shake * 0.4, HAT0.z - offL * 6); hat.rotation.set(-offL * 1.2, offL * 2.5, offL * 2.2 + Math.sin(t * 60) * shake * 0.05);
     mask.position.set(MASK0.x + offL * 38, MASK0.y + offL * 10 - offL * offL * 22, MASK0.z + offL * 10); mask.rotation.set(offL * 2.4, -offL * 3.5, -offL * 1.5 + Math.sin(t * 64) * shake * 0.06);
     // ---- arms + body ----
@@ -291,10 +297,11 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 1000, lite = 
       else beams.setMatrixAt(SLOTS.indexOf(s), hidden); }
     avMeshes.forEach((m) => { m.instanceMatrix.needsUpdate = true; }); beams.instanceMatrix.needsUpdate = true; beamMat.opacity = 0.38 * (1 - fin);
     // ---- lights ----
-    const glowUp = smooth(seg(t, rev0, rev0 + 0.35));
-    CONES.forEach((c, i) => { const sw = Math.sin(t * 1.7 + c.ph) * 0.35; c.o.rotation.set(0.95 + Math.sin(t * 1.3 + c.ph) * 0.12, 0, -c.x * 0.02 + sw + (cheer ? Math.sin(ts * 6 + i) * 0.25 : 0)); c.o.material.opacity = (0.08 + 0.18 * glowUp + 0.12 * fin * (1 - seg(t, c1 + 0.6, TL.D))) * (live ? 0.85 + 0.15 * beat : 1); c.lamp.material.opacity = 0.4 + 0.6 * glowUp; });
-    ringHalo.material.opacity = 0.1 + 0.14 * glowUp + 0.06 * beat * glowUp + 0.14 * Math.sin(Math.PI * fin); ring.scale.setScalar(1 + 0.012 * beat * glowUp);
-    flash.material.opacity = 0.35 * Math.sin(Math.PI * seg(t, rev0, rev0 + 0.4)) + 0.28 * Math.sin(Math.PI * seg(t, c1, c1 + 0.7)) * (any ? 1 : 0);
+    const glowUp = smooth(seg(t, rev0, rev0 + 0.35)); const post = cheer ? lerp(1.35, 0.6, smooth(seg(t, c1, 3.0))) : 1;   // lights peak at the guess, settle to 60%
+    CONES.forEach((c, i) => { const sw = Math.sin(t * 1.7 + c.ph) * 0.35; c.o.rotation.set(0.95 + Math.sin(t * 1.3 + c.ph) * 0.12, 0, -c.x * 0.02 + sw + (cheer ? Math.sin(ts * 6 + i) * 0.25 : 0)); c.o.material.opacity = (0.08 + 0.18 * glowUp) * (live ? 0.85 + 0.15 * beat : 1) * post; c.lamp.material.opacity = 0.4 + 0.6 * glowUp; });
+    ringHalo.material.opacity = (0.1 + 0.14 * glowUp + 0.06 * beat * glowUp) * post; ring.scale.setScalar(1 + 0.012 * beat * glowUp);
+    flash.material.opacity = 0.3 * Math.sin(Math.PI * seg(t, rev0, rev0 + 0.4)) + (cheer ? 0.2 * Math.exp(-(t - c1) * 5) : 0);
+    speakers.forEach((g) => { const k = 1 + 0.045 * beat * glowUp; g.scale.set(k, 1 + 0.02 * beat * glowUp, k); }); contact.material.opacity = 0.55 / (1 + (drake.position.y - 1) * 0.25);
     faceLight.intensity = 260 * (0.5 + 0.5 * glowUp);
     // ---- particles ----
     { const a = puff.geometry.attributes.position; const k = seg(t, rev0, rev0 + 0.55); for (let i = 0; i < NP; i++) { const an = (i / NP) * 6.283, sp = 6 + hash3(i, 2, 5) * 7, vis = k > 0 && k < 1;
@@ -304,7 +311,7 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 1000, lite = 
     { const a = fw.geometry.attributes.position; fwD.forEach((q, i) => { const k = seg(t, c1 + q.d, c1 + q.d + 0.85); const vis = any && k > 0 && k < 1; const r = q.sp * Math.sqrt(k);
       a.setXYZ(i, vis ? q.x + Math.cos(q.a) * r : -999, vis ? q.y + Math.sin(q.a) * r - k * k * 6 : -999, 40); }); a.needsUpdate = true; fw.material.opacity = 1 - seg(t, c1 + 0.6, c1 + 1.05); }
     world.position.y = -5 * (1 - kin);
-    target.set(0, lerp(20, 19, smooth(seg(t, 0.1, 2))), 0); cam.position.copy(target).addScaledVector(dir, 700); cam.lookAt(target);
+    target.set(0, lerp(17.2, 16.4, smooth(seg(t, 0.1, 2))), 0); cam.position.copy(target).addScaledVector(dir, 700); cam.lookAt(target);
     cam.zoom = lerp(1.0, 1.06, smooth(seg(t, 0, 2.4))) + 0.02 * smooth(seg(t, c1, TL.D)); cam.updateProjectionMatrix();
     return { count: Math.min(to, Math.max(from, cnt)), settle: ts > 0.5 ? Math.exp(-6 * (ts - 0.5)) * Math.sin((ts - 0.5) * 14) : 0, fadeIn: seg(t, 0, TL.inEnd), fadeOut: seg(t, TL.outStart, TL.D) };
   }
