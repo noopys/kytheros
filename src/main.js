@@ -125,7 +125,7 @@ app.innerHTML = `
 </footer>
 <dialog id="helpdlg"><div class="dlg">
   <h2>HOW TO PLAY</h2>
-  <p>Six questions a day. Every answer is a <b>whole number</b>. ${RANGE ? 'Enter a range that includes the answer. Both ends count. Tighter ranges score more. For an exact guess, enter the same number twice.' : 'Guess as close as you can <b>without going over</b>.'}</p>
+  <p>Six questions a day. Every answer is a <b>whole number</b>. ${RANGE ? 'Choose a Min and Max that include the answer. Both ends count. Tighter hits score more. For an exact guess, enter the same number twice.' : 'Guess as close as you can <b>without going over</b>.'}</p>
   <ul class="tierlist">${TIER_ORDER.map((k) => `<li class="tl-${k}">${emblemHtml(k)}<b>${TIERS[k].name}</b><span>${RANGE ? RANGE_RULES[k] : TIERS[k].rule}</span><i>${tierPoints(k, SCORING)}</i></li>`).join('')}
   </ul>
   ${RANGE ? '<p>¹ A width of 1 also earns Platinum for small answers.</p>' : ''}
@@ -317,13 +317,15 @@ function renderQuestion() {
   <div class="qhead"><span class="qpill">Q${i + 1}</span> of ${QUESTIONS_PER_DAY}:</div>
   <p class="qtext">${esc(q.q)}</p>
   <form class="guess" id="gform" autocomplete="off">
-    ${RANGE ? `<div class="range-entry" role="group" aria-label="Your range${q.unit ? ' in ' + esc(q.unit) : ''}">
+    ${RANGE ? `<div class="range-entry" role="group" aria-label="Your range${q.unit ? ' in ' + esc(q.unit) : ''}" aria-describedby="range-rule range-stakes">
       <div class="range-caption" aria-hidden="true"><span>Your range</span>${q.unit ? `<span class="range-unit">${esc(q.unit)}</span>` : ''}</div>
+      <p class="range-rule" id="range-rule">Catch the answer inside your range.</p>
       <div class="range-bounds">
-        <label class="range-bound"><span class="range-label">From</span><span class="inbox"><input id="gin" inputmode="numeric" enterkeyhint="next" placeholder="—" maxlength="1400"></span></label>
-        <span class="range-connector" aria-hidden="true">→</span>
-        <label class="range-bound"><span class="range-label">To</span><span class="inbox"><input id="gin-hi" inputmode="numeric" enterkeyhint="go" placeholder="—" maxlength="1400"></span></label>
+        <label class="range-bound"><span class="range-label">Min</span><span class="inbox"><input id="gin" inputmode="numeric" enterkeyhint="next" placeholder="—" maxlength="1400"></span></label>
+        <span class="range-connector" aria-hidden="true">↔</span>
+        <label class="range-bound"><span class="range-label">Max</span><span class="inbox"><input id="gin-hi" inputmode="numeric" enterkeyhint="go" placeholder="—" maxlength="1400"></span></label>
       </div>
+      <p class="range-stakes" id="range-stakes"><strong>Tighter hits score more.</strong> <span>Miss the range: 0 pts.</span></p>
     </div>` : `<label class="inbox"><span class="hash" aria-hidden="true">#</span>
       <input id="gin" inputmode="numeric" enterkeyhint="go" aria-label="Your guess${q.unit ? ' in ' + esc(q.unit) : ''}" placeholder="0" maxlength="19" />
       ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</label>`}
@@ -348,9 +350,9 @@ function renderQuestion() {
     $('#gform').onsubmit = e => {
       e.preventDefault();
       const lo = wholeNumber(inp.value), to = wholeNumber(hi.value);
-      if (lo === null) return invalid(inp, 'Enter a whole number for From.');
-      if (to === null) return invalid(hi, 'Enter a whole number for To.');
-      if (BigInt(lo) > BigInt(to)) return invalid(hi, 'To must be at least From.');
+      if (lo === null) return invalid(inp, 'Enter a whole number for Min.');
+      if (to === null) return invalid(hi, 'Enter a whole number for Max.');
+      if (BigInt(lo) > BigInt(to)) return invalid(hi, 'Max must be at least Min.');
       showStage(); submitGuess(i, { lo, hi: to });
     };
     if (matchMedia('(pointer:fine)').matches) inp.focus();

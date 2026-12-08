@@ -33,8 +33,13 @@ try {
         if(n.classList?.contains('kyi-over-banner')) window.__bust.push(n.querySelector('b').textContent);
       }))).observe(document,{subtree:true,childList:true});
     });
-    await page.goto(base+'/preview'); await page.getByLabel('From',{exact:true}).waitFor();
+    await page.goto(base+'/preview'); await page.getByLabel('Min',{exact:true}).waitFor();
     assert.deepEqual(await page.evaluate(shell), expected, 'existing header, divider, footer and submit control are identical');
+    assert.equal(await page.getByLabel('Max',{exact:true}).count(),1);
+    assert.match(await page.locator('#range-rule').innerText(),/Catch the answer inside your range/);
+    const stakes = await page.locator('#range-stakes').innerText();
+    assert.match(stakes,/Tighter hits score more/);
+    assert.match(stakes,/0 pts/);
     const bounds = page.locator('.range-entry .inbox');
     assert.equal(await bounds.count(),2);
     for (const el of await bounds.all()) assert.equal(await el.evaluate(e=>e.offsetHeight), dailyHeight, 'each bound uses the normal input-size control');
@@ -43,7 +48,7 @@ try {
     assert.match(await page.locator('#sub').textContent(),/^Daily #30/);
     await page.locator('#help').click();
     assert.equal(await page.locator('#helpdlg h2').textContent(),originalHelp);
-    assert.match(await page.locator('#helpdlg').innerText(),/Tighter ranges score more/i);
+    assert.match(await page.locator('#helpdlg').innerText(),/Tighter hits score more/i);
     await page.getByRole('button',{name:"LET'S PLAY"}).click();
     await page.locator('#gobtn').click();
     assert.equal(await page.locator('#gin').getAttribute('aria-invalid'),'true');

@@ -78,12 +78,15 @@ header.top { display: grid; grid-template-columns: 40px 1fr auto; align-items: c
 :is(#gin, #gin-hi) { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 700 32px var(--read); color: #101740; caret-color: #3b5bff; }
 :is(#gin, #gin-hi)::placeholder { color: #c1c5d6; }
 .range-entry { min-width: 0; margin: 1px 0 3px; padding: 10px 10px 11px; background: #121738; border: 2px solid #2d3566; border-radius: 12px; }
-.range-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 1px 8px; text-transform: uppercase; color: var(--lav); font: 9px/1.35 var(--pixel); }
+.range-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 1px 5px; text-transform: uppercase; color: var(--lav); font: 9px/1.35 var(--pixel); }
 .range-unit { color: #d7dbff; font: 700 14px/1.15 var(--read); text-transform: none; text-align: right; }
+.range-rule { margin: 0 1px 9px; color: #f1f2ff; font: 700 17px/1.16 var(--read); }
+.range-stakes { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; column-gap: 8px; row-gap: 2px; margin: 8px 1px 0; color: #c2c9ee; font: 500 14px/1.18 var(--read); }
+.range-stakes strong { color: #fff0ac; font-weight: 700; }
 .range-bounds { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); align-items: end; gap: 5px; }
 .range-bound { display: grid; gap: 5px; min-width: 0; cursor: text; }
-.range-label { margin-left: 2px; color: #e9ecff; font: 700 15px/1 var(--read); }
-.range-connector { align-self: end; display: grid; place-items: center; height: 54px; color: var(--lav); font: 700 20px/1 var(--read); }
+.range-label { margin-left: 2px; color: #e9ecff; font: 700 17px/1 var(--read); }
+.range-connector { align-self: end; display: grid; place-items: center; height: 54px; color: var(--lav); font: 700 22px/1 var(--read); }
 html .range-bound .inbox :is(#gin, #gin-hi) { width: 100%; padding: 0; font-size: 28px; line-height: 1; }
 html .range-bound .inbox :is(#gin, #gin-hi)[data-wide] { font-size: 22px; }
 html .range-bound .inbox :is(#gin, #gin-hi)[data-long] { font-size: 17px; }
