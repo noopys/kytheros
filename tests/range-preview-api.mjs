@@ -16,7 +16,9 @@ for (const path of ['/preview','/preview/']) {
   assert.equal(page.headers.get('x-robots-tag'),'noindex, nofollow');
   assert.equal(page.headers.get('cache-control'),'no-store');
   assert.equal(page.headers.get('set-cookie'),null);
-  assert.match(await page.text(), /<title>[^<]*range/i);
+  const html = await page.text();
+  assert.match(html, /window\.__KY_PREVIEW=\{"day":30,"range":true\}/);
+  assert.match(html, /<h1>Kytheros<\/h1>/);
   const head = await get(path,{method:'HEAD'}); assert.equal(head.status,200); assert.equal(await head.text(),'');
 }
 for (const path of ['/range-preview','/range-preview.html']) {
@@ -47,6 +49,9 @@ for (let i=0; i<questions.length; i++) {
   const repeat = await result(await submit(i,lo,hi)); assert.deepEqual(repeat,r);
   assert.equal((await submit(i,'0','2')).status,409);
 }
+const stats = await result(await get('/api/range-preview/stats?run=' + runId));
+assert.ok(stats.total >= 1 && stats.counts.some(row => row.score === 280));
+assert.equal((await get('/api/range-preview/stats?run=' + randomUUID())).status,404);
 // Two submissions raced for the same fresh run. Only one interval can be locked.
 const concurrent = randomUUID(), race = await Promise.all([submit(0,'0','1',concurrent),submit(0,'2','3',concurrent)]);
 assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);

@@ -171,7 +171,7 @@ export async function playInline(mod, { q, from, to, cap = null, res: resIn, pre
     if (resv?.over || keep) {
       try { holdVisibleFrame(sc, frame); } catch {}
       stage.removeEventListener('pointerdown', onSkip); window.removeEventListener('keydown', onSkip);
-      if (resv?.over) try { await playOverFlash(box); } catch {}
+      if (resv?.over) try { await playOverFlash(box, resv.bustFlash); } catch {}
     }
     if (keep && !resFail) {
       stage.classList.remove('kyi-on'); stage.classList.add('kyi-held');

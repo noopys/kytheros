@@ -13,6 +13,7 @@ import { initAnalytics, track } from './analytics.js'; // PostHog (off until the
 import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtml, archiveListHtml, archiveResultsHtml } from './archive-client.js'; // share-to-unlock archive
 import { scheduleShareNudge, prepareShareNudge, setNudgeDraft, armNudgeReopen } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
 import { syncGloatReopen } from './gloat/reopen.js';
+import { wholeNumber, formatBound } from './range-input.js';
 
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
@@ -22,17 +23,20 @@ const SPEEDOMETER = 'https://speedometer.kytheros.app/?utm_source=kytheros';
 const PAIR_PREVIEW = /^\/preview\/paired\/?$/.test(location.pathname) && (import.meta.env.DEV || window.__KY_PREVIEW?.paired === true);
 const PREVIEW = Number.isInteger(window.__KY_PREVIEW?.day) ? window.__KY_PREVIEW : PAIR_PREVIEW ? { day: 22 } : null;
 const FAST_FORWARD = PREVIEW?.fastForward === true;
+const RANGE = PREVIEW?.range === true;
+const RANGE_RULES = { diamond: 'Exact single number', platinum: 'Width up to 20% of answer¹', gold: 'Width up to 50% of answer', silver: 'Width up to 80% of answer', bronze: 'Any wider hit', bust: 'Answer outside your range' };
+const RANGE_BUST = { title: 'BUST!', line: 'You get no points when the answer is outside your range' };
 const ARC = PREVIEW ? null : archiveRoute(); // /archive (list) or /archive/<day> (play a past day); null = the normal game
-const KEY = ARC && ARC.mode === 'play' ? 'kytheros:archive' : 'kytheros:v1';
+const KEY = RANGE ? 'kytheros:range-preview:daily-ui' : ARC && ARC.mode === 'play' ? 'kytheros:archive' : 'kytheros:v1';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- persistent state ----------
-function load() { if (PREVIEW) return {}; try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+function load() { if (PREVIEW && !RANGE) return {}; try { return JSON.parse((RANGE ? sessionStorage : localStorage).getItem(KEY)) || {}; } catch { return {}; } }
 const store = load();
 if (ARC) { try { const main = JSON.parse(localStorage.getItem('kytheros:v1')) || {}; if (main.playerId) store.playerId = main.playerId; } catch {} } // archive plays reuse the daily player id
-const save = () => { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+const save = () => { if (PREVIEW && !RANGE) return; try { (RANGE ? sessionStorage : localStorage).setItem(KEY, JSON.stringify(store)); } catch {} };
 if (!store.playerId) { store.playerId = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)); }
 store.days = store.days || {};
 // First-touch attribution (silent). Capture ?ref= / utm_source / ?s=, then strip them from the address bar.
@@ -73,7 +77,7 @@ const recentShareCode = () => {
   return ls && SHARE_CODE_RE.test(ls.code || '') && Date.now() - (ls.at || 0) < SHARE_TOUCH_MS ? ls.code : '';
 };
 
-const OG = !PAIR_PREVIEW && new URLSearchParams(location.search).has('og');
+const OG = !PAIR_PREVIEW && !RANGE && new URLSearchParams(location.search).has('og');
 const DAY = PREVIEW ? PREVIEW.day : ARC && ARC.mode === 'play' ? ARC.day : puzzleNumber(new Date());
 const SCORING = scoringVersionForDay(DAY);
 const day = store.days[DAY] = store.days[DAY] || { results: [], done: false };
@@ -121,9 +125,10 @@ app.innerHTML = `
 </footer>
 <dialog id="helpdlg"><div class="dlg">
   <h2>HOW TO PLAY</h2>
-  <p>Six questions a day. Every answer is a <b>whole number</b>. Guess as close as you can <b>without going over</b>.</p>
-  <ul class="tierlist">${TIER_ORDER.map((k) => `<li class="tl-${k}">${emblemHtml(k)}<b>${TIERS[k].name}</b><span>${TIERS[k].rule}</span><i>${tierPoints(k, SCORING)}</i></li>`).join('')}
+  <p>Six questions a day. Every answer is a <b>whole number</b>. ${RANGE ? 'Enter a range that includes the answer. Both ends count. Tighter ranges score more. For an exact guess, enter the same number twice.' : 'Guess as close as you can <b>without going over</b>.'}</p>
+  <ul class="tierlist">${TIER_ORDER.map((k) => `<li class="tl-${k}">${emblemHtml(k)}<b>${TIERS[k].name}</b><span>${RANGE ? RANGE_RULES[k] : TIERS[k].rule}</span><i>${tierPoints(k, SCORING)}</i></li>`).join('')}
   </ul>
+  ${RANGE ? '<p>¹ A width of 1 also earns Platinum for small answers.</p>' : ''}
   <p class="tl-max">Points out of 100 a question. Best day: <b>${MAX_TOTAL}</b>.</p>
   <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, <a href="${NUDGE}" rel="noopener">Nudge</a>, a daily word game, and <a href="${SPEEDOMETER}" rel="noopener">Speedometer</a>, a daily percent game.</p>
   <form method="dialog"><button class="go">LET'S PLAY</button></form>
@@ -282,7 +287,7 @@ function clearStage() {
 }
 
 /** The answer's tier, points and distance, from the guess and answer under this day's scoring version. */
-const sc = (r) => scoreOf(r.guess, r.answer, SCORING);
+const sc = (r) => RANGE ? { tier: r.tier, pts: r.points, name: TIERS[r.tier].name } : scoreOf(r.guess, r.answer, SCORING);
 const dayTotal = () => day.results.reduce((a, r) => a + sc(r).pts, 0);
 /** The tier + x/100 box for one answer. Sits over the bottom of the held scene, or alone when there's no scene. */
 function showScore(r, animate) {
@@ -290,8 +295,9 @@ function showScore(r, animate) {
   const s = sc(r);
   const el = document.createElement('div');
   el.className = `scorebox sb-${s.tier}` + (s.tier === 'bust' ? ' over' : '');
-  el.setAttribute('aria-label', `${s.tier === 'bust' ? 'Over' : s.name}: ${s.pts} out of 100`);
-  el.innerHTML = `${s.tier === 'bust' ? '<span class="sb-tag">OVER</span>' : `${emblemHtml(s.tier, 'sb-em')}<span class="sb-tag">${s.name.toUpperCase()}</span>`}<b>${s.pts}</b><span class="sb-of">/100</span>`;
+  const label = s.tier === 'bust' && !RANGE ? 'Over' : s.name;
+  el.setAttribute('aria-label', `${label}: ${s.pts} out of 100`);
+  el.innerHTML = `${s.tier === 'bust' && !RANGE ? '' : emblemHtml(s.tier, 'sb-em')}<span class="sb-tag">${label.toUpperCase()}</span><b>${s.pts}</b><span class="sb-of">/100</span>`;
   stage.appendChild(el);
   updateScale();
   if (animate && !reduceMotion) el.animate([{ transform: 'translateX(-50%) scale(.4)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.12)', opacity: 1, offset: .65 }, { transform: 'translateX(-50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'ease-out' });
@@ -311,12 +317,37 @@ function renderQuestion() {
   <div class="qhead"><span class="qpill">Q${i + 1}</span> of ${QUESTIONS_PER_DAY}:</div>
   <p class="qtext">${esc(q.q)}</p>
   <form class="guess" id="gform" autocomplete="off">
-    <label class="inbox"><span class="hash" aria-hidden="true">#</span>
+    ${RANGE ? `<div class="inbox range-inbox" role="group" aria-label="Your range${q.unit ? ' in ' + esc(q.unit) : ''}">
+      <label><span>From</span><input id="gin" inputmode="numeric" enterkeyhint="next" placeholder="0" maxlength="1400"></label>
+      <span class="range-divider" aria-hidden="true">→</span>
+      <label><span>To</span><input id="gin-hi" inputmode="numeric" enterkeyhint="go" placeholder="0" maxlength="1400"></label>
+      ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</div>` : `<label class="inbox"><span class="hash" aria-hidden="true">#</span>
       <input id="gin" inputmode="numeric" enterkeyhint="go" aria-label="Your guess${q.unit ? ' in ' + esc(q.unit) : ''}" placeholder="0" maxlength="19" />
-      ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</label>
+      ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</label>`}
     <button class="go stack" id="gobtn" type="submit"><span aria-hidden="true">✦</span> LOCK IT IN <span aria-hidden="true">✦</span></button>
   </form>`;
   const inp = $('#gin');
+  if (RANGE) {
+    const hi = $('#gin-hi');
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); hi.focus(); } });
+    for (const field of [inp, hi]) {
+      field.addEventListener('input', () => field.removeAttribute('aria-invalid'));
+      field.addEventListener('blur', () => {
+        const v = wholeNumber(field.value); if (v !== null) field.value = formatBound(v);
+      });
+    }
+    const invalid = (field, msg) => { field.setAttribute('aria-invalid', 'true'); toast(msg); field.focus(); };
+    $('#gform').onsubmit = e => {
+      e.preventDefault();
+      const lo = wholeNumber(inp.value), to = wholeNumber(hi.value);
+      if (lo === null) return invalid(inp, 'Enter a whole number for From.');
+      if (to === null) return invalid(hi, 'Enter a whole number for To.');
+      if (BigInt(lo) > BigInt(to)) return invalid(hi, 'To must be at least From.');
+      showStage(); submitGuess(i, { lo, hi: to });
+    };
+    if (matchMedia('(pointer:fine)').matches) inp.focus();
+    return;
+  }
   const val = () => Number((inp.value || '').replace(/\D/g, '') || NaN);
   const spec = () => speculateAnswerAnim(q, { index: i, date: puzzle.date }, val());   // pre-builds this guess's animation once the player pauses
   inp.addEventListener('input', () => { const d = inp.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 15); inp.value = d ? fmt(Number(d)) : ''; spec(); });
@@ -328,10 +359,13 @@ async function submitGuess(i, guess) {
   if (busy) return; busy = true; $('#gobtn').disabled = true;
   try {
     // The animation starts the instant the player submits, in parallel with the request (it only needs the result for the badge).
-    const resP = api('/api/guess', { day: DAY, i, guess, playerId: store.playerId }).then((r) => ({ guess, answer: r.answer, points: r.points, tier: r.tier, over: r.over, src: r.src, fact: r.fact, dist: r.dist || null }));
+    const resP = RANGE
+      ? api('/api/guess', { round: i, runId: store.playerId, ...guess }).then(r => ({ ...r, over: r.tier === 'bust', bustFlash: RANGE_BUST }))
+      : api('/api/guess', { day: DAY, i, guess, playerId: store.playerId }).then((r) => ({ guess, answer: r.answer, points: r.points, tier: r.tier, over: r.over, src: r.src, fact: r.fact, dist: r.dist || null }));
     resP.catch(() => {});
     clearStage();
-    const anim = playAnswerAnim(puzzle.questions[i], resP, { index: i, date: puzzle.date, guess, keep: true }); // plays only if this question has a scene; never throws
+    const play = (shown) => playAnswerAnim(puzzle.questions[i], resP, { index: i, date: puzzle.date, guess: shown, keep: true });
+    const anim = RANGE ? resP.then(r => play(r.answer), () => null) : play(guess); // the range has no single guessed count
     let res; try { res = await resP; } catch (e) { skipAnswerAnim(); await anim; throw e; }
     day.results.push(res); save();
     // game_started / question_answered are sent by the Worker (/api/guess), not the browser.
@@ -339,7 +373,7 @@ async function submitGuess(i, guess) {
     if (res.over) {
       try {
         const { playOverFlash, overFlashPlayed, resetOverFlash } = await import('./anim/over-flash.js');
-        if (!overFlashPlayed()) await playOverFlash(document.getElementById('stage'));
+        if (!overFlashPlayed()) await playOverFlash(document.getElementById('stage'), res.bustFlash);
         resetOverFlash();
       } catch {}
     } else {
@@ -360,8 +394,8 @@ function renderReveal(i, fresh) {
   <p class="qtext small" id="qbody" hidden>${esc(q.q)}</p>
   <div class="reveal ${r.over ? 'over' : ''}">
     <div class="ans"><span class="k">ANSWER</span><b>${fmt(r.answer)}</b>${unitText(q)}</div>
-    <div class="you">You said ${fmt(r.guess)}${(() => { const s = sc(r); return `<span class="you-to yt yt-${s.tier}">→${emblemHtml(s.tier)}<b>${s.name}</b></span>`; })()}</div>
-    ${distHtml(r.dist, sc(r).tier)}
+    <div class="you${RANGE ? ' range-guess' : ''}">You said ${RANGE ? (r.lo === r.hi ? formatBound(r.lo) : formatBound(r.lo) + ' to ' + formatBound(r.hi)) : fmt(r.guess)}${(() => { const s = sc(r); return `<span class="you-to yt yt-${s.tier}">→${emblemHtml(s.tier)}<b>${s.name}</b></span>`; })()}</div>
+    ${distHtml(r.dist, sc(r).tier, RANGE)}
     <a class="src" href="${esc(r.src)}" target="_blank" rel="noopener">Source: ${esc(host(r.src))} ↗</a>
   </div>
   <button class="go" id="next">${last ? 'SEE MY SCORE ▸' : 'NEXT QUESTION ▸'}</button>`;
@@ -376,6 +410,7 @@ async function finish() {
   day.done = true; save(); clearStage();
   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   renderResults(null);
+  if (RANGE) { await loadRangeRank(); return; }
   if (PREVIEW) return;
   armGloatPrefetch();
   gloatFlow(true); // start the loss screen as soon as the prefetched check lands; do not wait on rank
@@ -383,6 +418,13 @@ async function finish() {
     const r = await saveScore();
     day.rank = pickStats(r); save();
     renderResults(day.rank);
+  } catch { renderResults({ error: true }); }
+}
+
+async function loadRangeRank() {
+  try {
+    day.rank = pickStats(await api('/api/stats?run=' + encodeURIComponent(store.playerId)));
+    save(); renderResults(day.rank);
   } catch { renderResults({ error: true }); }
 }
 
@@ -497,6 +539,7 @@ const fallbackShareUrl = () => SITE + '/r/share';
 let shareUrlP = null;
 /** The short /s/ link for today's result. Created once when the results screen opens (so a Share tap never waits on the network). */
 function resolveShareUrl() {
+  if (RANGE) return Promise.resolve(SITE + '/preview');
   if (day.shareUrl) return Promise.resolve(day.shareUrl);
   if (!shareUrlP) {
     shareUrlP = (async () => {
@@ -512,12 +555,12 @@ function resolveShareUrl() {
   return shareUrlP;
 }
 function compareHtml(s) {
-  if (!s) return '<span class="muted">Counting today\'s players…</span>';
+  if (!s) return RANGE ? '<span class="muted">Counting preview runs…</span>' : '<span class="muted">Counting today\'s players…</span>';
   if (s.error) return '<span class="muted">Couldn\'t reach the leaderboard. Your score is saved.</span>';
   if (!s.total) return 'You\'re the <b>first</b> player today!';
-  const place = `<small><b>#${fmt(s.place)}</b> of ${fmt(s.total)} today</small>`;
+  const place = `<small><b>#${fmt(s.place)}</b> of ${fmt(s.total)} ${RANGE ? 'in the preview' : 'today'}</small>`;
   const local = s.area && Number.isInteger(s.areaPlace) && s.areaTotal ? `<small class="arearank"><b>#${fmt(s.areaPlace)}</b> of ${fmt(s.areaTotal)} in ${esc(s.area)} today</small>` : '';
-  if (!s.enough) return `🏁 You're one of the first players today${place}${local}`;
+  if (!s.enough) return `🏁 You're one of the first players ${RANGE ? 'in the preview' : 'today'}${place}${local}`;
   return place + local;
 }
 /** Chart label at your score: "You're better than 66%" once there are enough players and you beat someone, else just "You". */
@@ -548,7 +591,7 @@ function curveHtml(counts, mine, average, label = 'You') {
   const half = Math.max(28, label.length * 3.8);
   const youAnchor = (x) => x < pl + half ? 'start' : x > W - pr - half ? 'end' : 'middle';
   const you = !Number.isInteger(mine) ? '' : (() => { const xv = xAt(mine), x = xv.toFixed(1), y = yAtScore(mine).toFixed(1), a = youAnchor(xv), tx = a === 'start' ? Math.max(2, xv - 6).toFixed(1) : a === 'end' ? Math.min(W - 2, xv + 6).toFixed(1) : x; return `<line x1="${x}" x2="${x}" y1="${(Number(y) - 6).toFixed(1)}" y2="${base}" stroke="#ffc21a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#ffc21a" stroke="#1a1f45" stroke-width="2"/><text class="youlab" x="${tx}" y="13" text-anchor="${a}" fill="#ffc21a" font-size="13.5" font-weight="800">${esc(label)}</text>`; })();
-  return `<div class="curve" role="img" aria-label="Today's scores${Number.isInteger(mine) ? `, with your ${mine}` : ''}"><svg viewBox="0 0 ${W} ${H}">
+  return `<div class="curve" role="img" aria-label="${RANGE ? 'Preview scores' : "Today's scores"}${Number.isInteger(mine) ? `, with your ${mine}` : ''}"><svg viewBox="0 0 ${W} ${H}">
     <line x1="${pl}" x2="${W - pr}" y1="${base}" y2="${base}" stroke="#3a4378" stroke-width="1.5"/>
     <defs><linearGradient id="cfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc21a" stop-opacity=".42"/><stop offset="1" stop-color="#ffc21a" stop-opacity=".04"/></linearGradient></defs><path d="${d}" fill="url(#cfill)" stroke="#ffd95e" stroke-width="2"/>${avg}${you}
     ${showMin ? `<text x="${pl}" y="${H - 6}" fill="#9aa3d6" font-size="11" font-weight="700">${min}</text>` : ''}${showMax ? `<text x="${W - pr}" y="${H - 6}" text-anchor="end" fill="#9aa3d6" font-size="11" font-weight="700">${max}</text>` : ''}</svg></div>`;
@@ -620,7 +663,7 @@ function renderResults(rank) {
   $('#share').onclick = () => {
     const textP = day.shareUrl ? Promise.resolve(shareText(day.shareUrl)) : resolveShareUrl().then((u) => shareText(u));
     share(textP).then((kind) => { if (kind === 'copied' || kind === 'shared') sfx.done(kind); logSharePress(kind || 'failed');
-      /* share_clicked is sent by the Worker (/api/share/press) */ if (kind === 'copied' || kind === 'shared' || kind === 'manual') arcMarkPending(); });
+      /* share_clicked is sent by the Worker (/api/share/press) */ if (!RANGE && (kind === 'copied' || kind === 'shared' || kind === 'manual')) arcMarkPending(); });
   };
   $('#cal-open').onclick = openCalendar;
   if (day.done && puzzle) resolveShareUrl(); // prefetch the short link
@@ -716,10 +759,11 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 
 async function api(path, body) {
   if (ARC && ARC.mode === 'play') path = path.replace(/^\/api\/(puzzle|guess|score|today)\b/, (m, k) => '/api/archive/' + (k === 'today' ? 'stats' : k)); // archive plays use their own endpoints
-  if (PREVIEW && !/^\/api\/(puzzle|guess)\b/.test(path)) throw new Error('preview');
+  if (PREVIEW && !/^\/api\/(puzzle|guess)\b/.test(path) && !(RANGE && path.startsWith('/api/stats?'))) throw new Error('preview');
+  if (RANGE) path = path.replace('/api/', '/api/range-preview/');
   if (FAST_FORWARD) path = path.replace('/api/', '/api/fast-forward/');
   const headers = { ...(body ? { 'content-type': 'application/json' } : {}), ...(PREVIEW?.token ? { 'x-preview-token': PREVIEW.token } : {}) };
-  const r = await fetch(path, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers });
+  const r = await fetch(path, { ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}), headers, ...(RANGE ? { credentials: 'omit' } : {}) });
   if (!r.ok) throw new Error(`${r.status}`);
   return r.json();
 }
@@ -728,14 +772,15 @@ async function api(path, body) {
 async function boot() {
   armGloatPrefetch();
   const d = new Date(dateForPuzzle(DAY) + 'T12:00:00Z'); $('#sub').textContent = ARC ? `Archive · Daily #${DAY}` : `Daily #${DAY} · ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
-  if (PREVIEW) $('#sub').textContent = `${FAST_FORWARD ? 'FAST-FORWARD' : 'PREVIEW'} · Daily #${DAY}`;
+  if (PREVIEW && !RANGE) $('#sub').textContent = `${FAST_FORWARD ? 'FAST-FORWARD' : 'PREVIEW'} · Daily #${DAY}`;
   updateScale(false);
   try { puzzle = await api(`/api/puzzle?day=${DAY}`); }
   catch { card.innerHTML = `<p class="qtext">Couldn't load ${FAST_FORWARD ? 'the next puzzle' : "today's questions"}. Check your connection and refresh.</p>`; return; }
   updateScale();
   if (day.done) {
     renderResults(day.rank || null);
-    if (!day.rank || day.rank.error) finish();
+    if (RANGE) loadRangeRank();
+    else if (!day.rank || day.rank.error) finish();
     else { api(`/api/today?day=${DAY}&score=${dayTotal()}&playerId=${encodeURIComponent(store.playerId || '')}`).then(r => { day.rank = pickStats(r); save(); renderResults(day.rank); }).catch(() => {}); gloatFlow(false); }
   } else if (day.results.length === QUESTIONS_PER_DAY) finish();
   else if (day.results.length) { renderReveal(day.results.length - 1, false); showScore(day.results[day.results.length - 1], false); }

@@ -4,6 +4,7 @@
 // /api/score, /api/today, /api/share or /api/feedback, keeps progress in memory, and starts fresh on every load.
 import { validDays } from '../src/core.js';
 import { isPairPreview, PAIR_PREVIEW } from './pair-preview.js';
+import { isRangePage, RANGE_DAY } from './range-preview.js';
 
 const tokenOk = (t, env) => {
   const k = env && env.PREVIEW_TOKEN;
@@ -21,6 +22,7 @@ export const isFastForward = (path) => /^\/fast-forward\/?$/.test(path);
 
 export async function handlePreview(request, env, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  if (isRangePage(url.pathname)) return previewPage(request, env, url, { day: RANGE_DAY, range: true });
   if (isPairPreview(url.pathname)) return previewPage(request, env, url, PAIR_PREVIEW);
   if (isFastForward(url.pathname)) {
     return previewPage(request, env, url, { day: previewMaxDay(), fastForward: true });

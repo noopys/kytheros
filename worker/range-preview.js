@@ -15,15 +15,6 @@ const BODY_LIMIT = 4096;
 export const isRangePage = (path) => /^\/preview\/?$/.test(path);
 export const isRangeApi = (path) => path === API || path.startsWith(API + '/');
 
-export async function rangePage(request, env) {
-  if (!['GET','HEAD'].includes(request.method)) return fail('Method not allowed.', 405);
-  // Cloudflare Assets serves an HTML asset at its extensionless path by default.
-  const asset = await env.ASSETS.fetch(new Request(new URL('/range-preview', request.url), { headers: { accept: 'text/html' } }));
-  return new Response(request.method === 'HEAD' ? null : asset.body, {
-    status: asset.status, headers: { 'content-type': 'text/html; charset=utf-8', ...HEADERS },
-  });
-}
-
 async function bodyOf(request) {
   if (Number(request.headers.get('content-length')) > BODY_LIMIT) return { error: fail('Range is too long.', 413) };
   const reader = request.body?.getReader();
@@ -71,8 +62,30 @@ async function distribution(db, round) {
   return n ? { n, pct: tierPcts(counts) } : null;
 }
 
-export async function rangeApi(request, env, path, questions) {
+async function finishedStats(db, id) {
+  const row = await db.prepare('SELECT score FROM pair_preview_runs WHERE puzzle=? AND run_id=? AND finished_at IS NOT NULL')
+    .bind(COHORT, id).first();
+  if (!row) return fail('Finish the preview to see your score.', 404);
+  const { results: counts } = await db.prepare('SELECT score, COUNT(*) AS n FROM pair_preview_runs WHERE puzzle=? AND finished_at IS NOT NULL GROUP BY score ORDER BY score')
+    .bind(COHORT).all();
+  let sum = 0, total = 0, higher = 0, lower = 0;
+  for (const item of counts) {
+    sum += item.score * item.n; total += item.n;
+    if (item.score > row.score) higher += item.n;
+    if (item.score < row.score) lower += item.n;
+  }
+  return json({ counts, total, place: higher + 1, lower, enough: total >= 5,
+    average: total ? Math.round(sum / total * 10) / 10 : null, betterThan: total ? Math.floor(lower / total * 100) : 0 });
+}
+
+export async function rangeApi(request, env, url, questions) {
+  const path = url.pathname;
   try {
+    if (path === API + '/stats' && request.method === 'GET') {
+      const id = url.searchParams.get('run') || '';
+      if (!UUID.test(id)) return fail('Invalid preview run.');
+      return await finishedStats(env.DB, id.toLowerCase());
+    }
     if (path === API + '/puzzle' && request.method === 'GET')
       return json({ day: RANGE_DAY, date: DATE, questions: questions.map(({ q, unit, icon }) => ({ q, unit, icon })) });
     if (path !== API + '/guess' || request.method !== 'POST') return fail('Not found.', 404);

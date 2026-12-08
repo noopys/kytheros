@@ -8,7 +8,7 @@ import { handleLegal } from './legal.js';
 import { handleReview } from './review.js';
 import { handlePreview, isFastForward, previewHeaderOk } from './preview.js';
 import { handlePairPreviewApi, isPairPreview, isPairPreviewApi } from './pair-preview.js';
-import { RANGE_DAY, isRangeApi, isRangePage, rangeApi, rangePage } from './range-preview.js';
+import { RANGE_DAY, isRangeApi, isRangePage, rangeApi } from './range-preview.js';
 import { handlePlayers } from './players.js';
 import { readUid, touchVisitor, finalizeUid, resolveUid, withUidCookie } from './uid.js';
 import { whoami, ingestProxy, trackServer, trackGuess, isBot } from './analytics.js';
@@ -471,8 +471,10 @@ export default {
     if (moved) return moved;
     if (url.pathname === '/ingest' || url.pathname.startsWith('/ingest/')) { try { return await ingestProxy(request, env, url); } catch { return bad('bad gateway', 502); } }
     if (/^\/range-preview(?:\.html)?\/?$/.test(url.pathname)) return Response.redirect(new URL('/preview', url), 302);
-    if (isRangePage(url.pathname)) return rangePage(request, env);
-    if (isRangeApi(url.pathname)) return rangeApi(request, env, url.pathname, DAYS[RANGE_DAY - 1]);
+    if (isRangePage(url.pathname)) {
+      try { return await handlePreview(request, env, url) || bad('method not allowed', 405); } catch { return bad('server error', 500); }
+    }
+    if (isRangeApi(url.pathname)) return rangeApi(request, env, url, DAYS[RANGE_DAY - 1]);
     if (isPairPreviewApi(url.pathname)) return handlePairPreviewApi(request, env, url);
     if (isPairPreview(url.pathname) || isFastForward(url.pathname) || url.pathname.startsWith('/api/fast-forward/') || url.pathname.startsWith('/preview/')) { try { return await handleRequest(request, env, ctx, url); } catch { return bad('server error', 500); } }
     const { uid, issued } = resolveUid(request);

@@ -1,77 +1,85 @@
-// Local-only end-to-end: exercises the actual Worker, assets, and D1. Never add test runs to production.
+// Local-only: verify the range preview uses the actual daily screens and never writes daily state.
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import { chromium, devices } from 'playwright-core';
 import { wholeNumber } from '../src/range-input.js';
-const base=process.env.BASE||'http://127.0.0.1:8787';
-assert(['localhost','127.0.0.1','[::1]'].includes(new URL(base).hostname),'Use a local Worker for write tests.');
-for (const [v,want] of [['',null],['1,00',null],['1.5',null],['0','0'],[' 1,000,000 ','1000000'],['1 000','1000'],['−56','-56'],['+000','0'],['7'.repeat(100),'7'.repeat(100)]]) assert.equal(wholeNumber(v),want);
-const chrome=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const rounds=[
-  ['11','11','Diamond',100],['45','55','Platinum',80],['20','30','Gold',70],
-  ['100','370','Silver',50],['0','1,000,000','Bronze',30],['6','7','Bust',0],
+const base = process.env.BASE || 'http://127.0.0.1:8787';
+assert(['localhost','127.0.0.1','[::1]'].includes(new URL(base).hostname), 'Use a local Worker for write tests.');
+for (const [value,want] of [['',null],['1,00',null],['1.5',null],['0','0'],[' 1,000,000 ','1000000'],['1 000','1000'],['−56','-56'],['+000','0'],['7'.repeat(100),'7'.repeat(100)]])
+  assert.equal(wholeNumber(value),want);
+const chrome = await chromium.launch({ executablePath:process.env.CHROME, args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const rounds = [
+  ['11','11','Diamond',100], ['45','55','Platinum',80], ['20','30','Gold',70],
+  ['100','370','Silver',50], ['0','1,000,000','Bronze',30], ['0','0','Bust',0],
 ];
 try {
- for (const width of [375,1100]) {
-  const context=await chrome.newContext({viewport:{width,height:width<400?667:860},hasTouch:width<400,isMobile:width<400,reducedMotion:width<400?'reduce':'no-preference'});
-  const page=await context.newPage(), errors=[], requests=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  page.on('request',r=>requests.push(new URL(r.url()).pathname));
-  await page.goto(base+'/preview'); await page.getByLabel('From',{exact:true}).waitFor();
-  await page.getByRole('button',{name:'How to play'}).click();
-  assert(await page.locator('#helpdlg').isVisible()); await page.getByRole('button',{name:'Got it'}).click();
-  await page.getByRole('button',{name:/Lock in range/}).click(); assert.equal(await page.locator('#low').getAttribute('aria-invalid'),'true');
-  await page.locator('#low').fill('11'); await page.locator('#low').press('Enter'); assert(await page.locator('#high').evaluate(el=>document.activeElement===el));
-  await page.locator('#high').fill('10'); await page.getByRole('button',{name:/Lock in range/}).click();
-  assert.match(await page.locator('#field-error').textContent(),/at least/);
-  assert.equal(await page.locator('#low').inputValue(),'11');
-  const out=process.env.OUT; if(out){await page.locator('#low').fill(''); await page.locator('#high').fill(''); await page.screenshot({path:out+'/range-'+width+'-entry.png'});}
-  await page.addInitScript(()=>{window.__pops=[];new MutationObserver(obs=>obs.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList?.contains('tpop'))window.__pops.push(n.className);}))).observe(document,{subtree:true,childList:true});});
-  await page.reload(); await page.locator('#low').waitFor();
-  for (const [i,[lo,hi,tier,points]] of rounds.entries()){
-    await page.locator('#low').fill(lo);
-    if(i===0){await page.getByRole('button',{name:'Use 11 exactly'}).click(); assert.equal(await page.locator('#high').inputValue(),hi);}
-    else await page.locator('#high').fill(hi);
-    if(width<400 && i===1){
-      let intercepted=false;
-      await page.route('**/api/range-preview/guess',async route=>{
-        if(!intercepted){intercepted=true;await route.fetch();await route.abort();}else await route.continue();
-      });
-      await page.getByRole('button',{name:/Lock in range/}).click();await page.getByRole('button',{name:'Retry lock-in'}).waitFor();
-      assert(await page.locator('#low').evaluate(e=>e.readOnly));
-      await page.reload(); await page.getByRole('button',{name:'Retry lock-in'}).click();
-    } else await page.getByRole('button',{name:/Lock in range/}).click();
-    await page.locator('.reward').waitFor({timeout:35000});
-    assert.match(await page.locator('.reward').innerText(),new RegExp(tier+'\\s*\\+'+points));
-    assert.equal(await page.locator('.td-c.mine').count(),1);
-    assert.equal(await page.locator('.td-c').count(),6);
-    if(i===0)assert.equal(await page.locator('.range-read strong').textContent(),'Exactly 11');
-    if(i===5)assert.match(await page.locator('.insight').textContent(),/below your range/);
-    if(out&&i===0)await page.screenshot({path:out+'/range-'+width+'-reveal.png'});
-    if(i===0 && width<400){await page.reload(); await page.getByRole('button',{name:/Next question/}).waitFor();}
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal overflow');
-    await page.locator('.next').click();
+  for (const width of [393,1100]) {
+    const context = await chrome.newContext({
+      ...(width<400 ? devices['iPhone 13'] : {viewport:{width,height:900}}),
+      reducedMotion:width<400?'reduce':'no-preference',
+    });
+    const page = await context.newPage(), errors = [], requests = [];
+    const ref = await chrome.newPage(width<400 ? devices['iPhone 13'] : {viewport:{width,height:900}});
+    await ref.goto(base+'/'); await ref.locator('#gin').waitFor();
+    const shell = () => ['.top','.rule','.foot','#gobtn'].map(s=>document.querySelector(s).outerHTML);
+    const expected = await ref.evaluate(shell);
+    const dailyHeight = await ref.locator('.inbox').evaluate(el=>el.offsetHeight);
+    const originalHelp = await ref.locator('#helpdlg h2').textContent(); await ref.close();
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('request',r=>requests.push(new URL(r.url()).pathname));
+    await page.addInitScript(()=>{
+      window.__pops=[]; window.__bust=[];
+      new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{
+        if(n.classList?.contains('tpop')) window.__pops.push(n.className);
+        if(n.classList?.contains('kyi-over-banner')) window.__bust.push(n.querySelector('b').textContent);
+      }))).observe(document,{subtree:true,childList:true});
+    });
+    await page.goto(base+'/preview'); await page.getByLabel('From',{exact:true}).waitFor();
+    assert.deepEqual(await page.evaluate(shell), expected, 'existing header, divider, footer and submit control are identical');
+    assert.equal(await page.locator('.inbox').evaluate(el=>el.offsetHeight), dailyHeight, 'two numbers fit in the normal input height');
+    assert.match(await page.locator('#sub').textContent(),/^Daily #30/);
+    await page.locator('#help').click();
+    assert.equal(await page.locator('#helpdlg h2').textContent(),originalHelp);
+    assert.match(await page.locator('#helpdlg').innerText(),/Tighter ranges score more/i);
+    await page.getByRole('button',{name:"LET'S PLAY"}).click();
+    await page.locator('#gobtn').click();
+    assert.equal(await page.locator('#gin').getAttribute('aria-invalid'),'true');
+    await page.locator('#gin').fill('11');
+    await page.locator('#gin').press('Enter');
+    assert(await page.locator('#gin-hi').evaluate(el=>document.activeElement===el));
+    await page.locator('#gin-hi').fill('10'); await page.locator('#gobtn').click();
+    assert.equal(await page.locator('#gin-hi').getAttribute('aria-invalid'),'true');
+    const out=process.env.OUT;
+    if(out){await page.locator('#gin').fill('');await page.locator('#gin-hi').fill('');await page.screenshot({path:out+'/parity-'+width+'-entry.png'});}
+    for (const [i,[lo,hi,tier,pts]] of rounds.entries()) {
+      await page.locator('#gin').fill(lo); await page.locator('#gin-hi').fill(hi);
+      await page.locator('#gobtn').click();
+      await page.locator('.reveal').waitFor({timeout:35000});
+      assert.match(await page.locator('.scorebox').innerText(),new RegExp(tier+'\\s*'+pts,'i'));
+      assert.equal(await page.locator('.td-c.mine').count(),1);
+      assert.equal(await page.locator('.td-c').count(),6);
+      const said = await page.locator('.you').textContent();
+      if(i===0) assert.match(said,/^You said 11→Diamond/);
+      if(i===4) assert.match(said,/^You said 0 to 1,000,000→Bronze/);
+      if(i===5) assert.match(said,/^You said 0→Bust/);
+      assert.equal(await page.locator('.reveal .fact').count(),0);
+      assert.equal(await page.locator('.src').count(),1);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal overflow');
+      if(out && [0,4,5].includes(i)) await page.screenshot({path:out+'/parity-'+width+'-answer-'+(i+1)+'.png'});
+      if(i===0 && width<400){await page.reload(); await page.locator('#next').waitFor(); assert.match(await page.locator('.you').textContent(),/Diamond/);}
+      assert.equal(await page.locator('#next').textContent(),i===5?'SEE MY SCORE ▸':'NEXT QUESTION ▸');
+      await page.locator('#next').click();
+    }
+    assert.equal(await page.locator('#bigt').textContent(),'330');
+    await page.locator('.curve svg').waitFor();
+    assert.match(await page.locator('.place').textContent(),/in the preview/);
+    for (const selector of ['#share','#cal-open','#cd']) assert.equal(await page.locator(selector).count(),1);
+    if(out) await page.screenshot({path:out+'/parity-'+width+'-results.png'});
+    if(width>400) assert.equal((await page.evaluate(()=>window.__pops)).length,5,'existing tier animations');
+    if(width>400) assert.deepEqual(await page.evaluate(()=>window.__bust),['BUST!']);
+    assert.deepEqual(errors,[]);
+    assert(!requests.some(p=>p.startsWith('/api/')&&!p.startsWith('/api/range-preview/')),'no daily APIs');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('kytheros:v1')),null);
+    assert.deepEqual(await context.cookies(),[]);
+    await context.close(); console.log('PASS: '+width+'px original daily UI and six range-scored rounds');
   }
-  assert.match(await page.locator('.total').innerText(),/330\s*\/\s*600/);
-  assert.equal(await page.locator('.results li').count(),6);
-  if(width>400)assert.equal((await page.evaluate(()=>window.__pops)).length,5,'all scoring tier popups played');
-  assert.deepEqual(errors,[]);
-  assert(!requests.some(p=>p.startsWith('/api/')&&!p.startsWith('/api/range-preview/')),'no daily API calls');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('kytheros:v1')),null);
-  assert.deepEqual(await context.cookies(),[],'no daily uid');
-  await page.getByRole('button',{name:/Play again/}).click();
-  await page.locator('#low').fill('9'.repeat(50)); await page.locator('#high').fill('9'.repeat(50));
-  await page.locator('#lock').click(); await page.locator('.reward').waitFor();
-  assert.match(await page.locator('.reward').innerText(),/Bust/);
-  assert.match(await page.locator('.range-read strong').innerText(),/^Exactly 99,999,/);
-  if(width<400){
-    await page.getByRole('button',{name:/Next question/}).click();
-    await page.route('**/api/range-preview/guess',route=>route.fulfill({status:409,body:'{}'}));
-    await page.locator('#low').fill('1');await page.locator('#high').fill('2');await page.locator('#lock').click();
-    await page.getByRole('button',{name:'Start a fresh preview'}).click();
-    assert.match(await page.locator('.hud').innerText(), /QUESTION 1/);
-    await page.setViewportSize({width:320,height:620});
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'fits 320 CSS pixels');
-  }
-  await context.close();console.log('PASS: '+width+'px full six-tier run, distribution, isolate, retry/replay');
- }
-} finally {await chrome.close();}
+} finally { await chrome.close(); }

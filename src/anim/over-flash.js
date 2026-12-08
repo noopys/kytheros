@@ -16,7 +16,7 @@ export function resetOverFlash() {
   if (s) delete s.dataset.overFlashed;
 }
 
-export function playOverFlash(container) {
+export function playOverFlash(container, { title: titleText = 'OVER!', line: lineText = LINE } = {}) {
   return new Promise((resolve) => {
     if (!container) { resolve(); return; }
     const stage = stageOf(container);
@@ -27,9 +27,9 @@ export function playOverFlash(container) {
     banner.className = 'kyi-over-banner';
     banner.setAttribute('data-over-flash', '1');
     const title = document.createElement('b');
-    title.textContent = 'OVER!';
+    title.textContent = titleText;
     const line = document.createElement('span');
-    line.textContent = LINE;
+    line.textContent = lineText;
     banner.append(title, line);
     container.append(flash, banner);
     let reduce = false;
