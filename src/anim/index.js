@@ -116,6 +116,7 @@ const SCENES = [
   { id: 'lincoln-columns', date: '2026-12-08', index: 4, text: /Doric columns ring the outside of the Lincoln Memorial/i, from: 0, load: () => import('./d08-lincoln-columns.js') },
   { id: 'president-salary', date: '2026-12-08', index: 3, text: /US president's yearly salary/i, from: 0, load: () => import('./d08-president-salary.js') },
   { id: 'drake-concert', date: '2026-12-08', text: /masked villain was Drake/i, from: 0, load: () => import('./d08-drake-concert.js') },
+  { id: 'tootsie-licks', date: '2026-12-09', text: /licks did it take to reach the center of a Tootsie Pop/i, from: 0, load: () => import('./d09-tootsie-licks.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;

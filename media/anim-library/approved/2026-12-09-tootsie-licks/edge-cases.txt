@@ -1,0 +1,8 @@
+guess 0: D 3.5 first 0 last 0 (== guess: true) monotonic true NaN false distinct steps 1 mid(2.0s) "0" -> OK
+guess 1: D 3.5 first 0 last 1 (== guess: true) monotonic true NaN false distinct steps 2 mid(2.0s) "1" -> OK
+guess 2: D 3.5 first 0 last 2 (== guess: true) monotonic true NaN false distinct steps 3 mid(2.0s) "2" -> OK
+guess 57: D 3.5 first 0 last 57 (== guess: true) monotonic true NaN false distinct steps 38 mid(2.0s) "57" -> OK
+guess 5000: D 3.5 first 0 last 5000 (== guess: true) monotonic true NaN false distinct steps 60 mid(2.0s) "4,975" -> OK
+guess 999999999999: D 3.5 first 0 last 999999999999 (== guess: true) monotonic true NaN false distinct steps 63 mid(2.0s) "995B" -> OK
+guess 44 (lite): D 3.5 first 0 last 44 (== guess: true) monotonic true NaN false distinct steps 35 mid(2.0s) "44" -> OK
+console/page errors: none
