@@ -57,7 +57,7 @@ export function bindRangeSlider(root, fields, exact) {
     root.toggleAttribute('data-equal', valid && values[0] === values[1]);
     // Very tight but unequal ranges still have two separately grabbable handles.
     root.toggleAttribute('data-close', valid && values[0] !== values[1] &&
-      (positions[1] - positions[0]) * track.clientWidth < 25);
+      (positions[1] - positions[0]) * track.clientWidth < 36);
     root.style.setProperty('--r-low', positions[0] * 100 + '%');
     root.style.setProperty('--r-high', positions[1] * 100 + '%');
     handles.forEach((el, i) => {
@@ -109,12 +109,14 @@ export function bindRangeSlider(root, fields, exact) {
     const places = values.map((n, i) => sliderPosition(viewValue(n, i)));
     const distances = places.map(p => Math.abs(rect.left + p * rect.width - event.clientX));
     const blank = values.every(n => n === null);
-    const onKnob = !blank && Math.min(...distances) <= 22;
+    const onKnob = !blank && Math.min(...distances) <= 25;
     const close = root.hasAttribute('data-close');
     let choice = distances[0] <= distances[1] ? 0 : 1;
-    if (onKnob && close && distances.every(d => d <= 22)) {
-      const y = event.clientY - plot.getBoundingClientRect().top;
-      const hit = distances.map((d, i) => Math.hypot(d, y - (i ? 31 : 15)));
+    if (onKnob && close && distances.every(d => d <= 25)) {
+      const hit = distances.map((d, i) => {
+        const knob = handles[i].getBoundingClientRect();
+        return Math.hypot(d, event.clientY - (knob.top + knob.height / 2));
+      });
       choice = hit[0] <= hit[1] ? 0 : 1;
     }
     const ambiguous = onKnob && root.hasAttribute('data-equal');

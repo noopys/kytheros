@@ -26,7 +26,7 @@ for (let i = 0; i < 50; i++) {
   await post(`arearank-seed-${String(i).padStart(4, '0')}`, g, cf);
 }
 const guessesMine = bank.map((q, i) => i === 3 ? q.a * 2 : Math.round(q.a * (i % 2 ? 0.7 : 0.85)));
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: GL });
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: GL });
 async function run(lbl, opts, pid, cf, name) {
   const ctx = await browser.newContext(opts); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
@@ -52,7 +52,7 @@ async function run(lbl, opts, pid, cf, name) {
   return { a, b };
 }
 const r1 = await run('phone390', MOBILE, 'arearank-shot-la-phone', LA, 'la');
-check(r1.a.lines.length === 2 && /^#\d+ of \d+ today$/.test(r1.a.lines[0].t) && /^#\d+ of \d+ in Los Angeles today$/.test(r1.a.lines[1].t), 'two lines: global + Los Angeles');
+check(r1.a.lines.length === 2 && /^#\d+ of \d+ today$/.test(r1.a.lines[0].t) && /^#\d+ in Los Angeles today$/.test(r1.a.lines[1].t), 'two lines: global + Los Angeles');
 check(r1.a.lines[0].fs === r1.a.lines[1].fs && r1.a.lines[0].ff === r1.a.lines[1].ff && r1.a.lines[0].c === r1.a.lines[1].c, `same size/font/colour (${r1.a.lines[0].fs})`);
 check(r1.a.lines.every(l => l.h < 30), 'each line fits on one row at 390px');
 check(!/Better than|average/i.test(r1.a.cmp), 'no "Better than" / "average" in the rank block');
@@ -61,7 +61,7 @@ check(r1.b.lines.length === 2 && r1.b.lines[1].t === r1.a.lines[1].t && r1.b.lin
 const r2 = await run('desktop', DESK, 'arearank-shot-la-desk', LA, 'la');
 check(r2.a.lines.length === 2 && r2.b.lines.length === 2, 'desktop: two lines before and after reload');
 const r3 = await run('phone390', MOBILE, 'arearank-shot-nc-phone', NC, 'northcarolina');
-check(r3.a.lines[1] && /in North Carolina today$/.test(r3.a.lines[1].t) && r3.a.lines[1].h < 30, 'long state name fits on one line');
+check(r3.a.lines[1] && /^#\d+ in North Carolina today$/.test(r3.a.lines[1].t) && r3.a.lines[1].h < 30, 'long state name fits on one line');
 const r4 = await run('phone390', MOBILE, 'arearank-shot-nogeo', null, 'nogeo');
 check(r4.a.lines.length === 1, 'no geo: only the global line');
 await browser.close();

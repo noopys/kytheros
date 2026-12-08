@@ -573,7 +573,7 @@ function compareHtml(s) {
   if (s.error) return '<span class="muted">Couldn\'t reach the leaderboard. Your score is saved.</span>';
   if (!s.total) return 'You\'re the <b>first</b> player today!';
   const place = `<small><b>#${fmt(s.place)}</b> of ${fmt(s.total)} ${RANGE ? 'in the preview' : 'today'}</small>`;
-  const local = s.area && Number.isInteger(s.areaPlace) && s.areaTotal ? `<small class="arearank"><b>#${fmt(s.areaPlace)}</b> of ${fmt(s.areaTotal)} in ${esc(s.area)} today</small>` : '';
+  const local = s.area && Number.isInteger(s.areaPlace) && s.areaTotal ? `<small class="arearank"><b>#${fmt(s.areaPlace)}</b> in ${esc(s.area)} today</small>` : '';
   if (!s.enough) return `🏁 You're one of the first players ${RANGE ? 'in the preview' : 'today'}${place}${local}`;
   return place + local;
 }

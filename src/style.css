@@ -91,26 +91,26 @@ header.top { display: grid; grid-template-columns: 40px 1fr auto; align-items: c
 .range-exact[data-exact] { color: #f8edff; background: #463971; border-color: #8979bd; }
 .range-exact:focus-visible { outline: 2px solid #f3e8ff; outline-offset: 2px; }
 .range-exact:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
-.rslider { margin-top: 2px; min-width: 0; }
-.rslider-plot { position: relative; height: 46px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: ew-resize; }
-.rslider-track, .rslider-ticks { margin-inline: 21px; }
-.rslider-track { position: absolute; inset: 19px 0 auto; height: 8px; border-radius: 5px; background: #303969; box-shadow: inset 0 2px 0 #111638, 0 1px 0 #4d588d; pointer-events: none; }
-.rslider-track i { position: absolute; top: 2px; width: 1px; height: 4px; background: #7e88b7; transform: translateX(-50%); }
+.rslider { --rail-inset: 20px; margin: 3px -6px 0; min-width: 0; }
+.rslider-plot { position: relative; height: 70px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: ew-resize; }
+.rslider-track, .rslider-ticks { margin-inline: var(--rail-inset); }
+.rslider-track { position: absolute; inset: 28px 0 auto; height: 14px; border-radius: 7px; background: #303969; box-shadow: inset 0 2px 0 #111638, 0 1px 0 #4d588d; pointer-events: none; }
+.rslider-track i { position: absolute; top: 4px; width: 1px; height: 6px; background: #7e88b7; transform: translateX(-50%); }
 .rslider-fill { position: absolute; top: 0; bottom: 0; left: var(--r-low); right: calc(100% - var(--r-high)); border-radius: inherit; background: #a393fa; box-shadow: inset 0 -2px 0 #7263c6; visibility: hidden; }
 .rslider[data-selected] .rslider-fill { visibility: visible; }
-.rslider-knobs { position: absolute; inset: 0 21px; pointer-events: none; }
-.rslider-knob { position: absolute; top: 23px; left: var(--r-knob); width: 26px; height: 25px; border-radius: 8px; border: 2px solid #aba6d9; background: linear-gradient(#e5e0ff,#b9b2ef); color: #4c497d; box-shadow: 0 2px 0 #171733; transform: translate(-50%, -50%); display: grid; place-items: center; pointer-events: none; }
+.rslider-knobs { position: absolute; inset: 0 var(--rail-inset); pointer-events: none; }
+.rslider-knob { position: absolute; top: 50%; left: var(--r-knob); width: 38px; height: 38px; border-radius: 11px; border: 2px solid #aba6d9; background: linear-gradient(#e5e0ff,#b9b2ef); color: #4c497d; box-shadow: 0 2px 0 #171733; transform: translate(-50%, -50%); display: grid; place-items: center; pointer-events: none; }
 .rslider-knob[data-end="0"] { --r-knob: var(--r-low); }
 .rslider-knob[data-end="1"] { --r-knob: var(--r-high); }
-.rslider-knob::before { content: ''; width: 5px; height: 9px; border: solid currentColor; border-width: 1.5px 0 1.5px 1.5px; border-radius: 2px 0 0 2px; }
+.rslider-knob::before { content: ''; width: 7px; height: 13px; border: solid currentColor; border-width: 2px 0 2px 2px; border-radius: 2px 0 0 2px; }
 .rslider-knob[data-end="1"]::before { transform: scaleX(-1); }
 .rslider-knob[data-set] { border-color: #e5d9ff; background: linear-gradient(#f3ebff,#c0aafa); color: #57408f; }
-.rslider[data-close] .rslider-knob { top: 15px; width: 23px; height: 21px; }
-.rslider[data-close] .rslider-knob[data-end="1"] { top: 31px; }
-.rslider[data-equal] .rslider-knob::before { content: '='; width: auto; height: auto; border: 0; font: 700 20px/.7 var(--read); transform: none; }
+.rslider[data-close] .rslider-knob { top: calc(50% - 15px); width: 34px; height: 32px; }
+.rslider[data-close] .rslider-knob[data-end="1"] { top: calc(50% + 15px); }
+.rslider[data-equal] .rslider-knob::before { content: '='; width: auto; height: auto; border: 0; font: 700 25px/.7 var(--read); transform: none; }
 .rslider-knob:focus-visible { outline: 2px solid #fff; outline-offset: 3px; z-index: 2; }
 .rslider[data-dragging] .rslider-knob { box-shadow: 0 2px 0 #171733, 0 0 0 3px #9e8ce93b; }
-.rslider-ticks { position: relative; height: 14px; color: #babfe1; font: 700 12px/1 var(--read); }
+.rslider-ticks { position: relative; height: 16px; color: #babfe1; font: 700 14px/1 var(--read); }
 .rslider-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .rslider-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html .range-bound .inbox :is(#gin, #gin-hi) { width: 100%; padding: 0; font-size: 28px; line-height: 1; }
