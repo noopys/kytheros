@@ -1,0 +1,21 @@
+# 2026-12-09 (Day 30) Q2 — "Rockefeller Center tree lights" (d09-rockefeller-lights.js)
+Question: To the nearest thousand, how many lights decorate the Rockefeller Center Christmas Tree?
+(The real answer is never used in captures. Full-turn video: guess 75, FAKE answer 90.)
+
+One-line idea: Rockefeller Plaza at night. The art-deco limestone slab of 30 Rock and its setback wings stand behind the giant spruce. The golden Prometheus reclines inside his zodiac ring on a dark granite fountain above the sunken ice rink, where six tiny skaters loop, and the flag ring lines both sides. As the count climbs, the tree lights up in helical waves of multicolor LEDs spiralling up the boughs: each bulb flashes white as the front passes, then settles to red, amber, blue, cyan, pink or warm white. At the guess the gold crystal star on top flares (halo, rotating glints, a sparkle burst, a one-point pinwheel turn) and a chase shimmer runs up the tree. Light snow falls the whole time.
+The bulbs are a FIXED set (7 strands x 62 = 434). The lit fraction follows count progress, never the value, so nothing hints at the real number. The counter always runs to the real guess.
+
+Registry line (src/anim/index.js). It has no `index` (the question may shift slots when tomorrow's Q1 is inserted) and no `max`:
+  { id: 'rockefeller-lights', date: '2026-12-09', text: /lights decorate the Rockefeller Center Christmas Tree/i, from: 0, load: () => import('./d09-rockefeller-lights.js') },
+
+Scene: D 3.5 s (count 0.3-2.5 s ease-out, star flare from 2.45 s held through the end, badge pops at about 3.0 s, fade 3.22-3.5). UNIT 'THOUSAND LIGHTS'. FORMAT exported (k/M/B/T, and it rolls over to the next unit instead of showing '1000B'). Geometry does not depend on the guess. Imports only three, three/examples/jsm and ./voxel.js. No debug hooks. Lite mode drops GTAO and MSAA, uses a 1024 shadow map, and draws fewer snow and sparkle points. Chunk 15.9 kB (7.2 kB gz). index-*.js has only the registry line, and the full question text is not in it.
+
+Checks:
+- Harness createScene at guesses 0, 1, 75 and 999999999999, full and lite: the count is monotonic, the last value equals the guess, no NaN, no console errors (edge-cases.txt, edge-cases.png).
+- Real-UI full turn (local `vite preview` build, /api mocked in the browser, 390x844, fake answer 90): type 75, Lock it in, animation, PLATINUM badge, result, next question. The count went 0 -> 75 in 47 monotonic steps and landed on 75. The stage was restored, there were 0 console errors, and the scene chunk loaded lazily (turn-rockefeller-lights.mp4, turn-contact.png). Swiftshader on this shared box draws only about 3 animation frames in real time, so the turn was captured on a 0.15x page clock and the animation segment (click to reveal) was sped back up 6.67x in the mp4. The UI before and after it plays at normal speed. This makes the scene's start in the video look about 1 s quicker than the real create plus shader-compile time on this box (~0.9 s).
+- still.png = real UI at scene t ~2.9 s (landed, star flared, before the badge pops); still-mid.png = real UI at t ~1.7 s (count 68 of 75, top of the tree still dark). Both use the slowed page clock.
+- tests/anim.mjs was not used for captures, because its mock uses the real answer.
+
+Review: none yet. A fresh reviewer agent will check it with kytheros-review-voxel-animation.
+Self-iteration during the build: the tree was too squat and wide, so it was narrowed to 8 drooping tiers and the bulbs were spread by area. Prometheus was a gold blob, so I redrew him from a pixel map (head, raised fire arm, bent knee), darkened his ring to bronze-gold and lowered him in front of a dark granite wall. The white star washed out, so it is now a gold crystal 5-point star with a darker rim and a toned-down flare, and it turns in-plane instead of spinning edge-on. I removed a finial that rotated out as a stray bar. The flags are now 3 per side at staggered depth so they read one by one. The star flare used to collapse before the hold, so it is now held. FORMAT 1000B -> 1T. Tower and plaza voxels were trimmed to cut create time.
+Known polish (proposals): the tree's tier ledges are subtle at phone size; Prometheus is small; the bulb grid looks slightly regular on the lit half.

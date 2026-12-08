@@ -1,0 +1,16 @@
+createScene harness (724x840, sampled at 30 fps over D = 3.5 s), guesses 0 / 1 / 75 / 999999999999:
+-- full (GTAO + MSAA)
+guess 0 first 0 last 0 monotonic true nan false steps 106
+guess 1 first 0 last 1 monotonic true nan false steps 106
+guess 75 first 0 last 75 monotonic true nan false steps 106
+guess 999999999999 first 0 last 999999999999 monotonic true nan false steps 106
+errors none
+-- lite
+guess 0 first 0 last 0 monotonic true nan false steps 106
+guess 1 first 0 last 1 monotonic true nan false steps 106
+guess 75 first 0 last 75 monotonic true nan false steps 106
+guess 999999999999 first 0 last 999999999999 monotonic true nan false steps 106
+errors none
+FORMAT: 999999999999 -> 1T (rounds up a unit instead of showing '1000B'), 1234567 -> 1.2M, 999999 -> 999,999, NaN -> 0
+edge-cases.png: held frame t = 3.2 s for 0 | 1 | 75 | 999999999999 (counter 1T) | lite 75
+Guess 0: tree stays dark (nothing to light), star only glows faintly, no flare. Count stays 0.
