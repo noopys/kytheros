@@ -115,6 +115,7 @@ const SCENES = [
   { id: 'shuttlecock', date: '2026-12-08', index: 5, text: /feathers are on a feather badminton shuttlecock/i, from: 0, load: () => import('./d08-shuttlecock.js') },
   { id: 'lincoln-columns', date: '2026-12-08', index: 4, text: /Doric columns ring the outside of the Lincoln Memorial/i, from: 0, load: () => import('./d08-lincoln-columns.js') },
   { id: 'president-salary', date: '2026-12-08', index: 3, text: /US president's yearly salary/i, from: 0, load: () => import('./d08-president-salary.js') },
+  { id: 'drake-concert', date: '2026-12-08', text: /masked villain was Drake/i, from: 0, load: () => import('./d08-drake-concert.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
