@@ -317,11 +317,14 @@ function renderQuestion() {
   <div class="qhead"><span class="qpill">Q${i + 1}</span> of ${QUESTIONS_PER_DAY}:</div>
   <p class="qtext">${esc(q.q)}</p>
   <form class="guess" id="gform" autocomplete="off">
-    ${RANGE ? `<div class="inbox range-inbox" role="group" aria-label="Your range${q.unit ? ' in ' + esc(q.unit) : ''}">
-      <label><span>From</span><input id="gin" inputmode="numeric" enterkeyhint="next" placeholder="0" maxlength="1400"></label>
-      <span class="range-divider" aria-hidden="true">→</span>
-      <label><span>To</span><input id="gin-hi" inputmode="numeric" enterkeyhint="go" placeholder="0" maxlength="1400"></label>
-      ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</div>` : `<label class="inbox"><span class="hash" aria-hidden="true">#</span>
+    ${RANGE ? `<div class="range-entry" role="group" aria-label="Your range${q.unit ? ' in ' + esc(q.unit) : ''}">
+      <div class="range-caption" aria-hidden="true"><span>Your range</span>${q.unit ? `<span class="range-unit">${esc(q.unit)}</span>` : ''}</div>
+      <div class="range-bounds">
+        <label class="range-bound"><span class="range-label">From</span><span class="inbox"><input id="gin" inputmode="numeric" enterkeyhint="next" placeholder="—" maxlength="1400"></span></label>
+        <span class="range-connector" aria-hidden="true">→</span>
+        <label class="range-bound"><span class="range-label">To</span><span class="inbox"><input id="gin-hi" inputmode="numeric" enterkeyhint="go" placeholder="—" maxlength="1400"></span></label>
+      </div>
+    </div>` : `<label class="inbox"><span class="hash" aria-hidden="true">#</span>
       <input id="gin" inputmode="numeric" enterkeyhint="go" aria-label="Your guess${q.unit ? ' in ' + esc(q.unit) : ''}" placeholder="0" maxlength="19" />
       ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</label>`}
     <button class="go stack" id="gobtn" type="submit"><span aria-hidden="true">✦</span> LOCK IT IN <span aria-hidden="true">✦</span></button>
@@ -331,9 +334,14 @@ function renderQuestion() {
     const hi = $('#gin-hi');
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); hi.focus(); } });
     for (const field of [inp, hi]) {
-      field.addEventListener('input', () => field.removeAttribute('aria-invalid'));
+      const fit = () => {
+        field.toggleAttribute('data-wide', field.value.length > 7);
+        field.toggleAttribute('data-long', field.value.length > 12);
+      };
+      field.addEventListener('input', () => { field.removeAttribute('aria-invalid'); fit(); });
       field.addEventListener('blur', () => {
         const v = wholeNumber(field.value); if (v !== null) field.value = formatBound(v);
+        fit();
       });
     }
     const invalid = (field, msg) => { field.setAttribute('aria-invalid', 'true'); toast(msg); field.focus(); };

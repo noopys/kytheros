@@ -35,7 +35,11 @@ try {
     });
     await page.goto(base+'/preview'); await page.getByLabel('From',{exact:true}).waitFor();
     assert.deepEqual(await page.evaluate(shell), expected, 'existing header, divider, footer and submit control are identical');
-    assert.equal(await page.locator('.inbox').evaluate(el=>el.offsetHeight), dailyHeight, 'two numbers fit in the normal input height');
+    const bounds = page.locator('.range-entry .inbox');
+    assert.equal(await bounds.count(),2);
+    for (const el of await bounds.all()) assert.equal(await el.evaluate(e=>e.offsetHeight), dailyHeight, 'each bound uses the normal input-size control');
+    assert.equal(await page.locator('#gin').inputValue(),'');
+    assert.equal(await page.locator('#gin-hi').inputValue(),'');
     assert.match(await page.locator('#sub').textContent(),/^Daily #30/);
     await page.locator('#help').click();
     assert.equal(await page.locator('#helpdlg h2').textContent(),originalHelp);
@@ -49,7 +53,7 @@ try {
     await page.locator('#gin-hi').fill('10'); await page.locator('#gobtn').click();
     assert.equal(await page.locator('#gin-hi').getAttribute('aria-invalid'),'true');
     const out=process.env.OUT;
-    if(out){await page.locator('#gin').fill('');await page.locator('#gin-hi').fill('');await page.screenshot({path:out+'/parity-'+width+'-entry.png'});}
+    if(out){await page.reload();await page.locator('#gin').waitFor();await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:out+'/parity-'+width+'-entry.png',fullPage:true});}
     for (const [i,[lo,hi,tier,pts]] of rounds.entries()) {
       await page.locator('#gin').fill(lo); await page.locator('#gin-hi').fill(hi);
       await page.locator('#gobtn').click();
