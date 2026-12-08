@@ -119,6 +119,7 @@ const SCENES = [
   { id: 'tootsie-licks', date: '2026-12-09', text: /licks did it take to reach the center of a Tootsie Pop/i, from: 0, load: () => import('./d09-tootsie-licks.js') },
   { id: 'titanic-hindenburg', date: '2026-12-09', text: /sinking of the Titanic and the Hindenburg/i, from: 0, load: () => import('./d09-titanic-hindenburg.js') },
   { id: 'rockefeller-lights', date: '2026-12-09', text: /lights decorate the Rockefeller Center Christmas Tree/i, from: 0, load: () => import('./d09-rockefeller-lights.js') },
+  { id: 'von-trapp', date: '2026-12-09', text: /real Captain Georg von Trapp/i, from: 7, load: () => import('./d09-von-trapp.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;

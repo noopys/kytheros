@@ -1,0 +1,9 @@
+{"to":0,"D":3.5,"first":"7","last":"0","lastOk":true,"mono":true,"nan":false,"steps":8,"buildMs":596}
+{"to":1,"D":3.5,"first":"7","last":"1","lastOk":true,"mono":true,"nan":false,"steps":7,"buildMs":247}
+{"to":7,"D":3.5,"first":"7","last":"7","lastOk":true,"mono":true,"nan":false,"steps":1,"buildMs":222}
+{"to":24,"D":3.5,"first":"7","last":"24","lastOk":true,"mono":true,"nan":false,"steps":18,"buildMs":210}
+{"to":999999999999,"D":3.5,"first":"7","last":"1T","lastOk":true,"mono":true,"nan":false,"steps":61,"buildMs":178}
+{"to":999999999999999,"D":3.5,"first":"7","last":"1000T","lastOk":true,"mono":true,"nan":false,"steps":61,"buildMs":176}
+{"to":24,"lite":true,"D":3.5,"first":"7","last":"24","lastOk":true,"mono":true,"nan":false,"steps":18,"buildMs":188}
+{"to":0,"lite":true,"D":3.5,"first":"7","last":"0","lastOk":true,"mono":true,"nan":false,"steps":8,"buildMs":238}
+errors: 0 []
