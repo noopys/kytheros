@@ -116,10 +116,12 @@ const SCENES = [
   { id: 'lincoln-columns', date: '2026-12-08', index: 4, text: /Doric columns ring the outside of the Lincoln Memorial/i, from: 0, load: () => import('./d08-lincoln-columns.js') },
   { id: 'president-salary', date: '2026-12-08', index: 3, text: /US president's yearly salary/i, from: 0, load: () => import('./d08-president-salary.js') },
   { id: 'drake-concert', date: '2026-12-08', text: /masked villain was Drake/i, from: 0, load: () => import('./d08-drake-concert.js') },
+  { id: 'nfl-live-ball', date: '2026-12-09', index: 0, text: /typical NFL game.*ball actually in play/i, from: 0, load: () => import('./d09-nfl-live-ball.js') },
   { id: 'tootsie-licks', date: '2026-12-09', text: /licks did it take to reach the center of a Tootsie Pop/i, from: 0, load: () => import('./d09-tootsie-licks.js') },
   { id: 'titanic-hindenburg', date: '2026-12-09', text: /sinking of the Titanic and the Hindenburg/i, from: 0, load: () => import('./d09-titanic-hindenburg.js') },
   { id: 'rockefeller-lights', date: '2026-12-09', text: /lights decorate the Rockefeller Center Christmas Tree/i, from: 0, load: () => import('./d09-rockefeller-lights.js') },
   { id: 'von-trapp', date: '2026-12-09', text: /real Captain Georg von Trapp/i, from: 7, load: () => import('./d09-von-trapp.js') },
+  { id: 'daily-trash', date: '2026-12-09', index: 5, text: /how much trash does the average American throw away each day/i, from: 0, load: () => import('./d09-daily-trash.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
