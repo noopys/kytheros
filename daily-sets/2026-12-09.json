@@ -1,0 +1,50 @@
+[
+  {
+    "q": "In a typical NFL game, how many minutes is the ball actually in play?",
+    "a": 11,
+    "unit": "minutes",
+    "icon": "hourglass",
+    "src": "https://www.npr.org/sections/talk/2010/02/football_rather_tame_really.html",
+    "fact": "The Wall Street Journal clocked four broadcasts: ads took about an hour, replays about 17 minutes."
+  },
+  {
+    "q": "To the nearest thousand, how many lights decorate the Rockefeller Center Christmas Tree?",
+    "a": 50,
+    "unit": "thousand lights",
+    "icon": "tree",
+    "src": "https://www.rockefellercenter.com/magazine/arts-culture/rockefeller-center-christmas-tree/",
+    "fact": "They are LEDs strung on about five miles of wire, and a Swarovski star sits on top."
+  },
+  {
+    "q": "How many years passed between the sinking of the Titanic and the Hindenburg airship disaster?",
+    "a": 25,
+    "unit": "years",
+    "icon": "ship",
+    "src": "https://en.wikipedia.org/wiki/Hindenburg_disaster",
+    "fact": "The Titanic sank on April 15, 1912 and the Hindenburg burned on May 6, 1937, just over 25 years later."
+  },
+  {
+    "q": "Purdue students built a licking machine. How many licks did it take to reach the center of a Tootsie Pop?",
+    "a": 364,
+    "unit": "licks",
+    "icon": "candy",
+    "src": "https://tootsie.com/scientific-studies/",
+    "fact": "Twenty human volunteers averaged 252 licks. A Michigan machine needed 411, so as the ad says, the world may never know."
+  },
+  {
+    "q": "The Sound of Music shows seven von Trapp children. How many children did the real Captain Georg von Trapp have?",
+    "a": 10,
+    "unit": "children",
+    "icon": "film",
+    "src": "https://en.wikipedia.org/wiki/Georg_von_Trapp",
+    "fact": "Seven came from his first marriage. He and Maria, the tutor played by Julie Andrews, had three more, including a son born in 1939."
+  },
+  {
+    "q": "To the nearest pound, how much trash does the average American throw away each day?",
+    "a": 5,
+    "unit": "lb",
+    "icon": "leaf",
+    "src": "https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/national-overview-facts-and-figures-materials",
+    "fact": "The EPA's latest count is 4.9 pounds per person per day, up from 2.68 pounds in 1960. That's nearly 1,800 pounds a year."
+  }
+]
