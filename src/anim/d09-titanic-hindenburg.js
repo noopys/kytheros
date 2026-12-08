@@ -3,7 +3,7 @@
 // lit portholes) steams right across a voxel night sea, a small iceberg far off on the horizon slides away behind her. As the years count up,
 // the seasons roll by (horizon glow and sea shift night -> spring dawn -> summer gold -> autumn dusk -> winter snow -> night), the stars wheel
 // into long-exposure trails, and the silver Hindenburg (long cigar hull, cruciform tail fins, control car, engine pods, lit promenade windows)
-// glides in overhead from the right. At the guess both ships sit in one frame: windows flare, a whistle puff, a gold sparkle burst.
+// glides in overhead from the right. At the guess both ships sit in one frame: the windows glow softly (no sparks or smoke near the airship: tone).
 // Fixed geometry, nothing depends on the real answer; the count runs to any guess (FORMAT k/M/B/T/Q).
 // createScene({ canvas, W, H, from = 0, to, lite }) -> { D, update(t) -> { count, settle, fadeIn, fadeOut }, render(), dispose(), degrade() }
 import * as THREE from 'three';
@@ -242,19 +242,19 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 1000, lite = 
     zep.position.set(zx, zepWY + Math.sin(t * 1.4) * 0.3, zepEnd.z);
     zep.rotation.set(-0.42, ZEP_YAW, (any ? Math.sin(Math.max(0, ts) * 6) * Math.exp(-3 * Math.max(0, ts)) * 0.06 : 0) - 0.015 * (1 - zk));
     // windows flare at the guess
-    const wl = 1 + 0.9 * fin; glowMat.color.setRGB(wl, wl, wl);
+    const wl = 1 + 0.2 * fin; glowMat.color.setRGB(wl, wl, wl);
     // sky: stars wheel (trail sweep follows the years), moon dims in the bright seasons
-    const prog = 0.06 + 0.94 * m; trailM.uniforms.uProg.value = prog; trailM.uniforms.uAlpha.value = (0.75 - 0.4 * dayness) * (1 + 0.6 * fin);
+    const prog = 0.06 + 0.94 * m; trailM.uniforms.uProg.value = prog; trailM.uniforms.uAlpha.value = (0.75 - 0.4 * dayness) * (1 + 0.15 * fin);
     { const a = heads.geometry.attributes.position; stars.forEach((s, i) => { const ang = s.a + prog * SWEEP; const x = poleX + Math.cos(ang) * s.r, y = poleY + Math.sin(ang) * s.r; a.setXYZ(i, x, y > horV + 3 ? y : -9999, 1); }); a.needsUpdate = true; heads.material.opacity = 0.95 - 0.4 * dayness; }
     moonMat.opacity = 1 - 0.35 * dayness; halo.material.opacity = 0.5 - 0.25 * dayness + 0.2 * fin; U.uGlit.value = 1 - 0.6 * dayness;
     // smoke puffs: rise from the funnel tops and drift astern, growing then shrinking away
     ship.updateMatrixWorld(true); let pi = 0;
     FUN.forEach((f, fi) => { for (let j = 0; j < NP; j++) { const ph = frac(t * 0.5 + j / NP + fi * 0.37); vP.copy(f); ship.localToWorld(vP);
-      vP.addScaledVector(heading, -ph * 13).add(tmp.set(0, ph * 7 + Math.sin(ph * 6 + j) * 0.4, -ph * 2)); const s = (0.9 + ph * 2.6) * Math.sin(Math.PI * Math.min(1, ph * 1.15)) * smooth(seg(t, 0, 0.3));
+      vP.addScaledVector(heading, -ph * 16).add(tmp.set(0, ph * 4 + Math.sin(ph * 6 + j) * 0.4, -ph * 2)); const s = (0.9 + ph * 2.6) * Math.sin(Math.PI * Math.min(1, ph * 1.15)) * smooth(seg(t, 0, 0.3));
       m4.compose(vP, q4.identity(), vS.setScalar(Math.max(0.001, s))); puffs.setMatrixAt(pi++, m4); } });
     // whistle puff from the first funnel at the guess
     for (let j = 0; j < 6; j++) { const k = any ? seg(t, c1 - 0.02 + j * 0.03, c1 + 0.7 + j * 0.03) : 0; vP.copy(FUN[0]).add(tmp.set(1 + j * 0.3, 0, 0)); ship.localToWorld(vP); vP.add(tmp.set(-k * (2 + j), k * (5 + j * 1.2), (j - 2.5) * 0.6 * k));
-      const s = k > 0 && k < 1 ? (1.4 + 2.2 * k) * Math.sin(Math.PI * k) : 0; m4.compose(vP, q4.identity(), vS.setScalar(Math.max(0.001, s))); puffs.setMatrixAt(pi++, m4); }
+      const s = 0; m4.compose(vP, q4.identity(), vS.setScalar(Math.max(0.001, s))); puffs.setMatrixAt(pi++, m4); }
     puffs.instanceMatrix.needsUpdate = true;
     // wake blocks
     { const stern = tmp.set(-34, 0.4, 0); ship.localToWorld(stern); const sx = stern.x, sz = stern.z;
@@ -268,7 +268,7 @@ export function createScene({ canvas, W: CW, H: CH, from = 0, to = 1000, lite = 
     { const a = burst.geometry.attributes.position; const k0 = any ? seg(t, c1 + 0.02, c1 + 0.8) : 0; zep.updateMatrixWorld(true); const zc = toScreen(tmp.copy(zep.position)); const sc = toScreen(vP.copy(FUN[1]).applyMatrix4(ship.matrixWorld));
       const cx = lerp(sc.x, zc.x, 0.5), cy = lerp(sc.y, zc.y, 0.45);
       sD.forEach((p, i) => { const tt = k0 * (0.4 + p.ph * 0.6); const r = (5 + p.sp * tt) * (1 - 0.3 * tt); const vis = k0 > 0 && k0 < 1; a.setXYZ(i, vis ? cx + Math.cos(p.a) * r * 1.3 : -9999, vis ? cy + Math.sin(p.a) * r * 0.8 - tt * tt * 3 : -9999, 0); });
-      a.needsUpdate = true; burst.material.opacity = 0.9 * (1 - k0); }
+      a.needsUpdate = true; burst.material.opacity = 0; }
     cam.zoom = sCam.zoom = 0.97 + 0.03 * smooth(seg(t, 0, TL.D)); cam.updateProjectionMatrix(); sCam.updateProjectionMatrix();
     return { count: Math.min(to, Math.max(from, cnt)), settle: ts > 0.5 ? Math.exp(-6 * (ts - 0.5)) * Math.sin((ts - 0.5) * 14) : 0, fadeIn: seg(t, 0, TL.inEnd), fadeOut: seg(t, TL.outStart, TL.D) };
   }
