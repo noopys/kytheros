@@ -14,6 +14,7 @@ import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtm
 import { scheduleShareNudge, prepareShareNudge, setNudgeDraft, armNudgeReopen } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
 import { syncGloatReopen } from './gloat/reopen.js';
 import { wholeNumber, formatBound } from './range-input.js';
+import { rangeSliderHtml, bindRangeSlider } from './range-slider.js';
 
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
@@ -324,9 +325,10 @@ function renderQuestion() {
       </div>
       <div class="range-bounds">
         <label class="range-bound"><span class="range-label">Min</span><span class="inbox"><input id="gin" inputmode="numeric" enterkeyhint="next" placeholder="—" maxlength="1400"></span></label>
-        <span class="range-connector" aria-hidden="true">↔</span>
+        <button class="range-exact" id="range-exact" type="button" disabled><span aria-hidden="true">=</span>Exact</button>
         <label class="range-bound"><span class="range-label">Max</span><span class="inbox"><input id="gin-hi" inputmode="numeric" enterkeyhint="go" placeholder="—" maxlength="1400"></span></label>
       </div>
+      ${rangeSliderHtml}
     </div>` : `<label class="inbox"><span class="hash" aria-hidden="true">#</span>
       <input id="gin" inputmode="numeric" enterkeyhint="go" aria-label="Your guess${q.unit ? ' in ' + esc(q.unit) : ''}" placeholder="0" maxlength="19" />
       ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</label>`}
@@ -347,6 +349,7 @@ function renderQuestion() {
         fit();
       });
     }
+    bindRangeSlider($('#range-slider'), [inp, hi], $('#range-exact'));
     const invalid = (field, msg) => { field.setAttribute('aria-invalid', 'true'); toast(msg); field.focus(); };
     $('#gform').onsubmit = e => {
       e.preventDefault();
