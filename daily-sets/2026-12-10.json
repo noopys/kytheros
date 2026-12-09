@@ -1,5 +1,13 @@
 [
   {
+    "q": "Trump says he's \"entitled\" to TikTok's kids'-privacy money for his triumphal arch. To the nearest million, how many dollars are being tapped?",
+    "a": 300,
+    "unit": "million $",
+    "icon": "coin",
+    "src": "https://www.nbcnews.com/politics/trump-administration/white-house-tiktok-settlement-trump-arch-rcna613292",
+    "fact": "TikTok paid $300 million immediately to settle alleged children's privacy violations. Trump said he's \"entitled\" to spend it on Washington."
+  },
+  {
     "q": "James Dyson kept rebuilding his bagless vacuum until it worked. How many prototypes did he make?",
     "a": 5127,
     "unit": "prototypes",
@@ -38,13 +46,5 @@
     "icon": "building",
     "src": "https://www.ef.com/wwen/blog/language/11-things-bet-didnt-know-london-eye/",
     "fact": "Each capsule holds up to 25 people. The capsules are numbered 1 to 33 because 13 is skipped for luck."
-  },
-  {
-    "q": "When Twinkies came back in 2013 after Hostess went bankrupt, how many days of shelf life did they get?",
-    "a": 45,
-    "unit": "days",
-    "icon": "cake",
-    "src": "https://www.cbsnews.com/news/twinkies-to-last-longer-than-many-may-remember",
-    "fact": "That was up from 26 days before the bankruptcy. Despite the legend, a Twinkie does not last forever."
   }
 ]
