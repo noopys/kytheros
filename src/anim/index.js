@@ -127,6 +127,7 @@ const SCENES = [
   { id: 'jenga', date: '2026-12-10', index: 2, text: /wooden blocks are in a classic Jenga tower/i, from: 0, load: () => import('./d10-jenga.js') },
   { id: 'peanuts', date: '2026-12-10', index: 3, text: /Charles Schulz drew every Peanuts strip/i, from: 0, load: () => import('./d10-peanuts.js') },
   { id: 'chaser', date: '2026-12-10', index: 4, text: /Chaser the border collie/i, from: 0, load: () => import('./d10-chaser.js') },
+  { id: 'londoneye', date: '2026-12-10', index: 5, text: /London Eye has 32 passenger capsules/i, from: 0, load: () => import('./d10-londoneye.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
