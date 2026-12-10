@@ -124,6 +124,7 @@ const SCENES = [
   { id: 'daily-trash', date: '2026-12-09', index: 5, text: /how much trash does the average American throw away each day/i, from: 0, load: () => import('./d09-daily-trash.js') },
   { id: 'tiktok-arch', date: '2026-12-10', index: 0, text: /triumphal arch/i, from: 0, load: () => import('./d10-tiktok-arch.js') },
   { id: 'dyson', date: '2026-12-10', index: 1, text: /prototypes did he make/i, from: 0, load: () => import('./d10-dyson.js') },
+  { id: 'jenga', date: '2026-12-10', index: 2, text: /wooden blocks are in a classic Jenga tower/i, from: 0, load: () => import('./d10-jenga.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
