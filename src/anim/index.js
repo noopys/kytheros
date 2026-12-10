@@ -122,6 +122,7 @@ const SCENES = [
   { id: 'rockefeller-lights', date: '2026-12-09', text: /lights decorate the Rockefeller Center Christmas Tree/i, from: 0, load: () => import('./d09-rockefeller-lights.js') },
   { id: 'von-trapp', date: '2026-12-09', text: /real Captain Georg von Trapp/i, from: 7, load: () => import('./d09-von-trapp.js') },
   { id: 'daily-trash', date: '2026-12-09', index: 5, text: /how much trash does the average American throw away each day/i, from: 0, load: () => import('./d09-daily-trash.js') },
+  { id: 'tiktok-arch', date: '2026-12-10', index: 0, text: /triumphal arch/i, from: 0, load: () => import('./d10-tiktok-arch.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
