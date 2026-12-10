@@ -131,6 +131,7 @@ const SCENES = [
   { id: 'vevo', date: '2026-12-11', index: 0, text: /how many views did its videos rack up/i, from: 0, load: () => import('./d11-vevo.js') },
   { id: 'shining', date: '2026-12-11', index: 1, text: /How many takes earned a Guinness World Record/i, from: 0, load: () => import('./d11-shining.js') },
   { id: 'subway', date: '2026-12-11', index: 2, text: /how many stations does the New York City subway have/i, from: 0, load: () => import('./d11-subway.js') },
+  { id: 'warhol', date: '2026-12-11', index: 3, text: /How many canvases were there/i, from: 0, load: () => import('./d11-warhol.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
