@@ -24,7 +24,7 @@
     "fact": "The tower is 18 layers of three blocks each. The name comes from a Swahili word meaning to build."
   },
   {
-    "q": "Charles Schulz drew every Peanuts strip himself for five decades. To the nearest thousand, how many strips did he draw?",
+    "q": "Charles Schulz drew every Peanuts strip himself for five decades. How many thousand strips did he draw? (Enter 5 for 5,000.)",
     "a": 18,
     "unit": "thousand strips",
     "icon": "book",
