@@ -129,6 +129,7 @@ const SCENES = [
   { id: 'chaser', date: '2026-12-10', index: 4, text: /Chaser the border collie/i, from: 0, load: () => import('./d10-chaser.js') },
   { id: 'londoneye', date: '2026-12-10', index: 5, text: /London Eye has 32 passenger capsules/i, from: 0, load: () => import('./d10-londoneye.js') },
   { id: 'vevo', date: '2026-12-11', index: 0, text: /how many views did its videos rack up/i, from: 0, load: () => import('./d11-vevo.js') },
+  { id: 'shining', date: '2026-12-11', index: 1, text: /How many takes earned a Guinness World Record/i, from: 0, load: () => import('./d11-shining.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
