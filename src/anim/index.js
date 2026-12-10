@@ -125,6 +125,7 @@ const SCENES = [
   { id: 'tiktok-arch', date: '2026-12-10', index: 0, text: /triumphal arch/i, from: 0, load: () => import('./d10-tiktok-arch.js') },
   { id: 'dyson', date: '2026-12-10', index: 1, text: /prototypes did he make/i, from: 0, load: () => import('./d10-dyson.js') },
   { id: 'jenga', date: '2026-12-10', index: 2, text: /wooden blocks are in a classic Jenga tower/i, from: 0, load: () => import('./d10-jenga.js') },
+  { id: 'peanuts', date: '2026-12-10', index: 3, text: /Charles Schulz drew every Peanuts strip/i, from: 0, load: () => import('./d10-peanuts.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
