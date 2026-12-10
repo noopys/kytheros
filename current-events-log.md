@@ -691,3 +691,14 @@ One entry per time a current-events question is inserted or replaced.
 - **Animations:** Day 31 Q1 needs a new scene (Game bot). Q2–Q6 are the old Q1–Q5 shifted down one slot (Twinkies dropped). `daily-sets/2026-12-10.json` rewritten.
 - **Deployed:** commit `63832c4` via `scripts/deploy.sh`, pushed to GitHub main. Live `142655cd-42e1-496d-9394-18dc1a808166`, rollback `b7e50f38-7b15-47c7-8679-b94f583fe871`.
 - **Verified (no plays recorded):** /api/health `{ok:true,days:31}`; /api/puzzle?day=30 byte-identical to the pre-deploy snapshot (md5 aa734f0b…); day=31 "not open (open: 30-30)"; /api/today?day=30 200; homepage and live `index-DE4gCsT0.js` contain no Day 31 Q1 text; dist/ had no hits; `tests/live-health.mjs` HEALTHY. No POST /api/guess was sent.
+
+## 2026-12-10, ~10:45 AM MT / 9:45 AM PT — Day 32 (Dec 11) added: six new questions, Q1 Vevo shutdown (250 billion views)
+- **Target:** Day 32, live midnight PT Fri Dec 11, 2026. The bank ended at Day 31, so Dec 11 would have wrapped back to Day 1. Logan approved the full set (Vevo as Q1) before shipping. Pre-edit copy: `.deploy/questions.src.before-day32-vevo.mjs`.
+- **Day 32:** Q1 Vevo shutdown 250 billion views; Q2 The Shining "shine" scene 148 takes (Guinness record); Q3 NYC subway stations 472; Q4 Warhol Campbell's Soup Cans 32 canvases; Q5 Bohemian Rhapsody opera-section overdubs 180; Q6 Meryl Streep Oscar nominations 21.
+- **Q1 question:** Vevo, the logo stuck in the corner of every 2010s music video, is shutting down. To the nearest billion, how many views did its videos rack up? (22 words)
+- **Answer / unit:** 250 / billion views (sources: "more than 250 billion" / "some 250 billion", the company's own figure).
+- **Sources:** https://www.musicbusinessworldwide.com/vevo-shock-video-service-to-shut-down-in-early-2027/ and https://www.billboard.com/pro/music-video-company-vevo-shutting-down/ (both Dec 8, 2026).
+- **Why this story:** Vevo's board announced on Dec 8, 2026 that Vevo winds down by March 30, 2027; nostalgia-driven, trending. Alternative Q1 (Game bot's NYT buys Letterboxd, $330 million) was verified but is a sale price and followed Day 31's $300 million settlement Q1; not used.
+- **Streep check:** "most for any actor" is supported: People (Jan 22, 2026) "Streep is still the actor with the most Oscar nominations ever, 21 total"; Wikipedia list (Dec 2, 2026) "most-nominated actor of all, with twenty-one". The People headline refers to a different record (youngest woman to seven nominations).
+- **Gate:** check-candidates 0 failures, 1 warning (Shining name appears in log as a rejected 127-takes draft; Guinness 148 is named in the question). verify-questions 32: 6/6 OK.
+- **Repeat guard:** don't ask again about Vevo's shutdown / 250 billion views, the Shining 148 takes, NYC subway stations, Warhol soup cans, Bohemian Rhapsody overdubs, or Streep's 21 nominations.

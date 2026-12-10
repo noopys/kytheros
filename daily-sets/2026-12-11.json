@@ -1,0 +1,50 @@
+[
+  {
+    "q": "Vevo, the logo stuck in the corner of every 2010s music video, is shutting down. To the nearest billion, how many views did its videos rack up?",
+    "a": 250,
+    "unit": "billion views",
+    "icon": "music",
+    "src": "https://www.musicbusinessworldwide.com/vevo-shock-video-service-to-shut-down-in-early-2027/",
+    "fact": "Vevo launched Dec 8, 2009. Its videos stay on YouTube after the company closes on March 30, 2027."
+  },
+  {
+    "q": "Kubrick made Scatman Crothers redo The Shining's \"shine\" scene again and again. How many takes earned a Guinness World Record?",
+    "a": 148,
+    "unit": "takes",
+    "icon": "film",
+    "src": "https://www.guinnessworldrecords.com/news/2022/4/five-movie-facts-we-bet-you-dont-know-696357",
+    "fact": "It is the most retakes of any scene with dialogue. Kubrick reportedly wanted a seamless delivery from Crothers."
+  },
+  {
+    "q": "According to the MTA, how many stations does the New York City subway have?",
+    "a": 472,
+    "unit": "stations",
+    "icon": "building",
+    "src": "https://www.mta.info/guides/riding-the-subway",
+    "fact": "They sit on 25 routes and 665 miles of track, and the system runs 24 hours a day."
+  },
+  {
+    "q": "Andy Warhol's first pop-art show was Campbell's Soup Cans, one canvas for each flavor. How many canvases were there?",
+    "a": 32,
+    "unit": "canvases",
+    "icon": "paint",
+    "src": "https://www.history.com/articles/andy-warhol-1962-soup-can-paintings-meaning-reaction",
+    "fact": "The show opened in Los Angeles in July 1962. Campbell's sold 32 soup varieties at the time."
+  },
+  {
+    "q": "How many separate vocal overdubs did Queen layer to build the opera section of \"Bohemian Rhapsody\"?",
+    "a": 180,
+    "unit": "overdubs",
+    "icon": "music",
+    "src": "https://en.wikipedia.org/wiki/Bohemian_Rhapsody",
+    "fact": "Mercury, May and Taylor kept re-recording until the tape wore almost transparent. The whole song took three weeks."
+  },
+  {
+    "q": "How many Oscar nominations has Meryl Streep earned, the most for any actor in history?",
+    "a": 21,
+    "unit": "nominations",
+    "icon": "trophy",
+    "src": "https://www.guinnessworldrecords.com/world-records/74363-most-oscar-nominations-for-an-actress",
+    "fact": "She has won three of them. The most recent was The Iron Lady in 2012."
+  }
+]
