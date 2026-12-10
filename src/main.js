@@ -131,7 +131,6 @@ app.innerHTML = `
     <span class="ld-stars" aria-hidden="true">★★★★★</span>
   </a>
   <nav class="links"><a href="/how-to-play" id="howto">How to play</a> · <a href="#feedback" id="leavefb">Leave feedback</a> · <span>New questions every day at midnight PT</span></nav>
-  <p class="rd-credit" id="rdcredit" hidden><a href="https://relaydle.com/" target="_blank" rel="noopener">Supported by relaydle</a></p>
 </footer>
 <dialog id="helpdlg"><div class="dlg">
   <h2>HOW TO PLAY</h2>

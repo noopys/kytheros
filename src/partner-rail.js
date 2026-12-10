@@ -18,14 +18,13 @@ export function loadPartnerRail() {
       rail.innerHTML = games.map(cardHtml).join('');
       const sec = document.getElementById('partners');
       if (sec) sec.hidden = false;
-      const credit = document.getElementById('rdcredit'); if (credit) credit.hidden = false;
       watchImpression(rail, games, data.offset);
     })
     .catch(hide);
 }
 
 function hide() {
-  for (const id of ['partners', 'rdcredit']) { const el = document.getElementById(id); if (el) el.hidden = true; }
+  const sec = document.getElementById('partners'); if (sec) sec.hidden = true;
 }
 
 function watchImpression(rail, games, offset) {
