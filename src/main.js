@@ -13,6 +13,7 @@ import { initAnalytics, track } from './analytics.js'; // PostHog (off until the
 import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtml, archiveListHtml, archiveResultsHtml } from './archive-client.js'; // share-to-unlock archive
 import { scheduleShareNudge, prepareShareNudge, setNudgeDraft, armNudgeReopen } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
 import { syncGloatReopen } from './gloat/reopen.js';
+import { loadPartnerRail } from './partner-rail.js'; // relaydle partner rail
 import { wholeNumber, formatBound } from './range-input.js';
 import { rangeSliderHtml, bindRangeSlider } from './range-slider.js';
 
@@ -101,28 +102,36 @@ app.innerHTML = `
 </section>
 <section class="card" id="card" aria-live="polite"></section>
 <footer class="foot">
-  <div class="promos">
-    <a class="promo promo-madeof" href="${MADEOF}" rel="noopener">
-      <span class="promo-ico" aria-hidden="true">🌍</span>
-      <span class="promo-txt"><b>Also try Paxle</b><span class="promo-kicker">Region guessing game</span></span>
-      <span class="promo-go" aria-hidden="true">▸</span>
-    </a>
-    <a class="promo promo-nudge" href="${NUDGE}" rel="noopener">
-      <span class="promo-ico" aria-hidden="true">✏️</span>
-      <span class="promo-txt"><b>Also try Nudge</b><span class="promo-kicker">Daily word game</span></span>
-      <span class="promo-go" aria-hidden="true">▸</span>
-    </a>
-    <a class="promo promo-speedometer" href="${SPEEDOMETER}" rel="noopener">
-      <span class="promo-ico" aria-hidden="true">🎯</span>
-      <span class="promo-txt"><b>Also try Speedometer</b><span class="promo-kicker">Daily percent game</span></span>
-      <span class="promo-go" aria-hidden="true">▸</span>
-    </a>
-  </div>
+  <section class="moregames" aria-labelledby="kygames-h">
+    <h2 class="moregames-h" id="kygames-h">Also try these games from Kytheros</h2>
+    <div class="promos">
+      <a class="promo promo-madeof" href="${MADEOF}" rel="noopener">
+        <span class="promo-ico" aria-hidden="true">🌍</span>
+        <span class="promo-txt"><b>Paxle</b><span class="promo-kicker">Daily globe guessing game</span></span>
+        <span class="promo-go" aria-hidden="true">▸</span>
+      </a>
+      <a class="promo promo-nudge" href="${NUDGE}" rel="noopener">
+        <span class="promo-ico" aria-hidden="true">✏️</span>
+        <span class="promo-txt"><b>Nudge</b><span class="promo-kicker">Daily word game</span></span>
+        <span class="promo-go" aria-hidden="true">▸</span>
+      </a>
+      <a class="promo promo-speedometer" href="${SPEEDOMETER}" rel="noopener">
+        <span class="promo-ico" aria-hidden="true">🎯</span>
+        <span class="promo-txt"><b>Speedometer</b><span class="promo-kicker">Daily percent game</span></span>
+        <span class="promo-go" aria-hidden="true">▸</span>
+      </a>
+    </div>
+  </section>
+  <section class="moregames partners" id="partners" aria-labelledby="partners-h" hidden>
+    <h2 class="moregames-h" id="partners-h">And these games from partner developers</h2>
+    <div class="prail" id="prail" role="list"></div>
+  </section>
   <a class="promo promo-listdle" href="https://listdle.com/games/kytheros/" target="_blank" rel="noopener" aria-label="Rate on Listdle">
     <span class="ld-copy">Rate on <b>Listdle</b></span>
     <span class="ld-stars" aria-hidden="true">★★★★★</span>
   </a>
   <nav class="links"><a href="/how-to-play" id="howto">How to play</a> · <a href="#feedback" id="leavefb">Leave feedback</a> · <span>New questions every day at midnight PT</span></nav>
+  <p class="rd-credit" id="rdcredit" hidden><a href="https://relaydle.com/" target="_blank" rel="noopener">Supported by relaydle</a></p>
 </footer>
 <dialog id="helpdlg"><div class="dlg">
   <h2>HOW TO PLAY</h2>
@@ -646,6 +655,7 @@ function renderArchiveResults(rank) {
   const curve = ok && rank.total && rank.counts ? curveHtml(rank.counts, t, rank.average, top ? `You'd be top ${top}%` : 'You') : '';
   card.innerHTML = archiveResultsHtml({ day: DAY, date: puzzle && puzzle.date, total: t, max: MAX_TOTAL, stats: ok ? rank : null, curve });
   if (rank && rank.error) card.querySelector('.cmp').innerHTML = '<span class="muted">Couldn\'t reach that day\'s stats. Your score is saved.</span>';
+  loadPartnerRail();
 }
 
 function renderResults(rank) {
@@ -681,6 +691,7 @@ function renderResults(rank) {
   };
   $('#cal-open').onclick = openCalendar;
   if (day.done && puzzle) resolveShareUrl(); // prefetch the short link
+  loadPartnerRail(); // partner games: fetched only once the results are on screen
   tick();
   syncGloatReopen();
 }

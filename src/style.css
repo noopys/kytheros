@@ -279,3 +279,30 @@ html.font-b .go.cal-btn { font-size: 17px; font-weight: 700; letter-spacing: .04
 .cal-logo svg { width: 44px; height: 44px; display: block; }
 .cal-logo:active { transform: translateY(2px); box-shadow: none; }
 .cal-logo:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
+
+/* ---- relaydle rail: "Also try these games from Kytheros" + partner rail ---- */
+.moregames-h { margin: 0 0 8px; text-align: center; text-wrap: balance; font: 700 17px var(--read); letter-spacing: .2px; color: #c9cff7; }
+.moregames .promos { flex-direction: column; gap: 8px; }
+.moregames .promos .promo { padding: 7px 12px; }
+.partners { margin-top: 18px; }
+.prail { display: flex; align-items: stretch; gap: 10px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; padding: 2px 0 7px; scrollbar-width: none; }
+.prail::-webkit-scrollbar { display: none; }
+.pcard { flex: 0 0 150px; scroll-snap-align: start; display: flex; flex-direction: column; text-decoration: none; border-radius: 12px; overflow: hidden; background: var(--panel); border: 2px solid var(--edge); box-shadow: 0 4px 0 #090c26; color: var(--txt); }
+.pcard:active { transform: translateY(2px); box-shadow: none; }
+.pcard:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
+.pcard-art { display: block; width: 100%; aspect-ratio: 138 / 100; object-fit: cover; image-rendering: pixelated; background: #111842; }
+.pcard-noart { display: flex; align-items: center; justify-content: center; }
+.pcard-noart svg { filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+.pcard-txt { display: flex; flex: 1 0 auto; align-items: center; justify-content: center; min-height: 50px; padding: 5px 8px 6px; line-height: 1.1; text-align: center; }
+.pcard-txt b { font-size: 16px; font-weight: 700; color: #fff; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pcard-txt span { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rd-credit { margin: 8px 0 0; text-align: center; font-size: 12px; }
+.rd-credit a { color: var(--muted); text-decoration: none; opacity: .8; }
+/* Our three games: same dark navy panel as the results card and the partner cards (was cream). */
+.moregames .promos .promo-madeof, .moregames .promos .promo-nudge, .moregames .promos .promo-speedometer {
+  background: var(--panel); color: #fff; border-width: 2px; border-color: var(--edge); border-radius: 12px;
+  box-shadow: 0 4px 0 #090c26, inset 0 2px 0 rgba(255,255,255,.05);
+}
+.moregames .promos .promo-madeof b, .moregames .promos .promo-nudge b, .moregames .promos .promo-speedometer b { color: #fff; }
+.moregames .promos .promo-kicker { color: #c9b8ff; }
+.moregames .promos .promo-go { color: var(--lav); }
