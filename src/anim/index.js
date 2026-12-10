@@ -133,6 +133,7 @@ const SCENES = [
   { id: 'subway', date: '2026-12-11', index: 2, text: /how many stations does the New York City subway have/i, from: 0, load: () => import('./d11-subway.js') },
   { id: 'warhol', date: '2026-12-11', index: 3, text: /How many canvases were there/i, from: 0, load: () => import('./d11-warhol.js') },
   { id: 'bohemian', date: '2026-12-11', index: 4, text: /separate vocal overdubs/i, from: 0, load: () => import('./d11-bohemian.js') },
+  { id: 'streep', date: '2026-12-11', index: 5, text: /How many Oscar nominations has Meryl Streep earned/i, from: 0, load: () => import('./d11-streep.js') },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;
