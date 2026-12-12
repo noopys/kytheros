@@ -106,7 +106,7 @@ app.innerHTML = `
 </section>
 <section class="card" id="card" aria-live="polite"></section>
 <footer class="foot">
-  <div class="gcwrap" id="gamecarousel"></div>
+  <div class="gcwrap" id="gamecarousel" hidden></div>
   <section class="moregames partners" id="partners" aria-labelledby="partners-h" hidden>
     <h2 class="moregames-h" id="partners-h">And these games from partner developers</h2>
     <div class="prail" id="prail" role="list"></div>
@@ -158,7 +158,8 @@ app.innerHTML = `
   const sky = $('.sky'); let seed = 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 46; i++) { const s = document.createElement('i'); s.style.left = (r() * 100).toFixed(2) + '%'; s.style.top = (r() * 92).toFixed(2) + '%'; if (i % 9 === 0) { s.className = 't'; s.style.animationDelay = (r() * 3).toFixed(2) + 's'; } else if (i % 3 === 0) s.className = 'd'; sky.appendChild(s); }
 })();
-globalThis.GameCarousel.mount($('#gamecarousel'), { self: 'kytheros', heading: 'More daily games' }); // clicks tracked by the outbound-link listener below (data-game)
+// More daily games: shown only once the results are on screen, like the partner rail. Clicks are tracked by the outbound-link listener below (data-game).
+function showMoreGames() { const box = $('#gamecarousel'); if (!box) return; box.hidden = false; globalThis.GameCarousel.mount(box, { self: 'kytheros', heading: 'More daily games' }); }
 const tower = $('#tower'), towerwrap = $('#towerwrap'), stage = $('#stage'), card = $('#card');
 // No tower: after each answer the stage keeps that question's voxel scene on screen with an x/100 score box (src/anim, keep mode).
 const qb = document.createElement('div'); qb.className = 'qblock';
@@ -616,7 +617,7 @@ function renderArchiveResults(rank) {
   const curve = ok && rank.total && rank.counts ? curveHtml(rank.counts, t, rank.average, top ? `You'd be top ${top}%` : 'You') : '';
   card.innerHTML = archiveResultsHtml({ day: DAY, date: puzzle && puzzle.date, total: t, max: MAX_TOTAL, stats: ok ? rank : null, curve });
   if (rank && rank.error) card.querySelector('.cmp').innerHTML = '<span class="muted">Couldn\'t reach that day\'s stats. Your score is saved.</span>';
-  loadPartnerRail();
+  showMoreGames(); loadPartnerRail();
 }
 
 function renderResults(rank) {
@@ -652,7 +653,7 @@ function renderResults(rank) {
   };
   $('#cal-open').onclick = openCalendar;
   if (day.done && puzzle) resolveShareUrl(); // prefetch the short link
-  loadPartnerRail(); // partner games: fetched only once the results are on screen
+  showMoreGames(); loadPartnerRail(); // more games + partner games: only once the results are on screen
   tick();
   syncGloatReopen();
 }
