@@ -1,7 +1,7 @@
 // Share-to-unlock archive. A player (uid cookie) who shares a result link unlocks the archive for good once someone ELSE opens that link
 // and finishes a game. Unlocked players can play any past day; those plays live in archive_plays and never touch scores.
 import DAYS from './questions.json';
-import { validDays, puzzleNumber, pointsFor, tierFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL, EPOCH, scoringVersionForDay } from '../src/core.js';
+import { validDays, puzzleNumber, pointsFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL, EPOCH, isRangeDay, parseGuess, scoreGuess, isRangeGuess, versionForGuesses } from '../src/core.js';
 import { rescoreDay } from './rescore.js';
 import { readUid } from './uid.js';
 import { trackServer, trackGuess } from './analytics.js';
@@ -124,37 +124,38 @@ export async function handleArchive(request, env, url, ctx) {
   if (p === '/api/archive/puzzle' && request.method === 'GET') {
     const day = Number(url.searchParams.get('day'));
     const err = pastDay(day); if (err) return bad(err);
-    return json({ day, date: dateForPuzzle(day), questions: questionsFor(day).map(({ q, unit, icon }) => ({ q, unit, icon })) });
+    return json({ day, date: dateForPuzzle(day), range: isRangeDay(day), questions: questionsFor(day).map(({ q, unit, icon }) => ({ q, unit, icon })) });
   }
   if (p === '/api/archive/guess' && request.method === 'POST') {
     let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }
-    const { day, i, guess } = b || {};
+    const { day, i } = b || {};
     const err = pastDay(day); if (err) return bad(err);
     if (!Number.isInteger(i) || i < 0 || i >= QUESTIONS_PER_DAY) return bad('invalid question index');
-    if (!isGuess(guess)) return bad('guess must be a whole number');
+    const guess = parseGuess(b.guess, day); if (guess === null) return bad('guess must be a whole number or a range from 1 to 10,000');
     const Q = questionsFor(day)[i];
-    const ver = scoringVersionForDay(day);
-    const points = pointsFor(guess, Q.a, ver), tier = tierFor(guess, Q.a);
-    trackGuess(env, ctx, request, { day, i, points, tier, over: guess > Q.a, exact: guess === Q.a, mode: 'archive' });
-    return json({ i, guess, answer: Q.a, unit: Q.unit, points, tier, scoring: ver, over: guess > Q.a, src: Q.src, fact: Q.fact });
+    const { points, tier, over, exact, version: ver } = scoreGuess(guess, Q.a, day);
+    trackGuess(env, ctx, request, { day, i, points, tier, over, exact, ver, mode: 'archive' });
+    return json({ i, guess, ...(isRangeGuess(guess) ? guess : {}), answer: Q.a, unit: Q.unit, points, tier, scoring: ver, over, src: Q.src, fact: Q.fact });
   }
   if (p === '/api/archive/score' && request.method === 'POST') {
     let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }
     const { day, playerId, guesses } = b || {};
     const err = pastDay(day); if (err) return bad(err);
     if (typeof playerId !== 'string' || !PLAYER_RE.test(playerId)) return bad('invalid playerId');
-    if (!Array.isArray(guesses) || guesses.length !== QUESTIONS_PER_DAY || !guesses.every(isGuess)) return bad('guesses must be 6 whole numbers');
+    const gs = Array.isArray(guesses) && guesses.length === QUESTIONS_PER_DAY ? guesses.map((g) => parseGuess(g, day)) : null;
+    if (!gs || gs.includes(null)) return bad('guesses must be 6 whole numbers or ranges');
     const qs = questionsFor(day);
-    const ver = scoringVersionForDay(day);
-    const points = guesses.map((g, i) => pointsFor(g, qs[i].a, ver));
+    const ver = versionForGuesses(gs, day);
+    const scored = gs.map((g, i) => scoreGuess(g, qs[i].a, day));
+    const points = scored.map((s) => s.points);
     const score = points.reduce((a, c) => a + c, 0);
-    const vals = [day, uid, playerId, score, JSON.stringify(points), JSON.stringify(guesses), Date.now()];
+    const vals = [day, uid, playerId, score, JSON.stringify(points), JSON.stringify(gs), Date.now()];
     const insert = (versioned) => env.DB.prepare(`INSERT OR IGNORE INTO archive_plays (day, uid, player_id, score, points, guesses, created_at${versioned ? ', scoring_version' : ''}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7${versioned ? ', ?8' : ''})`)
       .bind(...vals, ...(versioned ? [ver] : [])).run();
     const ins = await insert(true).catch((e) => /scoring_version/.test(String(e && e.message)) ? insert(false) : Promise.reject(e));   // before migration 0019
     if (ins?.meta?.changes > 0) { // a new archive play = a finished game in mode 'archive' (same event the browser sent)
       trackServer(env, ctx, request, 'game_finished', {
-        day, mode: 'archive', score, scoring_version: ver, tiers: guesses.map((g, i) => tierFor(g, qs[i].a)), overs: guesses.filter((g, i) => g > qs[i].a).length, exact: guesses.filter((g, i) => g === qs[i].a).length, player_id: playerId,
+        day, mode: 'archive', score, scoring_version: ver, tiers: scored.map((s) => s.tier), overs: scored.filter((s) => s.over).length, exact: scored.filter((s) => s.exact).length, player_id: playerId,
       }, { idParts: ['archive', day, uid] });
     }
     const mine = await env.DB.prepare('SELECT score FROM archive_plays WHERE day = ?1 AND uid = ?2').bind(day, uid).first();

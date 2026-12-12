@@ -1,3 +1,9 @@
+## Range answers go live (2026-12-12, puzzle #33)
+
+- From #33 the daily game and its archive use the range picker (`src/range-picker.js`, scoring in `src/range-core.js`, scoring_version 4). Days before #33 and their archive keep the single number.
+- `/api/guess` and `/api/score` take a whole number or `{ lo, hi }`. A plain number still scores as v3, so players who had already answered #33 before the switch keep their scores, and a page loaded before the switch still works.
+- Every answer from #33 on must be 1 to 10,000 (`tests/range-day.mjs`, `scripts/check-candidates.mjs`). If the bank runs out it wraps to Day 1, which has bigger answers, so add days before then.
+
 ## Daily Dash retired (2026-12-05)
 
 - Removed the Daily Dash feature from the game, worker, tests, and docs. The gold "DAILY DASH / click me" sign, `/dash` page, `/d/<token>` personal links, enroll/SMS/Twilio sending, and the scheduled auto-send hook are gone. Old `/dash` and `/d/<token>` URLs 301 to `/`. `/api/dash*` returns 404.

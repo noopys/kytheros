@@ -1,7 +1,7 @@
 // Server-rendered SEO routes: /about, /how-to-play, /robots.txt, /sitemap.xml.
 // About is folded into How to play; both URLs serve the same page (canonical /how-to-play).
 import { CANONICAL as ORIGIN } from './domain.js';
-import { puzzleNumber, scoringVersionForDay, tierPoints } from '../src/core.js';
+import { RANGE_POINTS as P } from '../src/range-core.js';
 const page = (title, desc, path, body, ld) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${ORIGIN}${path}">
@@ -13,26 +13,24 @@ main{max-width:680px;margin:0 auto;padding:32px 20px 60px}h1{color:#f7c531;font-
 a{color:#8fd3ff}.play{display:inline-block;margin:16px 0;padding:14px 24px;background:#4cc23a;color:#0b1a05;font-weight:800;border-radius:8px;text-decoration:none;box-shadow:0 4px 0 #2a7a1d}
 li{margin:6px 0}.card{background:#151b46;border:2px solid #2a3270;border-radius:12px;padding:16px 18px;margin-top:28px}.muted{color:#9aa3d6}</style></head>
 <body><main>${body}</main></body></html>`;
-const HOW_DESC = 'Kytheros is a free daily number trivia game by Annapurna Games. Six questions a day, each answer a whole number. Get as close as you can without going over and rank up from Bronze to Diamond.';
-function scoringVer() { return scoringVersionForDay(puzzleNumber(new Date())); }
-const ptsLine = (ver) => `Diamond for the exact answer (${tierPoints('diamond', ver)} points), Platinum within 20% under (${tierPoints('platinum', ver)}), Gold within 50% under (${tierPoints('gold', ver)}), Silver within 80% under (${tierPoints('silver', ver)}), Bronze further under (${tierPoints('bronze', ver)}). Go over the answer and it is a Bust (${tierPoints('bust', ver)}). The best possible day is 600.`;
-const FAQ = (ver = scoringVer()) => [
-  ['How does Kytheros scoring work?', `Each of the six daily questions earns a rank by how close you get without going over: ${ptsLine(ver)}`],
+const HOW_DESC = 'Kytheros is a free daily number trivia game by Annapurna Games. Six questions a day, each answer a whole number from 1 to 10,000. Pick a range that catches the answer: the tighter it is, the more points.';
+const PTS_LINE = `Diamond for one exact number (${P.diamond} points). Otherwise it depends on how wide your range is: Platinum if Max is up to 1.25 times Min (${P.platinum}), Gold up to 2 times (${P.gold}), Silver up to 5 times (${P.silver}), Bronze for anything wider (${P.bronze}). Miss the answer and it is a Bust (${P.bust}). The best possible day is 600.`;
+const FAQ = () => [
+  ['How does Kytheros scoring work?', `Each of the six daily questions earns a rank if your range catches the answer. ${PTS_LINE}`],
   ['When does a new puzzle come out?', 'A new set of six questions unlocks every day at midnight Pacific Time. Everyone plays the same questions on the same day.'],
   ['Do I need an account?', 'No. Kytheros is free, needs no sign-up, and works in any modern browser on phone or desktop.'],
-  ['Where do the answers come from?', 'Every answer is checked against a published source, which is linked after you guess, along with a fun fact.'],
+  ['Where do the answers come from?', 'Every answer is checked against a published source, which is linked after you answer.'],
 ];
 function howToPlay() {
-  const ver = scoringVer();
-  const faq = FAQ(ver);
-  const body = `<h1>How to play Kytheros</h1><p><strong>Kytheros is a daily number trivia game: closest without going over.</strong> It's a free game by Annapurna Games.</p>
-<p>Every day you get six fun, niche questions whose answers are whole numbers. How many people fit in a Boeing 787-10? How many colors of classic M&amp;M's are there? Guess as close as you can without going over, like The Price Is Right.</p>
+  const faq = FAQ();
+  const body = `<h1>How to play Kytheros</h1><p><strong>Kytheros is a daily number trivia game: pick the tightest range that catches the answer.</strong> It's a free game by Annapurna Games.</p>
+<p>Every day you get six fun, niche questions whose answers are whole numbers from 1 to 10,000. How many people fit in a Boeing 787-10? How many colors of classic M&amp;M's are there? Drag Min and Max to catch the answer, or go for diamond with one exact number.</p>
 <a class="play" href="/">Play today's Kytheros</a>
 <h2 id="how-to-play">The rules</h2><ul>
-<li>Read the question and type a whole number.</li>
-<li>Each answer earns a rank, out of 100 points:
-<ul><li>💎 <strong>Diamond</strong>: exact, ${tierPoints('diamond', ver)}</li><li>💠 <strong>Platinum</strong>: within 20% under, ${tierPoints('platinum', ver)}</li><li>🥇 <strong>Gold</strong>: within 50% under, ${tierPoints('gold', ver)}</li><li>🥈 <strong>Silver</strong>: within 80% under, ${tierPoints('silver', ver)}</li><li>🥉 <strong>Bronze</strong>: more than 80% under, ${tierPoints('bronze', ver)}</li><li>💥 <strong>Bust</strong>: over the answer, ${tierPoints('bust', ver)}</li></ul></li>
-<li>On tiny answers (2 to 4), being 1 under still counts as Platinum.</li>
+<li>Read the question and set a range with Min and Max. Both ends count.</li>
+<li>If the range catches the answer, it earns a rank, out of 100 points:
+<ul><li>💎 <strong>Diamond</strong>: one exact number, ${P.diamond}</li><li>💠 <strong>Platinum</strong>: Max up to 1.25 × Min, ${P.platinum}</li><li>🥇 <strong>Gold</strong>: Max up to 2 × Min, ${P.gold}</li><li>🥈 <strong>Silver</strong>: Max up to 5 × Min, ${P.silver}</li><li>🥉 <strong>Bronze</strong>: any wider range, ${P.bronze}</li><li>💥 <strong>Bust</strong>: the answer is outside your range, ${P.bust}</li></ul></li>
+<li>Two numbers in a row, like 7 to 8, also count as Platinum.</li>
 <li>After six questions, see your total out of 600 and where you place among today's players.</li></ul>
 <h2>FAQ</h2>${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}
 <div class="card">Also try <a href="https://paxle.kytheros.app/?utm_source=kytheros"><strong>Paxle</strong></a><br>Region guessing game</div>
@@ -40,7 +38,7 @@ function howToPlay() {
 <div class="card">Also try <a href="https://speedometer.kytheros.app/?utm_source=kytheros"><strong>Speedometer</strong></a><br>Daily percent game</div>
 <p class="muted" style="margin-top:36px"><a href="/">Play Kytheros</a> · <a href="/#feedback">Leave feedback</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
-  return html(page('How to play Kytheros: the daily closest-without-going-over number game', HOW_DESC, '/how-to-play', body, ld));
+  return html(page('How to play Kytheros: the daily number range trivia game', HOW_DESC, '/how-to-play', body, ld));
 }
 const html = (s) => new Response(s, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 const text = (s, type) => new Response(s, { headers: { 'content-type': type, 'cache-control': 'public, max-age=3600' } });

@@ -51,5 +51,9 @@ await import('./tierdist.mjs');
 // Calendar subscription feed and subscribe-link shapes
 await import('./calendar.mjs');
 
+// Range answers (from #33): range scoring, guess parsing, bank answers fit 1 to 10,000
+await import('./range-core.mjs');
+await import('./range-day.mjs');
+
 if (process.exitCode) console.error('\nSome Kytheros day tests failed');
 else console.log('\nAll Kytheros day tests passed');

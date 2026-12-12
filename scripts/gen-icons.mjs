@@ -23,7 +23,7 @@ let off = head.length;
 sizes.forEach((s, i) => { const e = 6 + 16 * i; head[e] = s; head[e + 1] = s; head[e + 2] = 0; head[e + 3] = 0; head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6); head.writeUInt32LE(pngs[i].length, e + 8); head.writeUInt32LE(off, e + 12); off += pngs[i].length; });
 writeFileSync(pub + 'favicon.ico', Buffer.concat([head, ...pngs])); console.log('favicon.ico', sizes.join('/'));
 writeFileSync(pub + 'site.webmanifest', JSON.stringify({
-  name: 'Kytheros', short_name: 'Kytheros', description: 'Daily number trivia: closest without going over.',
+  name: 'Kytheros', short_name: 'Kytheros', description: 'Daily number trivia: pick a range, the tighter the better.',
   id: '/', start_url: '/', scope: '/', display: 'standalone', background_color: '#0b1030', theme_color: '#0b1030',
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

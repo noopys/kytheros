@@ -12,9 +12,10 @@ const t = (g, a, want, note = '', version = SCORING_VERSION) => {
 };
 
 assert(MAX_POINTS === 100 && MAX_TOTAL === 600, 'points out of 100, day out of 600');
-assert(SCORING_VERSION === 3, 'scoring_version 3');
+assert(SCORING_VERSION === 4, 'scoring_version 4 (ranges)');
 assert(V3_START_DAY === 27, 'v3 starts at puzzle #27 (6 Dec 2026)');
-assert(scoringVersionForDay(26) === 2 && scoringVersionForDay(27) === 3 && scoringVersionForDay(28) === 3, 'day 26 stays v2; 27+ is v3');
+assert(scoringVersionForDay(26) === 2 && scoringVersionForDay(27) === 3 && scoringVersionForDay(32) === 3 && scoringVersionForDay(33) === 4, 'day 26 v2; 27-32 v3; 33+ ranges (v4)');
+assert(TIER_ORDER.map((k) => tierPoints(k, 4)).join() === '100,80,70,50,30,0', 'a single number on a range day scores as v3');
 assert(TIER_ORDER.join() === 'diamond,platinum,gold,silver,bronze,bust', 'tier order');
 assert(TIER_ORDER.map((k) => TIERS[k].pts).join() === '100,80,70,50,30,0', 'current points 100/80/70/50/30/0');
 assert(TIER_ORDER.map((k) => tierPoints(k, 2)).join() === '100,80,50,20,0,0', 'v2 points 100/80/50/20/0/0');

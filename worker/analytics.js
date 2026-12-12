@@ -91,11 +91,11 @@ export function trackServer(env, ctx, request, event, props = {}, opts = {}) {
 }
 
 /** Server-side PostHog events for a guess: game_started (first question) + question_answered. Same names/properties the browser used to send. */
-export function trackGuess(env, ctx, request, { day, i, points, tier, over, exact, mode }) {
+export function trackGuess(env, ctx, request, { day, i, points, tier, over, exact, ver, mode }) {
   const props = { day, mode };
   if (i === 0) trackServer(env, ctx, request, 'game_started', props);
-  // scoring_version 3 = 100/80/70/50/30/0 (from puzzle #27); 2 = 100/80/50/20/0/0; events before it have no scoring_version (v1, 0-150 points)
-  trackServer(env, ctx, request, 'question_answered', { ...props, question: i + 1, points, tier, scoring_version: scoringVersionForDay(day), over, exact });
+  // scoring_version 4 = range (from #33; over = outside the range); 3 = 100/80/70/50/30/0 (from #27); 2 = 100/80/50/20/0/0; none = v1 (0-150)
+  trackServer(env, ctx, request, 'question_answered', { ...props, question: i + 1, points, tier, scoring_version: ver ?? scoringVersionForDay(day), over, exact });
 }
 
 /** /ingest/* → PostHog. Returns null for other paths. */

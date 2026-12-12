@@ -18,10 +18,10 @@ try {
     });
     const page = await context.newPage(), errors = [], requests = [];
     const ref = await chrome.newPage(width<400 ? devices['iPhone 13'] : {viewport:{width,height:900}});
-    await ref.goto(base+'/'); await ref.locator('#gin').waitFor();
+    await ref.goto(base+'/'); await ref.locator('#gin-lo').waitFor();
     const shell = () => ['.top','.rule','.foot','#gobtn'].map(s=>document.querySelector(s).outerHTML);
     const expected = await ref.evaluate(shell);
-    const dailyHeight = await ref.locator('.inbox').evaluate(el=>el.offsetHeight);
+    const dailyHeight = await ref.locator('.range-entry .inbox').first().evaluate(el=>el.offsetHeight);
     const originalHelp = await ref.locator('#helpdlg h2').textContent(); await ref.close();
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',r=>requests.push(new URL(r.url()).pathname));
@@ -36,7 +36,7 @@ try {
     assert.deepEqual(await page.evaluate(shell), expected, 'existing header, divider, footer and submit control are identical');
     assert.equal(await page.locator('#gin-lo').inputValue(),'1');
     assert.equal(await page.locator('#gin-hi').inputValue(),'10,000');
-    assert.equal(await page.locator('.rpts').getAttribute('aria-label'),'Bronze, 1 points');
+    assert.equal(await page.locator('.rpts').getAttribute('aria-label'),'Bronze');
     assert.equal(await page.getByRole('slider').count(),2);
     const bounds = page.locator('.range-entry .inbox');
     assert.equal(await bounds.count(),2);

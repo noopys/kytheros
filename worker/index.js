@@ -1,6 +1,6 @@
 // Kytheros — Cloudflare Worker: puzzle + answer API, leaderboard (D1), attribution, SEO pages, static assets.
 import DAYS from './questions.json';
-import { validDays, puzzleNumber, pointsFor, tierFor, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL, scoringVersionForDay } from '../src/core.js';
+import { validDays, puzzleNumber, dateForPuzzle, QUESTIONS_PER_DAY, MAX_TOTAL, isRangeDay, parseGuess, scoreGuess, isRangeGuess, versionForGuesses, scoringVersionForDay } from '../src/core.js';
 import { rescoreDay } from './rescore.js';
 import { handleSeo } from './seo.js';
 import { routeHost, CANONICAL } from './domain.js';
@@ -25,7 +25,6 @@ const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(bod
 const bad = (msg, status = 400) => json({ error: msg }, status);
 const PLAYER_RE = /^[A-Za-z0-9-]{16,64}$/;
 const CHANNEL_RE = /^[a-z][a-z0-9_-]{0,31}$/;
-const MAX_GUESS = 1e15;
 const SHARE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const SHARE_LEN = 6;
 const SHARE_RE = /^[2-9A-HJ-NP-Z]{5,6}$/;
@@ -94,29 +93,28 @@ async function visitorHash(request, env) {
   const data = new TextEncoder().encode(`${env.SOURCES_KEY || ''}|${request.headers.get('CF-Connecting-IP') || ''}|${request.headers.get('User-Agent') || ''}`);
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const isGuess = (g) => Number.isSafeInteger(g) && g >= 0 && g <= MAX_GUESS;
 
 function getPuzzle(url, preview = false) {
   const day = Number(url.searchParams.get('day'));
   const err = checkDay(day, preview); if (err) return bad(err);
   const qs = questionsFor(day).map(({ q, unit, icon }) => ({ q, unit, icon }));
-  return json({ day, date: dateForPuzzle(day), questions: qs });
+  return json({ day, date: dateForPuzzle(day), range: isRangeDay(day), questions: qs });
 }
 
 async function postGuess(request, preview = false, env = null, ctx = null) {
   let b; try { b = await request.json(); } catch { return bad('invalid JSON'); }
-  const { day, i, guess } = b || {};
+  const { day, i } = b || {};
   const err = checkDay(day, preview); if (err) return bad(err);
   if (!Number.isInteger(i) || i < 0 || i >= QUESTIONS_PER_DAY) return bad('invalid question index');
-  if (!isGuess(guess)) return bad('guess must be a whole number');
+  // A whole number, or { lo, hi } on a range day. A plain number still works on a range day (a page loaded before the switch).
+  const guess = parseGuess(b.guess, day); if (guess === null) return bad('guess must be a whole number or a range from 1 to 10,000');
   const Q = questionsFor(day)[i];
-  const ver = scoringVersionForDay(day);
-  const points = pointsFor(guess, Q.a, ver), tier = tierFor(guess, Q.a);
-  if (!preview && env) trackGuess(env, ctx, request, { day, i, points, tier, over: guess > Q.a, exact: guess === Q.a, mode: 'daily' });
+  const { points, tier, over, exact, version: ver } = scoreGuess(guess, Q.a, day);
+  if (!preview && env) trackGuess(env, ctx, request, { day, i, points, tier, over, exact, ver, mode: 'daily' });
   // Tier breakdown for this question ("How players did"): records this player's tier first, so they are in the numbers. Daily play only, never previews.
   const playerId = typeof b.playerId === 'string' && PLAYER_RE.test(b.playerId) ? b.playerId : null;
   const dist = !preview && env ? await distFor(env, ctx, { day, q: i, playerId, tier }) : null;
-  return json({ i, guess, answer: Q.a, unit: Q.unit, points, tier, scoring: ver, over: guess > Q.a, src: Q.src, fact: Q.fact, dist });
+  return json({ i, guess, ...(isRangeGuess(guess) ? guess : {}), answer: Q.a, unit: Q.unit, points, tier, scoring: ver, over, src: Q.src, fact: Q.fact, dist });
 }
 
 
@@ -159,16 +157,18 @@ async function postScore(request, env, ctx) {
   const { day, playerId, guesses } = b || {};
   const err = checkDay(day); if (err) return bad(err);
   if (typeof playerId !== 'string' || !PLAYER_RE.test(playerId)) return bad('invalid playerId');
-  if (!Array.isArray(guesses) || guesses.length !== QUESTIONS_PER_DAY || !guesses.every(isGuess)) return bad('guesses must be 6 whole numbers');
+  const gs = Array.isArray(guesses) && guesses.length === QUESTIONS_PER_DAY ? guesses.map((g) => parseGuess(g, day)) : null;
+  if (!gs || gs.includes(null)) return bad('guesses must be 6 whole numbers or ranges');
   const qs = questionsFor(day);
-  const ver = scoringVersionForDay(day);
-  const points = guesses.map((g, i) => pointsFor(g, qs[i].a, ver));
+  const ver = versionForGuesses(gs, day);
+  const scored = gs.map((g, i) => scoreGuess(g, qs[i].a, day));
+  const points = scored.map((s) => s.points);
   const score = points.reduce((a, c) => a + c, 0);
   const uid = readUid(request);
   const now = Date.now();
   const area = areaFor(cfOf(request, env));
   const clickShare = await clickShareFor(env, request, b, playerId);
-  const vals = [day, playerId, score, JSON.stringify(points), JSON.stringify(guesses),
+  const vals = [day, playerId, score, JSON.stringify(points), JSON.stringify(gs),
     sanitizeSource(b.source) || null, sanitizeReferrer(b.referrer) || null,
     sanitizeShareCode(b.shareCode || b.share_code) || null, now, uid, area, clickShare];
   const insert = (versioned) => env.DB.prepare(
@@ -184,8 +184,8 @@ async function postScore(request, env, ctx) {
     // PostHog, from the server (the source of truth: ad blockers cannot stop it). Only a NEW row counts, so a retry or replay is not a second finish.
     // The uuid is derived from the row (day + player), so PostHog treats any repeat of this same row as one event.
     trackServer(env, ctx, request, 'game_finished', {
-      day, mode: 'daily', score, scoring_version: ver, tiers: guesses.map((g, i) => tierFor(g, qs[i].a)),
-      overs: guesses.filter((g, i) => g > qs[i].a).length, exact: guesses.filter((g, i) => g === qs[i].a).length,
+      day, mode: 'daily', score, scoring_version: ver, tiers: scored.map((s) => s.tier),
+      overs: scored.filter((s) => s.over).length, exact: scored.filter((s) => s.exact).length,
       player_id: playerId, ...(sanitizeSource(b.source) ? { first_source: sanitizeSource(b.source) } : {}), ...(area ? { area } : {}),
     }, { idParts: ['daily', day, playerId] });
   }

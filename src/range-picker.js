@@ -1,4 +1,4 @@
-// Range mode only (kytheros.app/preview): the answer picker under the question.
+// The range answer picker under the question (from #33 on, and /preview).
 // Two ways to answer, picked with the switch at the top:
 //   Range:           Min and Max boxes, the points that range would earn between them, and a track with two handles.
 //                    The track zooms: squeezing the ends zooms in for finer numbers, pulling them out zooms out, and when
@@ -7,7 +7,7 @@
 // The scale is the same on every question: 1 to 10,000, logarithmic (1, 10, 100, 1k and 10k are evenly spread).
 import { fmt, TIERS } from './core.js';
 import { emblemHtml } from './tiers.js';
-import { RANGE_MIN as MIN, RANGE_MAX as MAX, rangeTier, rangePoints } from './range-core.js';
+import { RANGE_MIN as MIN, RANGE_MAX as MAX, rangeTier } from './range-core.js';
 
 const STOPS = [[0, 1], [.15, 10], [.47, 100], [.79, 1000], [1, 10000]];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -144,11 +144,14 @@ export function mountRangePicker(root, go, { unit = '' } = {}) {
     if (go.innerHTML.trim() !== lockLabel) go.innerHTML = lockLabel;
     if (exact) { lastTier = null; go.disabled = !typed; return; }
     go.disabled = false;
-    const t = tierNow(), pts = rangePoints(lo, hi), rp = bounds.querySelector('.rpts');
-    rp.className = 'rpts rp-' + t;
-    rp.innerHTML = `${emblemHtml(t)}<b>${pts}</b>`;
-    rp.setAttribute('aria-label', `${TIERS[t].name}, ${pts} points`);
-    if (lastTier && lastTier !== t) { rp.classList.remove('pop'); void rp.offsetWidth; rp.classList.add('pop'); if (drag) buzz(); }
+    // Only the medal shows while picking (no points number). It is rebuilt only when the tier changes, so it never flickers.
+    const t = tierNow(), rp = bounds.querySelector('.rpts');
+    if (t !== lastTier || !rp.firstChild) {
+      rp.className = 'rpts rp-' + t;
+      rp.innerHTML = emblemHtml(t);
+      rp.setAttribute('aria-label', TIERS[t].name);
+      if (lastTier && drag) buzz();
+    }
     lastTier = t;
   }
   const paint = () => { paintView(); paintRead(); };

@@ -24,8 +24,7 @@ cands.forEach((c, i) => {
   const qw = words(c.q).length, fw = words(c.fact || '').length;
   if (qw > 27 || c.q.length > 146) f.push(`question too long (${qw} words, ${c.q.length} chars; max ~27 / 146)`);
   if (fw > 27 || (c.fact || '').length > 146) f.push(`fact too long (${fw} words, ${(c.fact || '').length} chars)`);
-  if (!Number.isSafeInteger(c.a) || c.a < 1) f.push('answer must be a whole number >= 1');
-  else if (String(c.a).length > 4) f.push(`answer has ${String(c.a).length} digits: use a scaled unit (thousand/million/billion) and "to the nearest …"`);
+  if (!Number.isSafeInteger(c.a) || c.a < 1 || c.a > 10000) f.push('answer must be a whole number from 1 to 10,000: scale the unit (thousand/million/billion) and say "to the nearest …"');
   if (/\bnearest (thousand|million|billion|hundred)/i.test(c.q) && !/(thousand|million|billion|hundred)/i.test(c.unit || '')) f.push('question says "to the nearest …" but the unit is not scaled');
   if (VAGUE.test(c.q)) f.push(`vague wording in question: "${c.q.match(VAGUE)[0]}"`);
   if (/\b(what|which) year\b|\bin what year\b|\bwhen was\b/i.test(c.q)) w.push('year-guess question (rules: only a famous anchor year, prefer years-between)');

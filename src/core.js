@@ -1,4 +1,5 @@
 // Shared game logic (browser + Worker).
+import { scoreRange, validRangeBound } from './range-core.js';
 export const EPOCH = { y: 2026, m: 11, d: 11 }; // Kytheros #1 = 11 Nov 2026
 export const TZ = 'America/Los_Angeles';
 // 4 PM Pacific on 12 Nov 2026 (PST = UTC−8): one extra puzzle that afternoon,
@@ -8,12 +9,15 @@ export const QUESTIONS_PER_DAY = 6;
 export const MAX_POINTS = 100;
 export const MAX_TOTAL = QUESTIONS_PER_DAY * MAX_POINTS; // 600
 /** Bump when the per-question rule changes. Stored with every score row and analytics event so old stats never mix with new.
- *  v1 (to Dec 2026): guess÷answer×100, 150 if exact. v2: ranked tiers, 100/80/50/20/0/0. v3 (from puzzle #27, 6 Dec 2026): 100/80/70/50/30/0. */
-export const SCORING_VERSION = 3;
-/** First puzzle scored under v3. Earlier days (and their archive plays) stay on v2 so stored results and in-progress games today are unchanged. */
+ *  v1: guess÷answer×100, 150 if exact. v2: ranked tiers 100/80/50/20/0/0. v3 (from #27): 100/80/70/50/30/0.
+ *  v4 (from #33, 12 Dec 2026): range answers (range-core.js). A plain number sent on a range day still scores as v3. */
+export const SCORING_VERSION = 4;
 export const V3_START_DAY = 27;
+/** First puzzle answered with a range. Earlier days, and their archive plays, keep the single-number game. */
+export const RANGE_START_DAY = 33;
+export const isRangeDay = (day) => Number.isInteger(day) && day >= RANGE_START_DAY;
 export function scoringVersionForDay(day) {
-  return Number.isInteger(day) && day >= V3_START_DAY ? 3 : 2;
+  return isRangeDay(day) ? 4 : Number.isInteger(day) && day >= V3_START_DAY ? 3 : 2;
 }
 
 // One-off early rollovers: from the given instant the next PT day's puzzle is live.
@@ -121,7 +125,7 @@ export function puzzleNumbersForIso(iso) {
 }
 
 // ---------- scoring: ranked tiers ----------
-// Closest without going over, in tiers by how far UNDER the answer the guess is. Boundaries are inclusive and pure integer
+// Single-number days (before #33): closest without going over, in tiers by how far UNDER the answer the guess is. Boundaries are inclusive and pure integer
 // math (no floats): Platinum if 5×(answer−guess) ≤ answer, Gold if 2×guess ≥ answer, Silver if 5×guess ≥ answer.
 // Tiny answers: when 20% of the answer is under 1 (answers 2–4), being 1 under still counts as Platinum. A guess of 0 never scores.
 // Points (v3, from puzzle #27): Diamond 100, Platinum 80, Gold 70, Silver 50, Bronze 30, Bust 0. v2 was 100/80/50/20/0/0.
@@ -138,6 +142,7 @@ const TIER_PTS = {
   2: { diamond: 100, platinum: 80, gold: 50, silver: 20, bronze: 0, bust: 0 },
   3: { diamond: 100, platinum: 80, gold: 70, silver: 50, bronze: 30, bust: 0 },
 };
+TIER_PTS[4] = TIER_PTS[3]; // a single number on a range day
 /** Players needed on a question before its tier breakdown is shown (below this the card shows no breakdown). */
 export const DIST_MIN = 20;
 /** Whole-number percent per tier from raw counts, always adding to 100 (largest remainder). All zeros when there are no players. */
@@ -181,3 +186,27 @@ export function scoreOf(guess, answer, version = SCORING_VERSION) {
 /** One emoji per question for the share text. */
 export const tierEmoji = (tier) => (TIERS[tier] || TIERS.bronze).emoji;
 export const fmt = (n) => Number(n).toLocaleString('en-US');
+
+const MAX_GUESS = 1e15;
+/** A guess as sent by a browser, checked: a whole number (single-number game, any day), or { lo, hi } on a range day.
+ *  Range ends may be numbers or digit strings. Returns the clean guess ({ lo, hi } as numbers), or null if invalid. */
+export function parseGuess(g, day) {
+  if (Number.isSafeInteger(g) && g >= 0 && g <= MAX_GUESS) return g;
+  if (!isRangeDay(day) || !g || typeof g !== 'object' || Array.isArray(g)) return null;
+  const lo = typeof g.lo === 'number' || typeof g.lo === 'string' ? String(g.lo) : '';
+  const hi = typeof g.hi === 'number' || typeof g.hi === 'string' ? String(g.hi) : '';
+  if (!validRangeBound(lo) || !validRangeBound(hi) || Number(lo) > Number(hi)) return null;
+  return { lo: Number(lo), hi: Number(hi) };
+}
+export const isRangeGuess = (g) => !!g && typeof g === 'object';
+/** Score one parsed guess: { tier, points, over (missed: over the answer, or outside the range), exact, version }. */
+export function scoreGuess(g, answer, day) {
+  if (isRangeGuess(g)) {
+    const { tier, points } = scoreRange(g.lo, g.hi, answer);
+    return { tier, points, over: tier === 'bust', exact: g.lo === g.hi && g.lo === answer, version: 4 };
+  }
+  const version = Math.min(scoringVersionForDay(day), 3);
+  return { tier: tierFor(g, answer), points: pointsFor(g, answer, version), over: g > answer, exact: g === answer, version };
+}
+/** Scoring version stored with a finished day: 4 when any answer is a range. */
+export const versionForGuesses = (gs, day) => gs.some(isRangeGuess) ? 4 : Math.min(scoringVersionForDay(day), 3);

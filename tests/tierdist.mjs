@@ -15,7 +15,7 @@ p = tierPcts({ diamond: 1, platinum: 1, gold: 1, silver: 0, bronze: 0, bust: 0 }
 for (let t = 0; t < 200; t++) { const c = Object.fromEntries(TIER_ORDER.map((k) => [k, Math.floor(Math.random() * 50)])); if (sum(c) && sum(tierPcts(c)) !== 100) { assert(false, 'random counts sum to 100 ' + JSON.stringify(c)); break; } }
 assert(sum(tierPcts({})) === 0 && sum(tierPcts({ diamond: 0 })) === 0, 'no players -> all zeros, no NaN');
 assert(DIST_MIN === 20, 'DIST_MIN is 20');
-assert(scoringVersionForDay(26) === 2 && scoringVersionForDay(27) === 3, 'v2 until #26, v3 from #27');
+assert(scoringVersionForDay(26) === 2 && scoringVersionForDay(27) === 3 && scoringVersionForDay(33) === 4, 'v2 until #26, v3 from #27, ranges from #33');
 assert(tierFor(300, 800) === 'silver' && tierFor(800, 800) === 'diamond' && tierFor(1000, 800) === 'bust', 'tierFor is version independent (same tiers v2 and v3)');
 
 // ---- fake D1 + fake caches.default

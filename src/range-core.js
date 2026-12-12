@@ -1,4 +1,4 @@
-// Range mode only (kytheros.app/preview). Shared by the browser (live points while you pick) and the Worker (the real score).
+// Range scoring, from #33 on (and /preview). Shared by the browser and the Worker (the real score).
 // Every answer is a whole number from 1 to 10,000. Points depend only on how tight the range is, so the player sees them
 // before locking in: hi / lo is the range's ratio, and points fall along a curve as it widens.
 //   exact (one number)      Diamond  100

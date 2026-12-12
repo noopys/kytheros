@@ -1,8 +1,9 @@
-// End-to-end: plays today's Kytheros on mobile + desktop, checks scoring, reveal, crumble, results, share text,
+// End-to-end: plays today's Kytheros (range answers) on mobile + desktop, checks scoring, reveal, bust, results, share text,
 // cross-promo, SEO routes. Usage: BASE=https://kytheros.madeofgame.workers.dev node tests/e2e.mjs
 import { chromium, devices } from 'playwright-core';
 import fs from 'node:fs';
-import { pointsFor, scoreOf, tierEmoji, MAX_TOTAL, scoringVersionForDay } from '../src/core.js';
+import { tierEmoji, MAX_TOTAL, TIERS, puzzleNumber } from '../src/core.js';
+import { scoreRange } from '../src/range-core.js';
 const BASE = process.env.BASE || 'http://127.0.0.1:8787';
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const OUT = process.env.OUT || 'marketing';
@@ -25,33 +26,36 @@ async function run(label, ctxOpts, plan, tag) {
   check(landed.source === 'e2etest', 'first-touch source stored from ?ref=');
   check(!/[?&](ref|utm_source|s)=/.test(landed.search) && !/[?&](ref|utm_source|s)=/.test(new URL(landed.href).search), 'tracking params stripped from address bar');
   const day = await page.evaluate(() => Number(document.querySelector('#sub').textContent.match(/#(\d+)/)[1]));
-  const ver = scoringVersionForDay(day);
   check(await page.locator('#helpdlg[open]').count() === 0, 'help dialog does not auto-open on first visit');
-  check(await page.locator('#gin').count() === 1, 'first visit lands on the guess screen');
-  const answers = [];
+  check(await page.locator('#gin-lo').count() === 1 && await page.locator('#gin-hi').count() === 1, 'first visit lands on the range picker (Min and Max)');
+  check(await page.getAttribute('.rpts', 'aria-label') === 'Bronze' && await page.locator('.rpts b').count() === 0, 'picker shows only the medal, no points number');
+  const answers = [], scores = [];
   for (let i = 0; i < 6; i++) {
-    await page.waitForSelector('#gin');
+    await page.waitForSelector('#gin-lo');
     check((await page.textContent('.qhead')).includes(`Q${i + 1}`), `shows Q${i + 1} of 6`);
     if (i === 3) await page.screenshot({ path: `${OUT}/${tag}-question.png` });
-    const g = plan(i);
-    await page.fill('#gin', String(g)); await page.click('#gobtn');
+    const g = plan(i); // [lo, hi], or null to lock in the untouched 1 to 10,000
+    if (g && g[0] === g[1]) { await page.click('.rseg button[data-mode="exact"]'); await page.fill('#gin', String(g[0])); await page.press('#gin', 'Enter'); }
+    else { if (g) { await page.fill('#gin-lo', String(g[0])); await page.fill('#gin-hi', String(g[1])); } await page.click('#gobtn'); }
     await page.waitForSelector('.reveal');
     const ans = Number((await page.textContent('.ans b')).replace(/,/g, ''));
     answers.push(ans);
-    const s = scoreOf(g, ans, ver), expected = s.pts;
+    const [lo, hi] = g || [1, 10000], r = scoreRange(lo, hi, ans), s = { tier: r.tier, pts: r.points, name: TIERS[r.tier].name };
+    scores.push(s);
     const you = await page.textContent('.you');
-    check(you.includes('You said') && you.includes(s.name) && !/exact|under|\dover|0 pts/i.test(you), `Q${i + 1}: guess ${g} vs ${ans} -> You said ${g} → ${s.name} (${you.trim()})`);
+    const said = lo === hi ? lo.toLocaleString('en-US') : `${lo.toLocaleString('en-US')} to ${hi.toLocaleString('en-US')}`;
+    check(you.includes('You said ' + said) && you.includes(s.name), `Q${i + 1}: range ${lo}-${hi} vs ${ans} -> ${s.name} ${s.pts} (${you.trim()})`);
     check(await page.locator(`.you .yt-${s.tier} img.tem`).count() === 1, `Q${i + 1}: ${s.name} emblem in the reveal line`);
-    const nPops = plan.guesses.slice(0, i + 1).filter((x, k) => k < answers.length && x <= answers[k]).length;
-    if (g <= ans) check(await page.waitForFunction(([n, t]) => window.__tpops.length >= n && window.__tpops.at(-1) === t, [nPops, 't-' + s.tier], { timeout: 8000 }).then(() => true, () => false), `Q${i + 1}: ${s.name} pop-up`);
+    const nPops = scores.filter((x) => x.tier !== 'bust').length;
+    if (s.tier !== 'bust') check(await page.waitForFunction(([n, t]) => window.__tpops.length >= n && window.__tpops.at(-1) === t, [nPops, 't-' + s.tier], { timeout: 8000 }).then(() => true, () => false), `Q${i + 1}: ${s.name} pop-up`);
     else { await page.waitForTimeout(1500); check(await page.evaluate((n) => window.__tpops.length === n, nPops), `Q${i + 1}: no tier pop-up on a bust`); }
     await page.waitForSelector('.scorebox', { timeout: 8000 }).catch(() => {});
     const sb = (await page.textContent('.scorebox').catch(() => '')) || '';
-    check(g > ans ? /OVER/i.test(sb) : sb.includes(String(expected)) && /\/\s*100/.test(sb) && !/150/.test(sb), `Q${i + 1}: scorebox ${sb.replace(/\s+/g, ' ').trim()}`);
+    check((s.tier === 'bust' ? /BUST/i.test(sb) : true) && sb.includes(String(s.pts)) && /\/\s*100/.test(sb), `Q${i + 1}: scorebox ${sb.replace(/\s+/g, ' ').trim()}`);
     check((await page.getAttribute('.src', 'href')).startsWith('https://'), `Q${i + 1}: source link`);
     check(await page.locator('.reveal .fact').count() === 0, `Q${i + 1}: no fun-fact line on the answer card`);
     check(await page.locator('.reveal .td').count() === 0 || (await page.locator('.reveal .td .td-c').count()) === 6, `Q${i + 1}: tier breakdown is hidden (few players) or has 6 tiers`);
-    if (g > ans) { await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/${tag}-crumble.png` }); }
+    if (s.tier === 'bust') { await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/${tag}-crumble.png` }); }
     await page.waitForTimeout(1600);
     if (i === 2) await page.screenshot({ path: `${OUT}/${tag}-reveal.png` });
     await page.click('#next');
@@ -59,7 +63,7 @@ async function run(label, ctxOpts, plan, tag) {
   await page.waitForFunction(() => / of [0-9,]+ today|first player/.test(document.querySelector('.place')?.textContent || ''), null, { timeout: 15000 });
   await page.waitForTimeout(900);
   const total = Number(await page.textContent('#bigt'));
-  const exp = plan.guesses.reduce((a, g, i) => a + pointsFor(g, answers[i], ver), 0);
+  const exp = scores.reduce((a, s) => a + s.pts, 0);
   check(total === exp && total <= MAX_TOTAL, `total ${total} == expected ${exp} (of ${MAX_TOTAL})`);
   check(await page.locator('.recap, .res img.tem').count() === 0, 'results screen has no tier visuals (unchanged layout)');
   check(await page.locator('.curve svg').count() === 1, 'distribution curve rendered');
@@ -67,7 +71,7 @@ async function run(label, ctxOpts, plan, tag) {
   await page.click('#share'); await page.waitForTimeout(300);
   const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
   const shareLine = (clip.split('\n')[2] || '').trim();
-  const emo = plan.guesses.map((g, i) => tierEmoji(scoreOf(g, answers[i], ver).tier)).join('');
+  const emo = scores.map((s) => tierEmoji(s.tier)).join('');
   check(clip.split('\n')[0] === `KYTHEROS #${day} · ${total}/${MAX_TOTAL}` && clip.split('\n').length === 3 && clip.split('\n')[1] === emo && (/\/s\/[2-9A-HJ-NP-Z]{5,6}$/.test(shareLine) || /\/r\/share$/.test(shareLine)), 'share text copied (title + total, one tier emoji per question, short link)');
   console.log(clip.split('\n').map(l => '      | ' + l).join('\n'));
   check(await page.getAttribute('.promo', 'href') === 'https://paxle.kytheros.app/?utm_source=kytheros', 'cross-promo links to Paxle with utm_source');
@@ -107,12 +111,15 @@ async function run(label, ctxOpts, plan, tag) {
 
 const mobilePlan = Object.assign((i) => mobilePlan.guesses[i], { guesses: [] });
 const desktopPlan = Object.assign((i) => desktopPlan.guesses[i], { guesses: [] });
-// Learn today's answers via the API (no score is recorded by /api/guess), then plan: mostly under, one over.
-const day = Number(process.env.DAY) || await (async () => { const b = await chromium.launch({ executablePath: CHROME }); const p = await (await b.newContext({ timezoneId: 'America/Los_Angeles' })).newPage(); await p.goto('about:blank'); const d = await p.evaluate(() => { const n = new Date(); return Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(2026, 10, 11)) / 864e5) + 1; }); await b.close(); return d; })();
+// Learn today's answers via the API (a plain number still scores on a range day; no score is recorded by /api/guess), then plan ranges:
+// one Go for diamond, tight, medium and wide ranges, one bust and one untouched 1 to 10,000.
+const day = Number(process.env.DAY) || puzzleNumber(new Date());
 const ans = []; for (let i = 0; i < 6; i++) ans.push((await post('/api/guess', { day, i, guess: 0 })).answer);
 console.log('day', day, 'answers', ans.join(', '));
-mobilePlan.guesses = ans.map((a, i) => i === 4 ? a + Math.max(1, Math.round(a * 0.1)) : Math.max(1, Math.floor(a * [0.91, 0.82, 0.67, 1, 0, 0.72][i])));
-desktopPlan.guesses = ans.map((a, i) => Math.max(1, Math.floor(a * [0.6, 0.95, 0.5, 0.88, 0.75, 0.4][i])));
+const span = (lo, hi) => { lo = Math.min(9999, Math.max(1, Math.floor(lo))); return [lo, Math.min(10000, Math.max(lo + 1, Math.ceil(hi)))]; };
+const bust = (a) => a >= 3 ? [1, a - 1] : [a + 1, a + 20];
+mobilePlan.guesses = ans.map((a, i) => [[a, a], span(a * 0.95, a * 1.1), span(a * 0.7, a * 1.3), span(a * 0.3, a * 1.4), bust(a), null][i]);
+desktopPlan.guesses = ans.map((a, i) => [null, span(a * 0.5, a * 2), [a, a], bust(a), span(a * 0.9, a * 1.05), span(a / 4, a * 3)][i]);
 await run('mobile (iPhone 13)', { ...devices['iPhone 13'] }, mobilePlan, 'mobile');
 await run('desktop', { viewport: { width: 1280, height: 900 } }, desktopPlan, 'desktop');
 
