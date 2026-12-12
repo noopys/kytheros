@@ -278,7 +278,15 @@ html.font-b .go.cal-btn { font-size: 17px; font-weight: 700; letter-spacing: .04
 .cal-logo:active { transform: translateY(2px); box-shadow: none; }
 .cal-logo:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
 
-/* ---- relaydle rail: "Also try these games from Kytheros" + partner rail ---- */
+/* ---- game carousel (src/game-carousel.js): our games first, then picked outside games; swipe only ---- */
+#gamecarousel .gc { --gc-w: 140px; --gc-gap: 10px; --gc-bleed: 14px; --gc-bg: var(--panel); --gc-border: 2px solid var(--edge); --gc-radius: 12px;
+  --gc-shadow: 0 4px 0 #090c26; --gc-name: #fff; --gc-name-font: 700 18px/1.1 var(--read); --gc-muted: #c9b8ff; --gc-kick-font: var(--read-w) 15px/1.1 var(--read);
+  --gc-head: #c9cff7; --gc-head-font: 700 17px/1.2 var(--read); --gc-focus: #ffd23f; --gc-arrow-bg: var(--panel); --gc-arrow-ink: var(--lav); --gc-arrow-border: 2px solid var(--edge); }
+#gamecarousel .gc-h { letter-spacing: .2px; }
+#gamecarousel .gc-art { border-bottom: 2px solid var(--edge); }
+html.font-a #gamecarousel .gc { --gc-name-font: 400 22px/1 var(--read); --gc-kick-font: 400 18px/1 var(--read); --gc-head-font: 400 21px/1.15 var(--read); }
+
+/* ---- relaydle rail: partner rail ---- */
 .moregames-h { margin: 0 0 8px; text-align: center; text-wrap: balance; font: 700 17px var(--read); letter-spacing: .2px; color: #c9cff7; }
 .moregames .promos { flex-direction: column; gap: 8px; }
 .moregames .promos .promo { padding: 7px 12px; }

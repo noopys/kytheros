@@ -74,7 +74,8 @@ async function run(label, ctxOpts, plan, tag) {
   const emo = scores.map((s) => tierEmoji(s.tier)).join('');
   check(clip.split('\n')[0] === `KYTHEROS #${day} · ${total}/${MAX_TOTAL}` && clip.split('\n').length === 3 && clip.split('\n')[1] === emo && (/\/s\/[2-9A-HJ-NP-Z]{5,6}$/.test(shareLine) || /\/r\/share$/.test(shareLine)), 'share text copied (title + total, one tier emoji per question, short link)');
   console.log(clip.split('\n').map(l => '      | ' + l).join('\n'));
-  check(await page.getAttribute('.promo', 'href') === 'https://paxle.kytheros.app/?utm_source=kytheros', 'cross-promo links to Paxle with utm_source');
+  const row = await page.$$eval('#gamecarousel a.gc-card', (as) => as.map((a) => a.dataset.game + ' ' + a.getAttribute('href')));
+  check(row.join('|') === 'paxle https://paxle.kytheros.app/?utm_source=kytheros|speedometer https://speedometer.kytheros.app/?utm_source=kytheros|nudge https://nudge.kytheros.app/?utm_source=kytheros|contexto https://contexto.me/|kabloom https://kabloom.io/', 'more-games row: our games first (with utm_source), then Contexto and Kabloom');
   // Custom gloat pop-up (~2 s after the finish) while gloats are open; closing it must leave the results untouched.
   const gst = await fetch(BASE + '/api/gloat/status').then((r) => r.json()).catch(() => null);
   if (gst && gst.open === true) {

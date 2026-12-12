@@ -91,8 +91,8 @@ async function visit(label, whoami, path = '/', act = null, until = null) {
   const play = async (page) => {
     await page.click('#help'); await page.waitForTimeout(200); await page.keyboard.press('Escape');
     await page.evaluate(() => { // click both sister-game promos without leaving the page
-      document.addEventListener('click', (e) => { if (e.target.closest('a.promo')) e.preventDefault(); });
-      document.querySelector('a.promo-madeof').click(); document.querySelector('a.promo-nudge').click();
+      document.addEventListener('click', (e) => { if (e.target.closest('a.gc-card')) e.preventDefault(); });
+      document.querySelector('a.gc-card[data-game="paxle"]').click(); document.querySelector('a.gc-card[data-game="nudge"]').click();
     });
     for (let i = 0; i < 6; i++) {
       await page.waitForSelector('#gin'); await page.fill('#gin', '3'); await page.click('#gobtn');

@@ -14,6 +14,7 @@ import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtm
 import { scheduleShareNudge, prepareShareNudge, setNudgeDraft, armNudgeReopen } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
 import { syncGloatReopen } from './gloat/reopen.js';
 import { loadPartnerRail } from './partner-rail.js'; // relaydle partner rail
+import './game-carousel.js'; // our games + picked outside games, swipe row (shared with Paxle, Speedometer, Nudge)
 import { formatBound } from './range-input.js';
 import { mountRangePicker } from './range-picker.js'; // range answers: the zooming Min/Max picker and Go for diamond
 import { RANGE_POINTS } from './range-core.js';
@@ -105,26 +106,7 @@ app.innerHTML = `
 </section>
 <section class="card" id="card" aria-live="polite"></section>
 <footer class="foot">
-  <section class="moregames" aria-labelledby="kygames-h">
-    <h2 class="moregames-h" id="kygames-h">Also try these games from Kytheros</h2>
-    <div class="promos">
-      <a class="promo promo-madeof" href="${MADEOF}" rel="noopener">
-        <span class="promo-ico" aria-hidden="true">🌍</span>
-        <span class="promo-txt"><b>Paxle</b><span class="promo-kicker">Daily globe guessing game</span></span>
-        <span class="promo-go" aria-hidden="true">▸</span>
-      </a>
-      <a class="promo promo-nudge" href="${NUDGE}" rel="noopener">
-        <span class="promo-ico" aria-hidden="true">✏️</span>
-        <span class="promo-txt"><b>Nudge</b><span class="promo-kicker">Daily word game</span></span>
-        <span class="promo-go" aria-hidden="true">▸</span>
-      </a>
-      <a class="promo promo-speedometer" href="${SPEEDOMETER}" rel="noopener">
-        <span class="promo-ico" aria-hidden="true">🎯</span>
-        <span class="promo-txt"><b>Speedometer</b><span class="promo-kicker">Daily percent game</span></span>
-        <span class="promo-go" aria-hidden="true">▸</span>
-      </a>
-    </div>
-  </section>
+  <div class="gcwrap" id="gamecarousel"></div>
   <section class="moregames partners" id="partners" aria-labelledby="partners-h" hidden>
     <h2 class="moregames-h" id="partners-h">And these games from partner developers</h2>
     <div class="prail" id="prail" role="list"></div>
@@ -176,6 +158,7 @@ app.innerHTML = `
   const sky = $('.sky'); let seed = 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 46; i++) { const s = document.createElement('i'); s.style.left = (r() * 100).toFixed(2) + '%'; s.style.top = (r() * 92).toFixed(2) + '%'; if (i % 9 === 0) { s.className = 't'; s.style.animationDelay = (r() * 3).toFixed(2) + 's'; } else if (i % 3 === 0) s.className = 'd'; sky.appendChild(s); }
 })();
+globalThis.GameCarousel.mount($('#gamecarousel'), { self: 'kytheros', heading: 'More daily games' }); // clicks tracked by the outbound-link listener below (data-game)
 const tower = $('#tower'), towerwrap = $('#towerwrap'), stage = $('#stage'), card = $('#card');
 // No tower: after each answer the stage keeps that question's voxel scene on screen with an x/100 score box (src/anim, keep mode).
 const qb = document.createElement('div'); qb.className = 'qblock';
@@ -820,7 +803,7 @@ addEventListener('resize', () => updateScale(false));
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
   const href = a.getAttribute('href') || '';
-  const game = /paxle\.kytheros\.app/.test(href) ? 'paxle' : /nudge\.kytheros\.app/.test(href) ? 'nudge' : /speedometer\.kytheros\.app/.test(href) ? 'speedometer' : '';
+  const game = a.dataset.game || (/paxle\.kytheros\.app/.test(href) ? 'paxle' : /nudge\.kytheros\.app/.test(href) ? 'nudge' : /speedometer\.kytheros\.app/.test(href) ? 'speedometer' : '');
   if (game) track('promo_clicked', { target: game, where: a.closest('dialog') ? 'help' : 'footer' });
   else if (a.classList.contains('src')) track('source_clicked', { day: DAY, host: (() => { try { return new URL(href).hostname; } catch { return ''; } })() });
 }, true);
