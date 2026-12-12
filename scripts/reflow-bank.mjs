@@ -8,21 +8,15 @@
 //   --base URL          API base (default https://kytheros.app); key from env SOURCES_KEY or wrangler.jsonc, never printed
 //   --fill file.json    array of new question objects (q,a,unit,icon,src,kw,fact[,ev,manual]) that fill the blank back slots, in order
 //   --allow-gaps        let --apply write a bank that still has blank slots (build then refuses until they are filled; see below)
-//   --include-q1        also reflow evergreen stand-in Q1s (see "Q1 handling"); default: Q1 slots never move
 //   --from-day N        raise the first reflowed day (never lower than today+2)
 //   --unvoted-reject    treat every reviewable question with no vote as REJECTED (Logan, Nov 25: "anything without an approve or reject
-//                       counts as a reject for this batch"). Unvoted Q1 stand-ins are NOT blanked (Q1 stays pinned): they are listed as flagged.
+//                       counts as a reject for this batch").
 //                       Logged as UNVOTED (no reason): counted in the reject rate "with unvoted" but not used to learn taste rules.
 //   --allow-stale       let --apply run although the live bank text differs from the local source (see WARNING in the output)
 //
 // Scope: only Days >= max(18, today+2) are touched. Today, tomorrow (animations may exist) and all past days stay byte-identical (checked).
 //
-// Q1 handling: Q1 of each day is the current-events slot that Game bot's 8 AM routine writes for the next day, so Q1 stays on its
-// day. Reflow moves only Q2-Q6 (5 slots per day). The bank's future Q1s (Days 18-30) are evergreen stand-ins that Game bot
-// replaces; they are left in place. A *rejected* stand-in Q1 is not removed by shifting (that would break the day); its slot becomes
-// a blank to fill (new evergreen, or Game bot's current-events question). With --include-q1, evergreen stand-in Q1s join the
-// pool and all 6 slots of that day reflow; a Q1 that current-events-log.md lists as a "Target: Day N" (or --ce-days 18,19)
-// is current-events and stays fixed regardless.
+// All six slots of each day are evergreen questions and reflow the same way (Q1 has no special role).
 //
 // Blank slots: --apply refuses to write a short bank unless --fill covers every gap (or --allow-gaps). Blanks are written as
 // `{ blank: true, ... }` lines; scripts/build-data.mjs throws on them, so a short day can never be built or deployed.
@@ -66,11 +60,6 @@ const review = await loadReview({ votesFile: opt('--votes'), base: opt('--base')
 const vote = new Map(); // qid -> item
 for (const it of review.items) if (it.day != null) vote.set(it.qid, it);
 
-// --- current-events Q1 days from the log
-const log = await readFile(join(root, 'current-events-log.md'), 'utf8').catch(() => '');
-const ceDays = new Set((opt('--ce-days') || '').split(',').filter(Boolean).map(Number));
-for (const m of log.matchAll(/\*\*Target:\*\*\s*Day (\d+)/g)) ceDays.add(+m[1]);
-
 // --- live text vs local source: a vote only applies to the exact text it was cast on
 const stale = [];
 for (let d = FIRST; d <= lastDay; d++) days[d - 1].qs.forEach((q, i) => {
@@ -84,17 +73,9 @@ if (stale.length) {
 }
 
 // --- plan
-const includeQ1 = flag('--include-q1');
 const slots = []; // {day, slot(0-5)} that take part in the pool, in order
-const fixedQ1 = [];
-for (let d = FIRST; d <= lastDay; d++) {
-  const poolQ1 = includeQ1 && !ceDays.has(d);
-  for (let s = 0; s < 6; s++) {
-    if (s === 0 && !poolQ1) { fixedQ1.push(d); continue; }
-    slots.push({ day: d, s });
-  }
-}
-const rejected = [], kept = [], blankQ1 = [], unvotedItems = [], flaggedQ1 = [];
+for (let d = FIRST; d <= lastDay; d++) for (let s = 0; s < 6; s++) slots.push({ day: d, s });
+const rejected = [], kept = [], unvotedItems = [];
 let unreviewed = 0;
 for (const sl of slots) {
   const line = lines[days[sl.day - 1].idx[sl.s]];
@@ -102,12 +83,6 @@ for (const sl of slots) {
   if (it?.vote === 'no') rejected.push({ ...sl, line, q: days[sl.day - 1].qs[sl.s], reason: it.reason || '' });
   else if (UR && !it?.vote) { rejected.push({ ...sl, line, q: days[sl.day - 1].qs[sl.s], reason: '', unvoted: true }); unvotedItems.push(it || { qid: `${sl.day}.${sl.s + 1}`, day: sl.day, n: sl.s + 1, question: days[sl.day - 1].qs[sl.s].q, answer: String(days[sl.day - 1].qs[sl.s].a), unit: days[sl.day - 1].qs[sl.s].unit }); }
   else { kept.push({ ...sl, line }); if (!it?.vote) unreviewed++; }
-}
-const rejectedQ1 = [];
-for (const d of fixedQ1) {
-  const it = vote.get(`${d}.1`);
-  if (it?.vote === 'no') { rejectedQ1.push({ day: d, q: days[d - 1].qs[0], reason: it.reason || '' }); blankQ1.push(d); }
-  else if (UR && !it?.vote) flaggedQ1.push({ day: d, q: days[d - 1].qs[0] });
 }
 
 // --- optional fill
@@ -127,27 +102,21 @@ for (const sl of slots) {
   else { l = BLANK; blanks++; }
   newLine.set(`${sl.day}.${sl.s}`, l);
 }
-for (const d of blankQ1) { // rejected fixed Q1: blank it (or fill)
-  if (fi < fills.length) newLine.set(`${d}.0`, ser(fills[fi++])); else { newLine.set(`${d}.0`, BLANK); blanks++; }
-}
 const spare = fills.length - fi;
 
 // --- report
 const short = (s, n = 70) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
-console.log(`${APPLY ? 'APPLY' : 'DRY RUN'}  today=Day ${today}, reflow Days ${FIRST}-${lastDay}, ${includeQ1 ? 'evergreen Q1s pooled' : 'Q1 slots fixed'}`);
+console.log(`${APPLY ? 'APPLY' : 'DRY RUN'}  today=Day ${today}, reflow Days ${FIRST}-${lastDay}, all six slots`);
 console.log(`Votes: ${review.items.filter(i => i.day != null && i.day >= FIRST && i.vote).length} cast on ${review.items.filter(i => i.day != null && i.day >= FIRST).length} questions; ${unreviewed} pooled questions unreviewed (kept in place).`);
-console.log(`\nREJECTED (${rejected.length + rejectedQ1.length}):`);
+console.log(`\nREJECTED (${rejected.length}):`);
 for (const r of rejected) console.log(`  ${r.day}.${r.s + 1}  ${short(r.q.q)}${r.unvoted ? '  — (unvoted)' : r.reason ? '  — ' + short(r.reason, 80) : ''}`);
-for (const r of rejectedQ1) console.log(`  ${r.day}.1  [Q1 stays in slot, blanked] ${short(r.q.q)}${r.reason ? '  — ' + short(r.reason, 80) : ''}`);
-if (flaggedQ1.length) { console.log(`\nUNVOTED Q1 stand-ins (flagged, kept pinned; Game bot replaces Q1 daily; ${flaggedQ1.length}):`); for (const f of flaggedQ1) console.log(`  ${f.day}.1  ${short(f.q.q)}`); }
-console.log(`\nNEW LAYOUT (Q1 fixed${includeQ1 ? ' except pooled' : ''}; * = moved, BLANK = needs a question):`);
+console.log(`\nNEW LAYOUT (* = moved, BLANK = needs a question):`);
 const old = new Map(); for (const sl of slots) old.set(lines[days[sl.day - 1].idx[sl.s]], `${sl.day}.${sl.s + 1}`);
 let moved = 0;
 for (let d = FIRST; d <= lastDay; d++) {
   const cells = [];
   for (let s = 0; s < 6; s++) {
     const nl = newLine.get(`${d}.${s}`);
-    if (nl === undefined) { cells.push(`Q1 ${short(days[d - 1].qs[0].q, 34)}`); continue; }
     if (nl === BLANK) { cells.push(`Q${s + 1} BLANK`); continue; }
     const from = old.get(nl); const mv = from && from !== `${d}.${s + 1}`; if (mv) moved++;
     const o = nl === lines[days[d - 1].idx[s]] ? days[d - 1].qs[s] : (() => { try { return evalEntry(nl); } catch { return { q: '?' }; } })();
@@ -180,7 +149,7 @@ await copyFile(srcPath, bak);
 await recordBatch(review.items, { unvoted: unvotedItems });
 await writeFile(srcPath, out.join('\n'));
 console.log(`\nBacked up to .deploy/${bak.split('/').pop()}; wrote scripts/questions.src.mjs.`);
-if (blanks) console.log('Bank has blanks, so `npm run build` will refuse. Fill them (current-events-howto.md format, `node scripts/verify-questions.mjs N`), then build and deploy.');
+if (blanks) console.log('Bank has blanks, so `npm run build` will refuse. Fill them (pass `node scripts/check-candidates.mjs` and `node scripts/verify-questions.mjs N`), then build and deploy.');
 else {
   execFileSync('node', ['scripts/build-data.mjs'], { cwd: root, stdio: 'inherit' });
   console.log('worker/questions.json rebuilt. Next: verify Days ' + FIRST + '+, `npm run build`, deploy per scripts/deploy-notes.md; then refresh daily-sets for tomorrow-and-later days (node scripts/write-daily-set.mjs).');

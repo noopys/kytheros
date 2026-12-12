@@ -34,7 +34,7 @@ Last rewrite: 2026-11-27 (Day 19 Q1: Nike swoosh over Musk). Batch 2026-11-26 re
 ## Variety
 
 15. **Spread categories:** food, money, brands, movies and TV, music, animals with a story, space, geography, inventions, everyday life, pop culture. Don't over-index on body parts, countries, sports or dates.
-16. **No near-repeats:** never two of a kind within a day or nearby days (squid after starfish, two "countries bordering X", two "steps up a landmark"), and no repeat of a story, number or topic already in `scripts/questions.src.mjs`, `current-events-log.md` or `taste-log.md`.
+16. **No near-repeats:** never two of a kind within a day or nearby days (squid after starfish, two "countries bordering X", two "steps up a landmark"), and no repeat of a story, number or topic already in `scripts/questions.src.mjs` or `taste-log.md`.
 17. **No current-events questions, and vary famous people:** Never write or include current-events questions (Logan, 2026-12-11: "Never do a current events questions again"); all 6 slots (Q1–Q6) are evergreen. Don't let the same famous person or brand show up often or on back-to-back days (Musk was cut for showing up too much).
 
 ## Star ratings

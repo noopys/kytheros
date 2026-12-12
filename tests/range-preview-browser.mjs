@@ -1,15 +1,14 @@
-// Local-only: verify the range preview uses the actual daily screens and never writes daily state.
+// Local-only: verify the range preview (zooming picker + Go for diamond) uses the daily screens and never writes daily state.
+// Run against a local Worker: BASE=http://127.0.0.1:8787 CHROME=/path/to/chrome node tests/range-preview-browser.mjs
 import assert from 'node:assert/strict';
 import { chromium, devices } from 'playwright-core';
-import { wholeNumber } from '../src/range-input.js';
 const base = process.env.BASE || 'http://127.0.0.1:8787';
 assert(['localhost','127.0.0.1','[::1]'].includes(new URL(base).hostname), 'Use a local Worker for write tests.');
-for (const [value,want] of [['',null],['1,00',null],['1.5',null],['0','0'],[' 1,000,000 ','1000000'],['1 000','1000'],['−56','-56'],['+000','0'],['7'.repeat(100),'7'.repeat(100)]])
-  assert.equal(wholeNumber(value),want);
 const chrome = await chromium.launch({ executablePath:process.env.CHROME, args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+// Day 30 answers: 11, 50, 25, 364, 10, 5. A row is [Min, Max] or ['=', exact] for Go for diamond.
 const rounds = [
-  ['11','11','Diamond',100], ['45','55','Platinum',80], ['20','30','Gold',70],
-  ['100','370','Silver',50], ['0','1,000,000','Bronze',30], ['0','0','Bust',0],
+  ['=','11','Diamond',100], ['45','55','Platinum',81], ['20','30','Gold',77],
+  ['100','400','Silver',57], [null,null,'Bronze',1], ['=','6','Bust',0],
 ];
 try {
   for (const width of [393,1100]) {
@@ -33,59 +32,57 @@ try {
         if(n.classList?.contains('kyi-over-banner')) window.__bust.push(n.querySelector('b').textContent);
       }))).observe(document,{subtree:true,childList:true});
     });
-    await page.goto(base+'/preview'); await page.getByLabel('Min',{exact:true}).waitFor();
+    await page.goto(base+'/preview'); await page.locator('#gin-lo').waitFor();
     assert.deepEqual(await page.evaluate(shell), expected, 'existing header, divider, footer and submit control are identical');
-    assert.equal(await page.getByLabel('Max',{exact:true}).count(),1);
-    assert.equal(await page.locator('#range-rule').innerText(),'Catch the answer');
-    const prompt = await page.locator('#range-rule').evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el).getPropertyValue('--lav').trim()]);
-    assert.equal(prompt[0], await page.evaluate(color=>{
-      const probe = document.createElement('span'); probe.style.color=color; document.body.append(probe);
-      const result=getComputedStyle(probe).color; probe.remove(); return result;
-    },prompt[1]),'the prompt uses the existing purple');
-    assert.equal(await page.locator('.range-entry').getByText(/Your range|Tighter hits|Miss the range/).count(),0);
+    assert.equal(await page.locator('#gin-lo').inputValue(),'1');
+    assert.equal(await page.locator('#gin-hi').inputValue(),'10,000');
+    assert.equal(await page.locator('.rpts').getAttribute('aria-label'),'Bronze, 1 points');
+    assert.equal(await page.getByRole('slider').count(),2);
     const bounds = page.locator('.range-entry .inbox');
     assert.equal(await bounds.count(),2);
     for (const el of await bounds.all()) assert.equal(await el.evaluate(e=>e.offsetHeight), dailyHeight, 'each bound uses the normal input-size control');
-    assert.equal(await page.locator('#gin').inputValue(),'');
-    assert.equal(await page.locator('#gin-hi').inputValue(),'');
     assert.match(await page.locator('#sub').textContent(),/^Daily #30/);
     await page.locator('#help').click();
     assert.equal(await page.locator('#helpdlg h2').textContent(),originalHelp);
-    assert.match(await page.locator('#helpdlg').innerText(),/Tighter hits score more/i);
+    assert.match(await page.locator('#helpdlg').innerText(),/The tighter your range, the more points/i);
     await page.getByRole('button',{name:"LET'S PLAY"}).click();
-    await page.locator('#gobtn').click();
-    assert.equal(await page.locator('#gin').getAttribute('aria-invalid'),'true');
-    await page.locator('#gin').fill('11');
-    await page.locator('#gin').press('Enter');
-    assert(await page.locator('#gin-hi').evaluate(el=>document.activeElement===el));
-    await page.locator('#gin-hi').fill('10'); await page.locator('#gobtn').click();
-    assert.equal(await page.locator('#gin-hi').getAttribute('aria-invalid'),'true');
+    // Go for diamond: one typed box, no track, and Lock it in waits for a number
+    await page.getByRole('button',{name:'Go for diamond'}).click();
+    assert.equal(await page.locator('.rzoom').isVisible(),false);
+    assert.equal(await page.locator('#gin').getAttribute('placeholder'),'0');
+    assert.equal(await page.locator('#gobtn').isDisabled(),true);
+    await page.getByRole('button',{name:'Range',exact:true}).click();
+    assert.equal(await page.locator('#gin-hi').inputValue(),'10,000','back to Range restores the last range');
+    // typing a Max below Min never makes an empty range
+    await page.locator('#gin-lo').fill('400'); await page.locator('#gin-hi').fill('300'); await page.locator('#gin-hi').press('Enter');
+    assert(Number((await page.locator('#gin-lo').inputValue()).replace(/,/g,'')) < 300);
+    await page.locator('#gin-lo').fill('1'); await page.locator('#gin-lo').press('Enter'); await page.locator('#gin-hi').fill('10000'); await page.locator('#gin-hi').press('Enter');
     const out=process.env.OUT;
-    if(out){await page.reload();await page.locator('#gin').waitFor();await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:out+'/parity-'+width+'-entry.png',fullPage:true});}
+    if(out){await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:out+'/range-'+width+'-entry.png',fullPage:true});}
     for (const [i,[lo,hi,tier,pts]] of rounds.entries()) {
-      await page.locator('#gin').fill(lo); await page.locator('#gin-hi').fill(hi);
-      await page.locator('#gobtn').click();
+      if (lo === '=') { await page.getByRole('button',{name:'Go for diamond'}).click(); await page.locator('#gin').fill(hi); await page.locator('#gin').press('Enter'); }
+      else { if (lo) { await page.locator('#gin-lo').fill(lo); await page.locator('#gin-hi').fill(hi); } await page.locator('#gobtn').click(); }
       await page.locator('.reveal').waitFor({timeout:35000});
       assert.match(await page.locator('.scorebox').innerText(),new RegExp(tier+'\\s*'+pts,'i'));
       assert.equal(await page.locator('.td-c.mine').count(),1);
       assert.equal(await page.locator('.td-c').count(),6);
       const said = await page.locator('.you').textContent();
       if(i===0) assert.match(said,/^You said 11→Diamond/);
-      if(i===4) assert.match(said,/^You said 0 to 1,000,000→Bronze/);
-      if(i===5) assert.match(said,/^You said 0→Bust/);
+      if(i===4) assert.match(said,/^You said 1 to 10,000→Bronze/);
+      if(i===5) assert.match(said,/^You said 6→Bust/);
       assert.equal(await page.locator('.reveal .fact').count(),0);
       assert.equal(await page.locator('.src').count(),1);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal overflow');
-      if(out && [0,4,5].includes(i)) await page.screenshot({path:out+'/parity-'+width+'-answer-'+(i+1)+'.png'});
+      if(out && [0,4,5].includes(i)) await page.screenshot({path:out+'/range-'+width+'-answer-'+(i+1)+'.png'});
       if(i===0 && width<400){await page.reload(); await page.locator('#next').waitFor(); assert.match(await page.locator('.you').textContent(),/Diamond/);}
       assert.equal(await page.locator('#next').textContent(),i===5?'SEE MY SCORE ▸':'NEXT QUESTION ▸');
       await page.locator('#next').click();
     }
-    assert.equal(await page.locator('#bigt').textContent(),'330');
+    assert.equal(await page.locator('#bigt').textContent(),'316');
     await page.locator('.curve svg').waitFor();
     assert.match(await page.locator('.place').textContent(),/in the preview/);
     for (const selector of ['#share','#cal-open','#cd']) assert.equal(await page.locator(selector).count(),1);
-    if(out) await page.screenshot({path:out+'/parity-'+width+'-results.png'});
+    if(out) await page.screenshot({path:out+'/range-'+width+'-results.png'});
     if(width>400) assert.equal((await page.evaluate(()=>window.__pops)).length,5,'existing tier animations');
     if(width>400) assert.deepEqual(await page.evaluate(()=>window.__bust),['BUST!']);
     assert.deepEqual(errors,[]);

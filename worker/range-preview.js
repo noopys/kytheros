@@ -5,7 +5,7 @@ import { validRangeBound, scoreRange } from '../src/range-core.js';
 
 export const RANGE_DAY = 30;
 const DATE = dateForPuzzle(RANGE_DAY);
-const COHORT = DATE + '-range-v1';
+const COHORT = DATE + '-range-v2'; // v2: ranges from 1 to 10,000 scored by tightness (v1 runs stay apart)
 const API = '/api/range-preview';
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const HEADERS = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' };
@@ -93,8 +93,8 @@ export async function rangeApi(request, env, url, questions) {
     const { runId, round, lo, hi } = value || {};
     if (typeof runId !== 'string' || !UUID.test(runId)) return fail('Invalid preview run.');
     if (!Number.isInteger(round) || round < 0 || round >= questions.length) return fail('Invalid question.');
-    if (!validRangeBound(lo) || !validRangeBound(hi)) return fail('Enter two whole numbers.');
-    if (BigInt(hi) < BigInt(lo)) return fail('To must be at least From.');
+    if (!validRangeBound(lo) || !validRangeBound(hi)) return fail('Enter whole numbers from 1 to 10,000.');
+    if (Number(hi) < Number(lo)) return fail('Max must be at least Min.');
     const { a: answer, unit, fact, src } = questions[round];
     const { tier, points } = scoreRange(lo, hi, answer);
     if (!await recordGuess(env.DB, runId.toLowerCase(), round, lo, hi, tier, points, questions.length - 1))

@@ -14,8 +14,9 @@ import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtm
 import { scheduleShareNudge, prepareShareNudge, setNudgeDraft, armNudgeReopen } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
 import { syncGloatReopen } from './gloat/reopen.js';
 import { loadPartnerRail } from './partner-rail.js'; // relaydle partner rail
-import { wholeNumber, formatBound } from './range-input.js';
-import { rangeSliderHtml, bindRangeSlider } from './range-slider.js';
+import { formatBound } from './range-input.js';
+import { mountRangePicker } from './range-picker.js'; // range preview only: the zooming Min/Max picker and Go for diamond
+import { RANGE_POINTS } from './range-core.js';
 
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
@@ -26,10 +27,10 @@ const PAIR_PREVIEW = /^\/preview\/paired\/?$/.test(location.pathname) && (import
 const PREVIEW = Number.isInteger(window.__KY_PREVIEW?.day) ? window.__KY_PREVIEW : PAIR_PREVIEW ? { day: 22 } : null;
 const FAST_FORWARD = PREVIEW?.fastForward === true;
 const RANGE = PREVIEW?.range === true;
-const RANGE_RULES = { diamond: 'Exact single number', platinum: 'Width up to 20% of answer¹', gold: 'Width up to 50% of answer', silver: 'Width up to 80% of answer', bronze: 'Any wider hit', bust: 'Answer outside your range' };
+const RANGE_RULES = { diamond: 'Go for diamond: one exact number', platinum: 'Max up to 1.25 × Min¹', gold: 'Max up to 2 × Min', silver: 'Max up to 5 × Min', bronze: 'Any wider range', bust: 'Answer outside your range' };
 const RANGE_BUST = { title: 'BUST!', line: 'You get no points when the answer is outside your range' };
 const ARC = PREVIEW ? null : archiveRoute(); // /archive (list) or /archive/<day> (play a past day); null = the normal game
-const KEY = RANGE ? 'kytheros:range-preview:daily-ui' : ARC && ARC.mode === 'play' ? 'kytheros:archive' : 'kytheros:v1';
+const KEY = RANGE ? 'kytheros:range-preview:v2' : ARC && ARC.mode === 'play' ? 'kytheros:archive' : 'kytheros:v1';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -134,10 +135,10 @@ app.innerHTML = `
 </footer>
 <dialog id="helpdlg"><div class="dlg">
   <h2>HOW TO PLAY</h2>
-  <p>Six questions a day. Every answer is a <b>whole number</b>. ${RANGE ? 'Choose a Min and Max that include the answer. Both ends count. Tighter hits score more. For an exact guess, enter the same number twice.' : 'Guess as close as you can <b>without going over</b>.'}</p>
-  <ul class="tierlist">${TIER_ORDER.map((k) => `<li class="tl-${k}">${emblemHtml(k)}<b>${TIERS[k].name}</b><span>${RANGE ? RANGE_RULES[k] : TIERS[k].rule}</span><i>${tierPoints(k, SCORING)}</i></li>`).join('')}
+  <p>Six questions a day. Every answer is a <b>whole number</b>${RANGE ? ' from 1 to 10,000. Pick a range that catches the answer. Both ends count. The tighter your range, the more points. Sure of the exact number? Go for diamond.' : '. Guess as close as you can <b>without going over</b>.'}</p>
+  <ul class="tierlist">${TIER_ORDER.map((k) => `<li class="tl-${k}">${emblemHtml(k)}<b>${TIERS[k].name}</b><span>${RANGE ? RANGE_RULES[k] : TIERS[k].rule}</span><i>${RANGE ? RANGE_POINTS[k] : tierPoints(k, SCORING)}</i></li>`).join('')}
   </ul>
-  ${RANGE ? '<p>¹ A width of 1 also earns Platinum for small answers.</p>' : ''}
+  ${RANGE ? '<p>¹ Two numbers in a row, like 7 to 8, also earn Platinum.</p>' : ''}
   <p class="tl-max">Points out of 100 a question. Best day: <b>${MAX_TOTAL}</b>.</p>
   <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, <a href="${NUDGE}" rel="noopener">Nudge</a>, a daily word game, and <a href="${SPEEDOMETER}" rel="noopener">Speedometer</a>, a daily percent game.</p>
   <form method="dialog"><button class="go">LET'S PLAY</button></form>
@@ -326,48 +327,20 @@ function renderQuestion() {
   <div class="qhead"><span class="qpill">Q${i + 1}</span> of ${QUESTIONS_PER_DAY}:</div>
   <p class="qtext">${esc(q.q)}</p>
   <form class="guess" id="gform" autocomplete="off">
-    ${RANGE ? `<div class="range-entry" role="group" aria-label="Answer range${q.unit ? ' in ' + esc(q.unit) : ''}" aria-describedby="range-rule">
-      <div class="range-caption">
-        <p class="range-rule" id="range-rule">Catch the answer</p>
-        ${q.unit ? `<span class="range-unit" aria-hidden="true">${esc(q.unit)}</span>` : ''}
-      </div>
-      <div class="range-bounds">
-        <label class="range-bound"><span class="range-label">Min</span><span class="inbox"><input id="gin" inputmode="numeric" enterkeyhint="next" placeholder="—" maxlength="1400"></span></label>
-        <button class="range-exact" id="range-exact" type="button" disabled><span aria-hidden="true">=</span>Exact</button>
-        <label class="range-bound"><span class="range-label">Max</span><span class="inbox"><input id="gin-hi" inputmode="numeric" enterkeyhint="go" placeholder="—" maxlength="1400"></span></label>
-      </div>
-      ${rangeSliderHtml}
-    </div>` : `<label class="inbox"><span class="hash" aria-hidden="true">#</span>
+    ${RANGE ? `<div class="range-entry" id="range-entry" role="group" aria-label="Your answer${q.unit ? ' in ' + esc(q.unit) : ''}"></div>` : `<label class="inbox"><span class="hash" aria-hidden="true">#</span>
       <input id="gin" inputmode="numeric" enterkeyhint="go" aria-label="Your guess${q.unit ? ' in ' + esc(q.unit) : ''}" placeholder="0" maxlength="19" />
       ${q.unit ? `<span class="unit">${esc(q.unit)}</span>` : ''}</label>`}
     <button class="go stack" id="gobtn" type="submit"><span aria-hidden="true">✦</span> LOCK IT IN <span aria-hidden="true">✦</span></button>
   </form>`;
   const inp = $('#gin');
   if (RANGE) {
-    const hi = $('#gin-hi');
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); hi.focus(); } });
-    for (const field of [inp, hi]) {
-      const fit = () => {
-        field.toggleAttribute('data-wide', field.value.length > 7);
-        field.toggleAttribute('data-long', field.value.length > 12);
-      };
-      field.addEventListener('input', () => { field.removeAttribute('aria-invalid'); fit(); });
-      field.addEventListener('blur', () => {
-        const v = wholeNumber(field.value); if (v !== null) field.value = formatBound(v);
-        fit();
-      });
-    }
-    bindRangeSlider($('#range-slider'), [inp, hi], $('#range-exact'));
-    const invalid = (field, msg) => { field.setAttribute('aria-invalid', 'true'); toast(msg); field.focus(); };
+    const picker = mountRangePicker($('#range-entry'), $('#gobtn'), { unit: q.unit });
     $('#gform').onsubmit = e => {
       e.preventDefault();
-      const lo = wholeNumber(inp.value), to = wholeNumber(hi.value);
-      if (lo === null) return invalid(inp, 'Enter a whole number for Min.');
-      if (to === null) return invalid(hi, 'Enter a whole number for Max.');
-      if (BigInt(lo) > BigInt(to)) return invalid(hi, 'Max must be at least Min.');
-      showStage(); submitGuess(i, { lo, hi: to });
+      const r = picker.value();
+      if (!r) return picker.nudgeEmpty(); // Go for diamond with no number typed yet
+      showStage(); submitGuess(i, { lo: String(r.lo), hi: String(r.hi) });
     };
-    if (matchMedia('(pointer:fine)').matches) inp.focus();
     return;
   }
   const val = () => Number((inp.value || '').replace(/\D/g, '') || NaN);

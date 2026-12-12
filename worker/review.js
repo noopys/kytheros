@@ -116,7 +116,7 @@ h1{color:#ffc21a;font-size:20px;margin:0 0 6px;letter-spacing:1px}
 h2 small{font-size:12px;color:#ff9b9b;text-transform:none;letter-spacing:0;margin-left:6px}h2{font-size:14px;color:#a99bff;text-transform:uppercase;letter-spacing:1.5px;margin:22px 0 8px}
 .card{background:#1a1f45;border:2px solid #3a4378;border-radius:12px;padding:12px;margin-top:10px}
 .card.yes{border-color:#3c8a35}.card.no{border-color:#a24a4a}
-.id{font:700 13px ui-monospace,Menlo,monospace;color:#ffc21a;margin-right:6px}.tag{font-size:12px;color:#9aa3d6}
+.id{font:700 13px ui-monospace,Menlo,monospace;color:#ffc21a;margin-right:6px}
 .q{margin:6px 0 8px;font-size:16px}.a{font-size:15px}.a b{color:#ffd95e;font-size:17px}
 .src{font-size:13px;color:#9aa3d6;word-break:break-all}.src a{color:#9aa3d6}
 .fact{font-size:13px;color:#9aa3d6;margin-top:4px}
@@ -165,10 +165,9 @@ const label = (v, st) => v === 'yes' ? (st ? st + ' star' + (st > 1 ? 's' : '') 
 function cardHtml(it) {
   const unit = it.unit ? ' ' + esc(it.unit) : '';
   const src = it.source ? '<div class="src">Source: <a href="' + esc(it.source) + '" target="_blank" rel="noopener noreferrer">' + esc(it.domain || it.source) + '</a></div>' : '';
-  const tag = it.n === 1 ? '<span class="tag">Q1 · current-events slot, stays on this day</span>' : '';
   const chg = it.changed ? '<div class="chg">Question changed since your last vote (' + esc(label(it.prev_vote, null)) + ').</div>' : '';
   return '<div class="card ' + (it.vote || '') + '" id="c-' + esc(it.qid) + '" data-q="' + esc(it.qid) + '">'
-    + '<div><span class="id">' + esc(it.qid) + '</span>' + tag + '</div>'
+    + '<div><span class="id">' + esc(it.qid) + '</span></div>'
     + '<div class="q">' + esc(it.question) + '</div>'
     + '<div class="a">Answer: <b>' + esc(fmtN(it.answer, it.unit)) + '</b>' + unit + '</div>' + src
     + (it.fact ? '<div class="fact">' + esc(it.fact) + '</div>' : '') + chg

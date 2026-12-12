@@ -1,17 +1,17 @@
-# How to put a current-events question into a future Kytheros day
+# How to add or replace a question in a future Kytheros day
 
-Reusable daily procedure. Do not change CSS, scoring, or the results screen. Do not print `SOURCES_KEY`, upload-session JWTs, or other secrets.
+Reusable procedure. Do not change CSS, scoring, or the results screen. Do not print `SOURCES_KEY`, upload-session JWTs, or other secrets.
 
 > **Read `taste-rules.md` first** (repo root): Logan's distilled taste rules and the log of every rejected question with his reason. Check each candidate question against it, and `node scripts/rejection-stats.mjs` shows the reject rate per review batch.
 
 ## Candidate gate (mandatory before any new question is accepted)
 
-Every candidate question (new Q1, swap, fill or replacement) must pass this written gate **before** it is added to `scripts/questions.src.mjs`:
+Every candidate question (new question, swap, fill or replacement) must pass this written gate **before** it is added to `scripts/questions.src.mjs`:
 
 1. Read `taste-rules.md` (the whole file, not just the headings).
-2. Run `node scripts/check-candidates.mjs <candidates.json>`: it flags length (27 words / 146 characters for the question and the fact), unscaled big answers, vague wording, year-guess questions, duplicate answers, near-duplicate wording or sources against the bank and `current-events-log.md`, and prints the rules list.
+2. Run `node scripts/check-candidates.mjs <candidates.json>`: it flags length (27 words / 146 characters for the question and the fact), unscaled big answers, vague wording, year-guess questions, duplicate answers, near-duplicate wording or sources against the bank, and prints the rules list.
 3. For **each** candidate, write down (in your notes, and in the report to the user) the rules it might violate (typically: fun/hook, too easy or known, estimable, niche, wording, repeat/variety) and a one-line PASS or FAIL. Reject or rewrite every candidate that fails, then re-run the check.
-4. Only then verify the number with two real sources and `node scripts/verify-questions.mjs N`, and add it. Log the gate result with the entry (current-events-log.md or the fill report).
+4. Only then verify the number with two real sources and `node scripts/verify-questions.mjs N`, and add it. Log the gate result in the fill report.
 
 ## Where questions live
 
@@ -50,13 +50,7 @@ For large answers, scale the unit (thousand, million, or billion) so the number 
 
 ## Pick the slot
 
-The current-events question is **always question 1** of that day (index 0 in the day's array). Keep six questions and diverse categories.
-
-- If the day already has a current-events question in another slot, move it to Q1 and shift the earlier questions down, keeping all six.
-- If you are inserting a new current-events question into a day of six ordinary questions, put it in Q1, shift the previous Q1–Q5 down to Q2–Q6, and drop one question so the day still has six. By default drop the old Q6, unless another prompt is weaker or overlaps more.
-- If Q1 is already a current-events question and you are swapping in a new one, replace Q1 only and leave Q2–Q6 alone.
-
-Record the old prompt and the before/after order in `current-events-log.md` so a dropped or moved question can be restored.
+All six questions of a day are evergreen; no slot is special. Keep six questions and diverse categories. Write down the old prompt and the before/after order in the fill report so a dropped or moved question can be restored.
 
 ## Insert / replace
 
@@ -66,7 +60,7 @@ Record the old prompt and the before/after order in `current-events-log.md` so a
 
    Do not edit a day that is already live unless you intend to change today's puzzle.
 
-2. Edit that day's array in `scripts/questions.src.mjs`. Put the current-events question in slot 1, shifting or replacing as described above. Do not add a seventh question.
+2. Edit that day's array in `scripts/questions.src.mjs`. Replace the question in its slot. Do not add a seventh question.
 
 3. Verify the source: `node scripts/verify-questions.mjs N` (N = day number). All six should print `OK` (or `MAN` for an approved `manual` entry).
 
@@ -90,7 +84,7 @@ Record the old prompt and the before/after order in `current-events-log.md` so a
 
    Then: `user-Cloudflare.execute` with `code: "$file:/workspace/kytheros/.deploy/1-session.js"`, `truncate: false`, `write_to_file: true`. Copy the `{jwt, buckets}` JSON (not the chat wrapper) to `.deploy/session.json` without printing the JWT. Run `node scripts/upload-assets.mjs .deploy/session.json`. Then `execute` with `code: "$file:/workspace/kytheros/.deploy/3-put.js"`. After a successful deploy, delete `.deploy/session.json` and `.deploy/3-put.js`.
 
-8. Add a line to `current-events-log.md` (date, day, slot replaced, new question, answer, source, new version id, rollback id).
+8. Note the change in the fill report (date, day, slot replaced, new question, answer, source, new version id, rollback id).
 
 ## Verify (without leaking a future puzzle)
 
@@ -118,6 +112,6 @@ Two steps, because a Worker rollback does not revert the repo file:
 
    Do this with `user-Cloudflare.execute`. D1 data is not rolled back, and questions are not stored in D1, so this alone restores the old bank in production.
 
-2. Revert the replaced object in `scripts/questions.src.mjs` (see the log) so the next deploy does not re-ship the new question.
+2. Revert the replaced object in `scripts/questions.src.mjs` (see the fill report) so the next deploy does not re-ship the new question.
 
 After rollback, repeat the live checks: today's puzzle unchanged, future day still closed.

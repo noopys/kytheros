@@ -10,12 +10,12 @@
 
 ## Candidate gate (mandatory before any new question is accepted)
 
-Every candidate question (new Q1, swap, fill or replacement) must pass this written gate **before** it is added to `scripts/questions.src.mjs`:
+Every candidate question (new question, swap, fill or replacement) must pass this written gate **before** it is added to `scripts/questions.src.mjs`:
 
 1. Read `taste-rules.md` (the whole file, not just the headings).
-2. Run `node scripts/check-candidates.mjs <candidates.json>`: it flags length (27 words / 146 characters for the question and the fact), unscaled big answers, vague wording, year-guess questions, duplicate answers, near-duplicate wording or sources against the bank and `current-events-log.md`, and prints the rules list.
+2. Run `node scripts/check-candidates.mjs <candidates.json>`: it flags length (27 words / 146 characters for the question and the fact), unscaled big answers, vague wording, year-guess questions, duplicate answers, near-duplicate wording or sources against the bank, and prints the rules list.
 3. For **each** candidate, write down (in your notes, and in the report to the user) the rules it might violate (typically: fun/hook, too easy or known, estimable, niche, wording, repeat/variety) and a one-line PASS or FAIL. Reject or rewrite every candidate that fails, then re-run the check.
-4. Only then verify the number with two real sources and `node scripts/verify-questions.mjs N`, and add it. Log the gate result with the entry (current-events-log.md or the fill report).
+4. Only then verify the number with two real sources and `node scripts/verify-questions.mjs N`, and add it. Log the gate result in the fill report. How to add or replace a question: `question-howto.md`.
 
 - Live URL: https://kytheros.app (since 2026-11-18 9:45 PM PT). The old https://kytheros.madeofgame.workers.dev redirects; see "Custom domain kytheros.app" below.
 - Cloudflare account `882875428d3f2df9664429c66f548e3d`, workers.dev subdomain `madeofgame`
@@ -215,10 +215,10 @@ then `node scripts/gen-og.mjs` → `public/og.png`, then rebuild + redeploy.
 - `/api/review` shows all 17 as unreviewed with `changed: true`, `prev_vote: 'no'`; the other 40 votes are intact.
 
 ## Next-day set for answer animations (2026-11-21)
-- Each morning after the 8 AM current-events Q1 write, Question Bot writes the *next* puzzle day (the one that goes live at the following midnight PT) to `daily-sets/YYYY-MM-DD.json` (ISO date from `dateForPuzzle`). Game bot reads that file around 10 AM PT to build the six voxel answer animations.
-- Format: a JSON array of 6 objects with the same fields as `worker/questions.json` (`q`, `a`, `unit`, `icon`, `src`, `fact`). Q1 is copied from the bank as-is; do not invent or replace it.
-- Writer: `node scripts/write-daily-set.mjs` (optional `YYYY-MM-DD` argument; default is the next rollover). Rebuild `worker/questions.json` from `scripts/questions.src.mjs` first (`npm run build` or `node scripts/build-data.mjs`) so Q1 is current.
-- If that day’s current-events Q1 is not yet in `current-events-log.md`, do not write a stale set. Game bot falls back to the bank entry for that day.
+- Each morning, Question Bot writes the *next* puzzle day (the one that goes live at the following midnight PT) to `daily-sets/YYYY-MM-DD.json` (ISO date from `dateForPuzzle`). Game bot reads that file around 10 AM PT to build the six voxel answer animations.
+- Format: a JSON array of 6 objects with the same fields as `worker/questions.json` (`q`, `a`, `unit`, `icon`, `src`, `fact`). All six questions are copied from the bank as-is; do not invent or replace them.
+- Writer: `node scripts/write-daily-set.mjs` (optional `YYYY-MM-DD` argument; default is the next rollover). Rebuild `worker/questions.json` from `scripts/questions.src.mjs` first (`npm run build` or `node scripts/build-data.mjs`) so the set matches the bank.
+- All six slots are evergreen bank questions; there is no separate current-events first question any more (Logan, 2026-12-11).
 - Deadline: file ready by 9:30 AM PT. Routine `kytheros-daily-set` runs around 9:00–9:15 AM PT, seven days a week.
 
 ## Answer animations: Daily #12 Q3 Magellan ship (deployed 2026-11-21 10:34 AM PT)
@@ -439,7 +439,7 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
 
 ## Scaled units for large answers (deployed 2026-11-23 8:24 AM MT)
 - Live `027a3c8a-3c62-4ba0-8c33-a979bd05d7bb` (deployment `91988d33-040e-4f4d-9d98-8f6092344c22`, 15:24:18Z = 8:24 AM MT / 7:24 AM PT); rollback `c08ddef4-5a9b-4b94-bd3f-a638cd892f5e` (filled footer chips). Worker bank only; client unchanged (`index-DCzgpbVB.js` / `index-Bi_BR1Sh.css`). Scoring, CSS, and the results screen unchanged. No D1 changes. Guarded session on c08ddef4. 0 asset buckets. Session/put files deleted. Backup: `.deploy/questions.src.before-scaled-units.mjs`.
-- Rule (also added to `current-events-howto.md` under Format of one question): for big numbers, use a scaled unit (thousand/million/billion) so the typed answer is a whole number of about 1–4 digits, and word the question “to the nearest million” (or thousand/billion). No “about”/“roughly.” Keep `a` an integer; use `ev` for the source’s original-form number. Soft max ~27 words / 146 characters for question and fact. Did not change Day 14 or earlier, any Q1, or Day 2.6 (speed of light).
+- Rule (also in `question-howto.md` under Format of one question): for big numbers, use a scaled unit (thousand/million/billion) so the typed answer is a whole number of about 1–4 digits, and word the question “to the nearest million” (or thousand/billion). No “about”/“roughly.” Keep `a` an integer; use `ev` for the source’s original-form number. Soft max ~27 words / 146 characters for question and fact. Did not change Day 14 or earlier, any Q1, or Day 2.6 (speed of light).
 - Swaps (upcoming only):
   - 15.6 Empire State bricks: 10,000,000 `bricks` → 10 `million bricks`. “To the nearest million, how many bricks are in the Empire State Building, according to its official fact sheets?”
   - 22.3 LEGO six 2×4 bricks: 915,103,765 `ways` → 915 `million ways`. “To the nearest million, in how many ways can you combine six 2×4 LEGO bricks of the same color?”
@@ -541,6 +541,7 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
 - Visitor rows from `/api/health` curls may exist and were left in place (same caveat as earlier deploys: no player link, mixed with real visitors; `visitors` is not used by /players).
 
 ## Review page v2 + reflow (committed f3a15dd/4957e07; deployed 2026-11-25 4:12 PM MT via wrangler)
+- (Superseded 2026-12-12: `reflow-bank.mjs` now treats all six slots the same; no slot is pinned. The Q1 wording below is history.)
 - `/review?key=<SOURCES_KEY>` (key is in `wrangler.jsonc` `vars`; never print it) now lists Days `today+2` through the end of the bank in day order (tomorrow excluded: its answer animations may exist), then queued Dash drafts. Approve/Reject buttons (API values still `yes`/`no`), typed/dictated reason textarea on Reject, filters All / Unreviewed / Approved / Rejected, per-day reject counts. A vote follows its exact question+answer text, so an approved question moved by the reflow keeps its Approve.
 - `scripts/reflow-bank.mjs` (dry run by default; `--apply` backs up to `.deploy/questions.src.before-reflow-<ts>.mjs`, rewrites the source, rebuilds, records votes): removes Rejected from Days >= max(18, today+2), shifts the rest up in order, Q1 slots stay fixed, blanks at the back (`--fill file.json` fills them; `--allow-gaps` writes blanks, and `build-data.mjs` then refuses to build). Never touches earlier days (checked in code).
 - `scripts/rejection-stats.mjs` = reject rate per review batch (votes of one MT day); `taste-rules.md` = distilled rules + rejection log; `review-batches/` = saved votes. Worker change is `worker/review.js` only; assets unchanged.
@@ -548,6 +549,7 @@ Verify: `LIVE=1 BASE=https://kytheros.app QUICK=1 QI=<0-based> FROM=<from> CHUNK
 - **Deployed:** live `3ad3cc6d-f652-4c1e-b457-2dfeedfbc89e` (via `wrangler deploy` from clean worktree `/tmp/ky-review` of `4957e07`); rollback `fe335e76-d018-4ed7-a739-e0d69668e33e` (Day 17 Q1 turkey-pardon / OG card, the version live before). No D1 migration needed (`question_reviews` already exists). Bank unchanged from HEAD (uncommitted Day 23 edit excluded). Live checks: `/api/health` ok (30 days); `/review` 404 without or with a wrong key, 200 with the key; `/api/review` 404 without the key, lists Days 18-30 (78 questions, no Day 17), 14 existing votes kept; a test vote on 19.4 saved and read back, then removed with D1 `DELETE FROM question_reviews WHERE qid='19.4'`; today's `/api/puzzle?day=16` serves 6 questions with no answers; Day 17 still closed; homepage client unchanged (`index-BnbBKEXt.js`); www 301 and old host 301 intact.
 
 ## Review round 2: unvoted = rejected, 38 fills (2026-11-25 evening)
+- (Superseded 2026-12-12: Q1 is no longer pinned or overwritten; all six slots reflow the same. The Q1 wording below is history.)
 - Logan closed the batch: anything on the page with no vote counts as a reject. `node scripts/reflow-bank.mjs --unvoted-reject [--fill f.json] [--apply]` implements it: unvoted non-Q1 questions are cut like rejects and logged as `UNVOTED` in `taste-log.md` (counted in `rejection-stats.mjs` as "rate incl. unvoted", NOT used as taste signals); unvoted Q1 stand-ins are flagged and stay pinned (Game bot overwrites Q1). Result: 37 voted rejects + 26 unvoted cut, 29 approved kept, 38 fills (36 pool + 2 Q1 slots, Days 23-30). `review-batches/fill-2026-11-25b.json` holds the fills, `.mkfill-2026-11-25b.py.txt` the generator.
 - Fills passed `scripts/check-candidates.mjs` and the written gate against `taste-rules.md` (rewritten: scaled units must read naturally, no jargon, explain unfamiliar names). `verify-questions.mjs` ran on Days 23-30; sources that block scripts use `manual:` notes with what was read.
 - **Deployed:** live `e4e89697-0a5c-49b6-80a2-908baba2aace` (`wrangler deploy` from clean worktree of `0bc7e1c`); rollback `6fcd50a6-b745-49d7-bd47-9a25acf31ff8` (review v3 + first reflow, c030aa8). No migration. Live checks: `/api/health` ok (30 days); `/review` 200 with key, 404 without/wrong key; `/api/review` 404 without key, 78 questions Days 18-30 (6 per day, no Day 17), 33 votes carried over; `/api/puzzle?day=16` 6 questions, no answers; Day 17/18 closed; daily-sets/2026-11-26.json byte-identical after regeneration; `tests/e2e.mjs` DAY=16 ALL PASSED.

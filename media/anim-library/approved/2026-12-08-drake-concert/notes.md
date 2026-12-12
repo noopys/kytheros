@@ -6,7 +6,7 @@ One-line idea: a giant floating concert stage in the night sky (a neon-rimmed sa
 The crowd always has the same 174 slots and the beams follow count progress, so nothing in the scene hints at the answer. The counter runs to the real guess.
 All the art is original voxel work: no game characters, vehicles, map, logo, UI or lyrics.
 
-Registry line (src/anim/index.js), with no `index` (the Q1 slot may shift) and no `max`:
+Registry line (src/anim/index.js), with no `index` (the question may shift slots if the day is reordered) and no `max`:
   { id: 'drake-concert', date: '2026-12-08', text: /masked villain was Drake/i, from: 0, load: () => import('./d08-drake-concert.js') },
 
 Scene: D 3.5 s. Count runs 0.3-2.5 s (easeOutQuad; 0.3-1.6 s for guesses of 3 or less). He stays masked (tricorn + iron mask, red eye-slit glow) until 0.85 s, the mask shakes and the slits flare at 0.71-0.85 s, and the hat and mask fly off at 0.85-1.35 s while avatars are already beaming in. The finale runs 2.5-3.3 s and the fade 3.22-3.5 s.

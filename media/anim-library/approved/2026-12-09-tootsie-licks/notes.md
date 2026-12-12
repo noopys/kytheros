@@ -1,4 +1,4 @@
-# 2026-12-09 (Day 30) Q4 (likely Q5 once tomorrow's Q1 is inserted) — "Tootsie Pop licks" (d09-tootsie-licks.js)
+# 2026-12-09 (Day 30) Q4 — "Tootsie Pop licks" (d09-tootsie-licks.js)
 Question: Purdue students built a licking machine. How many licks did it take to reach the center of a Tootsie Pop?
 (real answer never used in saved media; full-turn video: guess 250, FAKE answer 420; harness stills use guess 250)
 

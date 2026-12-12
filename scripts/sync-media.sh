@@ -10,7 +10,7 @@ sync_dir() { local src=$1 dst=$2; [ -d "$src" ] || return 0; mkdir -p "$dst"; ta
 sync_dir /workspace/kytheros-anim-library media/anim-library
 for f in /workspace/kytheros-reel-* /workspace/kytheros-daily-dash-reel*.mp4 /workspace/kytheros-meme-*.mp4 /workspace/kytheros-vs-krillion-reel*.mp4; do
   [ -e "$f" ] || continue; b=$(basename "$f"); [ -e "media/reels/$b" ] || cp -rp "$f" media/reels/; done
-for d in kytheros-anim kytheros-boss-preview kytheros-shots kytheros-ui kytheros-archive-mocks kytheros-dash-build kytheros-dash-mock kytheros-ce kytheros-lag anim-q1 anim-q2 anim-q4 anim-q5 anim-q6 magellan-anim share-anim; do
+for d in kytheros-anim kytheros-boss-preview kytheros-shots kytheros-ui kytheros-archive-mocks kytheros-dash-build kytheros-dash-mock kytheros-lag anim-q1 anim-q2 anim-q4 anim-q5 anim-q6 magellan-anim share-anim; do
   sync_dir /workspace/$d media/work/$d; done
 # guard: refuse if a secret value or a phone-number-like string slipped in
 S=$(python3 -c "import json;d=json.load(open('.deploy/secrets.json'));print(' '.join(str(v) for v in d.values() if isinstance(v,str) and len(v)>=8))" 2>/dev/null || true)

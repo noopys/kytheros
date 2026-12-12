@@ -2,8 +2,8 @@
 //   node scripts/check-candidates.mjs candidates.json [--quiet]      (array of question objects: q, a, unit, icon, src, fact, ...)
 // Mechanical checks (FAIL = must fix, WARN = look at it): length (27 words / 146 chars for q and fact), answer is a safe integer >= 1 and
 // 1-4 digits (otherwise it needs a scaled unit), vague wording ("about", "roughly", "more than"...), year-guess questions, duplicate
-// answer+unit, near-duplicate wording or same source against the bank (scripts/questions.src.mjs) and the other candidates, topic words
-// already in current-events-log.md. It cannot judge "fun", "too easy" or "niche": those are the written gate in taste-rules.md.
+// answer+unit, near-duplicate wording or same source against the bank (scripts/questions.src.mjs) and the other candidates, names
+// already used in the bank. It cannot judge "fun", "too easy" or "niche": those are the written gate in taste-rules.md.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { root } from './review-lib.mjs';
@@ -12,7 +12,6 @@ import { DAYS } from './questions.src.mjs';
 const file = process.argv[2];
 if (!file) { console.error('usage: node scripts/check-candidates.mjs candidates.json [--quiet]'); process.exit(2); }
 const cands = JSON.parse(await readFile(file, 'utf8'));
-const log = (await readFile(join(root, 'current-events-log.md'), 'utf8').catch(() => '')).toLowerCase();
 const STOP = new Set('the a an of in on at to for and or is are was were how many much what which did does do has have had by from with that this its it as be been into than then their his her per each year years'.split(' '));
 const words = (s) => String(s).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
 const content = (s) => new Set(words(s).filter(w => !STOP.has(w) && w.length > 2));
@@ -42,9 +41,10 @@ cands.forEach((c, i) => {
     if (c.src && b.q.src === c.src) w.push(`same source URL as bank ${b.id}`);
   }
   cands.forEach((o, k) => { if (k < i && jacc(cs, content(o.q)) >= 0.4) f.push(`near-duplicate of candidate #${k + 1}`); if (k < i && o.a === c.a && o.unit === c.unit && c.a > 20) w.push(`same answer+unit as candidate #${k + 1}`); });
-  // proper nouns (capitalised words that are not the first word) already in current-events-log.md = possible repeat of a past story
-  const proper = [...new Set((c.q.match(/(?<![.?!]\s)(?<!^)\b[A-Z][a-z]{3,}/g) || []))].filter(x => log.includes(x.toLowerCase()));
-  if (proper.length >= 2) w.push(`names already in current-events-log.md: ${proper.slice(0, 5).join(', ')}`);
+  // proper nouns (capitalised words that are not the first word) already in the bank = possible repeat of a past story
+  const used = bank.filter(b => b.q.q !== c.q).map(b => b.q.q).join(' ').toLowerCase(); // the bank, minus this candidate if already applied
+  const proper = [...new Set((c.q.match(/(?<![.?!]\s)(?<!^)\b[A-Z][a-z]{3,}/g) || []))].filter(x => used.includes(x.toLowerCase()));
+  if (proper.length >= 2) w.push(`names already in the bank: ${proper.slice(0, 5).join(', ')}`);
   fails += f.length; warns += w.length;
   console.log(`#${i + 1} ${f.length ? 'FAIL' : w.length ? 'WARN' : 'PASS'}  ${c.q.slice(0, 90)} → ${c.a} ${c.unit || ''}`);
   f.forEach(x => console.log('     FAIL: ' + x)); w.forEach(x => console.log('     warn: ' + x));
