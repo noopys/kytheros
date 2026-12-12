@@ -7,6 +7,8 @@ Types: REJECT; LOVE n★ (4-5 stars, a pattern to repeat); OK 3★; LOW n★ (1-
 The 2026-11-20 block was reconstructed from notes of that round (question wording paraphrased).
 
 <!-- REJECTION-LOG-APPEND-BELOW -->
+- 2026-12-12 | APPROVED | 9 drafts in the recognizable, estimable style (LEGO Falcon, Starbucks Venti, bowling lane, Final Jeopardy music, Pledge words, Route 66, Monopoly cash, Twister circles, The Office episodes) | "These are all good"
+- 2026-12-12 | REJECT | How many letters are in supercalifragilisticexpialidocious, from Mary Poppins? (34 letters) | "aren't you literally just making them copy and count it? Like, the word's there."
 - 2026-11-27 | Declaration signers swapped out for Day 19 (one-off, less US-centric)
 - 2026-11-27 | REJECT | Elon Musk, America's new rich uncle, pledged two SpaceX shares to every US kid. To the nearest billion dollars, what is the gift worth? (18 billion $) | Musk is showing up too much, and he wants more variety. Prefers the Nike swoosh ($35) as Day 19 Q1. (via Game bot, 9:23 AM MT)
 - 2026-11-26 | LOVE 4★ | How many shows were in Taylor Swift's Eras Tour, which ran from March 2023 to December 2024? (149 shows) | It is interesting and relevant, and everyone would feel like they could know this whether they know swift or not
