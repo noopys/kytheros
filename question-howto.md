@@ -46,7 +46,7 @@ After Day 30 the Worker wraps with `(n - 1) % DAYS.length`. Add more days in the
 
 `build-data.mjs` drops `kw`, `ev`, and `manual` from the Worker bundle. Players answer with a range from 1 to 10,000 (`src/range-core.js`), so every answer must be in that range.
 
-For large answers, scale the unit (thousand, million, or billion) so the answer fits in 1 to 10,000. Word the question “to the nearest million” (or thousand/billion). Keep `a` an integer; do not use “about” or “roughly.” Example: 915,103,765 ways becomes `a: 915`, unit `million ways`, “to the nearest million.” Use `ev` for the source’s original-form number so `verify-questions.mjs` still matches. Aim for a soft max of about 27 words, or around 146 characters, for both the question and the fact.
+For large answers, scale the unit (thousand, million, or billion) so the answer fits in 1 to 10,000. Word the question “to the nearest million” (or thousand/billion). Keep `a` an integer; do not use “about” or “roughly.” Example: 915,103,765 ways becomes `a: 915`, unit `million ways`, “to the nearest million.” Use `ev` for the source’s original-form number so `verify-questions.mjs` still matches. Never ask for something players can count in the question's own words. Aim for a soft max of about 27 words, or around 146 characters, for both the question and the fact.
 
 ## Pick the slot
 
