@@ -134,7 +134,12 @@ const SCENES = [
   { id: 'warhol', date: '2026-12-11', index: 3, text: /How many canvases were there/i, from: 0, load: () => import('./d11-warhol.js') },
   { id: 'bohemian', date: '2026-12-11', index: 4, text: /separate vocal overdubs/i, from: 0, load: () => import('./d11-bohemian.js') },
   { id: 'streep', date: '2026-12-11', index: 5, text: /How many Oscar nominations has Meryl Streep earned/i, from: 0, load: () => import('./d11-streep.js') },
-];
+  { id: 'rapgod', date: '2026-12-12', index: 0, text: /Rap God/i, from: 0, load: () => import('./d12-rapgod.js') },
+  { id: 'ruby-slippers', date: '2026-12-12', index: 1, text: /ruby slippers/i, from: 0, load: () => import('./d12-slippers.js') },
+  { id: 'worldcup-teams', date: '2026-12-12', index: 2, text: /2026 FIFA World Cup/i, from: 0, load: () => import('./d12-worldcup.js') },
+  { id: 'crocs-holes', date: '2026-12-12', index: 3, text: /Classic Crocs clog/i, from: 0, load: () => import('./d12-crocs.js') },
+  { id: 'at-states', date: '2026-12-12', index: 4, text: /Appalachian Trail/i, from: 0, load: () => import('./d12-trail.js') },
+  { id: 'got-episodes', date: '2026-12-12', index: 5, text: /Game of Thrones/i, from: 0, load: () => import('./d12-thrones.js') },];
 
 const LOAD_TIMEOUT_MS = 1500;
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
