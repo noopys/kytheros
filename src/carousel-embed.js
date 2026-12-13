@@ -21,7 +21,8 @@
       const st = document.createElement('style'); st.textContent = BASE; root.appendChild(st);
       const box = document.createElement('div'); root.appendChild(box);
       const game = (this.getAttribute('game') || '').trim() || location.href;
-      const image = (this.getAttribute('image') || '').trim(), description = (this.getAttribute('description') || '').trim();
+      const attr = (n) => { const v = (this.getAttribute(n) || '').trim(); return /^optional$/i.test(v) ? '' : v; }; // "optional" = use the link preview
+      const image = attr('image'), description = attr('description');
       const heading = this.hasAttribute('heading') ? this.getAttribute('heading') : 'More daily games';
       globalThis.GameCarousel.mount(box, { games: [], gameUrl: game, image, description, live: true, newTab: true, heading, api: origin + '/carousel/games' });
     }
