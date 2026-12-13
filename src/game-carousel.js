@@ -145,6 +145,7 @@
   function fetchList(gameUrl, api, extra) {
     if (typeof fetch !== 'function' || !gameUrl) return Promise.resolve(null);
     let q = '?game=' + encodeURIComponent(gameUrl);
+    if (extra && extra.link) q += '&link=' + encodeURIComponent(extra.link);
     if (extra && extra.image) q += '&image=' + encodeURIComponent(extra.image);
     if (extra && extra.description) q += '&description=' + encodeURIComponent(extra.description);
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -159,10 +160,10 @@
       .finally(() => clearTimeout(t));
   }
 
-  // mount(el, { self, heading, newTab, onPick, games, gameUrl, image, description, live, api })
+  // mount(el, { self, heading, newTab, onPick, games, gameUrl, link, image, description, live, api })
   //   self: our game's id (left out of the row; own links get ?utm_source=self until the live list arrives).
   //   live: ask kytheros.app for the list (default: on, except on localhost); gameUrl: who is asking (default: self's url).
-  //   image, description: how the asking game should look in other games' rows (optional; its link preview is the fallback).
+  //   link: the asking game's own page (default: its site's home page). image, description: how the asking game should look in other games' rows (optional; its link preview is the fallback).
   //   games: start from this list instead of the built-in one ([] = show nothing until the live list arrives).
   function mount(el, opts) {
     opts = opts || {};
@@ -214,7 +215,7 @@
     const selfGame = GAMES.find((g) => g.id === self);
     const gameUrl = opts.gameUrl || (selfGame && selfGame.url) || '';
     if (opts.live !== false && gameUrl && !(opts.live === undefined && isLocal())) {
-      fetchList(gameUrl, opts.api, { image: opts.image, description: opts.description }).then((list) => {
+      fetchList(gameUrl, opts.api, { link: opts.link, image: opts.image, description: opts.description }).then((list) => {
         if (!list) { if (!games.length) box.remove(); return; }
         track.innerHTML = cardsHtml(list, self, opts.newTab);
         box.hidden = false; track.scrollLeft = 0; update();

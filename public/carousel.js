@@ -146,6 +146,7 @@
   function fetchList(gameUrl, api, extra) {
     if (typeof fetch !== 'function' || !gameUrl) return Promise.resolve(null);
     let q = '?game=' + encodeURIComponent(gameUrl);
+    if (extra && extra.link) q += '&link=' + encodeURIComponent(extra.link);
     if (extra && extra.image) q += '&image=' + encodeURIComponent(extra.image);
     if (extra && extra.description) q += '&description=' + encodeURIComponent(extra.description);
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -160,10 +161,10 @@
       .finally(() => clearTimeout(t));
   }
 
-  // mount(el, { self, heading, newTab, onPick, games, gameUrl, image, description, live, api })
+  // mount(el, { self, heading, newTab, onPick, games, gameUrl, link, image, description, live, api })
   //   self: our game's id (left out of the row; own links get ?utm_source=self until the live list arrives).
   //   live: ask kytheros.app for the list (default: on, except on localhost); gameUrl: who is asking (default: self's url).
-  //   image, description: how the asking game should look in other games' rows (optional; its link preview is the fallback).
+  //   link: the asking game's own page (default: its site's home page). image, description: how the asking game should look in other games' rows (optional; its link preview is the fallback).
   //   games: start from this list instead of the built-in one ([] = show nothing until the live list arrives).
   function mount(el, opts) {
     opts = opts || {};
@@ -215,7 +216,7 @@
     const selfGame = GAMES.find((g) => g.id === self);
     const gameUrl = opts.gameUrl || (selfGame && selfGame.url) || '';
     if (opts.live !== false && gameUrl && !(opts.live === undefined && isLocal())) {
-      fetchList(gameUrl, opts.api, { image: opts.image, description: opts.description }).then((list) => {
+      fetchList(gameUrl, opts.api, { link: opts.link, image: opts.image, description: opts.description }).then((list) => {
         if (!list) { if (!games.length) box.remove(); return; }
         track.innerHTML = cardsHtml(list, self, opts.newTab);
         box.hidden = false; track.scrollLeft = 0; update();
@@ -234,8 +235,8 @@
   globalThis.GameCarousel = { GAMES, ART, mount };
 })();
 
-/* Games carousel embed: <games-carousel game="Your Game" image="https://..." description="..."></games-carousel>
- * game: your game's name (required). image, description: how your game's card looks in other games' rows (optional;
+/* Games carousel embed: <games-carousel game="Your Game" link="https://..." image="https://..." description="..."></games-carousel>
+ * game: your game's name (required). link: your game's page (optional; your site's home page otherwise). image, description: how your game's card looks in other games' rows (optional;
  * without them your page's link-preview picture and description are used).
  *
  * Shipped as https://kytheros.app/carousel.js = src/game-carousel.js + this file (scripts/build-data.mjs writes public/carousel.js).
@@ -258,9 +259,9 @@
       const box = document.createElement('div'); root.appendChild(box);
       const game = (this.getAttribute('game') || '').trim() || location.href;
       const attr = (n) => { const v = (this.getAttribute(n) || '').trim(); return /^optional\b/i.test(v) ? '' : v; }; // "optional" = use the link preview
-      const image = attr('image'), description = attr('description');
+      const link = attr('link'), image = attr('image'), description = attr('description');
       const heading = this.hasAttribute('heading') ? this.getAttribute('heading') : 'More daily games';
-      globalThis.GameCarousel.mount(box, { games: [], gameUrl: game, image, description, live: true, newTab: true, heading, api: origin + '/carousel/games' });
+      globalThis.GameCarousel.mount(box, { games: [], gameUrl: game, link, image, description, live: true, newTab: true, heading, api: origin + '/carousel/games' });
     }
   }
   customElements.define('games-carousel', GamesCarousel);
