@@ -139,7 +139,14 @@ const SCENES = [
   { id: 'worldcup-teams', date: '2026-12-12', index: 2, text: /2026 FIFA World Cup/i, from: 0, load: () => import('./d12-worldcup.js') },
   { id: 'crocs-holes', date: '2026-12-12', index: 3, text: /Classic Crocs clog/i, from: 0, load: () => import('./d12-crocs.js') },
   { id: 'at-states', date: '2026-12-12', index: 4, text: /Appalachian Trail/i, from: 0, load: () => import('./d12-trail.js') },
-  { id: 'got-episodes', date: '2026-12-12', index: 5, text: /Game of Thrones/i, from: 0, load: () => import('./d12-thrones.js') },];
+  { id: 'got-episodes', date: '2026-12-12', index: 5, text: /Game of Thrones/i, from: 0, load: () => import('./d12-thrones.js') },
+  { id: 'falcon-pieces', date: '2026-12-13', index: 0, text: /Millennium Falcon/i, from: 0, load: () => import('./d13-falcon.js') },
+  { id: 'venti-oz', date: '2026-12-13', index: 1, text: /hot Venti drink/i, from: 0, load: () => import('./d13-venti.js') },
+  { id: 'bowling-lane', date: '2026-12-13', index: 2, text: /foul line to the front pin/i, from: 0, load: () => import('./d13-bowling.js') },
+  { id: 'final-jeopardy', date: '2026-12-13', index: 3, text: /Final Jeopardy/i, from: 0, load: () => import('./d13-jeopardy.js') },
+  { id: 'pledge-words', date: '2026-12-13', index: 4, text: /Pledge of Allegiance/i, from: 0, load: () => import('./d13-pledge.js') },
+  { id: 'route66', date: '2026-12-13', index: 5, text: /original Route 66/i, from: 0, load: () => import('./d13-route66.js') },
+];
 
 const LOAD_TIMEOUT_MS = 1500;
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
