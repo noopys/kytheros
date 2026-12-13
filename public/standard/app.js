@@ -213,7 +213,10 @@ function curveSvg(q, bins, marks, opts = {}) {
     }
   }
   d += `L${pts[pts.length - 1][0].toFixed(1)} ${base} L${Wv - 10} ${base} Z`;
-  const ticks = [q.min, (q.min + q.max) / 2, q.max].map((t, i) => `<text class="axis" x="${X(t)}" y="${Hv - 6}" text-anchor="${['start', 'middle', 'end'][i]}">${esc(shortN(q, snap(q, t)))}</text>`).join('');
+  const tv = [q.min, (q.min + q.max) / 2, q.max].map((t) => snap(q, t));
+  // One number style for all three axis labels (no "2.0 · 7.0 · 12").
+  const tl = tv.every((t) => Math.abs(t) < 1e4 && Number.isInteger(t)) ? tv.map((t) => (q.pre || '') + fmtN(t, 0)) : tv.map((t) => shortN(q, t));
+  const ticks = tv.map((t, i) => `<text class="axis" x="${X(t)}" y="${Hv - 6}" text-anchor="${['start', 'middle', 'end'][i]}">${esc(tl[i])}</text>`).join('');
   // markers: [{ v, color, label, dash, cls, w }]. Each is a line with a dot on top; the legend under the chart names them.
   const mk = marks.map((m) => {
     const x = X(Math.min(q.max, Math.max(q.min, m.v)));
@@ -331,7 +334,7 @@ function showReveal(i, animate) {
   const chips = [
     `<span class="chip you">You: ${esc(fmt(q, r.guess))}</span>`,
     `<span class="chip">${esc(sigmaText(r.sigmas))}</span>`,
-    c.closerThan != null ? `<span class="chip">Closer than ${c.closerThan}% of players</span>` : `<span class="chip">One of the first guesses today</span>`,
+    c.closerThan == null ? `<span class="chip">One of the first guesses today</span>` : c.closerThan > 0 ? `<span class="chip">Closer than ${c.closerThan}% of players</span>` : '',
     c.count > 1 ? (c.beat ? '<span class="chip win">Beat the crowd</span>' : '<span class="chip">Crowd was closer</span>') : '',
   ].join('');
   const last = i === PER_DAY - 1;

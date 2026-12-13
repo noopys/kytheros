@@ -142,6 +142,6 @@ dialog h2 { font: 900 26px/1 var(--round); letter-spacing: -.03em; margin: 0 0 6
 
 .foot { margin-top: auto; padding-top: 26px; text-align: center; font-size: 13px; color: var(--ink-3); }
 .foot a { color: var(--ink-2); }
-.gc { margin: 0 -14px; }
+.gc { --gc-bleed: 14px; }
 @media (min-width: 700px) { #app { padding-top: 22px; } .qtext { font-size: 26px; } .dial { height: 104px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
