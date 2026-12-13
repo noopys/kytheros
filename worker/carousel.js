@@ -109,7 +109,11 @@ function ensure(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS carousel_counts (day TEXT NOT NULL, kind TEXT NOT NULL, src TEXT NOT NULL, dst TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, src, dst))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS carousel_links (code TEXT PRIMARY KEY, clicks INTEGER NOT NULL DEFAULT 0, first_click INTEGER NOT NULL, last_click INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS carousel_sites (src TEXT PRIMARY KEY, claimed TEXT, actual TEXT, verified INTEGER NOT NULL DEFAULT 0, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, loads INTEGER NOT NULL DEFAULT 0, url TEXT, image TEXT, description TEXT, page_image TEXT, page_description TEXT, approved INTEGER NOT NULL DEFAULT 0)'),
-  ]).catch((e) => { ready = null; throw e; });
+  ]).then(() => env.DB.batch([
+    // One-off: remove the "Cool Game" test entry from 2026-12-13 (it never came from a real site). Safe to delete this later.
+    env.DB.prepare("DELETE FROM carousel_counts WHERE (src = 'cool-game' OR dst = 'cool-game') AND EXISTS (SELECT 1 FROM carousel_sites WHERE src = 'cool-game' AND COALESCE(actual, '') = '')"),
+    env.DB.prepare("DELETE FROM carousel_sites WHERE src = 'cool-game' AND COALESCE(actual, '') = ''"),
+  ])).catch((e) => { ready = null; throw e; });
   return ready;
 }
 const bump = (env, kind, src, dst) => env.DB.prepare('INSERT INTO carousel_counts (day, kind, src, dst, n) VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT (day, kind, src, dst) DO UPDATE SET n = n + 1').bind(today(), kind, src, dst);
