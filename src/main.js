@@ -13,14 +13,14 @@ import { initAnalytics, track } from './analytics.js'; // PostHog (off until the
 import { archiveRoute, archiveStatus, insertTabs, showUnlockToast, unlockLineHtml, archiveListHtml, archiveResultsHtml } from './archive-client.js'; // share-to-unlock archive
 import { scheduleShareNudge, prepareShareNudge, setNudgeDraft, armNudgeReopen } from './gloat/nudge.js'; // custom gloat pop-up (the loss screen + player are lazy chunks)
 import { syncGloatReopen } from './gloat/reopen.js';
-import './game-carousel.js'; // our games + picked outside games, swipe row (shared with Paxle, Speedometer, Nudge)
+import './game-carousel.js'; // our games + picked outside games, swipe row (shared with Paxle, Speedometer, Standard)
 import { formatBound } from './range-input.js';
 import { mountRangePicker } from './range-picker.js'; // range answers: the zooming Min/Max picker and Go for diamond
 import { RANGE_POINTS } from './range-core.js';
 
 const SITE = 'https://kytheros.app';
 const MADEOF = 'https://paxle.kytheros.app/?utm_source=kytheros'; // cross-promo: Paxle (replaced Made Of 2026-11-27)
-const NUDGE = 'https://nudge.kytheros.app/?utm_source=kytheros'; // sister game: Nudge (word game), same footer card as Paxle
+const STANDARD = 'https://standard.kytheros.app/?utm_source=kytheros'; // sister game: Standard (daily averages game)
 const SPEEDOMETER = 'https://speedometer.kytheros.app/?utm_source=kytheros';
 // Preview play keeps progress in memory and skips daily rankings, sharing and feedback.
 const PAIR_PREVIEW = /^\/preview\/paired\/?$/.test(location.pathname) && (import.meta.env.DEV || window.__KY_PREVIEW?.paired === true);
@@ -119,7 +119,7 @@ app.innerHTML = `
   </ul>
   ${RANGE_PLAY ? '<p>¹ Two numbers in a row, like 7 to 8, also earn Platinum.</p>' : ''}
   <p class="tl-max">Points out of 100 a question. Best day: <b>${MAX_TOTAL}</b>.</p>
-  <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, <a href="${NUDGE}" rel="noopener">Nudge</a>, a daily word game, and <a href="${SPEEDOMETER}" rel="noopener">Speedometer</a>, a daily percent game.</p>
+  <p class="dlg-about">Kytheros is a free daily game by <b>Annapurna Games</b>. Also try <a href="${MADEOF}" rel="noopener">Paxle</a>, a region guessing game, <a href="${STANDARD}" rel="noopener">Standard</a>, a daily averages game, and <a href="${SPEEDOMETER}" rel="noopener">Speedometer</a>, a daily percent game.</p>
   <form method="dialog"><button class="go">LET'S PLAY</button></form>
 </div></dialog>
 <dialog id="fbdlg" aria-labelledby="fb-h"><div class="dlg">
@@ -799,7 +799,7 @@ addEventListener('resize', () => updateScale(false));
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
   const href = a.getAttribute('href') || '';
-  const game = a.dataset.game || (/paxle\.kytheros\.app/.test(href) ? 'paxle' : /nudge\.kytheros\.app/.test(href) ? 'nudge' : /speedometer\.kytheros\.app/.test(href) ? 'speedometer' : '');
+  const game = a.dataset.game || (/paxle\.kytheros\.app/.test(href) ? 'paxle' : /standard\.kytheros\.app/.test(href) ? 'standard' : /speedometer\.kytheros\.app/.test(href) ? 'speedometer' : '');
   if (game) track('promo_clicked', { target: game, where: a.closest('dialog') ? 'help' : 'footer' });
   else if (a.classList.contains('src')) track('source_clicked', { day: DAY, host: (() => { try { return new URL(href).hostname; } catch { return ''; } })() });
 }, true);

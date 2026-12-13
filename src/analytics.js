@@ -1,6 +1,6 @@
 // PostHog product analytics (added 2026-11-29). See worker/analytics.js for the server half.
 //
-// The player's id is the shared first-party `uid` cookie (Domain=kytheros.app, same across Kytheros, Paxle, Nudge).
+// The player's id is the shared first-party `uid` cookie (Domain=kytheros.app, same across Kytheros, Paxle, Standard).
 // It is HttpOnly, so /api/whoami hands it to us; PostHog keeps nothing of its own (persistence: 'memory'), which also
 // sidesteps Safari's 7-day cap on script-set storage. The Worker decides whether analytics is on: no key, no load.
 // posthog-js is a lazy chunk, fetched only when on. Events sent before it is ready are queued.

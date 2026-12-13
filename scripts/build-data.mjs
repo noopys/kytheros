@@ -25,4 +25,7 @@ console.log(`questions.json: ${DAYS.length} days, ${n} questions`);
   const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
   writeFileSync(new URL('../public/carousel.js', import.meta.url), '/* Games carousel: https://kytheros.app/carousel */\n' + read('../src/game-carousel.js') + '\n' + read('../src/carousel-embed.js'));
   console.log('public/carousel.js: written');
+  // Standard (standard.kytheros.app) imports its own copy of the row from public/standard/.
+  writeFileSync(new URL('../public/standard/game-carousel.js', import.meta.url), read('../src/game-carousel.js'));
+  console.log('public/standard/game-carousel.js: written');
 }

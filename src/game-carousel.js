@@ -1,9 +1,10 @@
-/* Game carousel: the "more games" row at the bottom of Kytheros, Paxle, Speedometer and Nudge.
+/* Game carousel: the "more games" row at the bottom of Kytheros, Paxle, Speedometer and Standard.
  *
- * ONE FILE, FOUR GAMES. The canonical copy is noopys/kytheros src/game-carousel.js. Paxle (site/), Speedometer (web/) and
- * Nudge (web/) keep a byte-identical copy; edit the list here, then run kytheros scripts/sync-game-carousel.sh.
+ * ONE FILE, FOUR GAMES. The canonical copy is noopys/kytheros src/game-carousel.js. Paxle (site/) and Speedometer (web/) keep a
+ * byte-identical copy, and Standard's (public/standard/) is written by scripts/build-data.mjs; edit the list here, then run
+ * kytheros scripts/sync-game-carousel.sh.
  *
- * Works as a classic <script> (Paxle) or as a side-effect ES import (Kytheros, Speedometer, Nudge). Defines
+ * Works as a classic <script> (Paxle) or as a side-effect ES import (Kytheros, Speedometer, Standard). Defines
  * globalThis.GameCarousel = { GAMES, ART, mount }. No auto-scroll: the player swipes (touch) or uses the arrows (mouse).
  *
  *   GameCarousel.mount(el, { self: 'kytheros', heading: 'More daily games', newTab: false, onPick: (id) => {} })
@@ -19,7 +20,7 @@
     { id: 'kytheros', name: 'Kytheros', kicker: 'Daily number trivia', url: 'https://kytheros.app/', own: true, preview: true },
     { id: 'paxle', name: 'Paxle', kicker: 'Drop a pin on the globe', url: 'https://paxle.kytheros.app/', own: true, preview: true },
     { id: 'speedometer', name: 'Speedometer', kicker: 'Daily percent game', url: 'https://speedometer.kytheros.app/', own: true, preview: true },
-    { id: 'nudge', name: 'Nudge', kicker: 'Daily word game', url: 'https://nudge.kytheros.app/', own: true, preview: true },
+    { id: 'standard', name: 'Standard', kicker: 'Daily averages game', url: 'https://standard.kytheros.app/', own: true, preview: true },
     { id: 'contexto', name: 'Contexto', kicker: 'Find the secret word', url: 'https://contexto.me/', preview: true },
     { id: 'kabloom', name: 'Kabloom', kicker: 'Daily trivia game', url: 'https://kabloom.io/', preview: true },
   ];
@@ -44,11 +45,12 @@
       + '<g stroke="#3a3a37" stroke-width="2.5" stroke-linecap="round"><path d="M80 44v8"/><path d="M42 58l6 5"/><path d="M118 58l-6 5"/><path d="M33 80l8 2"/><path d="M127 80l-8 2"/><path d="M58 47l3 7"/><path d="M102 47l-3 7"/></g>'
       + '<path d="M80 92L106 58" stroke="#9a3d31" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="92" r="7" fill="#3a3a37"/>'
       + '<rect x="18" y="96" width="124" height="3" rx="1.5" fill="#d3d2ca"/>', '#e9e8e2'),
-    // Nudge: one letter changed, the way the game marks edits.
-    nudge: SVG(
-      '<text x="82" y="76" text-anchor="end" font-family="Iowan Old Style, Charter, Georgia, serif" font-size="42" fill="#37352f">Ira</text>'
-      + '<rect x="84" y="44" width="22" height="40" rx="3" fill="#fbe5e3"/><text x="95" y="76" text-anchor="middle" font-family="Iowan Old Style, Charter, Georgia, serif" font-size="42" fill="#c4423c">q</text><rect x="84" y="63" width="22" height="3" fill="#c4423c"/>'
-      + '<rect x="108" y="44" width="24" height="40" rx="3" fill="#e3f0e6"/><text x="120" y="76" text-anchor="middle" font-family="Iowan Old Style, Charter, Georgia, serif" font-size="42" fill="#2f7a50">n</text>', '#f7f6f3'),
+    // Standard: the crowd's bell curve on graph paper, with the answer line in tomato.
+    standard: SVG(
+      '<g stroke="#e4dccb" stroke-width="1"><path d="M0 20h160M0 40h160M0 60h160M0 80h160M0 100h160M20 0v120M40 0v120M60 0v120M80 0v120M100 0v120M120 0v120M140 0v120"/></g>'
+      + '<path d="M16 96C46 96 54 34 80 34S114 96 144 96Z" fill="#f2c14e" fill-opacity=".75" stroke="#1d2433" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M14 97h132" stroke="#1d2433" stroke-width="3" stroke-linecap="round"/>'
+      + '<path d="M94 24v73" stroke="#e0563b" stroke-width="5" stroke-linecap="round"/><path d="M66 30v67" stroke="#2f5bea" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>', '#f6f1e6'),
     // Contexto: guesses ranked by how close they are (generic bars, not their logo).
     contexto: SVG(
       '<g font-family="ui-sans-serif, -apple-system, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">'

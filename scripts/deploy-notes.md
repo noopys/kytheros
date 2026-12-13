@@ -1,3 +1,11 @@
+## Standard replaces Nudge (2026-12-13)
+- Standard, the daily averages game, lives in this repo and Worker: https://standard.kytheros.app. `worker/index.js` hands every request whose Host is standard.kytheros.app (or standard.localhost in dev) to `worker/standard.js`; `kytheros.app/standard` 301s there.
+- Front end: plain files in `public/standard/` (no Vite step), served from ASSETS under `/standard/`. `public/standard/game-carousel.js` is written by `scripts/build-data.mjs` from `src/game-carousel.js`.
+- Questions: `worker/standard-questions.js`, 70 sourced averages = 14 days of 5. Day 1 = 2026-12-13 (#1), rollover midnight Pacific; after day 14 (Dec 26) the bank repeats from day 1 until more are added.
+- D1 (DB, binding `kytheros`): tables `standard_guesses`, `standard_scores`, `standard_shares` are created lazily (CREATE IF NOT EXISTS), like the other lazy tables. Player ids starting `e2etest` are never stored.
+- Hosting: custom domains are passed on the command line in `scripts/deploy.sh` (`--domain kytheros.app --domain www.kytheros.app --domain standard.kytheros.app`). wrangler replaces the script's custom domains with that list, so add any new host there. `"workers_dev": true` in wrangler.jsonc keeps the workers.dev host on. No routes in wrangler.jsonc on purpose: `wrangler dev` would rewrite request URLs to the first route and change the e2e gate.
+- Nudge: removed from the games row, "also try" links, how-to-play and tests in Kytheros, Paxle and Speedometer. nudge.kytheros.app, its repo and NUDGE_DB are untouched and still up; the /players dashboard still reads NUDGE_DB.
+
 ## Range answers go live (2026-12-12, puzzle #33)
 
 - From #33 the daily game and its archive use the range picker (`src/range-picker.js`, scoring in `src/range-core.js`, scoring_version 4). Days before #33 and their archive keep the single number.

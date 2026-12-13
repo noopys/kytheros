@@ -75,7 +75,7 @@ async function run(label, ctxOpts, plan, tag) {
   check(clip.split('\n')[0] === `KYTHEROS #${day} · ${total}/${MAX_TOTAL}` && clip.split('\n').length === 3 && clip.split('\n')[1] === emo && (/\/s\/[2-9A-HJ-NP-Z]{5,6}$/.test(shareLine) || /\/r\/share$/.test(shareLine)), 'share text copied (title + total, one tier emoji per question, short link)');
   console.log(clip.split('\n').map(l => '      | ' + l).join('\n'));
   const row = await page.$$eval('#gamecarousel a.gc-card', (as) => as.map((a) => a.dataset.game + ' ' + a.getAttribute('href')));
-  check(row.join('|') === 'paxle https://paxle.kytheros.app/?utm_source=kytheros|speedometer https://speedometer.kytheros.app/?utm_source=kytheros|nudge https://nudge.kytheros.app/?utm_source=kytheros|contexto https://contexto.me/|kabloom https://kabloom.io/', 'more-games row: our games first (with utm_source), then Contexto and Kabloom');
+  check(row.join('|') === 'paxle https://paxle.kytheros.app/?utm_source=kytheros|speedometer https://speedometer.kytheros.app/?utm_source=kytheros|standard https://standard.kytheros.app/?utm_source=kytheros|contexto https://contexto.me/|kabloom https://kabloom.io/', 'more-games row: our games first (with utm_source), then Contexto and Kabloom');
   // Custom gloat pop-up (~2 s after the finish) while gloats are open; closing it must leave the results untouched.
   const gst = await fetch(BASE + '/api/gloat/status').then((r) => r.json()).catch(() => null);
   if (gst && gst.open === true) {
@@ -137,10 +137,10 @@ check((await fetch(BASE + '/api/share', { method: 'POST', headers: { 'content-ty
 const html = await (await fetch(BASE + '/')).text();
 check(html.includes('og:image') && html.includes('application/ld+json'), 'index has OG + JSON-LD');
 check(/<h1[^>]*>Kytheros<\/h1>/.test(html) && html.includes('href="/how-to-play"'), 'index has crawlable H1 + how-to-play link');
-check(html.includes('https://paxle.kytheros.app/?utm_source=kytheros') && html.includes('https://nudge.kytheros.app/?utm_source=kytheros') && html.includes('https://speedometer.kytheros.app/?utm_source=kytheros'), 'index pre-js links sister games');
+check(html.includes('https://paxle.kytheros.app/?utm_source=kytheros') && html.includes('https://standard.kytheros.app/?utm_source=kytheros') && html.includes('https://speedometer.kytheros.app/?utm_source=kytheros'), 'index pre-js links sister games');
 const how = await (await fetch(BASE + '/how-to-play')).text();
 check(how.includes('<h1>How to play Kytheros</h1>'), 'how-to-play H1 is descriptive');
-check(how.includes('https://paxle.kytheros.app/?utm_source=kytheros') && how.includes('https://nudge.kytheros.app/?utm_source=kytheros') && how.includes('https://speedometer.kytheros.app/?utm_source=kytheros'), 'how-to-play links sister games');
+check(how.includes('https://paxle.kytheros.app/?utm_source=kytheros') && how.includes('https://standard.kytheros.app/?utm_source=kytheros') && how.includes('https://speedometer.kytheros.app/?utm_source=kytheros'), 'how-to-play links sister games');
 const priv = await (await fetch(BASE + '/privacy')).text();
 check(priv.includes('name="description" content="Privacy policy for Kytheros') && !priv.includes('for Kytheros for Kytheros'), 'privacy meta description is clean');
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);

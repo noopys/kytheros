@@ -19,6 +19,7 @@ import { handleGloat, isGloatPath } from './gloat.js';
 import { distFor } from './tierdist.js';
 import { handleCalendarFeed, validTimeZone, calendarUaFamily } from './calendar.js';
 import { handleCarousel, handleCarouselAdds } from './carousel.js';
+import { handleStandard, isStandardHost, STANDARD_ORIGIN } from './standard.js';
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
@@ -474,6 +475,8 @@ async function handleRequest(request, env, ctx, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (isStandardHost(url.hostname)) return handleStandard(request, env, ctx, url); // Standard, the daily averages game (worker/standard.js)
+    if (/^\/standard(\/|$)/.test(url.pathname)) return Response.redirect(STANDARD_ORIGIN + '/', 301);
     const moved = routeHost(request, url);
     if (moved) return moved;
     if (url.pathname === '/ingest' || url.pathname.startsWith('/ingest/')) { try { return await ingestProxy(request, env, url); } catch { return bad('bad gateway', 502); } }

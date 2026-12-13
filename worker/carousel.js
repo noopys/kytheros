@@ -19,11 +19,11 @@ const { GAMES, ART } = globalThis.GameCarousel;
 
 // Every game in the network. hosts: the sites that count as that game (to leave it out of its own row and credit its clicks).
 // To add a game: add it here (and to GAMES in src/game-carousel.js if it should also be in the built-in fallback list).
-const HOSTS = { kytheros: ['kytheros.app'], paxle: ['paxle.kytheros.app'], speedometer: ['speedometer.kytheros.app'], nudge: ['nudge.kytheros.app'], contexto: ['contexto.me'], kabloom: ['kabloom.io'] };
+const HOSTS = { kytheros: ['kytheros.app'], paxle: ['paxle.kytheros.app'], speedometer: ['speedometer.kytheros.app'], standard: ['standard.kytheros.app'], contexto: ['contexto.me'], kabloom: ['kabloom.io'] };
 const NETWORK = GAMES.map((g) => ({ ...g, hosts: HOSTS[g.id] || [new URL(g.url).hostname] }));
 const BY_ID = new Map(NETWORK.map((g) => [g.id, g]));
 // Card pictures: each game's link-preview image. Known ones are listed; for the rest the og:image on the game's home page is used.
-const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://paxle.kytheros.app/og-v2.png', nudge: 'https://nudge.kytheros.app/og-v2.png' };
+const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://paxle.kytheros.app/og-v2.png', standard: 'https://standard.kytheros.app/og.png' };
 
 // Which games to show to a given requester. This is the one place to change the rules (rotation, weighting by
 // players sent, per-game deals). Today: Logan's own games first, then the outside games ranked by how many players each

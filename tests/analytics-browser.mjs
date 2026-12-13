@@ -92,7 +92,7 @@ async function visit(label, whoami, path = '/', act = null, until = null) {
     await page.click('#help'); await page.waitForTimeout(200); await page.keyboard.press('Escape');
     await page.evaluate(() => { // click both sister-game promos without leaving the page
       document.addEventListener('click', (e) => { if (e.target.closest('a.gc-card')) e.preventDefault(); });
-      document.querySelector('a.gc-card[data-game="paxle"]').click(); document.querySelector('a.gc-card[data-game="nudge"]').click();
+      document.querySelector('a.gc-card[data-game="paxle"]').click(); document.querySelector('a.gc-card[data-game="standard"]').click();
     });
     for (let i = 0; i < 6; i++) {
       await page.waitForSelector('#gin'); await page.fill('#gin', '3'); await page.click('#gobtn');
@@ -107,7 +107,7 @@ async function visit(label, whoami, path = '/', act = null, until = null) {
   const names = r.events.map((e) => e.event);
   console.log('    events: ' + names.join(', '));
   check(by('help_opened').length === 1 && by('help_opened')[0].properties.from === 'header', 'help_opened (header)');
-  check(by('promo_clicked').map((e) => e.properties.target).sort().join() === 'nudge,paxle', 'promo_clicked for paxle and nudge');
+  check(by('promo_clicked').map((e) => e.properties.target).sort().join() === 'paxle,standard', 'promo_clicked for paxle and standard');
   // Key events moved to the Worker (2026-12-01): the browser must NOT also send them, or PostHog would count them twice.
   for (const n of ['game_started', 'question_answered', 'game_finished', 'share_clicked', 'share_link_opened', 'archive_unlocked']) check(by(n).length === 0, `browser does not send ${n} (the Worker does)`);
   check(r.events.every((e) => e.properties.distinct_id === UID && e.properties.game === 'kytheros'), 'every event has the uid and game');

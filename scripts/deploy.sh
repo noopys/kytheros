@@ -23,7 +23,9 @@ env -u GITHUB_TOKEN_PAXLE -u GITHUB_TOKEN_KYTHEROS npm run build >/dev/null   # 
 rm node_modules; mkdir -p node_modules/.cache
 "$WR" d1 migrations list kytheros --remote 2>/dev/null | grep -q "No migrations to apply" || echo "WARN: pending D1 migrations; apply them deliberately (deploy-notes), not applied here"
 PREV=$("$WR" deployments list --name kytheros 2>/dev/null | grep -o '(100%) [0-9a-f-]*' | tail -1 | cut -c8-)
-"$WR" deploy 2>&1 | grep -v -i -E "token|secret|SOURCES_KEY" | tee /tmp/ky-deploy-$SHA.log
+# Custom domains are listed here, not in wrangler.jsonc (routes there would change what `wrangler dev` serves in the e2e gate).
+# wrangler REPLACES the script's custom domains with exactly this list, so every host the Worker serves must stay on it.
+"$WR" deploy --domain kytheros.app --domain www.kytheros.app --domain standard.kytheros.app 2>&1 | grep -v -i -E "token|secret|SOURCES_KEY" | tee /tmp/ky-deploy-$SHA.log
 VER=$(grep -o 'Current Version ID: [0-9a-f-]*' /tmp/ky-deploy-$SHA.log | cut -d' ' -f4)
 echo "deployed main $SHA: live $VER, rollback $PREV"
 # record what is live (the auto-deployer idles when origin/main is already live)
