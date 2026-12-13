@@ -23,11 +23,16 @@ env -u GITHUB_TOKEN_PAXLE -u GITHUB_TOKEN_KYTHEROS npm run build >/dev/null   # 
 rm node_modules; mkdir -p node_modules/.cache
 "$WR" d1 migrations list kytheros --remote 2>/dev/null | grep -q "No migrations to apply" || echo "WARN: pending D1 migrations; apply them deliberately (deploy-notes), not applied here"
 PREV=$("$WR" deployments list --name kytheros 2>/dev/null | grep -o '(100%) [0-9a-f-]*' | tail -1 | cut -c8-)
-# Custom domains are listed here, not in wrangler.jsonc (routes there would change what `wrangler dev` serves in the e2e gate).
-# wrangler REPLACES the script's custom domains with exactly this list, so every host the Worker serves must stay on it.
-"$WR" deploy --domain kytheros.app --domain www.kytheros.app --domain standard.kytheros.app 2>&1 | grep -v -i -E "token|secret|SOURCES_KEY" | tee /tmp/ky-deploy-$SHA.log
+"$WR" deploy 2>&1 | grep -v -i -E "token|secret|SOURCES_KEY" | tee /tmp/ky-deploy-$SHA.log
 VER=$(grep -o 'Current Version ID: [0-9a-f-]*' /tmp/ky-deploy-$SHA.log | cut -d' ' -f4)
 echo "deployed main $SHA: live $VER, rollback $PREV"
+# Custom domains, as a separate step that can't fail the deploy. They are not in wrangler.jsonc on purpose: routes there would
+# change what `wrangler dev` serves in the e2e gate. wrangler REPLACES the script's custom domains with exactly this list, so
+# every host the Worker serves must stay on it (kytheros.app, www, and Standard's standard.kytheros.app).
+printf '{"name":"kytheros","main":"worker/index.js","compatibility_date":"2026-11-01","workers_dev":true,"routes":[%s]}\n' \
+  '{"pattern":"kytheros.app","custom_domain":true},{"pattern":"www.kytheros.app","custom_domain":true},{"pattern":"standard.kytheros.app","custom_domain":true}' > wrangler.domains.json
+if "$WR" triggers deploy -c wrangler.domains.json 2>&1 | grep -v -i -E "token|secret|SOURCES_KEY" | tee -a /tmp/ky-deploy-$SHA.log; then echo "custom domains: ok"
+else echo "WARN: custom domain step failed (the new version is live anyway); see the wrangler output above"; fi
 # record what is live (the auto-deployer idles when origin/main is already live)
 python3 - "$FULL" "$VER" "$PREV" <<'PY'
 import json, sys, datetime
