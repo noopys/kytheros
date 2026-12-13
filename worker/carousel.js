@@ -234,6 +234,31 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #2a3270}th{color:
 <p class="m">Change the window with &amp;days=7 or &amp;days=90. Raw data: &amp;format=json.</p></main></body></html>`, 'no-store');
 }
 
+// kytheros.app/carousel-adds?key=: just the list of games that have added the tag (same key as the stats page).
+async function adds(env) {
+  await ensure(env);
+  const rows = ((await env.DB.prepare("SELECT * FROM carousel_sites WHERE src != 'carousel-page' ORDER BY last_seen DESC").all()).results) || [];
+  const ago = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+  const li = rows.map((s) => {
+    const known = BY_ID.has(s.src), nm = known ? name(s.src) : (s.claimed || s.src);
+    const site = s.actual ? `<a href="https://${esc(s.actual)}/" target="_blank" rel="noopener noreferrer">${esc(s.actual)}</a>` : '<span class="m">site not known</span>';
+    return `<li><b>${esc(nm)}</b>${known && BY_ID.get(s.src).own ? ' <span class="tag">yours</span>' : ''}${s.approved ? ' <span class="tag on">in rows</span>' : ''}<br>${site}${s.actual && !s.verified ? ' <span class="m">(not confirmed)</span>' : ''}<br><span class="m">Last seen ${ago(s.last_seen)} · ${s.loads} loads</span></li>`;
+  }).join('');
+  return html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Carousel adds</title><style>body{margin:0;background:#0b1030;color:#e9ecff;font:16px/1.45 system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:24px 16px 48px}
+h1{color:#ffd23f;font-size:22px;margin:0 0 4px}.m{color:#a3a9d6;font-size:14px}ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+li{background:#1a1f45;border:2px solid #3a4378;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}a{color:#8fd3ff}
+.tag{font-size:12px;padding:1px 7px;border-radius:99px;background:#262c5c;color:#b9b3ff}.tag.on{background:#2d4a2a;color:#9be39b}</style></head><body><main>
+<h1>Games using the carousel (${rows.length})</h1><p class="m">Every game that has loaded the carousel tag, most recent first.</p>
+<ul>${li || '<li class="m">No games yet.</li>'}</ul></main></body></html>`, 'no-store');
+}
+
+/** kytheros.app/carousel-adds. Returns a Response. */
+export async function handleCarouselAdds(request, env, url) {
+  if (!keyOk(url, env) || !env.DB) return new Response('not found', { status: 404 });
+  return adds(env);
+}
+
 /** Routes /carousel and /carousel/*. Returns a Response or null. */
 export async function handleCarousel(request, env, ctx, url) {
   const p = url.pathname;
