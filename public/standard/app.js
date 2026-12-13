@@ -144,13 +144,16 @@ function makeDial(host, q, start, onChange) {
     const a = samples[0], b = samples[samples.length - 1];
     const dt = b && a ? b[0] - a[0] : 0;
     vel = dt > 0 && e.timeStamp - b[0] < 80 ? -(b[1] - a[1]) / dt / ppu : 0; // units per ms
+    // only fling the way the finger was going
+    if (b && Math.sign(vel) !== Math.sign(px0 - b[1])) vel = 0;
     if (Math.abs(vel * ppu) > 0.15) glide(); else set(snap(q, v));
   };
   dial.addEventListener('pointerup', end); dial.addEventListener('pointercancel', end);
   function glide() {
-    let t0 = performance.now();
+    let t0 = null;
     const step = (t) => {
-      const dt = Math.min(40, t - t0); t0 = t;
+      // A frame's timestamp can be older than the release, so never step backwards in time.
+      const dt = t0 === null ? 16 : Math.max(0, Math.min(40, t - t0)); t0 = t;
       set(v + vel * dt);
       vel *= Math.pow(0.9955, dt);
       if ((v <= q.min || v >= q.max) || Math.abs(vel * ppu) < 0.02) { set(snap(q, v)); return; }
