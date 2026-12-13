@@ -12,6 +12,7 @@
 // Tables (created on first use, never dropped): standard_guesses, standard_scores, standard_shares.
 // Player ids starting "e2etest" are answered normally but never stored (live smoke tests).
 import DAYS from './standard-questions.js';
+import ART from './standard-art.js';
 import { ptYmd } from '../src/core.js';
 import { captureServer, isLiveRequest, isBot } from './analytics.js';
 
@@ -67,7 +68,7 @@ async function ensure(env) {
   return ready;
 }
 
-const publicQ = (q, i) => ({ n: i + 1, q: q.q, pre: q.pre, suf: q.suf, min: q.min, max: q.max, step: q.step });
+const publicQ = (q, i) => ({ n: i + 1, q: q.q, pre: q.pre, suf: q.suf, min: q.min, max: q.max, step: q.step, art: ART[q.id] || null });
 function checkDay(day, now = Date.now()) {
   const today = standardDay(now);
   // Yesterday stays open so someone mid-game at midnight can finish.

@@ -1,5 +1,6 @@
 // Standard: the daily averages game (front end, no build step). Server: worker/standard.js.
 import './game-carousel.js';
+import { mountArt } from './art.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const STORE = 'standard:v1';
@@ -21,9 +22,9 @@ S.days = S.days || {};
   const code = (u.searchParams.get('s') || '').toUpperCase();
   if (ref && !S.source) S.source = ref;
   if (/^[2-9A-HJ-NP-Z]{6}$/.test(code) && !S.clickCode) S.clickCode = code;
-  // Live smoke tests: ?pid=e2etest… plays as a test player, whose guesses the server never stores.
+  // Live smoke tests: ?pid=e2etest<9+ more> plays as a test player, whose guesses the server never stores.
   const pid = u.searchParams.get('pid') || '';
-  if (/^e2etest[a-z0-9_-]{0,40}$/i.test(pid)) S.playerId = pid;
+  if (/^e2etest[A-Za-z0-9-]{9,57}$/.test(pid) && pid !== S.playerId) { S.playerId = pid; S.days = {}; } // a new test player starts fresh // same rule as the server: 16-64 letters, digits or dashes
   if (u.search) history.replaceState(null, '', u.pathname);
 }
 save();
@@ -267,6 +268,7 @@ function showQuestion(i) {
   stage.innerHTML = `<section class="card fade-in">
     <div class="qhead"><span class="pill">Q${i + 1} of ${PER_DAY}</span><span class="pill soft">Average</span></div>
     <h1 class="qtext">${esc(q.q)}</h1>
+    <div class="art" id="art"></div>
     <div class="readout">
       <button class="nudge" id="minus" aria-label="Lower"><svg viewBox="0 0 16 16"><path d="M3 8h10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
       <button class="value" id="value" aria-label="Your guess, tap to type"></button>
@@ -277,8 +279,10 @@ function showQuestion(i) {
     <button class="btn primary" id="lock">Lock it in</button>
   </section>`;
   const valueEl = $('#value');
+  const art = mountArt($('#art'), q.art);
   const dial = makeDial($('#dialhost'), q, start, (s, fromUser) => {
     valueEl.innerHTML = fmtHtml(q, s);
+    art((s - q.min) / (q.max - q.min), s);
     ds.draft = { n: i, v: s };
     if (fromUser && !S.dragged) { S.dragged = 1; $('#hint').classList.add('gone'); }
   });
