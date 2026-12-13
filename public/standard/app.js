@@ -21,6 +21,9 @@ S.days = S.days || {};
   const code = (u.searchParams.get('s') || '').toUpperCase();
   if (ref && !S.source) S.source = ref;
   if (/^[2-9A-HJ-NP-Z]{6}$/.test(code) && !S.clickCode) S.clickCode = code;
+  // Live smoke tests: ?pid=e2etest… plays as a test player, whose guesses the server never stores.
+  const pid = u.searchParams.get('pid') || '';
+  if (/^e2etest[a-z0-9_-]{0,40}$/i.test(pid)) S.playerId = pid;
   if (u.search) history.replaceState(null, '', u.pathname);
 }
 save();
