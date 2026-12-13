@@ -1,3 +1,4 @@
 -- Games carousel network counts (worker/carousel.js also creates these on first use with the same SQL, so applying this is optional).
 CREATE TABLE IF NOT EXISTS carousel_counts (day TEXT NOT NULL, kind TEXT NOT NULL, src TEXT NOT NULL, dst TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, src, dst));
 CREATE TABLE IF NOT EXISTS carousel_sites (src TEXT PRIMARY KEY, claimed TEXT, actual TEXT, verified INTEGER NOT NULL DEFAULT 0, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, loads INTEGER NOT NULL DEFAULT 0, url TEXT, image TEXT, description TEXT, page_image TEXT, page_description TEXT, approved INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS carousel_links (code TEXT PRIMARY KEY, clicks INTEGER NOT NULL DEFAULT 0, first_click INTEGER NOT NULL, last_click INTEGER NOT NULL);

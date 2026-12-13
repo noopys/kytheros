@@ -7,6 +7,7 @@
 //   GET /carousel/art/<id>.svg    drawn card art for games that have it
 //   GET /carousel/img/<id>        the game's link-preview picture (its og:image), fetched once a day and served from here
 //   GET /carousel/stats?key=      who sends players to whom, and which sites use the carousel (SOURCES_KEY)
+//   GET /carousel/<4 letters>    the same page, with one click counted for that code (links Logan hands out)
 //   POST /carousel/stats/show?key=&src=&on=1|0   put an outside game into everyone's rows, or take it out
 // The embed itself is /carousel.js (public/, written by scripts/build-data.mjs from src/game-carousel.js + src/carousel-embed.js).
 import '../src/game-carousel.js';
@@ -106,6 +107,7 @@ let ready = null;
 function ensure(env) {
   if (!ready) ready = env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS carousel_counts (day TEXT NOT NULL, kind TEXT NOT NULL, src TEXT NOT NULL, dst TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, src, dst))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS carousel_links (code TEXT PRIMARY KEY, clicks INTEGER NOT NULL DEFAULT 0, first_click INTEGER NOT NULL, last_click INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS carousel_sites (src TEXT PRIMARY KEY, claimed TEXT, actual TEXT, verified INTEGER NOT NULL DEFAULT 0, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, loads INTEGER NOT NULL DEFAULT 0, url TEXT, image TEXT, description TEXT, page_image TEXT, page_description TEXT, approved INTEGER NOT NULL DEFAULT 0)'),
   ]).catch((e) => { ready = null; throw e; });
   return ready;
@@ -234,10 +236,13 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #2a3270}th{color:
 <p class="m">Change the window with &amp;days=7 or &amp;days=90. Raw data: &amp;format=json.</p></main></body></html>`, 'no-store');
 }
 
-// kytheros.app/carousel-adds?key=: just the list of games that have added the tag (same key as the stats page).
+// kytheros.app/carousel-adds: tracked link clicks, then every game that has added the tag. Open to anyone (Logan's call).
 async function adds(env) {
   await ensure(env);
-  const rows = ((await env.DB.prepare("SELECT * FROM carousel_sites WHERE src != 'carousel-page' ORDER BY last_seen DESC").all()).results) || [];
+  const [rows, links] = await Promise.all([
+    env.DB.prepare("SELECT * FROM carousel_sites WHERE src != 'carousel-page' ORDER BY last_seen DESC").all().then((r) => r.results || []),
+    env.DB.prepare('SELECT * FROM carousel_links ORDER BY last_click DESC').all().then((r) => r.results || []),
+  ]);
   const ago = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   const li = rows.map((s) => {
     const known = BY_ID.has(s.src), nm = known ? name(s.src) : (s.claimed || s.src);
@@ -249,13 +254,15 @@ async function adds(env) {
 h1{color:#ffd23f;font-size:22px;margin:0 0 4px}.m{color:#a3a9d6;font-size:14px}ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
 li{background:#1a1f45;border:2px solid #3a4378;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}a{color:#8fd3ff}
 .tag{font-size:12px;padding:1px 7px;border-radius:99px;background:#262c5c;color:#b9b3ff}.tag.on{background:#2d4a2a;color:#9be39b}</style></head><body><main>
-<h1>Games using the carousel (${rows.length})</h1><p class="m">Every game that has loaded the carousel tag, most recent first.</p>
+<h1>Carousel links clicked (${links.length})</h1><p class="m">Any kytheros.app/carousel/ link ending in four letters opens the carousel page and is counted here.</p>
+<ul>${links.map((l) => `<li><b>kytheros.app/carousel/${esc(l.code)}</b><br><span class="m">${l.clicks} ${l.clicks === 1 ? 'click' : 'clicks'} · last ${ago(l.last_click)}</span></li>`).join('') || '<li class="m">No link clicks yet.</li>'}</ul>
+<h1 style="margin-top:28px">Games using the carousel (${rows.length})</h1><p class="m">Every game that has loaded the carousel tag, most recent first.</p>
 <ul>${li || '<li class="m">No games yet.</li>'}</ul></main></body></html>`, 'no-store');
 }
 
 /** kytheros.app/carousel-adds. Returns a Response. */
 export async function handleCarouselAdds(request, env, url) {
-  if (!keyOk(url, env) || !env.DB) return new Response('not found', { status: 404 });
+  if (!env.DB) return new Response('not found', { status: 404 });
   return adds(env);
 }
 
@@ -279,6 +286,15 @@ export async function handleCarousel(request, env, ctx, url) {
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   if (p === '/carousel' || p === '/carousel/') return html(PAGE.html);
+  const code = p.match(/^\/carousel\/([a-zA-Z]{4})\/?$/);
+  if (code) {
+    const c = code[1].toLowerCase();
+    if (request.method === 'GET' && env.DB && !isBot(request.headers.get('user-agent') || '')) {
+      const now = Date.now();
+      ctx.waitUntil(ensure(env).then(() => env.DB.prepare('INSERT INTO carousel_links (code, clicks, first_click, last_click) VALUES (?1, 1, ?2, ?2) ON CONFLICT (code) DO UPDATE SET clicks = clicks + 1, last_click = ?2').bind(c, now).run()).catch(() => {}));
+    }
+    return html(PAGE.html, 'no-store');
+  }
 
   if (p === '/carousel/games') {
     const who = requester(request, url);
