@@ -25,14 +25,26 @@ const BY_ID = new Map(NETWORK.map((g) => [g.id, g]));
 const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://paxle.kytheros.app/og-v2.png', nudge: 'https://nudge.kytheros.app/og-v2.png' };
 
 // Which games to show to a given requester. This is the one place to change the rules (rotation, weighting by
-// players sent, per-game deals). Today: Logan's own games first, then the outside games, never the requester itself.
+// players sent, per-game deals). Today: Logan's own games first, then the outside games ranked by how many players each
+// sent through its carousel in the last 30 days (ties keep list order), never the requester itself.
 // Outside games that added the tag show up once Logan turns them on from the stats page (carousel_sites.approved).
 async function pickGames(who, env) {
-  const sites = await joinedGames(env);
+  const [sites, sent] = await Promise.all([joinedGames(env), playersSent(env)]);
   const network = NETWORK.map((g) => withOwnLook(g, sites.get(g.id)));
   const outside = [...sites.values()].filter((r) => r.approved && !BY_ID.has(r.src) && r.url).map(outsideGame);
   const list = [...network, ...outside].filter((g) => g.id !== who.src && g.id !== who.fromSite);
-  return [...list.filter((g) => g.own), ...list.filter((g) => !g.own)];
+  const others = list.filter((g) => !g.own).map((g, i) => [g, sent.get(g.id) || 0, i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).map((x) => x[0]);
+  return [...list.filter((g) => g.own), ...others];
+}
+// Players each game sent to the others over the last 30 days (clicks out of its carousel).
+async function playersSent(env) {
+  if (!env.DB) return new Map();
+  try {
+    await ensure(env);
+    const since = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
+    const r = await env.DB.prepare("SELECT src, SUM(n) AS n FROM carousel_counts WHERE kind = 'click' AND day >= ?1 GROUP BY src").bind(since).all();
+    return new Map((r.results || []).map((x) => [x.src, x.n]));
+  } catch { return new Map(); }
 }
 // Games that added the tag, keyed by src. Read once per request; empty when the database isn't there.
 async function joinedGames(env) {
