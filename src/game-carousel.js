@@ -4,7 +4,7 @@
  * Nudge (web/) keep a byte-identical copy; edit the list here, then run kytheros scripts/sync-game-carousel.sh.
  *
  * Works as a classic <script> (Paxle) or as a side-effect ES import (Kytheros, Speedometer, Nudge). Defines
- * globalThis.GameCarousel = { GAMES, mount }. No auto-scroll: the player swipes (touch) or uses the arrows (mouse).
+ * globalThis.GameCarousel = { GAMES, ART, mount }. No auto-scroll: the player swipes (touch) or uses the arrows (mouse).
  *
  *   GameCarousel.mount(el, { self: 'kytheros', heading: 'More daily games', newTab: false, onPick: (id) => {} })
  *
@@ -16,15 +16,15 @@
 
   // Our games first, then outside games. own: true adds ?utm_source=<self>; outside games always open in a new tab.
   const GAMES = [
-    { id: 'kytheros', name: 'Kytheros', kicker: 'Daily number trivia', url: 'https://kytheros.app/', own: true },
-    { id: 'paxle', name: 'Paxle', kicker: 'Drop a pin on the globe', url: 'https://paxle.kytheros.app/', own: true },
-    { id: 'speedometer', name: 'Speedometer', kicker: 'Daily percent game', url: 'https://speedometer.kytheros.app/', own: true },
-    { id: 'nudge', name: 'Nudge', kicker: 'Daily word game', url: 'https://nudge.kytheros.app/', own: true },
-    { id: 'contexto', name: 'Contexto', kicker: 'Find the secret word', url: 'https://contexto.me/' },
-    { id: 'kabloom', name: 'Kabloom', kicker: 'Daily trivia game', url: 'https://kabloom.io/' },
+    { id: 'kytheros', name: 'Kytheros', kicker: 'Daily number trivia', url: 'https://kytheros.app/', own: true, preview: true },
+    { id: 'paxle', name: 'Paxle', kicker: 'Drop a pin on the globe', url: 'https://paxle.kytheros.app/', own: true, preview: true },
+    { id: 'speedometer', name: 'Speedometer', kicker: 'Daily percent game', url: 'https://speedometer.kytheros.app/', own: true, preview: true },
+    { id: 'nudge', name: 'Nudge', kicker: 'Daily word game', url: 'https://nudge.kytheros.app/', own: true, preview: true },
+    { id: 'contexto', name: 'Contexto', kicker: 'Find the secret word', url: 'https://contexto.me/', preview: true },
+    { id: 'kabloom', name: 'Kabloom', kicker: 'Daily trivia game', url: 'https://kabloom.io/', preview: true },
   ];
 
-  // Cover art, drawn here so no game hotlinks another site's images. 160x120 viewBox, cropped to the tile.
+  // Drawn cover art: shows at once, and stays if a game's preview picture (from kytheros.app/carousel/img/) can't load. 160x120 viewBox, cropped to the tile.
   const SVG = (body, bg, crisp) => `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"${crisp ? ' shape-rendering="crispEdges"' : ''}><rect width="160" height="120" fill="${bg}"/>${body}</svg>`;
   const ART = {
     // Kytheros: the tier stack from its favicon on the night sky.
@@ -87,6 +87,8 @@
 .gc .gc-card:focus-visible{outline:2px solid var(--gc-focus,currentColor);outline-offset:-2px}
 .gc .gc-art{display:block;aspect-ratio:4/3;overflow:hidden;line-height:0}
 .gc .gc-art svg{display:block;width:100%;height:100%}
+.gc .gc-art{position:relative}
+.gc .gc-art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .gc .gc-txt{display:flex;flex-direction:column;gap:2px;padding:7px 10px 9px;min-width:0}
 .gc .gc-name{font:var(--gc-name-font,700 15px/1.15 system-ui,sans-serif);color:var(--gc-name,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gc .gc-kick{font:var(--gc-kick-font,13px/1.2 system-ui,sans-serif);color:var(--gc-muted,#777);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -106,30 +108,71 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ARROW = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-  function injectCss() {
-    if (typeof document === 'undefined' || document.getElementById('gc-css')) return;
+  // The network's live list: kytheros.app picks the games for each request and counts views and clicks.
+  const LIST_URL = 'https://kytheros.app/carousel/games';
+  const PREVIEW_URL = 'https://kytheros.app/carousel/img/'; // each game's link-preview picture, served through kytheros.app
+  const isLocal = () => typeof location === 'undefined' || location.protocol === 'file:' || /^(localhost|127\.|0\.0\.0\.0|\[::1\]|$)/.test(location.hostname);
+
+  function injectCss(el) {
+    if (typeof document === 'undefined') return;
+    const root = el && el.getRootNode ? el.getRootNode() : document;
+    if (typeof ShadowRoot !== 'undefined' && root instanceof ShadowRoot) { // the embed draws inside its own shadow root
+      if (!root.querySelector('#gc-css')) { const st = document.createElement('style'); st.id = 'gc-css'; st.textContent = CSS; root.prepend(st); }
+      return;
+    }
+    if (document.getElementById('gc-css')) return;
     const st = document.createElement('style'); st.id = 'gc-css'; st.textContent = CSS;
     (document.head || document.documentElement).prepend(st); // first in <head>: the game's own stylesheet comes later and wins
   }
 
   function hrefFor(g, self) {
-    if (!g.own || !self) return g.url;
+    if (g.tracked || !g.own || !self) return g.url; // tracked links from kytheros.app already carry everything
     return g.url + (g.url.includes('?') ? '&' : '?') + 'utm_source=' + encodeURIComponent(self);
   }
 
+  function cardsHtml(games, self, newTab) {
+    return games.map((g) => {
+      const blank = !g.own || newTab;
+      const src = g.image || (g.preview && !isLocal() ? PREVIEW_URL + encodeURIComponent(g.id) : '');
+      const art = (ART[g.id] || '') + (src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '');
+      return `<li class="gc-item"><a class="gc-card gc-${esc(g.id)}" data-game="${esc(g.id)}" href="${esc(hrefFor(g, self))}"${blank ? ' target="_blank"' : ''} rel="noopener" aria-label="${esc(g.name)}: ${esc(g.kicker || '')}${blank ? ' (opens in a new tab)' : ''}">`
+        + `<span class="gc-art">${art}</span><span class="gc-txt"><b class="gc-name">${esc(g.name)}</b><span class="gc-kick">${esc(g.kicker || '')}</span></span></a></li>`;
+    }).join('');
+  }
+
+  // Ask kytheros.app which games to show here. Resolves to a list, or null on any failure (the caller keeps what it has).
+  // extra: how this game should look in other games' rows ({ image, description }; both optional, the game's link preview is used otherwise).
+  function fetchList(gameUrl, api, extra) {
+    if (typeof fetch !== 'function' || !gameUrl) return Promise.resolve(null);
+    let q = '?game=' + encodeURIComponent(gameUrl);
+    if (extra && extra.image) q += '&image=' + encodeURIComponent(extra.image);
+    if (extra && extra.description) q += '&description=' + encodeURIComponent(extra.description);
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const t = setTimeout(() => ctl && ctl.abort(), 4000);
+    return fetch((api || LIST_URL) + q, { credentials: 'omit', cache: 'no-store', signal: ctl && ctl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const list = d && Array.isArray(d.games) ? d.games.filter((g) => g && g.id && g.name && /^https:\/\//.test(g.url || '')) : null;
+        return list && list.length ? list.map((g) => ({ id: String(g.id), name: String(g.name), kicker: String(g.kicker || ''), url: g.url, image: g.image, own: !!g.own, tracked: true })) : null;
+      })
+      .catch(() => null)
+      .finally(() => clearTimeout(t));
+  }
+
+  // mount(el, { self, heading, newTab, onPick, games, gameUrl, image, description, live, api })
+  //   self: our game's id (left out of the row; own links get ?utm_source=self until the live list arrives).
+  //   live: ask kytheros.app for the list (default: on, except on localhost); gameUrl: who is asking (default: self's url).
+  //   image, description: how the asking game should look in other games' rows (optional; its link preview is the fallback).
+  //   games: start from this list instead of the built-in one ([] = show nothing until the live list arrives).
   function mount(el, opts) {
     opts = opts || {};
     if (!el || el.querySelector('.gc')) return null; // once per container
-    injectCss();
+    injectCss(el);
     const self = opts.self || '';
-    const games = GAMES.filter((g) => g.id !== self);
+    const games = Array.isArray(opts.games) ? opts.games : GAMES.filter((g) => g.id !== self);
     const heading = opts.heading === undefined ? 'More daily games' : opts.heading;
     const hid = 'gc-h-' + (self || 'x') + '-' + Math.random().toString(36).slice(2, 7);
-    const cards = games.map((g) => {
-      const blank = !g.own || opts.newTab;
-      return `<li class="gc-item"><a class="gc-card gc-${esc(g.id)}" data-game="${esc(g.id)}" href="${esc(hrefFor(g, self))}"${blank ? ' target="_blank"' : ''} rel="noopener" aria-label="${esc(g.name)}: ${esc(g.kicker)}${blank ? ' (opens in a new tab)' : ''}">`
-        + `<span class="gc-art">${ART[g.id] || ''}</span><span class="gc-txt"><b class="gc-name">${esc(g.name)}</b><span class="gc-kick">${esc(g.kicker)}</span></span></a></li>`;
-    }).join('');
+    const cards = cardsHtml(games, self, opts.newTab);
     const box = document.createElement('section');
     box.className = 'gc' + (heading ? ' gc-has-h' : '');
     if (heading) box.setAttribute('aria-labelledby', hid); else box.setAttribute('aria-label', 'More games');
@@ -137,6 +180,7 @@
       + `<ul class="gc-track" role="list">${cards}</ul>`
       + `<button type="button" class="gc-nav gc-prev" aria-label="Previous games" disabled>${ARROW('M10 3L5 8l5 5')}</button>`
       + `<button type="button" class="gc-nav gc-next" aria-label="More games">${ARROW('M6 3l5 5-5 5')}</button>`;
+    if (!games.length) box.hidden = true;
     el.appendChild(box);
 
     const track = box.querySelector('.gc-track'), prev = box.querySelector('.gc-prev'), next = box.querySelector('.gc-next');
@@ -167,6 +211,16 @@
     track.addEventListener('scroll', update, { passive: true });
     if (typeof ResizeObserver === 'function') new ResizeObserver(update).observe(track); else addEventListener('resize', update);
     update();
+    const selfGame = GAMES.find((g) => g.id === self);
+    const gameUrl = opts.gameUrl || (selfGame && selfGame.url) || '';
+    if (opts.live !== false && gameUrl && !(opts.live === undefined && isLocal())) {
+      fetchList(gameUrl, opts.api, { image: opts.image, description: opts.description }).then((list) => {
+        if (!list) { if (!games.length) box.remove(); return; }
+        track.innerHTML = cardsHtml(list, self, opts.newTab);
+        box.hidden = false; track.scrollLeft = 0; update();
+        if (typeof opts.onLoad === 'function') { try { opts.onLoad(list); } catch {} }
+      });
+    }
     if (typeof opts.onPick === 'function') {
       track.addEventListener('click', (e) => {
         const a = e.target.closest && e.target.closest('a.gc-card');
@@ -176,5 +230,5 @@
     return box;
   }
 
-  globalThis.GameCarousel = { GAMES, mount };
+  globalThis.GameCarousel = { GAMES, ART, mount };
 })();

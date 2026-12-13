@@ -18,3 +18,11 @@ DAYS.forEach((d, i) => {
 const out = DAYS.map(d => d.map(({ q, a, unit, icon, src, fact }) => ({ q, a, unit, icon, src, fact })));
 writeFileSync(new URL('../worker/questions.json', import.meta.url), JSON.stringify(out));
 console.log(`questions.json: ${DAYS.length} days, ${n} questions`);
+
+// Games carousel embed: https://kytheros.app/carousel.js = the shared row + the <games-carousel> tag (served from public/).
+{
+  const { readFileSync } = await import('node:fs');
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  writeFileSync(new URL('../public/carousel.js', import.meta.url), '/* Games carousel: https://kytheros.app/carousel */\n' + read('../src/game-carousel.js') + '\n' + read('../src/carousel-embed.js'));
+  console.log('public/carousel.js: written');
+}

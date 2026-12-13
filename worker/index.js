@@ -18,6 +18,7 @@ import { handleArchive, maybeUnlock } from './archive.js';
 import { handleGloat, isGloatPath } from './gloat.js';
 import { distFor } from './tierdist.js';
 import { handleCalendarFeed, validTimeZone, calendarUaFamily } from './calendar.js';
+import { handleCarousel } from './carousel.js';
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
@@ -418,6 +419,9 @@ async function handleRequest(request, env, ctx, url) {
     if (click && (request.method === 'GET' || request.method === 'HEAD')) return redirectClick(request, env, click[1], request.method === 'GET');
     const sharePath = url.pathname.match(/^\/s\/([^/]+)\/?$/);
     if (sharePath && (request.method === 'GET' || request.method === 'HEAD')) return redirectShare(request, env, sharePath[1], request.method === 'GET', ctx);
+    if (url.pathname === '/carousel' || url.pathname.startsWith('/carousel/')) {
+      try { const r = await handleCarousel(request, env, ctx, url); if (r) return r; } catch (e) { return bad('server error', 500); }
+    }
     if (url.pathname === '/review' || url.pathname === '/review/' || url.pathname === '/api/review') {
       try { const r = await handleReview(request, env, url); if (r) return r; } catch (e) { return bad('server error', 500); }
     }
