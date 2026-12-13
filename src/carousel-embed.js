@@ -1,5 +1,5 @@
-/* Games carousel embed: <games-carousel game="Your Game" image="https://..." description="..."></games-carousel>
- * game: your game's name (required). image, description: how your game's card looks in other games' rows (optional;
+/* Games carousel embed: <games-carousel game="Your Game" link="https://..." image="https://..." description="..."></games-carousel>
+ * game: your game's name (required). link: your game's page (optional; your site's home page otherwise). image, description: how your game's card looks in other games' rows (optional;
  * without them your page's link-preview picture and description are used).
  *
  * Shipped as https://kytheros.app/carousel.js = src/game-carousel.js + this file (scripts/build-data.mjs writes public/carousel.js).
@@ -22,9 +22,9 @@
       const box = document.createElement('div'); root.appendChild(box);
       const game = (this.getAttribute('game') || '').trim() || location.href;
       const attr = (n) => { const v = (this.getAttribute(n) || '').trim(); return /^optional\b/i.test(v) ? '' : v; }; // "optional" = use the link preview
-      const image = attr('image'), description = attr('description');
+      const link = attr('link'), image = attr('image'), description = attr('description');
       const heading = this.hasAttribute('heading') ? this.getAttribute('heading') : 'More daily games';
-      globalThis.GameCarousel.mount(box, { games: [], gameUrl: game, image, description, live: true, newTab: true, heading, api: origin + '/carousel/games' });
+      globalThis.GameCarousel.mount(box, { games: [], gameUrl: game, link, image, description, live: true, newTab: true, heading, api: origin + '/carousel/games' });
     }
   }
   customElements.define('games-carousel', GamesCarousel);

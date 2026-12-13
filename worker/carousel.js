@@ -1,6 +1,6 @@
 // Games carousel network (kytheros.app/carousel). One list, served fresh to every carousel:
 //   GET /carousel                 the page for other developers (how it works + the two-line tag + copy-for-LLM instructions)
-//   GET /carousel/games?game=NAME[&image=URL&description=TEXT]  which games to show on that game's results screen (JSON, CORS
+//   GET /carousel/games?game=NAME[&link=URL&image=URL&description=TEXT]  which games to show on that game's results screen (JSON, CORS
 //                                 open, never cached). Logs one "view" per game shown and records the game in carousel_sites,
 //                                 with the picture and line of text it wants on its own card (its link preview when left out).
 //   GET /carousel/go?from=&to=    counted click, then a redirect to the game
@@ -98,8 +98,16 @@ function requester(request, url) {
   const verified = actual ? (g ? (g.hosts.includes(actual) ? 1 : 0) : (!isUrl || claimedHost === actual ? 1 : 0)) : 0;
   const opt = (n) => { const v = url.searchParams.get(n) || ''; return /^\s*optional\b/i.test(v) ? '' : v; }; // "optional" left in the tag = use the link preview
   const image = httpsUrl(opt('image')), description = text(opt('description'), 120);
-  const home = actual && !g ? `https://${clean(actual)}/` : '';
-  return { src, claimed: label(isUrl ? claimedHost : raw) || src, actual: clean(actual), verified, fromSite, image, description, home };
+  // Where players go: the game's own page (link=) when it is on the site the request came from; else that site's home page.
+  // A request with no Origin/Referer (sent from a server) can still give its link; the site is then taken from the link, unconfirmed.
+  const link = httpsUrl(opt('link')), linkHost = hostOf(link);
+  const sameSite = (a, b) => !!a && !!b && (a === b || a.endsWith('.' + b) || b.endsWith('.' + a));
+  let home = '', site = actual;
+  if (!g) {
+    if (link && (!actual || sameSite(linkHost, actual))) { home = link; site = actual || linkHost; }
+    else if (actual) home = `https://${clean(actual)}/`;
+  }
+  return { src, claimed: label(isUrl ? claimedHost : raw) || src, actual: clean(site), verified, fromSite, image, description, home };
 }
 
 // Tables are created on first use (same SQL as migrations/0021_carousel.sql, which is safe to apply later).
@@ -250,7 +258,8 @@ async function adds(env) {
   const ago = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   const li = rows.map((s) => {
     const known = BY_ID.has(s.src), nm = known ? name(s.src) : (s.claimed || s.src);
-    const site = s.actual ? `<a href="https://${esc(s.actual)}/" target="_blank" rel="noopener noreferrer">${esc(s.actual)}</a>` : '<span class="m">site not known</span>';
+    const href = s.url || (s.actual ? `https://${s.actual}/` : ''), shown = s.url ? s.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '') : s.actual;
+    const site = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(shown)}</a>` : '<span class="m">site not known</span>';
     return `<li><b>${esc(nm)}</b>${known && BY_ID.get(s.src).own ? ' <span class="tag">yours</span>' : ''}${s.approved ? ' <span class="tag on">in rows</span>' : ''}<br>${site}${s.actual && !s.verified ? ' <span class="m">(not confirmed)</span>' : ''}<br><span class="m">Last seen ${ago(s.last_seen)} · ${s.loads} loads</span></li>`;
   }).join('');
   return html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
