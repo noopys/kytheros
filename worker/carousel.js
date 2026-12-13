@@ -95,7 +95,7 @@ function requester(request, url) {
   // Confirmed when the site the request came from matches the game it claims to be (for a new game: any real site).
   const g = BY_ID.get(src);
   const verified = actual ? (g ? (g.hosts.includes(actual) ? 1 : 0) : (!isUrl || claimedHost === actual ? 1 : 0)) : 0;
-  const opt = (n) => { const v = url.searchParams.get(n) || ''; return /^\s*optional\s*$/i.test(v) ? '' : v; }; // "optional" left in the tag = use the link preview
+  const opt = (n) => { const v = url.searchParams.get(n) || ''; return /^\s*optional\b/i.test(v) ? '' : v; }; // "optional" left in the tag = use the link preview
   const image = httpsUrl(opt('image')), description = text(opt('description'), 120);
   const home = actual && !g ? `https://${clean(actual)}/` : '';
   return { src, claimed: label(isUrl ? claimedHost : raw) || src, actual: clean(actual), verified, fromSite, image, description, home };
