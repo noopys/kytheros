@@ -21,6 +21,7 @@
     { id: 'paxle', name: 'Paxle', kicker: 'Drop a pin on the globe', url: 'https://paxle.kytheros.app/', own: true, preview: true },
     { id: 'speedometer', name: 'Speedometer', kicker: 'Daily percent game', url: 'https://speedometer.kytheros.app/', own: true, preview: true },
     { id: 'standard', name: 'Standard', kicker: 'Daily averages game', url: 'https://standard.kytheros.app/', own: true, preview: true },
+    { id: 'ladder', name: 'Ladder', kicker: 'Name something smaller', url: 'https://ladder.kytheros.app/', own: true, preview: true },
     { id: 'contexto', name: 'Contexto', kicker: 'Find the secret word', url: 'https://contexto.me/', preview: true },
     { id: 'kabloom', name: 'Kabloom', kicker: 'Daily trivia game', url: 'https://kabloom.io/', preview: true },
   ];
@@ -51,6 +52,14 @@
       + '<path d="M16 96C46 96 54 34 80 34S114 96 144 96Z" fill="#f2c14e" fill-opacity=".75" stroke="#1d2433" stroke-width="3" stroke-linejoin="round"/>'
       + '<path d="M14 97h132" stroke="#1d2433" stroke-width="3" stroke-linecap="round"/>'
       + '<path d="M94 24v73" stroke="#e0563b" stroke-width="5" stroke-linecap="round"/><path d="M66 30v67" stroke="#2f5bea" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>', '#f6f1e6'),
+    // Ladder: descending clay terraces in a tiny landscape.
+    ladder: SVG(
+      '<ellipse cx="81" cy="90" rx="60" ry="16" fill="#d9c9a9"/>'
+      + '<path d="M22 71V55l30 15v16zM52 86V70l32-16v16z" fill="#a96f55"/><path d="M22 55l32-16 30 15-32 16z" fill="#8f9d6e"/>'
+      + '<path d="M55 81V68l24 12v13zM79 93V80l26-13v13z" fill="#b37c5c"/><path d="M55 68l26-13 24 12-26 13z" fill="#a2a978"/>'
+      + '<path d="M82 90V80l20 10v10zM102 100V90l21-10v10z" fill="#be8a67"/><path d="M82 80l21-10 20 10-21 10z" fill="#b3b584"/>'
+      + '<path d="M39 50h3V36h-3zM53 57h3V44h-3z" fill="#704e3d"/><path d="M33 42l7-15 8 15zM49 50l6-13 6 13z" fill="#59745c"/>'
+      + '<path d="M109 50l19-10v10l9-5" fill="none" stroke="#bb6e46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>', '#f4e9cf'),
     // Contexto: guesses ranked by how close they are (generic bars, not their logo).
     contexto: SVG(
       '<g font-family="ui-sans-serif, -apple-system, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">'

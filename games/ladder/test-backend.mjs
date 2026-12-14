@@ -1,0 +1,173 @@
+import test,{after} from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import {mkdtemp,copyFile,writeFile,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+
+const tmp=await mkdtemp(join(tmpdir(),'ladder-worker-test-'));
+await copyFile(fileURLToPath(new URL('./worker.mjs',import.meta.url)),join(tmp,'worker.mjs'));
+await writeFile(join(tmp,'page.mjs'),'export default `<!DOCTYPE html><html><head><title>Ladder</title><meta property="og:title" content="Ladder"><meta property="og:description" content="Daily game"></head><body>Ladder fixture</body></html>`;');
+await writeFile(join(tmp,'puzzles.mjs'),`export default [{title:'Fixture',blurb:'Tests',scene:'paper',rounds:[{label:'Fixture',metric:'Size',unit:'cm',scope:'Fixture only',source:['https://example.org/source'],entries:[{name:'North Peak',value:9,aliases:['north']},{name:'É Middle',value:7,aliases:['middle']},{name:'Same Size',value:7},{name:'Tiny',value:1}]}]}];`);
+const {default:worker,getDay,dateInPacific,normalize,textGuess}=await import(pathToFileURL(join(tmp,'worker.mjs')));
+after(()=>rm(tmp,{recursive:true,force:true}));
+const sql=await readFile(new URL('./schema.sql',import.meta.url),'utf8');
+const origin='https://ladder.kytheros.app';
+function fixture(){
+  const native=new DatabaseSync(':memory:');
+  native.exec(sql);
+  const env={START_DATE:dateInPacific(new Date()),DB:{prepare(query){return {bind(...values){return {first:async()=>native.prepare(query).get(...values)??null,run:async()=>({meta:{changes:native.prepare(query).run(...values).changes}})};}};}}};
+  async function req(path,{method='GET',cookie,body,raw,geo,headers:extras}={}){
+    const headers={...extras};
+    if(cookie)headers.cookie=cookie;
+    if(body!==undefined||raw!==undefined)headers['content-type']='application/json';
+    const body1=body!==undefined?JSON.stringify(body):raw;
+    const request=new Request(origin+path,{method,headers,body:body1});
+    if(geo)Object.defineProperty(request,'cf',{value:geo});
+    const res=await worker.fetch(request,env);
+    return {status:res.status,headers:res.headers,data:res.headers.get('content-type')?.includes('json')?await res.json():await res.text()};
+  }
+  async function run(){const x=await req('/api/run');return {row:x.data.run,cookie:x.headers.get('set-cookie').split(';')[0],headers:x.headers};}
+  async function guess(cookie,name,v,geo){return req('/api/guess',{method:'POST',cookie,body:{guess:name,version:v},geo});}
+  async function bank(cookie,v,geo){return req('/api/advance',{method:'POST',cookie,body:{version:v},geo});}
+  return {native,env,req,run,guess,bank};
+}
+
+test('Pacific rollover uses relative calendar date even in DST',()=>{
+  assert.deepEqual(getDay('2026-12-13',new Date('2026-12-14T07:59:59Z')).day,1);
+  assert.deepEqual(getDay('2026-12-13',new Date('2026-12-14T08:00:00Z')).day,2);
+  assert.equal(dateInPacific(new Date('2026-07-03T06:59:59Z')),'2026-07-02');
+  assert.equal(dateInPacific(new Date('2026-07-03T07:00:00Z')),'2026-07-03');
+  assert.throws(()=>getDay('2026-02-30'),/START_DATE/);
+});
+
+test('puzzle and health expose no answers; bank never cycles',async()=>{
+  const f=fixture();
+  let a=await f.req('/api/puzzle');
+  assert.equal(a.status,200);
+  assert.deepEqual(a.data.rounds[0],{label:'Fixture',metric:'Size',unit:'cm',size:4,scope:'Fixture only'});
+  assert.doesNotMatch(JSON.stringify(a.data),/North Peak|Tiny|alias|source/);
+  a=await f.req('/api/health');
+  assert.equal(a.data.days,1);
+  assert.equal(a.status,200);
+  f.env.START_DATE='2026-01-01';
+  assert.equal((await f.req('/api/puzzle')).status,404);
+  assert.equal((await f.req('/api/health')).status,503);
+  assert.equal((await f.req('/')).status,200);
+});
+
+test('one server-issued cookie; spoofed cookies cannot preselect a session',async()=>{
+  const f=fixture();
+  const forged='__Host-ladder='+ 'a'.repeat(43);
+  assert.equal((await f.guess(forged,'Tiny',0)).status,409);
+  const a=await f.req('/api/run',{cookie:forged});
+  assert.equal(a.data.run.version,0);
+  const h=a.headers.get('set-cookie');
+  assert.match(h,/__Host-ladder=[0-9A-Za-z_-]{43}; Path=\/; Secure; HttpOnly; SameSite=Lax/);
+  assert.doesNotMatch(h,new RegExp('a{43}'));
+  const cookie=h.split(';')[0];
+  assert.equal((await f.req('/api/run',{cookie})).headers.get('set-cookie'),null);
+  assert.equal(f.native.prepare('SELECT COUNT(*) n FROM runs').get().n,1);
+  assert.notEqual(f.native.prepare('SELECT player FROM runs').get().player,cookie.split('=')[1]);
+});
+
+test('unknown retry, accents and aliases, skip choices, and auto-completion',async()=>{
+  const f=fixture();
+  const {cookie}=await f.run();
+  const unknown=await f.guess(cookie,'missing',0);
+  assert.equal(unknown.status,422);
+  assert.equal(unknown.data.run.version,0);
+  const a=await f.guess(cookie,'e middle',0);
+  assert.deepEqual(a.data.run.steps,[{name:'É Middle',value:7}]);
+  assert.equal(a.data.run.remaining,1);
+  assert.equal(a.data.run.sources,undefined);
+  const b=await f.guess(cookie,'tiny',1);
+  assert.equal(b.data.run.status,'complete');
+  assert.equal(b.data.run.score,2);
+  assert.deepEqual(b.data.run.sources,['https://example.org/source']);
+  assert.equal((await f.guess(cookie,'North Peak',2)).status,409);
+  assert.equal(normalize('Píña d’Oeste!'),'pina doeste');
+});
+
+test('larger, equal and duplicate bust without encouraging another guess',async()=>{
+  for(const [name,reason] of [['North Peak','larger'],['Same Size','equal'],['middle','duplicate']]){
+    const f=fixture();
+    const {cookie}=await f.run();
+    await f.guess(cookie,'middle',0);
+    const x=await f.guess(cookie,name,1);
+    assert.equal(x.data.run.status,'bust');
+    assert.equal(x.data.run.score,1);
+    assert.equal(x.data.run.failure.reason,reason);
+    assert.equal((await f.req('/api/run',{cookie})).data.run.status,'bust');
+  }
+  assert.equal(textGuess('north',[],[{name:'North Peak',value:9,aliases:['north']}]).status,'complete');
+});
+
+test('optimistic locking rejects concurrent writes, oversize and bad origins',async()=>{
+  const f=fixture();
+  const {cookie}=await f.run();
+  let x=await f.req('/api/guess',{method:'POST',cookie,body:{guess:'North Peak',version:0},headers:{origin:'https://foreign.invalid'}});
+  assert.equal(x.status,403);
+  x=await f.req('/api/guess',{method:'POST',cookie,body:{day:0,guess:'North Peak',version:0}});
+  assert.equal(x.status,409);
+  x=await f.req('/api/guess',{method:'POST',cookie,raw:' '.repeat(1500)});
+  assert.equal(x.status,413);
+  const calls=await Promise.all([f.guess(cookie,'North Peak',0),f.guess(cookie,'middle',0)]);
+  assert.deepEqual(calls.map(x=>x.status).sort(),[200,409]);
+  assert.deepEqual(calls[0].data.run.steps,calls[1].data.run.steps);
+  assert.equal((await f.req('/api/run',{cookie})).data.run.version,1);
+});
+
+test('rank/average/highest use finishers only; local rank needs at least five; best order gated',async()=>{
+  const f=fixture();
+  const geo={country:'US',city:'Portland',regionCode:'OR'};
+  const a=await f.run(), b=await f.run();
+  await f.guess(a.cookie,'north',0);
+  await f.guess(a.cookie,'middle',1);
+  await f.guess(a.cookie,'tiny',2,geo);
+  await f.guess(b.cookie,'north',0);
+  await f.bank(b.cookie,1,geo);
+  const anon=await f.req('/api/ranks');
+  assert.deepEqual(anon.data,{count:2,average:2,highest:3,rank:null,localRank:null,localLabel:null});
+  assert.equal((await f.req('/api/ranks',{cookie:b.cookie})).data.rank,2);
+  assert.equal((await f.req('/api/ranks',{cookie:b.cookie})).data.localRank,null);
+  for(let n=0;n<3;n++){
+    const c=await f.run();
+    await f.guess(c.cookie,'tiny',0,geo);
+  }
+  const x=(await f.req('/api/ranks',{cookie:b.cookie})).data;
+  assert.equal(x.count,5);
+  assert.equal(x.average,1.4);
+  assert.equal(x.highest,3);
+  assert.equal(x.localRank,2);
+  assert.equal(x.localLabel,'Portland');
+  assert.deepEqual(x.topSequence.map(x=>x.name),['North Peak','É Middle','Tiny']);
+  const other={country:'US',city:'Portland',regionCode:'ME'};
+  const c=await f.run();
+  await f.guess(c.cookie,'tiny',0,other);
+  assert.equal((await f.req('/api/ranks',{cookie:c.cookie})).data.localRank,null);
+});
+
+test('privacy-conscious share is opt-in, idempotent, durable and spoiler-free in metadata',async()=>{
+  const f=fixture();
+  const {cookie}=await f.run();
+  const post=()=>f.req('/api/share',{method:'POST',cookie,body:{}});
+  assert.equal((await post()).status,409);
+  await f.guess(cookie,'north',0);
+  await f.guess(cookie,'tiny',1);
+  assert.equal(f.native.prepare('SELECT share_code FROM runs').get().share_code,null);
+  const a=await post(), b=await post();
+  assert.equal(a.data.url,b.data.url);
+  assert.doesNotMatch(a.data.text,/North Peak|Tiny|cm/);
+  const url=new URL(a.data.url);
+  const meta=await f.req(url.pathname);
+  assert.match(meta.data,/og:description/);
+  assert.equal((meta.data.match(/og:title/g)||[]).length,1);
+  assert.equal((meta.data.match(/og:description/g)||[]).length,1);
+  assert.doesNotMatch(meta.data,/North Peak|Tiny/);
+  const publicResult=await f.req('/api/share/'+url.pathname.split('/').at(-1));
+  assert.deepEqual(publicResult.data.steps.map(s=>s.name),['North Peak','Tiny']);
+  f.env.START_DATE='2026-05-01';
+  assert.equal((await f.req(url.pathname)).status,200);
+});

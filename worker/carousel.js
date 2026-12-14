@@ -19,7 +19,7 @@ const { GAMES, ART } = globalThis.GameCarousel;
 
 // Every game in the network. hosts: the sites that count as that game (to leave it out of its own row and credit its clicks).
 // To add a game: add it here (and to GAMES in src/game-carousel.js if it should also be in the built-in fallback list).
-const HOSTS = { kytheros: ['kytheros.app'], paxle: ['paxle.kytheros.app'], speedometer: ['speedometer.kytheros.app'], standard: ['standard.kytheros.app'], contexto: ['contexto.me'], kabloom: ['kabloom.io'] };
+const HOSTS = { kytheros: ['kytheros.app'], paxle: ['paxle.kytheros.app'], speedometer: ['speedometer.kytheros.app'], standard: ['standard.kytheros.app'], ladder: ['ladder.kytheros.app'], contexto: ['contexto.me'], kabloom: ['kabloom.io'] };
 const NETWORK = GAMES.map((g) => ({ ...g, hosts: HOSTS[g.id] || [new URL(g.url).hostname] }));
 const BY_ID = new Map(NETWORK.map((g) => [g.id, g]));
 // Card pictures: each game's link-preview image. Known ones are listed; for the rest the og:image on the game's home page is used.
