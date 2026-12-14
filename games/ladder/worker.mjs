@@ -1,6 +1,7 @@
 import shareImage from './share-og.mjs';
 import page from './page.mjs';
 import puzzles from './puzzles.mjs';
+import {scoreText} from './score-words.mjs';
 
 const CANONICAL = 'https://ladder.kytheros.app';
 const START_DATE = '2026-12-13';
@@ -179,7 +180,7 @@ async function updateRun(env,req,row,expected,steps,status,failure,round,archive
       .bind(...common,...(done?locality(req):[null,null,null]),stamp,...where).run();
   const next=await selectRun(env,row.player,row.day,archive);
   if(!next)throw new Error('Run update result missing');
-  if(!r.meta?.changes)return err('Your run changed in another tab.',409,{run:viewRun(next,round,archive)});
+  if(!r.meta?.changes)return err('Your ladder changed in another tab.',409,{run:viewRun(next,round,archive)});
   return json({run:viewRun(next,round,archive)});
 }
 async function rankings(env,row,day,unlocked){
@@ -191,11 +192,30 @@ async function rankings(env,row,day,unlocked){
     percentile:null,betterThan:null,lower:null,enough:count>=PERCENTILE_MIN,unlocked};
   if(!row || row.finished_at===null)return base;
   const top=await sql.prepare('SELECT steps FROM runs WHERE day=? AND finished_at IS NOT NULL ORDER BY score DESC, finished_at ASC, player ASC LIMIT 1').bind(day).first();
-  const rank=await sql.prepare('SELECT SUM(CASE WHEN score>? THEN 1 ELSE 0 END)+1 AS rank, SUM(CASE WHEN score<? THEN 1 ELSE 0 END) AS lower, COUNT(*) AS total FROM runs WHERE day=? AND finished_at IS NOT NULL').bind(row.score,row.score,day).first();
+  // One grouped read gives the comparison and chart the same snapshot, includes ties,
+  // excludes unfinished/archive play, and contains counts only (no player identifiers).
+  const rank=await sql.prepare(`
+    WITH scores AS (
+      SELECT score, COUNT(*) AS n FROM runs
+      WHERE day=? AND finished_at IS NOT NULL GROUP BY score ORDER BY score
+    )
+    SELECT SUM(CASE WHEN score>? THEN n ELSE 0 END)+1 AS rank,
+      SUM(CASE WHEN score<? THEN n ELSE 0 END) AS lower, SUM(n) AS total,
+      1.0*SUM(score*n)/SUM(n) AS average, MAX(score) AS highest,
+      json_group_array(json_object('score',score,'count',n)) AS bins
+    FROM scores
+  `).bind(day,row.score,row.score).first();
   base.rank=rank?.rank??null;
-  if(rank?.total>=PERCENTILE_MIN){
+  if(rank?.total){
+    base.count=rank.total;
+    base.average=Math.round(rank.average*10)/10;
+    base.highest=rank.highest;
+    base.enough=rank.total>=PERCENTILE_MIN;
+  }
+  if(base.enough&&rank?.bins){
     base.lower=rank.lower??0;
     base.betterThan=base.percentile=Math.floor(100*base.lower/rank.total);
+    base.distribution=JSON.parse(rank.bins);
   }
   if(row.country&&row.locality){
     const local=await sql.prepare('SELECT COUNT(*) AS count, SUM(CASE WHEN score>? THEN 1 ELSE 0 END)+1 AS rank FROM runs WHERE day=? AND finished_at IS NOT NULL AND country=? AND locality=?').bind(row.score,day,row.country,row.locality).first();
@@ -205,7 +225,7 @@ async function rankings(env,row,day,unlocked){
   return base;
 }
 async function share(env,row,calendar){
-  if(!row || row.finished_at===null)return err('Finish your run before sharing.',409);
+  if(!row || row.finished_at===null)return err('Finish your ladder before sharing.',409);
   let code=row.share_code;
   for(let i=0;!code&&i<3;i++){
     const candidate=randomToken(12);
@@ -215,8 +235,8 @@ async function share(env,row,calendar){
   if(!code)throw new Error('Could not create share');
   const base=env.PUBLIC_ORIGIN||CANONICAL;
   const url=base+'/s/'+code;
-  const title=puzzles[row.day-1]?.title;
-  const text='Ladder #'+row.day+' · '+row.score+' rung'+(row.score===1?'':'s')+(title?'\n'+title:'')+'\nCan you beat my run?\n'+url;
+  const {title,scene}=puzzles[row.day-1]??{};
+  const text='Ladder #'+row.day+' · '+scoreText(row.score,scene)+(title?'\n'+title:'')+'\nCan you beat my score?\n'+url;
   return json({code,url,text,date:dateFor(calendar.startMs,row.day)});
 }
 async function confirmShare(req,env,code){
@@ -235,10 +255,10 @@ async function readShare(env,code){
   return db(env).prepare('SELECT day, score, status, steps FROM runs WHERE share_code=? AND finished_at IS NOT NULL').bind(code).first();
 }
 function sharePage(base,code,result){
-  const score=result.score+' rung'+(result.score===1?'':'s');
+  const {title:topic,scene}=puzzles[result.day-1]??{};
+  const score=scoreText(result.score,scene);
   const title='Ladder #'+result.day+' · '+score;
-  const topic=puzzles[result.day-1]?.title;
-  const description=(topic?topic+'. ':'')+'Can you beat my run?';
+  const description=(topic?topic+' · ':'')+score+'. Can you beat my score?';
   const meta='<meta property="og:title" content="'+escapeHtml(title)+'">'
     +'<meta property="og:description" content="'+escapeHtml(description)+'">'
     +'<meta property="og:url" content="'+escapeHtml(base+'/s/'+code)+'">'
@@ -247,7 +267,7 @@ function sharePage(base,code,result){
     +'<meta property="og:image:alt" content="Ladder. A paper landscape with a winding trail.">'
     +'<meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex">';
   return page.replace(/<meta\s+[^>]*\bproperty\s*=\s*["']og:(?:title|description|url)["'][^>]*>/gi,'')
-    .replace(/<title>.*?<\/title>/is,'<title>Ladder #'+result.day+' | Shared run</title>')
+    .replace(/<title>.*?<\/title>/is,'<title>Ladder #'+result.day+' | Shared score</title>')
     .replace(/<\/head>/i,meta+'</head>');
 }
 
@@ -291,7 +311,7 @@ async function route(req,env){
         const past=archivePuzzle(calendar,requested);
         if(!past)return err('That ladder is not available.',404);
         const player=await playerOf(req);
-        if(!await archiveUnlocked(env,player))return err('Share a daily run to unlock the archive.',403);
+        if(!await archiveUnlocked(env,player))return err('Share a daily score to unlock the archive.',403);
         const info=publicPuzzle(past.puzzle,past.day,past.date);
         if(path==='/api/puzzle')return json({...info,archive:true});
         if(req.method==='HEAD')return json({});
@@ -318,11 +338,11 @@ async function route(req,env){
   const archive=v.archive===true;
   let row,playRound=round;
   if(archive){
-    if(path==='/api/share')return err('Only daily runs can be shared.',400);
+    if(path==='/api/share')return err('Only daily scores can be shared.',400);
     const past=archivePuzzle(calendar,v.day);
     if(!past)return err('That ladder is not available.',404);
     const player=await playerOf(req);
-    if(!await archiveUnlocked(env,player))return err('Share a daily run to unlock the archive.',403);
+    if(!await archiveUnlocked(env,player))return err('Share a daily score to unlock the archive.',403);
     row=await archiveSession(env,player,past.day);
     playRound=past.round;
   }else{
@@ -330,11 +350,11 @@ async function route(req,env){
     if(v.day!==undefined&&v.day!==day)return err('A new daily ladder is open. Refresh to play it.',409);
     ({row}=await session(req,env,day));
   }
-  if(!row)return err('Start a run first.',409);
+  if(!row)return err('Start this ladder first.',409);
   if(path==='/api/share')return share(env,row,calendar);
   const {version}=v;
   if(!Number.isSafeInteger(version)||version<0)return err('Invalid run version.',400);
-  if(row.status!=='playing'||row.version!==version)return err('Your run changed in another tab.',409,{run:viewRun(row,playRound,archive)});
+  if(row.status!=='playing'||row.version!==version)return err('Your ladder changed in another tab.',409,{run:viewRun(row,playRound,archive)});
   const steps=stepsOf(row);
   if(path==='/api/advance')return updateRun(env,req,row,version,steps,'stopped',null,playRound,archive);
   if(typeof v.guess!=='string'||!v.guess.trim()||v.guess.length>120)return err('Enter a name up to 120 characters.',400,{run:viewRun(row,playRound,archive)});

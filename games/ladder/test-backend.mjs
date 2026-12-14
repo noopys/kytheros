@@ -5,10 +5,12 @@ import {mkdtemp,copyFile,writeFile,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {SCORE_WORDS,scoreText} from './score-words.mjs';
 
 const tmp=await mkdtemp(join(tmpdir(),'ladder-worker-test-'));
 await copyFile(fileURLToPath(new URL('./worker.mjs',import.meta.url)),join(tmp,'worker.mjs'));
 await copyFile(fileURLToPath(new URL('./share-og.mjs',import.meta.url)),join(tmp,'share-og.mjs'));
+await copyFile(fileURLToPath(new URL('./score-words.mjs',import.meta.url)),join(tmp,'score-words.mjs'));
 await writeFile(join(tmp,'page.mjs'),'export default `<!DOCTYPE html><html><head><title>Ladder</title><meta property="og:title" content="Ladder"><meta property="og:description" content="Daily game"></head><body>Ladder fixture</body></html>`;');
 await writeFile(join(tmp,'puzzles.mjs'),`const round={label:'Fixture',metric:'Size',unit:'cm',scope:'Fixture only',source:['https://example.org/source'],entries:[{name:'North Peak',value:9,aliases:['north']},{name:'É Middle',value:7,aliases:['middle']},{name:'Same Size',value:7},{name:'Tiny',value:1}]}; export default [{title:'Fixture',blurb:'Tests',scene:'paper',rounds:[round]},{title:'Fixture Ascent',blurb:'Tests',scene:'space',rounds:[{...round,direction:'asc',ruleLabel:'Smaller → larger',startHint:'Start with a small peak.',nextHint:'Name a taller peak than'}]}];`);
 const {default:worker,getDay,dateInPacific,normalize,textGuess}=await import(pathToFileURL(join(tmp,'worker.mjs')));
@@ -45,6 +47,17 @@ test('Pacific rollover uses relative calendar date even in DST',()=>{
   assert.equal(dateInPacific(new Date('2026-07-03T06:59:59Z')),'2026-07-02');
   assert.equal(dateInPacific(new Date('2026-07-03T07:00:00Z')),'2026-07-03');
   assert.throws(()=>getDay('2026-02-30'),/START_DATE/);
+});
+
+test('category score labels use the same plural rules everywhere',()=>{
+  assert.equal(scoreText(0,'geography'),'0 countries');
+  assert.equal(scoreText(1,'geography'),'1 country');
+  assert.equal(scoreText(4,'money'),'4 billionaires');
+  assert.equal(scoreText(2,'toString'),'2 answers');
+  for(const [scene,[singular,plural]] of Object.entries(SCORE_WORDS)){
+    assert.equal(scoreText(1,scene),'1 '+singular);
+    assert.equal(scoreText(3,scene),'3 '+plural);
+  }
 });
 
 test('puzzle and health expose no answers; bank never cycles',async()=>{
@@ -128,6 +141,7 @@ test('ascending ladders publish category hints and score only strictly upward ch
   assert.equal(complete.data.run.status,'complete');
   assert.deepEqual(complete.data.run.steps.map(x=>x.value),[1,9]);
   const share=await f.req('/api/share',{method:'POST',cookie:c.cookie,body:{day:2}});
+  assert.match(share.data.text,/Ladder #2 · 2 planets/);
   const shortCode=new URL(share.data.url).pathname.slice(3);
   const publicResult=(await f.req('/api/share/'+shortCode)).data;
   assert.equal(publicResult.scene,'space');
@@ -162,6 +176,7 @@ test('rank/average/highest use finishers only; local rank needs at least five; b
   const anon=await f.req('/api/ranks');
   assert.deepEqual(anon.data,{count:2,average:2,highest:3,rank:null,localRank:null,localLabel:null,percentile:null,betterThan:null,lower:null,enough:false,unlocked:false});
   assert.equal((await f.req('/api/ranks',{cookie:b.cookie})).data.rank,2);
+  assert.equal((await f.req('/api/ranks',{cookie:b.cookie})).data.distribution,undefined);
   assert.equal((await f.req('/api/ranks',{cookie:b.cookie})).data.localRank,null);
   for(let n=0;n<3;n++){
     const c=await f.run();
@@ -169,6 +184,8 @@ test('rank/average/highest use finishers only; local rank needs at least five; b
   }
   const x=(await f.req('/api/ranks',{cookie:b.cookie})).data;
   assert.equal(x.count,5);
+  assert.deepEqual(x.distribution,[{score:1,count:4},{score:3,count:1}]);
+  assert.equal((await f.req('/api/ranks')).data.distribution,undefined);
   assert.equal(x.average,1.4);
   assert.equal(x.highest,3);
   assert.equal(x.localRank,2);
@@ -203,11 +220,13 @@ test('privacy-conscious share is opt-in, idempotent, durable and spoiler-free in
   assert.equal(f.native.prepare('SELECT share_code FROM runs').get().share_code,null);
   const a=await post(), b=await post();
   assert.equal(a.data.url,b.data.url);
-  assert.equal(a.data.text,'Ladder #1 · 2 rungs\nFixture\nCan you beat my run?\n'+a.data.url);
+  assert.equal(a.data.text,'Ladder #1 · 2 answers\nFixture\nCan you beat my score?\n'+a.data.url);
   assert.doesNotMatch(a.data.text,/North Peak|Tiny|cm/);
   const url=new URL(a.data.url);
   const meta=await f.req(url.pathname);
   assert.match(meta.data,/og:description/);
+  assert.match(meta.data,/Ladder #1 · 2 answers/);
+  assert.match(meta.data,/Fixture · 2 answers\. Can you beat my score\?/);
   assert.equal((meta.data.match(/og:title/g)||[]).length,1);
   assert.equal((meta.data.match(/og:description/g)||[]).length,1);
   assert.doesNotMatch(meta.data,/North Peak|Tiny/);
@@ -228,7 +247,7 @@ test('archive unlock requires own finished share confirmation and never mutates 
   assert.equal(f.native.prepare('SELECT count(*) AS n FROM archive_runs').get().n,0);
   await f.guess(cookie,'north',0); // largest is terminal in today's ascent
   const share=(await post('/api/share',{})).data;
-  assert.match(share.text,/Can you beat my run\?/);
+  assert.match(share.text,/Can you beat my score\?/);
   assert.equal((await f.req('/api/archive',{cookie})).data.unlocked,false);
   assert.equal((await post('/api/share/confirm',{code:share.code},b.cookie)).status,403);
   assert.equal((await post('/api/share/confirm',{code:share.code})).data.unlocked,true);

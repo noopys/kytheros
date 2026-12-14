@@ -58,35 +58,61 @@ try {
     await go('Mexico');
     await page.locator('#hint').getByText(/less land area than Mexico/i).waitFor({state:'visible'});
     await go('United States');
-    await page.getByRole('heading',{name:'2 rungs'}).waitFor({state:'visible'});
+    await page.getByRole('heading',{name:'2 countries'}).waitFor({state:'visible'});
     assert.deepEqual(await page.locator('#records li strong').allTextContents(),['1. Canada','2. Mexico']);
     assert.ok(await page.locator('#result-desc').getByText(/United States.*Mexico/).isVisible());
     await page.locator('#result-stats').getByText('Average',{exact:true}).waitFor({state:'visible'});
-    await page.getByRole('heading',{name:'Today’s best run'}).waitFor({state:'visible'});
+    await page.getByRole('heading',{name:'Today’s best'}).waitFor({state:'visible'});
     assert.deepEqual(await page.locator('#best-orders li strong').allTextContents(),['1. Canada','2. Mexico']);
     assert.equal(await page.locator('#rank-dialog, #result-ranks').count(),0);
+    assert.equal(await page.locator('.result-footer button').count(),1);
     const sequence=await page.locator('#result').evaluate(el=>{
       const ids=['result-title','result-comparison','share','records-title','best-title'];
       return ids.map(k=>el.querySelector('#'+k).getBoundingClientRect().top);
     });
     assert.deepEqual(sequence,[...sequence].sort((a,b)=>a-b));
     assert.equal(await page.getByText('Sources',{exact:true}).count(),0);
-    await page.getByRole('button',{name:'Copy result'}).click();
+    // The actual iPhone report: a decimal average must not collide with #3.
+    await page.route('**/api/ranks',route=>route.fulfill({json:{
+      count:5,average:2.6,highest:6,rank:3,betterThan:40,enough:true,unlocked:false,
+      topSequence:['United States','Canada','Mexico','Nicaragua','Honduras','Cuba'].map((name,i)=>({name,value:600-100*i})),
+      distribution:[{score:1,count:2},{score:2,count:1},{score:3,count:1},{score:6,count:1}]
+    }}));
+    await page.reload();
+    await page.locator('#result-stats').getByText('2.6',{exact:true}).waitFor();
+    await page.locator('#score-distribution').getByText('You',{exact:true}).waitFor();
+    assert.equal(await page.locator('#score-distribution .ld-stack i').count(),5);
+    for(const width of [320,390,402,430]){
+      await page.setViewportSize({width,height:844});
+      for(const size of [23,32,40]){
+        const checks=await page.locator('#result-stats dd').evaluateAll((els,size)=>els.map(el=>{
+          el.style.fontSize=size+'px';
+          const range=document.createRange();range.selectNodeContents(el);
+          const box=el.getBoundingClientRect();
+          return [...range.getClientRects()].every(r=>r.right<=box.right+1 && r.left>=box.left-1);
+        }),size);
+        assert.deepEqual(checks,[true,true,true],JSON.stringify({width,size,checks}));
+      }
+    }
+    await page.locator('#result-stats dd').evaluateAll(els=>els.forEach(el=>el.style.removeProperty('font-size')));
+    await page.setViewportSize({width:390,height:844});
+    await page.unroute('**/api/ranks');
+    await page.getByRole('button',{name:'Share',exact:true}).click();
     await page.getByText('Result and link copied. Archive unlocked.').waitFor({state:'visible'});
     await page.getByRole('button',{name:'Puzzle archive'}).click();
     await page.getByText('No past ladders yet').waitFor();
     await page.getByRole('button',{name:'Close puzzle archive'}).click();
-    await page.getByRole('button',{name:'Copy result'}).click();
+    await page.getByRole('button',{name:'Share',exact:true}).click();
     await page.getByText('Result and link copied.',{exact:true}).waitFor();
     const clipboard=await page.evaluate(()=>navigator.clipboard.readText());
-    assert.match(clipboard,/Ladder #1.*2 rungs/);
+    assert.match(clipboard,/Ladder #1.*2 countries/);
     assert.ok(clipboard.includes('North American countries')&&!clipboard.includes('Mexico'));
     const shareHTML=await (await page.request.get(clipboard.split('\n').at(-1))).text();
     assert.match(shareHTML,/og:image" content="[^"]+share-card\.png/);
     const cover=await page.request.get(origin+'/share-card.png');
     assert.equal(cover.headers()['content-type'],'image/png');
     await page.goto(clipboard.split('\n').at(-1));
-    await page.getByRole('heading',{name:'2 rungs'}).waitFor({state:'visible'});
+    await page.getByRole('heading',{name:'2 countries'}).waitFor({state:'visible'});
     assert.equal(await page.getByText('1. Canada').isVisible(),false);
     await page.getByText('Show their answers (spoilers)').click();
     assert.equal(await page.getByText('1. Canada').isVisible(),true);

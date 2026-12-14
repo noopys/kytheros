@@ -1,3 +1,5 @@
+import distributionChart from './score-distribution.mjs';
+import {SCORE_WORDS} from './score-words.mjs';
 import archive from './archive-ui.mjs';
 import motionA from './motion-a.mjs';
 import motionB from './motion-b.mjs';
@@ -143,13 +145,13 @@ ${archive.css}
 .comparison{margin:0 0 14px;color:var(--ink)}
 .comparison p{margin:8px 0 9px;font-size:14px;line-height:1.36}
 .score-grid{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.score-grid>div{min-width:0}
+.score-grid>div{min-width:0;display:flex;flex-direction:column;justify-content:flex-end;overflow-wrap:anywhere}
 .score-grid>div+div{border-left:1px solid var(--line);padding-left:9px}
 .score-grid dt{font-size:11px;line-height:1.25;color:var(--muted)}
 .records li span,.score-grid dd{font-variant-numeric:tabular-nums}
-.score-grid dd{font:700 clamp(19px,5.8vw,25px)/1.08 var(--serif);margin:4px 0 0;white-space:nowrap}
+.score-grid dd{font:700 clamp(19px,5.8vw,25px)/1.08 var(--serif);margin:4px 0 0;overflow-wrap:anywhere;min-width:0}
 .result-section{margin-top:19px}
-#best-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#best-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
 #best-count{font:700 15px/1.2 var(--serif);white-space:nowrap;color:var(--blue)}
 .result-footer .minor{min-height:44px}
 #round-direction{white-space:nowrap}
@@ -177,6 +179,7 @@ body.keys-up.keys-tight #game{padding:6px 9px}
 body.keys-up.keys-tight #game h2{font-size:17px}
 body.keys-up.keys-tight .card-meta{margin-bottom:3px}
 body.keys-up.keys-tight .card-meta .eyebrow{font-size:9px;letter-spacing:.065em}
+${distributionChart.css}
 </style></head>
 <body><div class="wrap"><header class="top">
 <a class="brand" href="/" aria-label="Ladder, today’s game"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 12 13-8 13 8-13 8z" fill="#d88657" stroke="#452e25" stroke-width="1.7"/><path d="m3 17 13 8 13-8M3 22l13 8 13-8" fill="none" stroke="#452e25" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">Ladder<span class="dot">.</span></span></a>
@@ -251,22 +254,22 @@ body.keys-up.keys-tight .card-meta .eyebrow{font-size:9px;letter-spacing:.065em}
 <p class="hint" id="hint"></p>
 <form id="guess-form" autocomplete="off">
 <label class="sr" for="guess">Your answer</label>
-<div class="guess-row"><input id="guess" name="guess" aria-describedby="hint feedback" maxlength="120" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Name something…" required><button type="submit" class="primary" id="submit"><span id="submit-label">Next rung</span> <span aria-hidden="true">↓</span></button></div>
+<div class="guess-row"><input id="guess" name="guess" aria-describedby="hint feedback" maxlength="120" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Name something…" required><button type="submit" class="primary" id="submit"><span id="submit-label">Next answer</span> <span aria-hidden="true">↓</span></button></div>
 </form>
 <p class="notice" id="feedback"></p>
 <ol id="trail" class="trail" role="list" aria-label="Accepted answers in order"></ol>
 <a id="reload-ladder" class="quiet" href="/" hidden>Open today’s ladder</a>
-<div class="round-foot"><button id="advance" class="quiet" type="button">Stuck? Bank my run</button></div>
+<div class="round-foot"><button id="advance" class="quiet" type="button">Finish</button></div>
 </section>
 <section class="card" id="result" hidden aria-labelledby="result-title">
 <span class="run-label">Your score</span>
 <h2 id="result-title" class="result-num" tabindex="-1" aria-describedby="result-desc"></h2>
 <p id="result-desc" hidden></p>
-<div class="comparison" id="result-comparison" hidden><p id="comparison-line" hidden></p><dl class="score-grid" id="result-stats"></dl></div>
-<div class="result-footer"><button id="share" class="primary">Share result</button><button id="copy" class="minor">Copy result</button></div>
+<div class="comparison" id="result-comparison" hidden><p id="comparison-line" hidden></p><dl class="score-grid" id="result-stats"></dl><div id="score-distribution" hidden></div></div>
+<div class="result-footer"><button id="share" class="primary">Share</button></div>
 <p class="notice" id="share-status" role="status"></p>
 <section class="result-section" aria-labelledby="records-title"><h3 class="result-heading" id="records-title">Your answers</h3><ol class="records" id="records" role="list" aria-label="Your answers in order"></ol><p id="empty-run" hidden>No accepted answers.</p></section>
-<section class="result-section" id="best-section" hidden aria-labelledby="best-title"><div id="best-head"><h3 class="result-heading" id="best-title">Today’s best run</h3><span id="best-count"></span></div><ol class="records" id="best-orders" role="list" aria-label="Best run answers in order"></ol><p id="best-empty" hidden>No accepted answers yet.</p></section>
+<section class="result-section" id="best-section" hidden aria-labelledby="best-title"><div id="best-head"><h3 class="result-heading" id="best-title">Today’s best</h3><span id="best-count"></span></div><ol class="records" id="best-orders" role="list" aria-label="Best answers in order"></ol><p id="best-empty" hidden>No accepted answers yet.</p></section>
 ${archive.resultButton}
 <p id="archive-run-note" hidden>Archive practice is unranked. <a href="/">Back to today’s ladder</a></p>
 <section id="more-games" class="more-games" hidden aria-label="More daily games"></section>
@@ -276,16 +279,18 @@ ${archive.resultButton}
 <p class="sr" id="play-announce" role="status" aria-atomic="true"></p>
 </main></div>
 <dialog id="help-dialog" class="dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">How to play</h2><button class="icon-btn close-dialog" aria-label="Close instructions">×</button></div>
-<ol class="how"><li><strong>Check the direction.</strong> Start at the end of the scale shown for today’s category.</li><li><strong>Keep going.</strong> Any answer farther along in that direction counts. Skip too far and you’ll leave fewer options.</li><li><strong>Watch the order.</strong> A recognized answer out of order ends your run. An unrecognized name lets you try again.</li><li><strong>Stuck?</strong> Bank your run. Each accepted answer is one point.</li></ol></dialog>
+<ol class="how"><li><strong>Check the direction.</strong> Start at the end of the scale shown for today’s category.</li><li><strong>Keep going.</strong> Any answer farther along in that direction counts. Skip too far and you’ll leave fewer options.</li><li><strong>Watch the order.</strong> A recognized answer out of order ends your run. An unrecognized name lets you try again.</li><li><strong>Stuck?</strong> Finish to save your score. Every accepted answer counts.</li></ol></dialog>
 ${archive.html}
 <script>
 (() => {
   'use strict';
+  ${distributionChart.js}
   const $ = id => document.getElementById(id);
   const nf = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
   let puzzle, run, busy=false, rankRequest, shareData, shareRequest, archiveMode=false, recommendationsStarted=false;
   const dayParam=new URLSearchParams(location.search).get('day');
-  const rungText=n=>amount(n)+' '+(n===1?'rung':'rungs');
+  const scoreWords = ${JSON.stringify(SCORE_WORDS)};
+  const scoreText=(n,scene=puzzle?.scene)=>amount(n)+' '+((Object.hasOwn(scoreWords,scene)?scoreWords[scene]:null)||scoreWords.other||['answer','answers'])[n===1?0:1];
   const themeArt = ${embeddedArt};
   let activeTheme, renderedRung;
   function applyDiorama(key,score=0,total=1,animate=true){
@@ -298,7 +303,7 @@ ${archive.html}
       stage.dataset.scene=key;
       stage.innerHTML=theme.svg;
       $('daily-theme').textContent=theme.title||'Daily Ladder';
-      $('submit-label').textContent=theme.action||'Next rung';
+      $('submit-label').textContent=theme.action||'Next answer';
       $('dial-name').textContent=theme.dial||'RUNGS';
       $('default-rig').setAttribute('visibility','hidden');
       $('strata-track').setAttribute('visibility','visible');
@@ -473,19 +478,19 @@ ${archive.html}
     }
     view('result');
     const f=run.failure;
-    $('result-title').textContent=rungText(run.score||0);
+    $('result-title').textContent=scoreText(run.score||0);
     $('result-desc').hidden=run.status==='stopped'&&!archiveMode;
     if(run.status==='bust'){
       $('result-desc').textContent=whyRunEnded(f,last,puzzle.scene);
     } else if(run.status==='complete'){
       $('result-desc').textContent='You made it to the end of this ladder.';
     } else {
-      $('result-desc').textContent=archiveMode?'Your practice run is saved.':'Your run is saved. A new ladder opens at midnight Pacific.';
+      $('result-desc').textContent=archiveMode?'Your practice score is saved.':'Your score is saved. A new ladder opens at midnight Pacific.';
     }
     rowList($('records'),steps,unit);
     $('records').hidden=steps.length===0; $('empty-run').hidden=steps.length>0;
     $('archive-run-note').hidden=!archiveMode;
-    for(const id of ['share','copy'])$(id).hidden=archiveMode;
+    $('share').hidden=archiveMode;
     if(!archiveMode){refreshResultRanks();showRecommendations();window.LadderArchive?.refresh();}
     else {$('result-comparison').hidden=true;$('best-section').hidden=true;}
     if(opts.refocus)$('result-title').focus({preventScroll:true});
@@ -499,8 +504,8 @@ ${archive.html}
         $('edition').textContent=dayText(s.day,s.date);
         $('title').textContent=s.title||'A friend’s ladder';
         $('blurb').textContent='Can you go farther?';
-        $('friend-title').textContent=rungText(s.score);
-        $('friend-desc').textContent='That’s how far your friend got. Play your ladder before you see their answers.';
+        $('friend-title').textContent=scoreText(s.score,s.scene);
+        $('friend-desc').textContent='Play today’s ladder before you look at their answers.';
         if(Array.isArray(s.steps)&&s.steps.length){
           const detail=el('details',undefined,'details');
           detail.append(el('summary','Show their answers (spoilers)'));
@@ -538,7 +543,7 @@ ${archive.html}
         if(path==='/api/guess')animateSetback('scene-miss');
         announcement=value.error;
       }else if(run.status==='playing'&&run.score>before){
-        announcement='Accepted. '+rungText(run.score)+'. '+$('hint').textContent;
+        announcement='Accepted. '+scoreText(run.score)+'. '+$('hint').textContent;
       }
     } catch (err) {
       const stale=err.httpStatus===409;
@@ -565,16 +570,17 @@ ${archive.html}
       const r=await getRanks();
       if(archiveMode||!r.count)return;
       const stats=$('result-stats');clean(stats);
-      stats.append(metric('Today’s best',rungText(r.highest)),metric('Average',rungText(r.average)));
+      stats.append(metric('Today’s best',amount(r.highest)),metric('Average',amount(r.average)));
       if(r.rank)stats.append(metric('Your rank','#'+amount(r.rank)));
       const line=$('comparison-line');
       const ranked=Number.isFinite(r.betterThan);
       const local=r.localRank?'#'+amount(r.localRank)+' in '+r.localLabel+'.':'';
       line.textContent=(ranked?'Ahead of '+amount(r.betterThan)+'% of finishers.':'')+(ranked&&local?' ':'')+local;
       line.hidden=!line.textContent;
+      renderLadderDistribution($('score-distribution'),{distribution:r.distribution,score:run.score,count:r.count});
       $('result-comparison').hidden=false;
       const steps=Array.isArray(r.topSequence)?r.topSequence:[];
-      $('best-count').textContent=rungText(r.highest);
+      $('best-count').textContent=scoreText(r.highest);
       rowList($('best-orders'),steps,puzzle?.rounds?.[0]?.unit||'');
       $('best-orders').hidden=steps.length===0;
       $('best-empty').hidden=steps.length>0;
@@ -613,8 +619,10 @@ ${archive.html}
       }
     }catch{status.textContent=sharedMessage+' Archive couldn’t unlock. Try sharing again.';}
   }
-  async function shareRun(forceCopy){
-    const status=$('share-status');
+  async function shareRun(){
+    const button=$('share'),status=$('share-status');
+    if(button.disabled)return;
+    button.disabled=true;
     try {
       if(!shareData){
         if(!shareRequest)shareRequest=request('/api/share',{day:run.day}).finally(()=>shareRequest=null);
@@ -622,13 +630,14 @@ ${archive.html}
       }
       if(!shareData?.url) throw new Error('The share link isn’t ready. Try again.');
       const cleanText=typeof shareData.text==='string'?shareData.text:'Ladder #'+puzzle.day+' · '+run.score+' points';
-      if(!forceCopy&&navigator.share){
+      if(navigator.share){
         try {await navigator.share({text:cleanText.replace(shareData.url,'').trim(),url:shareData.url});await confirmShare('Result shared.');return;}
         catch(e){if(e.name==='AbortError')return;}
       }
       await copyValue(cleanText.includes(shareData.url)?cleanText:cleanText+'\n'+shareData.url);
       await confirmShare('Result and link copied.');
-    }catch(err){status.textContent=err.message||'Couldn’t share this run.';}
+    }catch(err){status.textContent=err.message||'Couldn’t share this result.';}
+    finally{button.disabled=false;}
   }
   let composing=false;
   $('guess').addEventListener('compositionstart',()=>{composing=true;});
@@ -638,15 +647,14 @@ ${archive.html}
     if(guess)mutate('/api/guess',{guess});
   });
   $('advance').addEventListener('click',()=>{
-    if(!run?.score&&!window.confirm('Bank a run with no accepted answers?'))return;
+    if(!run?.score&&!window.confirm('Finish with no accepted answers?'))return;
     mutate('/api/advance',{});
   });
   $('retry').addEventListener('click',load);
   $('open-help').addEventListener('click',()=>$('help-dialog').showModal());
   for(const close of document.querySelectorAll('.close-dialog'))close.addEventListener('click',()=>close.closest('dialog').close());
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',ev=>{if(ev.target===dialog){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dialog.close();}});
-  $('share').addEventListener('click',()=>shareRun(false));
-  $('copy').addEventListener('click',()=>shareRun(true));
+  $('share').addEventListener('click',shareRun);
   keepSceneWithKeyboard();
   load();
 })();
