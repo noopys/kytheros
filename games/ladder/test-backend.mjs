@@ -45,11 +45,9 @@ function fixture(day=1,ctx){
 test('PostHog captures anonymous daily milestones after successful writes',async(t)=>{
   const sends=[], pending=[];
   const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
-    const {batch,created_at}=JSON.parse(opts.body);
-    assert.equal(batch.length,1);
-    assert.equal(created_at,batch[0].timestamp);
-    sends.push({url,payload:batch[0],headers:opts.headers});
-    return Response.json({results:{[batch[0].uuid]:{result:'ok'}}});
+    const payload=JSON.parse(opts.body);
+    sends.push({url,payload,headers:opts.headers});
+    return Response.json({status:'Ok'});
   });
   const f=fixture(1,{waitUntil:p=>pending.push(p)});
   f.env.POSTHOG_KEY='phc_fixture';
@@ -70,17 +68,17 @@ test('PostHog captures anonymous daily milestones after successful writes',async
   assert.equal(finish.properties.outcome,'stopped');
   const player=f.native.prepare('SELECT player FROM runs').get().player;
   for(const {url,payload,headers} of sends){
-    assert.equal(url,'https://us.i.posthog.com/i/v1/analytics/events');
+    assert.equal(url,'https://us.i.posthog.com/i/v0/e/');
     assert.match(payload.distinct_id,/^ladder_[a-f0-9]{64}$/);
     assert.equal(payload.distinct_id,finish.distinct_id);
     assert.equal(payload.properties.game,'ladder');
-    assert.equal(payload.options.process_person_profile,false);
+    assert.equal(payload.properties.$process_person_profile,false);
     assert.equal(payload.properties.$geoip_disable,true);
-    // Capture v1 rejects a request that lacks any of these (User-Agent included; Workers' fetch adds none by itself).
-    assert.deepEqual(Object.keys(headers).sort(),['PostHog-Attempt','PostHog-Request-Id','PostHog-Request-Timestamp','PostHog-Sdk-Info','authorization','content-type','user-agent'].sort());
-    assert.match(headers['user-agent'],/^ladder-worker\/\d/);
-    assert.equal(headers.authorization,'Bearer phc_fixture');
-    assert.equal(headers['PostHog-Request-Timestamp'],payload.timestamp);
+    assert.deepEqual(headers,{'content-type':'application/json'});
+    assert.equal(payload.api_key,f.env.POSTHOG_KEY);
+    assert.match(payload.properties.$lib,/^ladder-worker\/\d/);
+    assert.ok(Number.isFinite(Date.parse(payload.timestamp)));
+    assert.match(payload.uuid,/^[a-f0-9-]{36}$/);
     const encoded=JSON.stringify(payload);
     for(const value of [player,cookie.split('=')[1],'Middle',share.code])assert.ok(!encoded.includes(value));
   }
@@ -94,9 +92,8 @@ test('PostHog captures anonymous daily milestones after successful writes',async
 test('PostHog gets first_source / first_referrer and share_link_opened like the sister games',async(t)=>{
   const sends=[], pending=[];
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
-    const {batch}=JSON.parse(opts.body);
-    sends.push(batch[0]);
-    return Response.json({results:{[batch[0].uuid]:{result:'ok'}}});
+    sends.push(JSON.parse(opts.body));
+    return Response.json({status:'Ok'});
   });
   const f=fixture(1,{waitUntil:p=>pending.push(p)});
   f.env.POSTHOG_KEY='phc_fixture';

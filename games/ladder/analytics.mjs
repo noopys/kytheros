@@ -1,9 +1,9 @@
 const ORIGIN='https://ladder.kytheros.app';
-const CAPTURE='https://us.i.posthog.com/i/v1/analytics/events';
+const CAPTURE='https://us.i.posthog.com/i/v0/e/';
 // The same public US project token Kytheros ships to browsers (wrangler.jsonc). Used on the live Worker when no
 // POSTHOG_KEY is set, so a missing secret cannot silently turn Ladder's analytics off again.
 const PUBLIC_KEY='phc_oebW3A9XeCFFievSZJidocZokLACeQU7Ez8zp3UvNfz4';
-const SDK='ladder-worker/1.1.0';
+const SDK='ladder-worker/1.2.0';
 export const captureKey=env=>env.POSTHOG_KEY||(env.PUBLIC_ORIGIN===ORIGIN?PUBLIC_KEY:'');
 const encoder=new TextEncoder();
 
@@ -18,25 +18,21 @@ export function track(env,ctx,req,row,event,properties={}){
       const hashed=await crypto.subtle.digest('SHA-256',encoder.encode('ladder:analytics:'+row.player));
       const id=[...new Uint8Array(hashed)].map(v=>v.toString(16).padStart(2,'0')).join('');
       const uuid=crypto.randomUUID(),timestamp=new Date().toISOString();
+      // Use the same server-to-server capture route as Kytheros. Workers waitUntil
+      // keeps this off the gameplay path, with no client SDK or replay.
       const res=await fetch(CAPTURE,{
-        method:'POST',redirect:'error',signal:AbortSignal.timeout(3500),
-        // Capture v1 rejects a request without User-Agent (400 missing_required_headers), and Workers' fetch sends none.
-        headers:{'content-type':'application/json',authorization:'Bearer '+key,'user-agent':SDK,
-          'PostHog-Sdk-Info':SDK,'PostHog-Attempt':'1',
-          'PostHog-Request-Id':crypto.randomUUID(),'PostHog-Request-Timestamp':timestamp},
-        body:JSON.stringify({created_at:timestamp,batch:[{
-          uuid,timestamp,event,distinct_id:'ladder_'+id,
-          properties:{game:'ladder',day:row.day,mode:'daily',$current_url:ORIGIN+'/',$geoip_disable:true,...properties},
-          options:{process_person_profile:false},
-        }]}),
+        method:'POST',redirect:'error',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({
+          api_key:key,uuid,timestamp,event,distinct_id:'ladder_'+id,
+          properties:{game:'ladder',day:row.day,mode:'daily',$current_url:ORIGIN+'/',
+            $lib:SDK,$geoip_disable:true,$process_person_profile:false,...properties},
+        }),
       });
-      if(!res.ok){
-        console.warn('Ladder analytics rejected a capture',res.status,(await res.text().catch(()=>'')).slice(0,200));
-        return;
-      }
+      if(!res.ok){console.warn('Ladder analytics rejected a capture',res.status);return;}
       const receipt=await res.json();
-      if(receipt.results?.[uuid]?.result!=='ok')console.warn('Ladder analytics did not get an acceptance receipt');
-    })().catch(()=>console.warn('Ladder analytics capture was unavailable')));
+      if(receipt.status!=='Ok')console.warn('Ladder analytics did not get an acceptance receipt');
+    })().catch(error=>console.warn('Ladder analytics capture was unavailable',error?.name||'Error')));
   }catch{/* Analytics never affects gameplay. */}
 }
 
