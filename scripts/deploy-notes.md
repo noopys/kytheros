@@ -1,3 +1,7 @@
+## Ladder deploys with Kytheros (2026-12-14)
+- `scripts/deploy.sh` now also deploys the Ladder Worker (`wrangler deploy -c games/ladder/wrangler.jsonc`) when `games/ladder` changed since its last deploy (`/home/box/claude-inbox/ladder-sync-state.json`) and `games/ladder/test-backend.mjs` passes. Separate step: prints `ladder: deployed`, `ladder: unchanged, not deployed` or a WARN, and never fails or rolls back Kytheros. Its "Current Version ID" line is printed as "Ladder version ID" so the auto-deployer's health check keeps reading the Kytheros version.
+- Before this, nothing in the repo deployed Ladder; it was uploaded by hand.
+
 ## Standard replaces Nudge (2026-12-13)
 - Standard, the daily averages game, lives in this repo and Worker: https://standard.kytheros.app. `worker/index.js` hands every request whose Host is standard.kytheros.app (or standard.localhost in dev) to `worker/standard.js`; `kytheros.app/standard` 301s there.
 - Front end: plain files in `public/standard/` (no Vite step), served from ASSETS under `/standard/`. `public/standard/game-carousel.js` is written by `scripts/build-data.mjs` from `src/game-carousel.js`.

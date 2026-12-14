@@ -76,7 +76,9 @@ test('PostHog captures anonymous daily milestones after successful writes',async
     assert.equal(payload.properties.game,'ladder');
     assert.equal(payload.options.process_person_profile,false);
     assert.equal(payload.properties.$geoip_disable,true);
-    assert.deepEqual(Object.keys(headers).sort(),['PostHog-Attempt','PostHog-Request-Id','PostHog-Request-Timestamp','PostHog-Sdk-Info','authorization','content-type'].sort());
+    // Capture v1 rejects a request that lacks any of these (User-Agent included; Workers' fetch adds none by itself).
+    assert.deepEqual(Object.keys(headers).sort(),['PostHog-Attempt','PostHog-Request-Id','PostHog-Request-Timestamp','PostHog-Sdk-Info','authorization','content-type','user-agent'].sort());
+    assert.match(headers['user-agent'],/^ladder-worker\/\d/);
     assert.equal(headers.authorization,'Bearer phc_fixture');
     assert.equal(headers['PostHog-Request-Timestamp'],payload.timestamp);
     const encoded=JSON.stringify(payload);
@@ -87,6 +89,61 @@ test('PostHog captures anonymous daily milestones after successful writes',async
   mock.mock.mockImplementation(async()=>{throw new Error('network unavailable');});
   assert.equal((await f.req('/api/run')).status,200);
   await Promise.all(pending);
+});
+
+test('PostHog gets first_source / first_referrer and share_link_opened like the sister games',async(t)=>{
+  const sends=[], pending=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    const {batch}=JSON.parse(opts.body);
+    sends.push(batch[0]);
+    return Response.json({results:{[batch[0].uuid]:{result:'ok'}}});
+  });
+  const f=fixture(1,{waitUntil:p=>pending.push(p)});
+  f.env.POSTHOG_KEY='phc_fixture';
+  const cookiesOf=res=>res.headers.getSetCookie().map(c=>c.split(';')[0]);
+  // A sharer finishes and shares.
+  const a=await f.run();
+  await f.guess(a.cookie,'Middle',0);
+  await f.bank(a.cookie,1);
+  const {data:share}=await f.req('/api/share',{method:'POST',cookie:a.cookie,body:{}});
+  // A friend opens the share link (with a tag that must not override 'share'), then plays.
+  const landing=await f.req('/s/'+share.code+'?utm_source=kytheros');
+  const jar=cookiesOf(landing);
+  assert.deepEqual(jar.map(c=>c.split('=')[0]).sort(),['__Host-ladder-shared','__Host-ladder-src']);
+  assert.ok(jar.includes('__Host-ladder-src=s~share'));
+  const first=await f.req('/api/run',{cookie:jar.join('; ')});
+  const player=first.headers.getSetCookie().find(c=>c.startsWith('__Host-ladder='));
+  assert.ok(first.headers.getSetCookie().some(c=>/^__Host-ladder-shared=;.*Max-Age=0/.test(c)),'the share flag is cleared after one event');
+  const friend=[player.split(';')[0],'__Host-ladder-src=s~share'].join('; ');
+  await f.guess(friend,'North Peak',0);
+  await f.bank(friend,1);
+  // A page load does not overwrite the first touch, and GPC browsers get no attribution cookies.
+  assert.deepEqual(cookiesOf(await f.req('/?ref=other',{cookie:friend})),[]);
+  assert.deepEqual(cookiesOf(await f.req('/?ref=other',{headers:{'sec-gpc':'1'}})),[]);
+  assert.deepEqual(cookiesOf(await f.req('/?REF=Kytheros')),['__Host-ladder-src=direct']);
+  assert.deepEqual(cookiesOf(await f.req('/?ref=Kytheros')),['__Host-ladder-src=s~kytheros']);
+  assert.deepEqual(cookiesOf(await f.req('/',{headers:{referer:'https://News.Example.com/item?id=1'}})),['__Host-ladder-src=r~news.example.com']);
+  assert.deepEqual(cookiesOf(await f.req('/',{headers:{referer:'https://ladder.kytheros.app/s/x'}})),['__Host-ladder-src=direct']);
+  assert.deepEqual(cookiesOf(await f.req('/?ref=%3Cscript%3E')),['__Host-ladder-src=direct']);
+  await Promise.all(pending);
+  const opened=sends.filter(x=>x.event==='share_link_opened');
+  assert.equal(opened.length,1);
+  const friendFinish=sends.filter(x=>x.event==='game_finished').find(x=>x.distinct_id===opened[0].distinct_id);
+  assert.ok(friendFinish,'share_link_opened and game_finished share the anonymous id');
+  assert.equal(friendFinish.properties.first_source,'share');
+  assert.equal(opened[0].properties.game,'ladder');
+  const referred=await f.req('/api/run',{cookie:'__Host-ladder-src=r~news.example.com'});
+  await Promise.all(pending);
+  assert.equal(referred.status,200);
+  assert.equal(sends.at(-1).event,'visit_server');
+  assert.equal(sends.at(-1).properties.first_referrer,'https://news.example.com/');
+});
+
+test('the live Worker falls back to the public project token when POSTHOG_KEY is unset',async()=>{
+  const {captureKey}=await import(pathToFileURL(join(tmp,'analytics.mjs')));
+  assert.equal(captureKey({PUBLIC_ORIGIN:'https://ladder.kytheros.app'}).slice(0,4),'phc_');
+  assert.equal(captureKey({POSTHOG_KEY:'phc_fixture',PUBLIC_ORIGIN:'https://ladder.kytheros.app'}),'phc_fixture');
+  assert.equal(captureKey({}),'','tests and local runs without PUBLIC_ORIGIN send nothing');
 });
 
 test('Pacific rollover uses relative calendar date even in DST',()=>{

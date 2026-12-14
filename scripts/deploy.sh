@@ -39,4 +39,25 @@ import json, sys, datetime
 json.dump({"kytheros_commit": sys.argv[1], "version": sys.argv[2], "rollback_version": sys.argv[3], "deployed_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds")},
           open('/home/box/claude-inbox/kytheros-sync-state.json', 'w'), indent=1)
 PY
+# Ladder (games/ladder) is its own Worker. Deploy it when its code changed since the last Ladder deploy, after its backend
+# tests pass. A separate step: a Ladder failure never fails or rolls back the Kytheros deploy. "Current Version ID" is
+# renamed in this output so the auto-deployer keeps reading the Kytheros version for its health check.
+LADDER_SYNC=/home/box/claude-inbox/ladder-sync-state.json
+LADDER_TREE=$(git rev-parse HEAD:games/ladder 2>/dev/null || true)
+ladder_log() { grep -v -i -E "token|secret" | sed 's/Current Version ID/Ladder version ID/' || true; }
+if [ -z "$LADDER_TREE" ] || [ "$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('tree',''))" "$LADDER_SYNC" 2>/dev/null)" = "$LADDER_TREE" ]; then
+  echo "ladder: unchanged, not deployed"
+elif node -e "require('node:sqlite')" 2>/dev/null && ! (cd games/ladder && node --test test-backend.mjs > /tmp/ladder-test-$SHA.log 2>&1); then
+  echo "WARN: ladder backend tests failed; Ladder not deployed (log /tmp/ladder-test-$SHA.log)"
+elif LOUT=$("$WR" deploy -c games/ladder/wrangler.jsonc 2>&1); then
+  echo "$LOUT" | ladder_log
+  python3 - "$LADDER_TREE" "$FULL" "$LADDER_SYNC" <<'PY'
+import json, sys, datetime
+json.dump({"tree": sys.argv[1], "kytheros_commit": sys.argv[2], "deployed_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds")},
+          open(sys.argv[3], 'w'), indent=1)
+PY
+  echo "ladder: deployed"
+else
+  echo "$LOUT" | ladder_log; echo "WARN: ladder deploy failed (Kytheros is live anyway); it is retried on the next deploy"
+fi
 cd /workspace/kytheros; origin_push

@@ -2,7 +2,7 @@ import shareImage from './share-og.mjs';
 import page from './page.mjs';
 import puzzles from './puzzles.mjs';
 import {scoreText} from './score-words.mjs';
-import {track} from './analytics.mjs';
+import {track,landingCookies,firstTouch,sharedVisit,clearShared} from './analytics.mjs';
 
 const CANONICAL = 'https://ladder.kytheros.app';
 const START_DATE = '2026-12-13';
@@ -77,6 +77,7 @@ function json(body,status=200,extra={}){
   return new Response(JSON.stringify(body),{status,headers:{...SECURITY_HEADERS,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra}});
 }
 function err(error,status, extra={}) { return json({error,...extra},status); }
+function withCookies(res,cookies){ for(const c of cookies)res.headers.append('Set-Cookie',c); return res; }
 function db(env){ if(!env.DB)throw new Error('DB binding missing'); return env.DB; }
 function selectRun(env, player,day,archive=false){
   const query=archive?'SELECT * FROM archive_runs WHERE player=? AND day=?':'SELECT * FROM runs WHERE player=? AND day=?';
@@ -187,7 +188,7 @@ async function updateRun(env,req,row,expected,steps,status,failure,round,archive
       if(row.score===0)track(env,ctx,req,row,'game_started');
       track(env,ctx,req,row,'question_answered',{question:steps.length});
     }
-    if(done)track(env,ctx,req,row,'game_finished',{score:steps.length,outcome:status});
+    if(done)track(env,ctx,req,row,'game_finished',{score:steps.length,outcome:status,...firstTouch(req)});
   }
   return json({run:viewRun(next,round,archive)});
 }
@@ -290,11 +291,11 @@ async function route(req,env,ctx){
     if(path==='/share-card.png')return new Response(req.method==='HEAD'?null:Uint8Array.from(atob(shareImage),c=>c.charCodeAt(0)),{
       headers:{...SECURITY_HEADERS,'Content-Type':'image/png','Cache-Control':'public, max-age=86400'},
     });
-    if(path==='/' || path==='/index.html')return html(req.method==='HEAD'?null:page);
+    if(path==='/' || path==='/index.html')return req.method==='HEAD'?html(null):withCookies(html(page),landingCookies(req));
     if(path.startsWith('/s/')){
       const code=path.slice(3), result=await readShare(env,code);
       if(!result)return html(req.method==='HEAD'?null:page,404);
-      return html(req.method==='HEAD'?null:sharePage(base,code,result));
+      return req.method==='HEAD'?html(null):withCookies(html(sharePage(base,code,result)),landingCookies(req,{shared:true}));
     }
     if(path==='/api/health')return json({ok:!!round,day,date,days:puzzles.length}, round?200:503);
     if(path.startsWith('/api/share/')){
@@ -331,8 +332,11 @@ async function route(req,env,ctx){
       if(path==='/api/puzzle')return json(publicPuzzle(puzzle,day,date));
       if(req.method==='HEAD')return json({});
       const {row,setCookie,created}=await session(req,env,day,true);
-      if(created)track(env,ctx,req,row,'visit_server',{path:'/'});
-      return json({run:viewRun(row,round),puzzle:publicPuzzle(puzzle,day,date)},200,setCookie?{'Set-Cookie':setCookie}:{});
+      if(created)track(env,ctx,req,row,'visit_server',{path:'/',...firstTouch(req)});
+      const cookies=setCookie?[setCookie]:[];
+      // A friend's share link was opened in this browser: record it once, with the same anonymous id as the games that follow.
+      if(sharedVisit(req)){track(env,ctx,req,row,'share_link_opened');cookies.push(clearShared());}
+      return withCookies(json({run:viewRun(row,round),puzzle:publicPuzzle(puzzle,day,date)}),cookies);
     }
     if(path==='/api/ranks'){
       const {row,player}=await session(req,env,day);

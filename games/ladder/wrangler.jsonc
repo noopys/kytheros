@@ -1,0 +1,17 @@
+{
+  // Ladder's own Worker (https://ladder.kytheros.app). scripts/deploy.sh deploys it from main with
+  // `wrangler deploy -c games/ladder/wrangler.jsonc` whenever games/ladder changed since its last deploy.
+  "name": "ladder",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": false,
+  "routes": [{ "pattern": "ladder.kytheros.app", "custom_domain": true }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ladder", "database_id": "a8533fbe-4c8e-4c68-ba35-6a25c90b947c" }
+  ],
+  // Never change START_DATE: played days and share links use its day numbers.
+  "vars": { "START_DATE": "2026-12-13", "PUBLIC_ORIGIN": "https://ladder.kytheros.app" },
+  // Keep anything set in the dashboard (e.g. a POSTHOG_KEY var); secrets are always kept.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
