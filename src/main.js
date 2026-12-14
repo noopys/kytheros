@@ -153,8 +153,10 @@ app.innerHTML = `
   const sky = $('.sky'); let seed = 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 46; i++) { const s = document.createElement('i'); s.style.left = (r() * 100).toFixed(2) + '%'; s.style.top = (r() * 92).toFixed(2) + '%'; if (i % 9 === 0) { s.className = 't'; s.style.animationDelay = (r() * 3).toFixed(2) + 's'; } else if (i % 3 === 0) s.className = 'd'; sky.appendChild(s); }
 })();
-// More daily games: shown only once the results are on screen. Clicks are tracked by the outbound-link listener below (data-game).
+// More daily games: shown on every screen (play, archive, results). mount() runs once per container, so later calls do nothing.
+// Clicks are tracked by the outbound-link listener below (data-game).
 function showMoreGames() { const box = $('#gamecarousel'); if (!box) return; box.hidden = false; globalThis.GameCarousel.mount(box, { self: 'kytheros', heading: 'More daily games' }); }
+showMoreGames();
 const tower = $('#tower'), towerwrap = $('#towerwrap'), stage = $('#stage'), card = $('#card');
 // No tower: after each answer the stage keeps that question's voxel scene on screen with an x/100 score box (src/anim, keep mode).
 const qb = document.createElement('div'); qb.className = 'qblock';
@@ -648,7 +650,7 @@ function renderResults(rank) {
   };
   $('#cal-open').onclick = openCalendar;
   if (day.done && puzzle) resolveShareUrl(); // prefetch the short link
-  showMoreGames(); // more games: only once the results are on screen
+  showMoreGames();
   tick();
   syncGloatReopen();
 }

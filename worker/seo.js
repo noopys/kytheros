@@ -33,9 +33,7 @@ function howToPlay() {
 <li>Two numbers in a row, like 7 to 8, also count as Platinum.</li>
 <li>After six questions, see your total out of 600 and where you place among today's players.</li></ul>
 <h2>FAQ</h2>${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}
-<div class="card">Also try <a href="https://paxle.kytheros.app/?utm_source=kytheros"><strong>Paxle</strong></a><br>Daily geography game: drop a pin on the globe</div>
-<div class="card">Also try <a href="https://standard.kytheros.app/?utm_source=kytheros"><strong>Standard</strong></a><br>Daily averages game</div>
-<div class="card">Also try <a href="https://speedometer.kytheros.app/?utm_source=kytheros"><strong>Speedometer</strong></a><br>Daily percent game</div>
+<h2>More daily games</h2><script src="/carousel.js" async></script><games-carousel game="Kytheros" heading=""></games-carousel>
 <p class="muted" style="margin-top:36px"><a href="/">Play Kytheros</a> · <a href="/#feedback">Leave feedback</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
   return html(page('How to play Kytheros: the daily number range trivia game', HOW_DESC, '/how-to-play', body, ld));
