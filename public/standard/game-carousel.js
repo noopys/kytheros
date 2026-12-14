@@ -101,7 +101,7 @@
 .gc .gc-art{position:relative}
 .gc .gc-art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .gc .gc-txt{display:flex;flex-direction:column;gap:2px;padding:7px 10px 9px;min-width:0}
-.gc .gc-name{font:var(--gc-name-font,700 15px/1.15 system-ui,sans-serif);color:var(--gc-name,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .gc-name{font:var(--gc-name-font,700 15px/1.15 system-ui,sans-serif);color:var(--gc-name,#16181d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gc .gc-kick{font:var(--gc-kick-font,13px/1.2 system-ui,sans-serif);color:var(--gc-muted,#777);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gc .gc-nav{display:none;position:absolute;top:var(--gc-nav-top,40%);z-index:1;box-sizing:border-box;width:34px;height:34px;min-width:0;min-height:0;padding:0;margin:0;
   border-radius:50%;cursor:pointer;font:inherit;line-height:0;align-items:center;justify-content:center;opacity:1;

@@ -11,7 +11,8 @@ const page = (title, desc, path, body, ld) => `<!doctype html><html lang="en"><h
 <style>body{margin:0;background:#0b1030;color:#e9ecff;font:17px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:680px;margin:0 auto;padding:32px 20px 60px}h1{color:#f7c531;font-size:30px;letter-spacing:2px}h2{color:#ffd95e;margin-top:32px}
 a{color:#8fd3ff}.play{display:inline-block;margin:16px 0;padding:14px 24px;background:#4cc23a;color:#0b1a05;font-weight:800;border-radius:8px;text-decoration:none;box-shadow:0 4px 0 #2a7a1d}
-li{margin:6px 0}.card{background:#151b46;border:2px solid #2a3270;border-radius:12px;padding:16px 18px;margin-top:28px}.muted{color:#9aa3d6}</style></head>
+li{margin:6px 0}.card{background:#151b46;border:2px solid #2a3270;border-radius:12px;padding:16px 18px;margin-top:28px}.muted{color:#9aa3d6}
+games-carousel{display:block;--gc-bg:#151b46;--gc-border:2px solid #2a3270;--gc-radius:12px;--gc-shadow:0 4px 0 #090c26;--gc-name:#fff;--gc-muted:#9aa3d6;--gc-arrow-bg:#151b46;--gc-arrow-ink:#e9ecff;--gc-arrow-border:2px solid #2a3270;--gc-focus:#f7c531}</style></head>
 <body><main>${body}</main></body></html>`;
 const HOW_DESC = 'Kytheros is a free daily number trivia game by Annapurna Games. Six questions a day, each answer a whole number from 1 to 10,000. Pick a range that catches the answer: the tighter it is, the more points.';
 const PTS_LINE = `Diamond for one exact number (${P.diamond} points). Otherwise it depends on how wide your range is: Platinum if Max is up to 1.25 times Min (${P.platinum}), Gold up to 2 times (${P.gold}), Silver up to 5 times (${P.silver}), Bronze for anything wider (${P.bronze}). Miss the answer and it is a Bust (${P.bust}). The best possible day is 600.`;
