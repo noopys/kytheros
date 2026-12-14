@@ -10,6 +10,10 @@ export default [
         "label": "Name a North American country",
         "metric": "Land area",
         "unit": "km²",
+        "direction": "desc",
+        "ruleLabel": "Larger → smaller",
+        "startHint": "Start with the largest country you can name.",
+        "nextHint": "Name a country with less land area than",
         "entries": [
           {
             "name": "United States",
@@ -187,6 +191,10 @@ export default [
         "label": "Name someone from Forbes’ 2025 top ten",
         "metric": "Estimated net worth",
         "unit": "billion USD",
+        "direction": "desc",
+        "ruleLabel": "Richer → less wealthy",
+        "startHint": "Start with the wealthiest person you can name.",
+        "nextHint": "Name someone with a lower net worth than",
         "entries": [
           {
             "name": "Elon Musk",
@@ -287,6 +295,10 @@ export default [
         "label": "Name a planet",
         "metric": "Equatorial diameter",
         "unit": "km",
+        "direction": "asc",
+        "ruleLabel": "Smaller → larger",
+        "startHint": "Start with the smallest planet you can name.",
+        "nextHint": "Name a planet with a larger diameter than",
         "entries": [
           {
             "name": "Jupiter",
@@ -349,6 +361,10 @@ export default [
         "label": "Name a Nintendo system",
         "metric": "Lifetime hardware sales",
         "unit": "million units",
+        "direction": "desc",
+        "ruleLabel": "More → fewer sales",
+        "startHint": "Start with the best-selling system you can name.",
+        "nextHint": "Name a system that sold fewer units than",
         "entries": [
           {
             "name": "Nintendo Switch",
@@ -500,6 +516,10 @@ export default [
         "label": "Name a U.S. state",
         "metric": "2020 resident population",
         "unit": "people",
+        "direction": "asc",
+        "ruleLabel": "Fewer → more people",
+        "startHint": "Start with the least populous state you can name.",
+        "nextHint": "Name a state with more people than",
         "entries": [
           {
             "name": "California",
@@ -874,6 +894,10 @@ export default [
         "label": "Name a top-ten national park",
         "metric": "2025 recreation visits",
         "unit": "visits",
+        "direction": "desc",
+        "ruleLabel": "More → fewer visits",
+        "startHint": "Start with the busiest park you can name.",
+        "nextHint": "Name a park with fewer visits than",
         "entries": [
           {
             "name": "Great Smoky Mountains",
@@ -980,6 +1004,10 @@ export default [
         "label": "Name a Great Lake",
         "metric": "Water surface area",
         "unit": "mi²",
+        "direction": "desc",
+        "ruleLabel": "Larger → smaller",
+        "startHint": "Start with the largest lake you can name.",
+        "nextHint": "Name a lake with less surface area than",
         "entries": [
           {
             "name": "Lake Superior",
@@ -1033,6 +1061,10 @@ export default [
         "label": "Name a top-ten NBA scorer",
         "metric": "Regular-season points",
         "unit": "points",
+        "direction": "asc",
+        "ruleLabel": "Fewer → more points",
+        "startHint": "Start with a top-ten scorer near the bottom of the list.",
+        "nextHint": "Name a player with more points than",
         "entries": [
           {
             "name": "Shai Gilgeous-Alexander",
@@ -1140,6 +1172,10 @@ export default [
         "label": "Name a top-ten movie",
         "metric": "Worldwide box office",
         "unit": "USD",
+        "direction": "desc",
+        "ruleLabel": "Higher → lower gross",
+        "startHint": "Start with the biggest box-office hit you can name.",
+        "nextHint": "Name a movie that grossed less than",
         "entries": [
           {
             "name": "Inside Out 2",
@@ -1247,6 +1283,10 @@ export default [
         "label": "Name a top-ten airport",
         "metric": "2025 total passengers",
         "unit": "passengers",
+        "direction": "desc",
+        "ruleLabel": "More → fewer passengers",
+        "startHint": "Start with the busiest airport you can name.",
+        "nextHint": "Name an airport with fewer passengers than",
         "entries": [
           {
             "name": "Atlanta Hartsfield–Jackson",
@@ -1366,13 +1406,17 @@ export default [
   },
   {
     "title": "Disney’s ’90s animation era",
-    "blurb": "Name original Walt Disney Animation features from 1989–1999, newest to oldest. Skip remakes, Pixar, and direct-to-video releases.",
+    "blurb": "Name original Walt Disney Animation features from 1989–1999, earliest to latest. Skip remakes, Pixar, and direct-to-video releases.",
     "scene": "animation",
     "rounds": [
       {
         "label": "Name an original Disney animated feature",
         "metric": "Original release year",
         "unit": "",
+        "direction": "asc",
+        "ruleLabel": "Earlier → later",
+        "startHint": "Start with the earliest film you can name.",
+        "nextHint": "Name a film released later than",
         "entries": [
           {
             "name": "Tarzan",

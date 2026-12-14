@@ -1,8 +1,35 @@
+import archive from './archive-ui.mjs';
+import motionA from './motion-a.mjs';
+import motionB from './motion-b.mjs';
+import motionC from './motion-c.mjs';
+
+const art = {...motionA,...motionB,...motionC};
+const titles = {
+  geography:['The Daily Border Hop','Next stop','STOPS','Big places. Smaller stops.','Atlas overview|Liberty Island|Niagara Falls|Chichén Itzá|Rocky Mountain pass|Coastal crossing'],
+  money:['The Daily Pocket Change','Make change','ENTRIES','Big fortunes. Smaller fortunes.','Coin counter|The vault|The balance'],
+  space:['The Daily Space Race','Lift off','STAGES','One planet at a time.','Clockwork solar system|Rover landing|The observatory'],
+  arcade:['The Daily Power-Up','Press start','LEVELS','One console at a time.','The game cartridge|Pocket arcade|Control panel'],
+  states:['The Daily Headcount','Next state','STATES','One state at a time.','Transit stop|The shelter|Town square'],
+  parks:['The Daily Trail Mix','Hike on','STOPS','Take the scenic route.','Trailhead|Campground|The overlook'],
+  lakes:['The Daily Lake Effect','Set sail','DOCKS','One shoreline at a time.','Open waters|The pier|The lighthouse'],
+  basketball:['The Daily Full Court','Take a shot','SHOTS','One player at a time.','At the rim|The bleachers|The scoreboard'],
+  cinema:['The Daily Big Screen','Next take','TAKES','One movie at a time.','Rolling camera|The clapperboard|Projection booth'],
+  airports:['The Daily Layover','Taxi on','LEGS','One airport at a time.','Takeoff strip|Baggage tug|Final approach'],
+  animation:['The Daily Flip Side','Turn page','PAGES','One release at a time.','Mechanical flipbook|The drawing desk|The zoetrope'],
+};
+const phaseCSS=Array.from({length:12},(_,i)=>'#daily-scene[data-phase="'+i+'"] .phase-'+i+'{display:inline}').join('\n');
+const motionCSS = Object.values(art).map(scene=>scene.css).join('\n');
+const embeddedArt = JSON.stringify(Object.fromEntries(Object.entries(art).map(([id,{svg,label,phaseLabels}])=>{
+  const [title,action,dial,motto,captions]=titles[id]||[];
+  const found=[...new Set(Array.from(svg.matchAll(/\bphase-(\d+)\b/g),m=>Number(m[1])))].sort((a,b)=>a-b);
+  return [id,{svg,label,phaseLabels,title,action,dial,motto,captions:captions?.split('|'),phases:found}];
+}))).replace(/</g,'\\u003c');
+
 export default String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ladder | The daily game of going smaller</title>
-<meta name="description" content="Name something big. Then name something smaller. See how deep you can go in Ladder, a daily game of going smaller.">
-<meta property="og:title" content="Ladder"><meta property="og:description" content="Start big. Go smaller. How deep can you dig?">
+<title>Ladder | The daily order game</title>
+<meta name="description" content="One category, one ordered ladder. Name an answer, then follow the day’s direction as far as you can.">
+<meta property="og:title" content="Ladder"><meta property="og:description" content="One ordered ladder a day. How far can you go?">
 <meta name="theme-color" content="#f4eddd">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23264067'/%3E%3Cpath d='m12 25 20-11 20 11-20 11zm0 8 20 11 20-11m-40 8 20 11 20-11' fill='none' stroke='%23f9d899' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -32,7 +59,7 @@ main{padding:18px 0 34px}
 .diorama svg{display:block;width:100%;height:clamp(154px, 39vw, 245px)}
 .diorama:after{content:'';pointer-events:none;position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.21' filter='url(%23t)'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.6;z-index:2}
 .dial{position:absolute;z-index:3;right:9px;top:9px;padding:6px 8px;background:#f8f0deee;border:1px solid #cbb99b;border-radius:2px;display:flex;align-items:center;gap:6px;color:var(--blue);font:800 9px var(--mono);letter-spacing:.08em}
-.dial span{font-size:13px}
+.dial span:not(.dial-name){font-size:13px}
 .fig-note{position:absolute;z-index:4;bottom:8px;left:10px;font:700 8px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#5a5144}
 .head h1{font:700 clamp(36px,8.5vw,61px)/.96 var(--serif);letter-spacing:-.072em;margin:0 0 6px;overflow-wrap:anywhere}
 .head p{color:var(--muted);margin:0;font-size:14px}
@@ -87,14 +114,45 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
 @media (min-width:620px){.top{min-height:84px}.wrap{width:min(100% - 68px,768px)}main{padding-top:23px}.diorama{margin-bottom:18px}.card{padding:20px 22px}.dial{top:12px;right:12px}.fig-note{bottom:11px;left:13px}.head p{font-size:16px}}
 @media(max-width:350px){.wrap{width:calc(100% - 26px)}.guess-row{gap:5px}.primary{padding-inline:10px}.card{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+#daily-scene .scene-phase{display:none}
+${phaseCSS}
+
+#daily-scene.scene-move .scene-phase{animation:ladder-appear .44s ease-out both}
+#shot-camera{transform-box:view-box;transform-origin:50% 46%}
+#shot-camera.scene-arrive{animation:ladder-arrive .64s cubic-bezier(.19,.74,.29,1) both}
+@keyframes ladder-arrive{from{transform:translate(var(--arrival-x,8px),5px) scale(.89);opacity:.58}52%{transform:translate(0,-1px) scale(1.028);opacity:1}to{transform:translate(0,0) scale(1);opacity:1}}
+
+#surface-camera{transform:translate(var(--pan-x,0px),var(--pan-y,0px));transition:transform .43s cubic-bezier(.22,.6,.23,1)}
+#surface-camera.scene-bust{animation:ladder-bump .44s ease-out}
+#surface-camera.scene-miss{animation:ladder-miss .35s ease-out}
+@keyframes ladder-bump{0%,100%{translate:0 0}23%{translate:-5px 1px}45%{translate:4px -2px}66%{translate:-2px 0}}
+@keyframes ladder-miss{0%,100%{opacity:1}45%{opacity:.76}}
+#strata-pin{transform:translateY(var(--pin-y,0px));transition:transform .45s cubic-bezier(.22,.6,.23,1)}
+@keyframes ladder-appear{from{opacity:0}to{opacity:1}}
+${motionCSS}
+
+${archive.css}
+.run-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.run-label{color:var(--blue);font:750 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.run-stamp{flex:0 0 auto;border:1px solid #bfa985;background:#f5e9cd;color:#88492f;padding:7px 9px;font:750 10px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;transform:rotate(-3deg)}
+.compare-slip{background:#293e69;color:#f9efd8;border-radius:3px;margin:13px 0;padding:11px 12px;min-height:45px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.compare-slip strong{font:700 22px/1 var(--serif);white-space:nowrap}
+.more-games{margin:20px 0 0;padding-top:13px;border-top:1px solid var(--line)}
+.more-games h3{margin:0 0 8px;font:700 21px/1.05 var(--serif);letter-spacing:-.04em}
+.more-games-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.more-game{padding:8px 7px;background:#f5ecd8;border:1px solid var(--line);border-radius:3px;text-decoration:none;min-height:60px;display:flex;flex-direction:column;justify-content:center}
+.more-game b{color:var(--ink);font-size:12px;overflow-wrap:anywhere}
+.more-game small{color:var(--muted);font-size:10px;line-height:1.25;margin-top:3px}
+#result-title{font-size:clamp(49px,12vw,72px)}
 </style></head>
 <body><div class="wrap"><header class="top">
 <a class="brand" href="/" aria-label="Ladder, today’s game"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 12 13-8 13 8-13 8z" fill="#d88657" stroke="#452e25" stroke-width="1.7"/><path d="m3 17 13 8 13-8M3 22l13 8 13-8" fill="none" stroke="#452e25" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">Ladder<span class="dot">.</span></span></a>
-<div class="tools"><button id="open-ranks" class="icon-btn" aria-label="Daily rankings" title="Daily rankings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-5v5M7 3h10v6a5 5 0 0 1-10 0zM7 6H4v2c0 2 1.3 3.4 3.6 3.8M17 6h3v2c0 2-1.3 3.4-3.6 3.8"/></svg></button><button id="open-help" class="icon-btn" aria-label="How to play" title="How to play">?</button></div>
+<div class="tools">${archive.button}<button id="open-ranks" class="icon-btn" aria-label="Daily rankings" title="Daily rankings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-5v5M7 3h10v6a5 5 0 0 1-10 0zM7 6H4v2c0 2 1.3 3.4 3.6 3.8M17 6h3v2c0 2-1.3 3.4-3.6 3.8"/></svg></button><button id="open-help" class="icon-btn" aria-label="How to play" title="How to play">?</button></div>
 </header>
-<main><div class="mast"><span class="eyebrow">Daily Ladder</span><span class="edition" id="edition">SMALLER IS DEEPER</span></div>
-<figure class="diorama"><div class="dial" aria-label="Answers accepted"><span aria-hidden="true">↓</span> DEPTH <strong id="depth">00</strong></div>
-<svg viewBox="0 0 720 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A miniature orange drill rig on a folded-paper landscape with visible layers of rock beneath it">
+<main><div class="mast"><span class="eyebrow" id="daily-theme">Daily Ladder</span><span class="edition" id="edition">SMALLER IS DEEPER</span></div>
+<figure class="diorama"><div class="dial" aria-label="Answers accepted"><span aria-hidden="true">↓</span> <span id="dial-name" class="dial-name">RUNGS</span> <strong id="depth">00</strong></div>
+<svg id="daily-art" viewBox="0 0 720 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A miniature orange drill rig on a folded-paper landscape with visible layers of rock beneath it">
 <defs>
 <linearGradient id="table" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f7ebcd"/><stop offset="1" stop-color="#dccaab"/></linearGradient>
 <linearGradient id="sw" x2="0" y2="1"><stop stop-color="#cb925a"/><stop offset="1" stop-color="#765140"/></linearGradient>
@@ -130,7 +188,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
 </g><g fill="#9eb070">
 <path d="m251 96 11 22-11 4zM225 108l8 15-8 3zM505 97l10 19-10 4zM528 105l10 18-10 3z"/>
 </g>
-<path d="M335 132l32-9 32 9-32 15z" fill="#45453e" stroke="#e3bc80" stroke-width="1.5"/>
+<g id="default-rig"><path d="M335 132l32-9 32 9-32 15z" fill="#45453e" stroke="#e3bc80" stroke-width="1.5"/>
 <path d="m367 144-13 37 13 12 13-12z" fill="#6e5444" opacity=".64"/>
 <path d="M367 145v91" stroke="#e8c692" stroke-width="1.5" stroke-dasharray="3 4" opacity=".8"/>
 <g id="bit"><path d="M367 145v14" stroke="#323d4d" stroke-width="4" stroke-linecap="round"/><path d="m361 158 6 10 6-10z" fill="#f2d18a" stroke="#4e3a31" stroke-width="1.1"/></g>
@@ -144,43 +202,94 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
 <path d="m382 111 5-10 12 3 7 11-5 7-12-2z" fill="#c7784f" stroke="#7b4c3b" stroke-width="1.4"/>
 <path d="m390 104 8 3 4 6-9-1z" fill="#e8d9a0"/>
 </g>
+</g>
+<g id="surface-camera"><g id="shot-camera"><g id="daily-scene" data-phase="0" aria-hidden="true"></g></g></g>
+<g id="strata-track" visibility="hidden" aria-hidden="true">
+  <path d="M390 192v41" stroke="#f0d09b" stroke-width="1.15" stroke-dasharray="2 3" opacity=".68"/>
+  <g id="strata-pin"><circle cx="390" cy="192" r="3.3" fill="#f4d79c" stroke="#6a4c3c" stroke-width="1.3"/></g>
+</g>
 <g opacity=".54" stroke="#6c6250" stroke-width="1" fill="none"><path d="M174 76h46m-46 0 22 27m337-37h27m-27 0-15 31m-63 139h44m-44 0-17-13"/></g>
 <g fill="#645744" font-size="9" font-family="ui-monospace,monospace" letter-spacing="1"><text x="171" y="70">SURFACE</text><text x="481" y="60">FIELD SITE</text><text x="462" y="248">STRATA</text></g>
-</svg><figcaption class="fig-note">Fig. 01 / The drill site</figcaption></figure>
-<header class="head"><h1 id="title">Start big. Dig down.</h1><p id="blurb">Name one. Then name a smaller one.</p></header>
-<section class="card loading" id="loading"><p id="load-status" role="status">Opening today’s dig…</p><button id="retry" class="minor" hidden>Try again</button></section>
+</svg><figcaption class="fig-note" id="fig-note">Fig. 01 / The drill site</figcaption></figure>
+<header class="head"><h1 id="title">One day. One ladder.</h1><p id="blurb">Name one. Then work your way through the category.</p></header>
+<section class="card loading" id="loading"><p id="load-status" role="status">Opening today’s ladder…</p><button id="retry" class="minor" hidden>Try again</button></section>
 <section class="card" id="game" hidden aria-labelledby="round-title">
 <div class="card-meta"><span class="eyebrow" id="round-num"></span><div id="steps" class="steps" aria-hidden="true"></div></div>
 <h2 id="round-title"></h2>
 <p class="hint" id="hint"></p>
 <form id="guess-form" autocomplete="off">
 <label class="sr" for="guess">Your answer</label>
-<div class="guess-row"><input id="guess" name="guess" aria-describedby="hint feedback" maxlength="120" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Name something…" required><button type="submit" class="primary" id="submit">Dig down <span aria-hidden="true">↓</span></button></div>
+<div class="guess-row"><input id="guess" name="guess" aria-describedby="hint feedback" maxlength="120" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Name something…" required><button type="submit" class="primary" id="submit"><span id="submit-label">Next rung</span> <span aria-hidden="true">↓</span></button></div>
 </form>
 <p class="notice" id="feedback" aria-live="polite" role="status"></p>
 <ol id="trail" class="trail" aria-label="Accepted answers in order"></ol>
 <div class="round-foot"><button id="advance" class="quiet" type="button">Stuck? Bank my run</button></div>
 </section>
 <section class="card" id="result" hidden aria-labelledby="result-title">
-<span class="eyebrow result-code" id="result-kicker">Dig complete</span>
-<h2 id="result-title" class="result-num" tabindex="-1"></h2>
-<p id="result-desc"></p><ol class="records" id="records" aria-label="Your answers in order"></ol>
+<div class="run-head"><div><span class="run-label">Field report</span><h2 id="result-title" class="result-num" tabindex="-1"></h2></div><span class="run-stamp" id="result-kicker">Run complete</span></div>
+<p id="result-desc"></p><div id="compare-slip" class="compare-slip" hidden></div><ol class="records" id="records" aria-label="Your answers in order"></ol>
 <div id="result-stats" class="rank" aria-label="Today’s scores" hidden></div><div class="result-footer"><button id="share" class="primary">Share my run</button><button id="copy" class="minor">Copy result</button><button id="result-ranks" class="minor">Rankings</button></div>
 <p class="notice" id="share-status" role="status"></p>
+${archive.resultButton}
+<p id="archive-run-note" hidden>Archive practice is unranked. <a href="/">Back to today’s ladder</a></p>
+<section id="more-games" class="more-games" hidden aria-labelledby="more-games-title"><h3 id="more-games-title">Try one more</h3><nav class="more-games-grid" id="more-games-grid" aria-label="More daily games"></nav></section>
 <details id="sources" class="details" hidden><summary>Sources</summary><div id="source-list"></div></details>
 </section>
 <section class="card" id="friend" hidden aria-labelledby="friend-title"><span class="eyebrow">Challenge from a friend</span><h2 class="result-num" id="friend-title"></h2><p id="friend-desc"></p><a class="minor" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Play today’s ladder</a></section>
-<footer><span><i class="live-dot"></i> A FRESH DIG AT MIDNIGHT PT</span><span>START BIG. GO SMALLER.</span></footer>
+<footer><span><i class="live-dot"></i> NEW AT MIDNIGHT PT</span><span id="theme-motto">FOLLOW TODAY’S ORDER.</span></footer>
 </main></div>
-<dialog id="help-dialog" class="dialog"><div class="dialog-head"><h2>How to dig</h2><button class="icon-btn close-dialog" aria-label="Close instructions">×</button></div>
-<ol class="how"><li><strong>Start big.</strong> Name the biggest valid answer you can think of.</li><li><strong>Go smaller.</strong> Any answer smaller than your last one counts. Skip too far and you’ll leave fewer options.</li><li><strong>Watch the order.</strong> A recognized answer that isn’t smaller ends your run. An unrecognized name lets you try again.</li><li><strong>Stuck?</strong> Bank your run. Each accepted answer is one point.</li></ol></dialog>
-<dialog id="rank-dialog" class="dialog"><div class="dialog-head"><h2>Today’s rankings</h2><button class="icon-btn close-dialog" aria-label="Close rankings">×</button></div><div id="rank-content" aria-live="polite"></div></dialog>
+<dialog id="help-dialog" class="dialog"><div class="dialog-head"><h2>How to play</h2><button class="icon-btn close-dialog" aria-label="Close instructions">×</button></div>
+<ol class="how"><li><strong>Check the direction.</strong> Start at the end of the scale shown for today’s category.</li><li><strong>Keep going.</strong> Any answer farther along in that direction counts. Skip too far and you’ll leave fewer options.</li><li><strong>Watch the order.</strong> A recognized answer out of order ends your run. An unrecognized name lets you try again.</li><li><strong>Stuck?</strong> Bank your run. Each accepted answer is one point.</li></ol></dialog>
+${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head"><h2>Today’s rankings</h2><button class="icon-btn close-dialog" aria-label="Close rankings">×</button></div><div id="rank-content" aria-live="polite"></div></dialog>
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const nf = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
-  let puzzle, run, busy=false, rankRequest, shareData, shareRequest;
+  let puzzle, run, busy=false, rankRequest, shareData, shareRequest, archiveMode=false, recommendationsStarted=false;
+  const dayParam=new URLSearchParams(location.search).get('day');
+  const rungText=n=>amount(n)+' '+(n===1?'rung':'rungs');
+  const themeArt = ${embeddedArt};
+  let activeTheme, renderedRung;
+  function applyDiorama(key,score=0,total=1,animate=true){
+    const stage=$('daily-scene');
+    const theme=Object.hasOwn(themeArt,key)?themeArt[key]:null;
+    if(!theme)return;
+    const isNew=activeTheme!==key;
+    if(isNew){
+      activeTheme=key;
+      stage.dataset.scene=key;
+      stage.innerHTML=theme.svg;
+      $('daily-theme').textContent=theme.title||'Daily Ladder';
+      $('submit-label').textContent=theme.action||'Next rung';
+      $('dial-name').textContent=theme.dial||'RUNGS';
+      $('theme-motto').textContent=(theme.motto||'Follow today’s order.').toUpperCase();
+      $('default-rig').setAttribute('visibility','hidden');
+      $('strata-track').setAttribute('visibility','visible');
+    }
+    if(!isNew&&renderedRung===score)return;
+    renderedRung=score;
+    stage.dataset.rung=String(score);
+    const phases=theme.phases?.length?theme.phases:[0];
+    const later=phases.slice(1);
+    const phase=score===0||!later.length?phases[0]:later[(score-1)%later.length];
+    stage.dataset.phase=String(phase);
+    $('fig-note').textContent='Fig. '+String(score+1).padStart(2,'0')+' / '+(theme.captions?.[phase]||theme.phaseLabels?.[phase]?.split(/[.,]/)[0]||'Today’s miniature');
+    $('daily-art').setAttribute('aria-label',theme.phaseLabels?.[phase]||theme.label||'A miniature folded-paper scene');
+    const camera=$('surface-camera');
+    const pan=score===0?0:((score*7)%17)-8;
+    camera.style.setProperty('--pan-x',pan+'px');
+    camera.style.setProperty('--pan-y',((score*3)%9)+'px');
+    $('strata-pin').style.setProperty('--pin-y',Math.min(41,41*score/Math.max(total,1))+'px');
+    if(!animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const shot=$('shot-camera');
+    shot.style.setProperty('--arrival-x',(score%2===0?1:-1)*(12+score%5*2)+'px');
+    stage.classList.remove('scene-move');
+    shot.classList.remove('scene-arrive');
+    void stage.getBoundingClientRect();
+    stage.classList.add('scene-move');
+    if(score>0)shot.classList.add('scene-arrive');
+  }
   const clean = (el) => el.replaceChildren();
   const el = (tag,value,cls) => { const a=document.createElement(tag); if(value!==undefined)a.textContent=value; if(cls)a.className=cls; return a; };
   const amount = (n) => Number.isFinite(Number(n)) && n!==null && n!=='' ? nf.format(Number(n)) : '—';
@@ -201,6 +310,13 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
   function setBusy(on) {
     busy=on; $('submit').disabled=on; $('advance').disabled=on; $('guess').readOnly=on;
     $('game').setAttribute('aria-busy',String(on));
+  }
+  function animateSetback(kind){
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const surface=$('surface-camera');
+    surface.classList.remove('scene-bust','scene-miss');
+    void surface.getBoundingClientRect();
+    surface.classList.add(kind);
   }
   function showDepth(n) {
     $('depth').textContent=String(n||0).padStart(2,'0');
@@ -234,17 +350,20 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
     const steps=run.steps||[];
     const last=steps.at(-1);
     const unit=round.unit||'';
-    $('edition').textContent=dayText(puzzle.day,puzzle.date);
+    archiveMode=run.archive===true;
+    const ascending=round.direction==='asc';
+    $('edition').textContent=(archiveMode?'ARCHIVE · ':'')+dayText(puzzle.day,puzzle.date);
     $('title').textContent=puzzle.title||'Today’s ladder';
     $('blurb').textContent=puzzle.blurb||'Start big, then keep naming smaller answers.';
     showDepth(run.score);
+    applyDiorama(puzzle.scene,run.score,round.size||1,!opts.restore||run.score===0);
     if(run.status==='playing'){
       view('game');
-      $('round-num').textContent=round.metric||'Today’s ladder';
+      $('round-num').textContent=(round.metric||'Today’s ladder')+' · '+(round.ruleLabel||(ascending?'low to high':'high to low'));
       $('round-title').textContent=round.label||puzzle.title||'Today’s ladder';
       const hint=$('hint'); clean(hint);
-      if(last)hint.append('Go smaller than ',el('strong',last.name),' ('+amount(last.value)+(unit?' '+unit:'')+').');
-      else hint.textContent='Start with the biggest one you know.';
+      if(last)hint.append((round.nextHint||(ascending?'Go higher than':'Go lower than'))+' ',el('strong',last.name),' ('+amount(last.value)+(unit?' '+unit:'')+').');
+      else hint.textContent=round.startHint||(ascending?'Start at the low end. Keep going higher.':'Start at the high end. Keep going lower.');
       clean($('steps'));
       for(let j=0;j<Math.min(round.size||8,14);j++)$('steps').append(el('span',undefined,'step'+(j<run.score?' done':j===run.score?' current':'')));
       const trail=$('trail'); clean(trail);
@@ -256,21 +375,19 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
     view('result');
     const f=run.failure;
     $('result-kicker').textContent=run.status==='bust'?'Out of order':run.status==='complete'?'Ladder complete':'Run banked';
-    $('result-title').textContent=(run.score||0)+' '+(run.score===1?'point':'points');
+    $('result-title').textContent=rungText(run.score||0);
     if(run.status==='bust'){
-      $('result-desc').textContent=f?.reason==='duplicate'?(f.name||f.guess||'That answer')+' was already on your ladder.':(f?.name||f?.guess||'That answer')+' wasn’t smaller than '+(last?.name||'your last answer')+'.';
+      $('result-desc').textContent=f?.reason==='duplicate'?(f.name||f.guess||'That answer')+' was already on your ladder.':(f?.name||f?.guess||'That answer')+' wasn’t '+(ascending?'higher':'lower')+' than '+(last?.name||'your last answer')+' on this ladder.';
     } else if(run.status==='complete'){
-      $('result-desc').textContent='You reached the bottom of today’s ladder.';
+      $('result-desc').textContent='You made it to the end of today’s ladder.';
     } else {
-      $('result-desc').textContent='Your score is saved. A new ladder opens at midnight Pacific.';
+      $('result-desc').textContent=archiveMode?'Your practice run is saved.':'Your run is saved. A new ladder opens at midnight Pacific.';
     }
     rowList($('records'),steps,unit); displaySources();
-    const stats=$('result-stats');
-    getRanks().then(r=>{
-      clean(stats);
-      for(const [label,val] of rankPairs(r))stats.append(rankTile(label,val));
-      stats.hidden=!stats.childElementCount;
-    }).catch(()=>{});
+    $('archive-run-note').hidden=!archiveMode;
+    for(const id of ['share','copy','result-ranks'])$(id).hidden=archiveMode;
+    if(!archiveMode){refreshResultRanks();showRecommendations();}
+    else {$('result-stats').hidden=true;$('compare-slip').hidden=true;}
     if(opts.refocus)$('result-title').focus({preventScroll:true});
   }
   async function load(){
@@ -280,9 +397,9 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
       if(match){
         const s=await request('/api/share/'+encodeURIComponent(match[1]));
         $('edition').textContent=dayText(s.day,s.date);
-        $('title').textContent=s.title||'A friend’s dig';
-        $('blurb').textContent='Can you go deeper?';
-        $('friend-title').textContent=amount(s.score)+' '+(s.score===1?'point':'points');
+        $('title').textContent=s.title||'A friend’s ladder';
+        $('blurb').textContent='Can you go farther?';
+        $('friend-title').textContent=rungText(s.score);
         $('friend-desc').textContent='That’s how far your friend got. Play your ladder before you see their answers.';
         if(Array.isArray(s.steps)&&s.steps.length){
           const detail=el('details',undefined,'details');
@@ -290,13 +407,14 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
           const order=el('ol',undefined,'records'); rowList(order,s.steps,s.unit||''); detail.append(order);
           $('friend').append(detail);
         }
-        showDepth(s.score); view('friend'); return;
+        showDepth(s.score); applyDiorama(s.scene,s.score,s.puzzle?.rounds?.[0]?.size||1,false); view('friend'); return;
       }
-      const [info,state]=await Promise.all([request('/api/puzzle'),request('/api/run')]);
+      const query=dayParam===null?'':'?day='+encodeURIComponent(dayParam);
+      const [info,state]=await Promise.all([request('/api/puzzle'+query),request('/api/run'+query)]);
       puzzle=state.puzzle||info;
       run=state.run;
       if(!run)throw new Error('The ladder couldn’t be started.');
-      render();
+      render({restore:true});
     } catch(err) {
       $('load-status').textContent=err.message||'The daily ladder is unavailable.';
       $('retry').hidden=false;
@@ -306,11 +424,13 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
     if(busy||!run||run.status!=='playing')return;
     setBusy(true); $('feedback').textContent='';
     try {
-      const value=await request(path,{day:run.day,version:run.version,...body});
+      const oldStatus=run.status;
+      const value=await request(path,{day:run.day,version:run.version,...(archiveMode?{archive:true}:{}),...body});
       if(value.run)run=value.run;
       if(!value.error)$('guess').value='';
       render({notice:value.error||value.notice||'',refocus:true});
-      if(value.error&&run.status==='playing')$('guess').select();
+      if(oldStatus==='playing'&&run.status==='bust')animateSetback('scene-bust');
+      if(value.error&&run.status==='playing'){$('guess').select();if(path==='/api/guess')animateSetback('scene-miss');}
     } catch (err) {
       $('feedback').textContent=err.message||'Your answer wasn’t sent. Try again.';
       $('guess').focus({preventScroll:true});
@@ -320,9 +440,41 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
     if(!rankRequest)rankRequest=request('/api/ranks').finally(()=>rankRequest=null);
     return rankRequest;
   }
+  function comparisonLine(x){
+    if(Number.isFinite(x.betterThan))return ['Ahead of '+amount(x.betterThan)+'%','of today’s finishers'];
+    if(x.unlocked===false)return ['Unlock percentile','Share your result to see it'];
+    return x.enough===false?['Percentile pending','At least 5 finishers needed']:null;
+  }
+  async function refreshResultRanks(){
+    try{
+      const r=await getRanks();
+      if(archiveMode)return;
+      const stats=$('result-stats'); clean(stats);
+      for(const [label,val] of rankPairs(r))stats.append(rankTile(label,val));
+      stats.hidden=!stats.childElementCount;
+      const slip=$('compare-slip');const compare=comparisonLine(r);
+      clean(slip);
+      if(compare)slip.append(el('strong',compare[0]),el('span',compare[1]));
+      slip.hidden=!compare;
+    }catch{}
+  }
+  async function showRecommendations(){
+    if(recommendationsStarted)return;
+    recommendationsStarted=true;
+    try{
+      const data=await fetch('https://kytheros.app/carousel/games?game=ladder',{credentials:'omit'}).then(r=>r.ok?r.json():null);
+      const list=$('more-games-grid');
+      for(const game of (data?.games||[]).filter(g=>g.own&&g.id!=='ladder').slice(0,3)){
+        const url=new URL(game.url);if(url.origin!=='https://kytheros.app'||url.pathname!=='/carousel/go')continue;
+        const a=el('a',undefined,'more-game');a.href=url.href;
+        a.append(el('b',game.name),el('small',game.kicker));list.append(a);
+      }
+      $('more-games').hidden=!list.childElementCount;
+    }catch{}
+  }
   function rankPairs(x){
     if(!x.count)return [];
-    const stats=[['Average score',amount(x.average)],['Best run',amount(x.highest)]];
+    const stats=[['Average run',amount(x.average)],['Best run',rungText(x.highest)]];
     if(x.rank)stats.push(['Your global rank','#'+amount(x.rank)]);
     if(x.localRank)stats.push([x.localLabel?'In '+x.localLabel:'Your local rank','#'+amount(x.localRank)]);
     return stats;
@@ -333,12 +485,15 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
   async function openRanks(){
     const dialog=$('rank-dialog'); const target=$('rank-content');
     if(!dialog.open){ dialog.showModal(); }
+    if(archiveMode){target.textContent='Archive practice does not affect daily rankings.';return;}
     target.textContent='Loading today’s results…';
     try {
       const x=await getRanks(); clean(target);
       if(!x.count){target.append(el('p','No completed runs yet. Finish yours to set the first score.'));return;}
       const tiles=el('div',undefined,'rank');
       for(const [label,val] of rankPairs(x))tiles.append(rankTile(label,val));
+      const compare=run?.status!=='playing'?comparisonLine(x):null;
+      if(compare){const badge=el('div',undefined,'compare-slip');badge.append(el('strong',compare[0]),el('span',compare[1]));target.append(badge);}
       target.append(tiles,el('p',amount(x.count)+' finished '+(x.count===1?'run':'runs')+' today'));
       if(Array.isArray(x.topSequence)&&x.topSequence.length&&run&&run.status!=='playing'){
         const detail=el('details',undefined,'details'); detail.append(el('summary','See the best run in order'));
@@ -347,9 +502,22 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
     }catch(err){target.textContent=err.message||'Rankings are temporarily unavailable.';}
   }
   async function copyValue(text){
-    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return;}
+    if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);return;}catch{}}
     const ta=el('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.left='-1000px'; document.body.append(ta); ta.select();
     const ok=document.execCommand('copy'); ta.remove(); if(!ok)throw new Error('Copy is unavailable on this device.');
+  }
+  async function confirmShare(sharedMessage){
+    const status=$('share-status');
+    status.textContent=sharedMessage;
+    try{
+      const code=shareData.code||new URL(shareData.url).pathname.split('/').at(-1);
+      const data=await request('/api/share/confirm',{code});
+      if(data.unlocked){
+        status.textContent=sharedMessage+' Archive unlocked.';
+        window.dispatchEvent(new Event('ladder:archive-unlocked'));
+        await refreshResultRanks();
+      }
+    }catch{status.textContent=sharedMessage+' Archive couldn’t unlock. Try sharing again.';}
   }
   async function shareRun(forceCopy){
     const status=$('share-status');
@@ -361,11 +529,11 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
       if(!shareData?.url) throw new Error('The share link isn’t ready. Try again.');
       const cleanText=typeof shareData.text==='string'?shareData.text:'Ladder #'+puzzle.day+' · '+run.score+' points';
       if(!forceCopy&&navigator.share){
-        try {await navigator.share({text:cleanText.replace(shareData.url,'').trim(),url:shareData.url}); return;}
+        try {await navigator.share({text:cleanText.replace(shareData.url,'').trim(),url:shareData.url});await confirmShare('Result shared.');return;}
         catch(e){if(e.name==='AbortError')return;}
       }
       await copyValue(cleanText.includes(shareData.url)?cleanText:cleanText+'\n'+shareData.url);
-      status.textContent='Result and link copied.';
+      await confirmShare('Result and link copied.');
     }catch(err){status.textContent=err.message||'Couldn’t share this run.';}
   }
   $('guess-form').addEventListener('submit',ev=>{
@@ -386,4 +554,6 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
   $('copy').addEventListener('click',()=>shareRun(true));
   load();
 })();
+</script><script>
+${archive.js}
 </script></body></html>`;

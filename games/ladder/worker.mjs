@@ -9,6 +9,7 @@ const COOKIE = '__Host-ladder';
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const SHARE = /^[A-Za-z0-9_-]{16}$/;
 const MAX_BODY = 1024;
+const PERCENTILE_MIN = 5;
 const encoder = new TextEncoder();
 const SECURITY_HEADERS = {
   'X-Content-Type-Options':'nosniff',
@@ -16,7 +17,7 @@ const SECURITY_HEADERS = {
   'X-Frame-Options':'DENY',
   'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
 };
-const PAGE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const PAGE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://kytheros.app; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 function dateInPacific(now) {
   const parts=Object.fromEntries(PACIFIC.formatToParts(now).map(({type,value})=>[type,value]));
@@ -30,10 +31,16 @@ function getDay(start=START_DATE, now=new Date()) {
 }
 function dateFor(startMs, day){ return new Date(startMs+(day-1)*DAY_MS).toISOString().slice(0,10); }
 function roundFor(puzzle){return puzzle?.rounds?.[0];}
+function directionOf(round){return round?.direction==='asc'?'asc':'desc';}
 function publicPuzzle(puzzle, day,date) {
   const round=roundFor(puzzle);
+  const direction=directionOf(round), asc=direction==='asc';
   return {day,date,title:puzzle.title,blurb:puzzle.blurb,scene:puzzle.scene,
-    rounds:[{label:round.label,metric:round.metric,unit:round.unit,size:round.entries.length, ...(round.scope?{scope:round.scope}:{})}]};
+    rounds:[{label:round.label,metric:round.metric,unit:round.unit,size:round.entries.length,
+      direction, ruleLabel:round.ruleLabel??(asc?'Lower → higher':'Higher → lower'),
+      startHint:round.startHint??(asc?'Start with the smallest one you know.':'Start with the biggest one you know.'),
+      nextHint:round.nextHint??(asc?'Go larger than':'Go smaller than'),
+      ...(round.scope?{scope:round.scope}:{})}]};
 }
 function normalize(s){
   return s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
@@ -68,7 +75,28 @@ function json(body,status=200,extra={}){
 }
 function err(error,status, extra={}) { return json({error,...extra},status); }
 function db(env){ if(!env.DB)throw new Error('DB binding missing'); return env.DB; }
-function selectRun(env, player,day){return db(env).prepare('SELECT * FROM runs WHERE player=? AND day=?').bind(player,day).first();}
+function selectRun(env, player,day,archive=false){
+  const query=archive?'SELECT * FROM archive_runs WHERE player=? AND day=?':'SELECT * FROM runs WHERE player=? AND day=?';
+  return db(env).prepare(query).bind(player,day).first();
+}
+async function playerOf(req){const token=cookieToken(req);return token?digest(token):null;}
+async function archiveUnlocked(env,player){
+  return !!(player&&await db(env).prepare('SELECT 1 FROM archive_unlocks WHERE player=?').bind(player).first());
+}
+function dayParam(raw){
+  if(typeof raw==='number')return Number.isSafeInteger(raw)&&raw>0?raw:null;
+  return typeof raw==='string'&&/^[1-9]\d{0,8}$/.test(raw)?Number(raw):null;
+}
+function archivePuzzle(calendar,raw){
+  const day=dayParam(raw);
+  if(!day||day>=calendar.day)return null;
+  const puzzle=puzzles[day-1],round=roundFor(puzzle);
+  return round?{puzzle,round,day,date:dateFor(calendar.startMs,day)}:null;
+}
+async function archiveSession(env,player,day,create=false){
+  if(create)await db(env).prepare("INSERT OR IGNORE INTO archive_runs(player,day,status) VALUES(?,?,'playing')").bind(player,day).run();
+  return selectRun(env,player,day,true);
+}
 async function session(req,env,day,create=false){
   const token=cookieToken(req);
   let player=token?await digest(token):null;
@@ -86,17 +114,18 @@ async function session(req,env,day,create=false){
   return {row,player,setCookie};
 }
 function stepsOf(row) { return JSON.parse(row.steps); }
-function seenCount(entries,value) { return entries.filter(x=>x.value<value).length; }
-function viewRun(row,round){
+function follows(value,last,direction) { return direction==='asc'?value>last:value<last; }
+function remainingCount(entries,value,direction) { return entries.filter(x=>follows(x.value,value,direction)).length; }
+function viewRun(row,round,archive=false){
   const steps=stepsOf(row);
   return {
-    day:row.day, version:row.version, status:row.status, score:row.score, round:0, steps,
+    day:row.day, version:row.version, status:row.status, score:row.score, round:0, steps, ...(archive?{archive:true}:{}),
     failure:row.failure?JSON.parse(row.failure):null,
-    remaining:row.status==='playing' && steps.length ? seenCount(round.entries,steps.at(-1).value):null,
+    remaining:row.status==='playing' && steps.length ? remainingCount(round.entries,steps.at(-1).value,directionOf(round)):null,
     ...(row.status==='playing'?{}:{sources:Array.isArray(round.source)?round.source:round.source?[round.source]:[]}),
   };
 }
-function textGuess(guess,steps,entries) {
+function textGuess(guess,steps,entries,direction='desc') {
   const key=normalize(guess);
   if(!key)return null;
   const target=entries.find(e=>[e.name,...(e.aliases??[])].some(alias=>normalize(alias)===key));
@@ -104,9 +133,9 @@ function textGuess(guess,steps,entries) {
   const {name,value}=target;
   const last=steps.at(-1);
   if(steps.some(s=>s.name===name))return {failure:{guess:name,reason:'duplicate',name,value}};
-  if(last&&value>=last.value)return {failure:{guess:name,reason:value===last.value?'equal':'larger',name,value}};
+  if(last&&!follows(value,last.value,direction))return {failure:{guess:name,reason:value===last.value?'equal':direction==='asc'?'smaller':'larger',name,value}};
   const next=[...steps,{name,value}];
-  return {steps:next,status:seenCount(entries,value)===0?'complete':'playing'};
+  return {steps:next,status:remainingCount(entries,value,direction)===0?'complete':'playing'};
 }
 function requiredJSON(req) {
   return /^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||'');
@@ -138,26 +167,35 @@ function isSameSite(req,url,env) {
   const canonical=env.PUBLIC_ORIGIN||CANONICAL;
   return req.headers.get('sec-fetch-site')!=='cross-site'&&(!origin||origin===url.origin||origin===canonical);
 }
-async function updateRun(env,req,row,expected,steps,status,failure,round){
+async function updateRun(env,req,row,expected,steps,status,failure,round,archive=false){
   const done=status!=='playing';
-  const loco=done?locality(req):[null,null,null];
-  const r=await db(env).prepare("UPDATE runs SET version=version+1,status=?,steps=?,failure=?,score=?,country=?,locality=?,locality_label=?,finished_at=? WHERE player=? AND day=? AND status='playing' AND version=?")
-    .bind(status,JSON.stringify(steps),failure?JSON.stringify(failure):null,steps.length,...loco,done?Date.now():null,row.player,row.day,expected).run();
-  const next=await selectRun(env,row.player,row.day);
+  const common=[status,JSON.stringify(steps),failure?JSON.stringify(failure):null,steps.length];
+  const stamp=done?Date.now():null, where=[row.player,row.day,expected];
+  const d=db(env);
+  const r=archive?await d.prepare("UPDATE archive_runs SET version=version+1,status=?,steps=?,failure=?,score=?,finished_at=? WHERE player=? AND day=? AND status='playing' AND version=?")
+    .bind(...common,stamp,...where).run()
+    :await d.prepare("UPDATE runs SET version=version+1,status=?,steps=?,failure=?,score=?,country=?,locality=?,locality_label=?,finished_at=? WHERE player=? AND day=? AND status='playing' AND version=?")
+      .bind(...common,...(done?locality(req):[null,null,null]),stamp,...where).run();
+  const next=await selectRun(env,row.player,row.day,archive);
   if(!next)throw new Error('Run update result missing');
-  if(!r.meta?.changes)return err('Your run changed in another tab.',409,{run:viewRun(next,round)});
-  return json({run:viewRun(next,round)});
+  if(!r.meta?.changes)return err('Your run changed in another tab.',409,{run:viewRun(next,round,archive)});
+  return json({run:viewRun(next,round,archive)});
 }
-async function rankings(env,row,day){
+async function rankings(env,row,day,unlocked){
   const sql=db(env);
   const summary=await sql.prepare('SELECT COUNT(*) AS count, AVG(score) AS average, MAX(score) AS highest FROM runs WHERE day=? AND finished_at IS NOT NULL').bind(day).first();
   const count=summary?.count??0;
   const average=summary?.average==null?null:Math.round(summary.average*10)/10;
-  const base={count,average,highest:summary?.highest??null,rank:null,localRank:null,localLabel:null};
+  const base={count,average,highest:summary?.highest??null,rank:null,localRank:null,localLabel:null,
+    percentile:null,betterThan:null,lower:null,enough:count>=PERCENTILE_MIN,unlocked};
   if(!row || row.finished_at===null)return base;
   const top=await sql.prepare('SELECT steps FROM runs WHERE day=? AND finished_at IS NOT NULL ORDER BY score DESC, finished_at ASC, player ASC LIMIT 1').bind(day).first();
-  const rank=await sql.prepare('SELECT COUNT(*)+1 AS rank FROM runs WHERE day=? AND finished_at IS NOT NULL AND score>?').bind(day,row.score).first();
+  const rank=await sql.prepare('SELECT SUM(CASE WHEN score>? THEN 1 ELSE 0 END)+1 AS rank, SUM(CASE WHEN score<? THEN 1 ELSE 0 END) AS lower, COUNT(*) AS total FROM runs WHERE day=? AND finished_at IS NOT NULL').bind(row.score,row.score,day).first();
   base.rank=rank?.rank??null;
+  if(unlocked&&rank?.total>=PERCENTILE_MIN){
+    base.lower=rank.lower??0;
+    base.betterThan=base.percentile=Math.floor(100*base.lower/rank.total);
+  }
   if(row.country&&row.locality){
     const local=await sql.prepare('SELECT COUNT(*) AS count, SUM(CASE WHEN score>? THEN 1 ELSE 0 END)+1 AS rank FROM runs WHERE day=? AND finished_at IS NOT NULL AND country=? AND locality=?').bind(row.score,day,row.country,row.locality).first();
     if(local?.count>=5){base.localRank=local.rank;base.localLabel=row.locality_label;}
@@ -176,8 +214,17 @@ async function share(env,row,calendar){
   if(!code)throw new Error('Could not create share');
   const base=env.PUBLIC_ORIGIN||CANONICAL;
   const url=base+'/s/'+code;
-  const text='Ladder #'+row.day+' · '+row.score+' rung'+(row.score===1?'':'s')+'\n'+'🟫'.repeat(Math.min(row.score,12))+(row.status==='bust'?'✕':'')+'\n'+url;
-  return json({url,text,date:dateFor(calendar.startMs,row.day)});
+  const text='Ladder #'+row.day+' · '+row.score+' rung'+(row.score===1?'':'s')+'\nCan you beat my run?\n'+url;
+  return json({code,url,text,date:dateFor(calendar.startMs,row.day)});
+}
+async function confirmShare(req,env,code){
+  if(typeof code!=='string'||!SHARE.test(code))return err('Invalid share code.',400);
+  const player=await playerOf(req);
+  if(!player)return err('This share belongs to another browser.',403);
+  const owned=await db(env).prepare('SELECT 1 FROM runs WHERE player=? AND share_code=? AND finished_at IS NOT NULL').bind(player,code).first();
+  if(!owned)return err('This share belongs to another browser.',403);
+  await db(env).prepare('INSERT OR IGNORE INTO archive_unlocks(player,unlocked_at) VALUES(?,?)').bind(player,Date.now()).run();
+  return json({unlocked:true});
 }
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function html(body,status=200,extra={}) {return new Response(body,{status,headers:{...SECURITY_HEADERS,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':PAGE_CSP,'Cache-Control':'no-store',...extra}});}
@@ -211,37 +258,76 @@ async function route(req,env){
       const result=await readShare(env,path.slice('/api/share/'.length));
       if(!result)return err('Share not found.',404);
       const sharedPuzzle=puzzles[result.day-1];
-      return json({day:result.day,date:dateFor(calendar.startMs,result.day),title:sharedPuzzle?.title??'Ladder',unit:roundFor(sharedPuzzle)?.unit??'',score:result.score,status:result.status,steps:stepsOf(result)});
+      const date=dateFor(calendar.startMs,result.day);
+      return json({day:result.day,date,title:sharedPuzzle?.title??'Ladder',scene:sharedPuzzle?.scene??null,
+        puzzle:sharedPuzzle?publicPuzzle(sharedPuzzle,result.day,date):null,
+        unit:roundFor(sharedPuzzle)?.unit??'',score:result.score,status:result.status,steps:stepsOf(result)});
     }
-    if(path.startsWith('/api/') && !round)return err('There is no new ladder today.',404);
-    if(path==='/api/puzzle')return json(publicPuzzle(puzzle,day,date));
-    if(path==='/api/run'){
+    if(path==='/api/archive'){
+      const unlocked=await archiveUnlocked(env,await playerOf(req));
+      const latestPast=Math.min(puzzles.length,day-1);
+      const days=unlocked&&latestPast>0?puzzles.slice(0,latestPast).flatMap((p,i)=>
+        roundFor(p)?[{day:i+1,date:dateFor(calendar.startMs,i+1),title:p.title}]:[]
+      ).reverse():[];
+      return json({unlocked,days});
+    }
+    if(path==='/api/puzzle'||path==='/api/run'){
+      const requested=u.searchParams.get('day');
+      if(requested!==null&&dayParam(requested)!==day){
+        const past=archivePuzzle(calendar,requested);
+        if(!past)return err('That ladder is not available.',404);
+        const player=await playerOf(req);
+        if(!await archiveUnlocked(env,player))return err('Share a daily run to unlock the archive.',403);
+        const info=publicPuzzle(past.puzzle,past.day,past.date);
+        if(path==='/api/puzzle')return json({...info,archive:true});
+        if(req.method==='HEAD')return json({});
+        const row=await archiveSession(env,player,past.day,true);
+        return json({run:viewRun(row,past.round,true),puzzle:{...info,archive:true}});
+      }
+      if(!round)return err('There is no new ladder today.',404);
+      if(path==='/api/puzzle')return json(publicPuzzle(puzzle,day,date));
       if(req.method==='HEAD')return json({});
       const {row,setCookie}=await session(req,env,day,true);
       return json({run:viewRun(row,round),puzzle:publicPuzzle(puzzle,day,date)},200,setCookie?{'Set-Cookie':setCookie}:{});
     }
-    if(path==='/api/ranks'){const {row}=await session(req,env,day);return json(await rankings(env,row,day));}
+    if(path==='/api/ranks'){
+      const {row,player}=await session(req,env,day);
+      return json(await rankings(env,row,day,await archiveUnlocked(env,player)));
+    }
     return err('Not found.',404);
   }
-  if(!['/api/guess','/api/advance','/api/share'].includes(path))return err('Not found.',404);
+  if(!['/api/guess','/api/advance','/api/share','/api/share/confirm'].includes(path))return err('Not found.',404);
   if(req.method!=='POST')return json({error:'Method not allowed.'},405,{Allow:'POST'});
-  if(!round)return err('There is no new ladder today.',404);
   if(!isSameSite(req,u,env))return err('Invalid origin.',403);
   const {v,error}=await bodyOf(req); if(error)return error;
-  if(v.day!==undefined&&v.day!==day)return err('A new daily ladder is open. Refresh to play it.',409);
-  const {row}=await session(req,env,day);
+  if(path==='/api/share/confirm')return confirmShare(req,env,v.code);
+  const archive=v.archive===true;
+  let row,playRound=round;
+  if(archive){
+    if(path==='/api/share')return err('Only daily runs can be shared.',400);
+    const past=archivePuzzle(calendar,v.day);
+    if(!past)return err('That ladder is not available.',404);
+    const player=await playerOf(req);
+    if(!await archiveUnlocked(env,player))return err('Share a daily run to unlock the archive.',403);
+    row=await archiveSession(env,player,past.day);
+    playRound=past.round;
+  }else{
+    if(!round)return err('There is no new ladder today.',404);
+    if(v.day!==undefined&&v.day!==day)return err('A new daily ladder is open. Refresh to play it.',409);
+    ({row}=await session(req,env,day));
+  }
   if(!row)return err('Start a run first.',409);
   if(path==='/api/share')return share(env,row,calendar);
   const {version}=v;
   if(!Number.isSafeInteger(version)||version<0)return err('Invalid run version.',400);
-  if(row.status!=='playing'||row.version!==version)return err('Your run changed in another tab.',409,{run:viewRun(row,round)});
+  if(row.status!=='playing'||row.version!==version)return err('Your run changed in another tab.',409,{run:viewRun(row,playRound,archive)});
   const steps=stepsOf(row);
-  if(path==='/api/advance')return updateRun(env,req,row,version,steps,'stopped',null,round);
-  if(typeof v.guess!=='string'||!v.guess.trim()||v.guess.length>120)return err('Enter a name up to 120 characters.',400,{run:viewRun(row,round)});
-  const attempt=textGuess(v.guess,steps,round.entries);
-  if(!attempt)return err('No match. Check the spelling and try again.',422,{run:viewRun(row,round)});
-  if(attempt.failure)return updateRun(env,req,row,version,steps,'bust',attempt.failure,round);
-  return updateRun(env,req,row,version,attempt.steps,attempt.status,null,round);
+  if(path==='/api/advance')return updateRun(env,req,row,version,steps,'stopped',null,playRound,archive);
+  if(typeof v.guess!=='string'||!v.guess.trim()||v.guess.length>120)return err('Enter a name up to 120 characters.',400,{run:viewRun(row,playRound,archive)});
+  const attempt=textGuess(v.guess,steps,playRound.entries,directionOf(playRound));
+  if(!attempt)return err('No match. Check the spelling and try again.',422,{run:viewRun(row,playRound,archive)});
+  if(attempt.failure)return updateRun(env,req,row,version,steps,'bust',attempt.failure,playRound,archive);
+  return updateRun(env,req,row,version,attempt.steps,attempt.status,null,playRound,archive);
 }
 
 export default {async fetch(req,env){

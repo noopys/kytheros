@@ -2,6 +2,8 @@
 
 `puzzles.mjs` is the server-side answer bank. It contains eleven consecutive puzzles, in launch order. Each day has one ladder. The launch date and Pacific rollover are the Worker’s responsibility; don’t reorder days once any have been served. Keep the complete answer list, all metric values and these source links out of the pre-play response. Sources often expose the complete order and should be linked only in the terminal review.
 
+Each puzzle explicitly sets its play direction. Geography and the billionaire ladder go high to low. Planets, U.S. states, NBA scoring leaders, and Disney releases go low to high; Disney reads earlier to later. The source entries remain stored in decreasing numeric order regardless of play direction.
+
 The bank has one accepted entry per value. Broad categories cover their complete named universe: 23 sovereign North American states, eight planets, 50 U.S. states, and five Great Lakes. Other rounds name their dataset and cutoff in the prompt. Punctuation, spacing, diacritics, and aliases are conveniences, not separate rungs.
 
 | Day | Ladder | Scope and frozen source |
@@ -16,11 +18,11 @@ The bank has one accepted entry per value. Broad categories cover their complete
 | 08 | NBA scoring leaders | The ten highest **total** NBA points in the full 2024–25 regular season; no playoffs, scoring-average list, or fantasy points. [League totals](https://www.nba.com/stats/leaders?Season=2024-25&SeasonType=Regular+Season&PerMode=Totals&StatCategory=PTS) · [NBA's published ranking](https://www.nba.com/news/nba-fantasy-2024-25-total-points-leaders) |
 | 09 | Box-office hits of 2024 | The top ten worldwide release groups in the fixed Box Office Mojo 2024 yearly table, gross in nominal USD, as verified December 13, 2026. A year refers to the release group, not receipts only received before December 31. [Box Office Mojo's underlying chart](https://www.boxofficemojo.com/year/world/2024/?grossesOption=totalGrosses) |
 | 10 | The world’s busiest airports | Airports Council International World’s final 2025 worldwide top ten total passengers across domestic and international travel, not international-only passenger counts. Airport codes are aliases. [ACI data and ranked table](https://aci.aero/resources/busiest-airports-in-the-world/) · [ACI data release](https://aci.aero/2026/07/15/worlds-busiest-airports-atlanta-holds-asia-climbs-strong-demand-while-asia-pacific-growth-reshape-the-rankings/) |
-| 11 | Disney’s ’90s animation era | Walt Disney Animation’s theatrical animated features from the inclusive window 1989–1999, newest first by the release year in Disney's official classic-features list. Not remakes, Pixar, or Walt Disney Animation Television/MovieToons. [Disney's D23 classic animated features](https://d23.com/a-to-z/animated-features-classic/) |
+| 11 | Disney’s ’90s animation era | Walt Disney Animation’s theatrical animated features from the inclusive window 1989–1999, earliest first by the release year in Disney's official classic-features list. Not remakes, Pixar, or Walt Disney Animation Television/MovieToons. [Disney's D23 classic animated features](https://d23.com/a-to-z/animated-features-classic/) |
 
 ## Validation
 
-- Imported all eleven puzzles as native ESM and checked exactly one round each, at least five unique-valued options, strict descending order, and HTTPS source URLs.
+- Imported all eleven puzzles as native ESM and checked exactly one round each, at least five unique-valued options, strict descending storage order, explicit gameplay direction and metric-specific hints, and HTTPS source URLs.
 - Checked normalized spelling keys (accent/case/punctuation insensitive) for cross-answer alias collisions in every round.
 - Parsed the full World Bank country response, retained the 23 named ISO entries, and filtered the Census report to the 50 states. Rankings are frozen rather than fetched at run time.
 - The North America launch ladder should accept United States → Canada → Mexico, but Canada → United States should end the run. Starting with Jamaica gives no legal move back up to Mexico or Canada. Geography scope deliberately excludes Puerto Rico and Greenland.

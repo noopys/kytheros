@@ -9,15 +9,19 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const tmp=await mkdtemp(join(tmpdir(),'ladder-worker-test-'));
 await copyFile(fileURLToPath(new URL('./worker.mjs',import.meta.url)),join(tmp,'worker.mjs'));
 await writeFile(join(tmp,'page.mjs'),'export default `<!DOCTYPE html><html><head><title>Ladder</title><meta property="og:title" content="Ladder"><meta property="og:description" content="Daily game"></head><body>Ladder fixture</body></html>`;');
-await writeFile(join(tmp,'puzzles.mjs'),`export default [{title:'Fixture',blurb:'Tests',scene:'paper',rounds:[{label:'Fixture',metric:'Size',unit:'cm',scope:'Fixture only',source:['https://example.org/source'],entries:[{name:'North Peak',value:9,aliases:['north']},{name:'É Middle',value:7,aliases:['middle']},{name:'Same Size',value:7},{name:'Tiny',value:1}]}]}];`);
+await writeFile(join(tmp,'puzzles.mjs'),`const round={label:'Fixture',metric:'Size',unit:'cm',scope:'Fixture only',source:['https://example.org/source'],entries:[{name:'North Peak',value:9,aliases:['north']},{name:'É Middle',value:7,aliases:['middle']},{name:'Same Size',value:7},{name:'Tiny',value:1}]}; export default [{title:'Fixture',blurb:'Tests',scene:'paper',rounds:[round]},{title:'Fixture Ascent',blurb:'Tests',scene:'space',rounds:[{...round,direction:'asc',ruleLabel:'Smaller → larger',startHint:'Start with a small peak.',nextHint:'Name a taller peak than'}]}];`);
 const {default:worker,getDay,dateInPacific,normalize,textGuess}=await import(pathToFileURL(join(tmp,'worker.mjs')));
 after(()=>rm(tmp,{recursive:true,force:true}));
 const sql=await readFile(new URL('./schema.sql',import.meta.url),'utf8');
+const archiveSql=await readFile(new URL('./archive.sql',import.meta.url),'utf8');
 const origin='https://ladder.kytheros.app';
-function fixture(){
+function fixture(day=1){
   const native=new DatabaseSync(':memory:');
   native.exec(sql);
-  const env={START_DATE:dateInPacific(new Date()),DB:{prepare(query){return {bind(...values){return {first:async()=>native.prepare(query).get(...values)??null,run:async()=>({meta:{changes:native.prepare(query).run(...values).changes}})};}};}}};
+  native.exec(archiveSql);
+  const today=dateInPacific(new Date());
+  const start=new Date(Date.parse(today+'T00:00:00Z')-(day-1)*86400000).toISOString().slice(0,10);
+  const env={START_DATE:start,DB:{prepare(query){return {bind(...values){return {first:async()=>native.prepare(query).get(...values)??null,run:async()=>({meta:{changes:native.prepare(query).run(...values).changes}})};}};}}};
   async function req(path,{method='GET',cookie,body,raw,geo,headers:extras}={}){
     const headers={...extras};
     if(cookie)headers.cookie=cookie;
@@ -46,10 +50,10 @@ test('puzzle and health expose no answers; bank never cycles',async()=>{
   const f=fixture();
   let a=await f.req('/api/puzzle');
   assert.equal(a.status,200);
-  assert.deepEqual(a.data.rounds[0],{label:'Fixture',metric:'Size',unit:'cm',size:4,scope:'Fixture only'});
+  assert.deepEqual(a.data.rounds[0],{label:'Fixture',metric:'Size',unit:'cm',size:4,scope:'Fixture only',direction:'desc',ruleLabel:'Higher → lower',startHint:'Start with the biggest one you know.',nextHint:'Go smaller than'});
   assert.doesNotMatch(JSON.stringify(a.data),/North Peak|Tiny|alias|source/);
   a=await f.req('/api/health');
-  assert.equal(a.data.days,1);
+  assert.equal(a.data.days,2);
   assert.equal(a.status,200);
   f.env.START_DATE='2026-01-01';
   assert.equal((await f.req('/api/puzzle')).status,404);
@@ -104,6 +108,32 @@ test('larger, equal and duplicate bust without encouraging another guess',async(
   assert.equal(textGuess('north',[],[{name:'North Peak',value:9,aliases:['north']}]).status,'complete');
 });
 
+test('ascending ladders publish category hints and score only strictly upward chains',async()=>{
+  const f=fixture(2), a=await f.run(), b=await f.run(), c=await f.run();
+  const p=await f.req('/api/puzzle');
+  assert.deepEqual(p.data.rounds[0],{label:'Fixture',metric:'Size',unit:'cm',size:4,scope:'Fixture only',direction:'asc',ruleLabel:'Smaller → larger',startHint:'Start with a small peak.',nextHint:'Name a taller peak than'});
+  assert.equal((await f.guess(a.cookie,'tiny',0)).data.run.remaining,3);
+  assert.equal((await f.guess(a.cookie,'middle',1)).data.run.remaining,1);
+  const bust=await f.guess(a.cookie,'tiny',2);
+  assert.equal(bust.data.run.failure.reason,'duplicate');
+  const mid=await f.guess(b.cookie,'middle',0);
+  assert.equal(mid.data.run.remaining,1); // starting at 7 skips 1 and its equal
+  const wrong=await f.guess(b.cookie,'tiny',1);
+  assert.equal(wrong.data.run.status,'bust');
+  assert.equal(wrong.data.run.failure.reason,'smaller');
+  assert.equal(wrong.data.run.score,1);
+  const start=await f.guess(c.cookie,'tiny',0);
+  const complete=await f.guess(c.cookie,'north',start.data.run.version);
+  assert.equal(complete.data.run.status,'complete');
+  assert.deepEqual(complete.data.run.steps.map(x=>x.value),[1,9]);
+  const share=await f.req('/api/share',{method:'POST',cookie:c.cookie,body:{day:2}});
+  const shortCode=new URL(share.data.url).pathname.slice(3);
+  const publicResult=(await f.req('/api/share/'+shortCode)).data;
+  assert.equal(publicResult.scene,'space');
+  assert.equal(publicResult.puzzle.rounds[0].direction,'asc');
+  assert.doesNotMatch(JSON.stringify(publicResult),/É Middle|Same Size|source/);
+});
+
 test('optimistic locking rejects concurrent writes, oversize and bad origins',async()=>{
   const f=fixture();
   const {cookie}=await f.run();
@@ -129,7 +159,7 @@ test('rank/average/highest use finishers only; local rank needs at least five; b
   await f.guess(b.cookie,'north',0);
   await f.bank(b.cookie,1,geo);
   const anon=await f.req('/api/ranks');
-  assert.deepEqual(anon.data,{count:2,average:2,highest:3,rank:null,localRank:null,localLabel:null});
+  assert.deepEqual(anon.data,{count:2,average:2,highest:3,rank:null,localRank:null,localLabel:null,percentile:null,betterThan:null,lower:null,enough:false,unlocked:false});
   assert.equal((await f.req('/api/ranks',{cookie:b.cookie})).data.rank,2);
   assert.equal((await f.req('/api/ranks',{cookie:b.cookie})).data.localRank,null);
   for(let n=0;n<3;n++){
@@ -143,6 +173,14 @@ test('rank/average/highest use finishers only; local rank needs at least five; b
   assert.equal(x.localRank,2);
   assert.equal(x.localLabel,'Portland');
   assert.deepEqual(x.topSequence.map(x=>x.name),['North Peak','É Middle','Tiny']);
+  assert.equal(x.percentile,null);
+  const result=await f.req('/api/share',{method:'POST',cookie:a.cookie,body:{}});
+  assert.equal((await f.req('/api/share/confirm',{method:'POST',cookie:a.cookie,body:{code:result.data.code}})).status,200);
+  const unlocked=(await f.req('/api/ranks',{cookie:a.cookie})).data;
+  assert.equal(unlocked.enough,true);
+  assert.equal(unlocked.lower,4);
+  assert.equal(unlocked.betterThan,80);
+  assert.equal(unlocked.percentile,80);
   const other={country:'US',city:'Portland',regionCode:'ME'};
   const c=await f.run();
   await f.guess(c.cookie,'tiny',0,other);
@@ -170,4 +208,41 @@ test('privacy-conscious share is opt-in, idempotent, durable and spoiler-free in
   assert.deepEqual(publicResult.data.steps.map(s=>s.name),['North Peak','Tiny']);
   f.env.START_DATE='2026-05-01';
   assert.equal((await f.req(url.pathname)).status,200);
+});
+
+test('archive unlock requires own finished share confirmation and never mutates ranked runs',async()=>{
+  const f=fixture(2), a=await f.run(), b=await f.run();
+  const cookie=a.cookie;
+  const post=(path,body,c=cookie)=>f.req(path,{method:'POST',cookie:c,body});
+  assert.deepEqual((await f.req('/api/archive',{cookie})).data,{unlocked:false,days:[]});
+  assert.equal((await f.req('/api/puzzle?day=1',{cookie})).status,403);
+  assert.equal((await f.req('/api/run?day=1',{cookie})).status,403);
+  assert.equal((await post('/api/guess',{archive:true,day:1,guess:'Tiny',version:0})).status,403);
+  assert.equal(f.native.prepare('SELECT count(*) AS n FROM archive_runs').get().n,0);
+  await f.guess(cookie,'north',0); // largest is terminal in today's ascent
+  const share=(await post('/api/share',{})).data;
+  assert.match(share.text,/Can you beat my run\?/);
+  assert.equal((await f.req('/api/archive',{cookie})).data.unlocked,false);
+  assert.equal((await post('/api/share/confirm',{code:share.code},b.cookie)).status,403);
+  assert.equal((await post('/api/share/confirm',{code:share.code})).data.unlocked,true);
+  assert.equal((await post('/api/share/confirm',{code:share.code})).data.unlocked,true);
+  assert.equal(f.native.prepare('SELECT count(*) AS n FROM archive_unlocks').get().n,1);
+  assert.equal((await f.req('/api/ranks',{cookie})).data.percentile,null); // one finisher is not a cohort
+  const list=(await f.req('/api/archive',{cookie})).data;
+  assert.deepEqual(list.days.map(d=>[d.day,d.title]),[[1,'Fixture']]);
+  assert.equal((await f.req('/api/puzzle?day=3',{cookie})).status,404);
+  assert.equal((await post('/api/guess',{archive:true,day:2,guess:'Tiny',version:0})).status,404);
+  const archived=(await f.req('/api/run?day=1',{cookie})).data;
+  assert.equal(archived.run.archive,true);
+  assert.equal(archived.run.day,1);
+  const accepted=await post('/api/guess',{archive:true,day:1,guess:'North Peak',version:0});
+  assert.equal(accepted.data.run.status,'playing');
+  assert.equal((await post('/api/advance',{archive:true,day:1,version:1})).data.run.status,'stopped');
+  assert.equal((await post('/api/share',{archive:true,day:1})).status,400);
+  assert.equal((await f.req('/api/ranks',{cookie})).data.count,1);
+  assert.equal(f.native.prepare('SELECT count(*) AS n FROM runs WHERE day=1').get().n,0);
+  assert.equal(f.native.prepare('SELECT count(*) AS n FROM archive_runs WHERE day=1 AND score=1').get().n,1);
+  f.env.START_DATE='2026-05-01'; // archive stays available across subsequent days, including a depleted daily bank
+  assert.equal((await f.req('/api/archive',{cookie})).data.unlocked,true);
+  assert.equal((await f.req('/api/run?day=1',{cookie})).data.run.status,'stopped');
 });
