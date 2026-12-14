@@ -46,6 +46,7 @@ test('PostHog captures anonymous daily milestones after successful writes',async
   const sends=[], pending=[];
   const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
     const payload=JSON.parse(opts.body);
+    assert.equal(opts.redirect,'manual','this Workers config rejects redirect: error');
     sends.push({url,payload,headers:opts.headers});
     return Response.json({status:'Ok'});
   });

@@ -19,9 +19,10 @@ export function track(env,ctx,req,row,event,properties={}){
       const id=[...new Uint8Array(hashed)].map(v=>v.toString(16).padStart(2,'0')).join('');
       const uuid=crypto.randomUUID(),timestamp=new Date().toISOString();
       // Use the same server-to-server capture route as Kytheros. Workers waitUntil
-      // keeps this off the gameplay path, with no client SDK or replay.
+      // keeps this off the gameplay path. Workers rejects redirect:'error'
+      // without a compatibility flag; manual keeps the token on this origin.
       const res=await fetch(CAPTURE,{
-        method:'POST',redirect:'error',
+        method:'POST',redirect:'manual',
         headers:{'content-type':'application/json'},
         body:JSON.stringify({
           api_key:key,uuid,timestamp,event,distinct_id:'ladder_'+id,
