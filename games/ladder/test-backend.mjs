@@ -8,6 +8,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 
 const tmp=await mkdtemp(join(tmpdir(),'ladder-worker-test-'));
 await copyFile(fileURLToPath(new URL('./worker.mjs',import.meta.url)),join(tmp,'worker.mjs'));
+await copyFile(fileURLToPath(new URL('./share-og.mjs',import.meta.url)),join(tmp,'share-og.mjs'));
 await writeFile(join(tmp,'page.mjs'),'export default `<!DOCTYPE html><html><head><title>Ladder</title><meta property="og:title" content="Ladder"><meta property="og:description" content="Daily game"></head><body>Ladder fixture</body></html>`;');
 await writeFile(join(tmp,'puzzles.mjs'),`const round={label:'Fixture',metric:'Size',unit:'cm',scope:'Fixture only',source:['https://example.org/source'],entries:[{name:'North Peak',value:9,aliases:['north']},{name:'É Middle',value:7,aliases:['middle']},{name:'Same Size',value:7},{name:'Tiny',value:1}]}; export default [{title:'Fixture',blurb:'Tests',scene:'paper',rounds:[round]},{title:'Fixture Ascent',blurb:'Tests',scene:'space',rounds:[{...round,direction:'asc',ruleLabel:'Smaller → larger',startHint:'Start with a small peak.',nextHint:'Name a taller peak than'}]}];`);
 const {default:worker,getDay,dateInPacific,normalize,textGuess}=await import(pathToFileURL(join(tmp,'worker.mjs')));
@@ -173,7 +174,12 @@ test('rank/average/highest use finishers only; local rank needs at least five; b
   assert.equal(x.localRank,2);
   assert.equal(x.localLabel,'Portland');
   assert.deepEqual(x.topSequence.map(x=>x.name),['North Peak','É Middle','Tiny']);
-  assert.equal(x.percentile,null);
+  assert.equal(x.unlocked,false);
+  assert.equal(x.percentile,0); // the remaining four players are either tied or above b
+  const neverShared=(await f.req('/api/ranks',{cookie:a.cookie})).data;
+  assert.equal(neverShared.unlocked,false);
+  assert.equal(neverShared.percentile,80);
+  assert.equal(neverShared.betterThan,80);
   const result=await f.req('/api/share',{method:'POST',cookie:a.cookie,body:{}});
   assert.equal((await f.req('/api/share/confirm',{method:'POST',cookie:a.cookie,body:{code:result.data.code}})).status,200);
   const unlocked=(await f.req('/api/ranks',{cookie:a.cookie})).data;
@@ -197,6 +203,7 @@ test('privacy-conscious share is opt-in, idempotent, durable and spoiler-free in
   assert.equal(f.native.prepare('SELECT share_code FROM runs').get().share_code,null);
   const a=await post(), b=await post();
   assert.equal(a.data.url,b.data.url);
+  assert.equal(a.data.text,'Ladder #1 · 2 rungs\nFixture\nCan you beat my run?\n'+a.data.url);
   assert.doesNotMatch(a.data.text,/North Peak|Tiny|cm/);
   const url=new URL(a.data.url);
   const meta=await f.req(url.pathname);

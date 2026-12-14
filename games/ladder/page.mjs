@@ -35,7 +35,7 @@ export default String.raw`<!doctype html>
 <style>
 :root{color-scheme:light;--ink:#242a28;--muted:#5e6256;--paper:#f5efe1;--paper2:#fffaed;--line:#cbbda6;--blue:#293e69;--orange:#854022;--green:#315d3b;--shadow:0 10px 26px #54432913;--serif:Georgia,Cambria,"Times New Roman",serif;--body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
 *{box-sizing:border-box}
-body{color:var(--ink);margin:0;font:15px/1.45 var(--body);min-width:280px;background-color:var(--paper);background-image:radial-gradient(ellipse at 50% 0,#ffeeb778,transparent 770px),url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.13' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{min-height:100svh;color:var(--ink);margin:0;font:15px/1.45 var(--body);min-width:280px;background-color:var(--paper);background-image:radial-gradient(ellipse at 50% 0,#ffeeb778,transparent 770px),url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.13' filter='url(%23n)'/%3E%3C/svg%3E")}
 button,input{font:inherit}
 button{cursor:pointer}
 a{color:var(--blue);text-underline-offset:3px}
@@ -73,7 +73,7 @@ h2{font:700 clamp(24px,5.5vw,34px)/1.04 var(--serif);letter-spacing:-.044em;marg
 .hint{color:var(--muted);font-size:13px;min-height:19px;margin:4px 0 11px}
 .hint strong{font-weight:750;color:var(--ink)}
 .guess-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
-input{min-width:0;width:100%;min-height:49px;background:#fffdf7;border:1px solid #a99a82;border-radius:4px;padding:8px 10px;font-size:16px;color:var(--ink);outline-offset:1px}
+input{min-width:0;width:100%;min-height:49px;background:#fffdf7;border:1px solid #9b8c74;border-radius:4px;padding:8px 10px;font-size:16px;color:var(--ink);outline-offset:1px}
 input::placeholder{color:#626355}
 .primary{background:var(--blue);color:#fff9e9;border:1px solid #253d65;border-radius:4px;min-height:49px;font-weight:750;padding:8px 14px;white-space:nowrap;box-shadow:0 2px 0 #192a46}
 .primary:hover{background:#1c325b}
@@ -135,20 +135,52 @@ ${motionCSS}
 ${archive.css}
 .run-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .run-label{color:var(--blue);font:750 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.run-stamp{flex:0 0 auto;border:1px solid #bfa985;background:#f5e9cd;color:#88492f;padding:7px 9px;font:750 10px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;transform:rotate(-3deg)}
-.compare-slip{background:#293e69;color:#f9efd8;border-radius:3px;margin:13px 0;padding:11px 12px;min-height:45px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
-.compare-slip strong{font:700 22px/1 var(--serif);white-space:nowrap}
 .more-games{margin:20px 0 0;padding-top:13px;border-top:1px solid var(--line)}
-.more-games h3{margin:0 0 8px;font:700 21px/1.05 var(--serif);letter-spacing:-.04em}
-.more-games-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.more-game{padding:8px 7px;background:#f5ecd8;border:1px solid var(--line);border-radius:3px;text-decoration:none;min-height:60px;display:flex;flex-direction:column;justify-content:center}
-.more-game b{color:var(--ink);font-size:12px;overflow-wrap:anywhere}
-.more-game small{color:var(--muted);font-size:10px;line-height:1.25;margin-top:3px}
-#result-title{font-size:clamp(49px,12vw,72px)}
+
+#result-title{font-size:clamp(45px,11vw,70px);margin:5px 0 8px}
+#result-desc{color:var(--muted);font-size:13px;line-height:1.4;margin:0 0 10px}
+.result-heading{font:700 24px/1.04 var(--serif);letter-spacing:-.048em;margin:0}
+.comparison{margin:0 0 14px;color:var(--ink)}
+.comparison p{margin:8px 0 9px;font-size:14px;line-height:1.36}
+.score-grid{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.score-grid>div{min-width:0}
+.score-grid>div+div{border-left:1px solid var(--line);padding-left:9px}
+.score-grid dt{font-size:11px;line-height:1.25;color:var(--muted)}
+.records li span,.score-grid dd{font-variant-numeric:tabular-nums}
+.score-grid dd{font:700 clamp(19px,5.8vw,25px)/1.08 var(--serif);margin:4px 0 0;white-space:nowrap}
+.result-section{margin-top:19px}
+#best-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#best-count{font:700 15px/1.2 var(--serif);white-space:nowrap;color:var(--blue)}
+.result-footer .minor{min-height:44px}
+#round-direction{white-space:nowrap}
+@media (max-width:450px){.card-meta .eyebrow{font-size:10px;letter-spacing:.07em}.steps{gap:2px}.step{width:4px}}
+@media (any-pointer:coarse){.quiet{min-height:44px}}
+@media (min-width:700px){.diorama svg{height:clamp(230px,36vw,278px)}}
+
+
+/* On-screen keyboard: keep the original stage and answer form in one short flow.
+   Nothing is moved, cloned, or fixed over the keyboard. */
+body.keys-up .top,body.keys-up .head,body.keys-up footer,
+body.keys-up #game .steps,body.keys-up #game .trail,body.keys-up #game .round-foot{display:none}
+body.keys-up main{padding:max(8px,env(safe-area-inset-top,0px)) 0 12px}
+body.keys-up .diorama{margin:7px 0 8px;scroll-margin-top:8px}
+body.keys-up .diorama svg{height:clamp(59px,calc(var(--keyboard-room,350px) - 164px - env(safe-area-inset-top,0px)),154px)}
+body.keys-up #game{margin:0;padding:9px 11px}
+body.keys-up .card-meta{margin-bottom:4px}
+body.keys-up #game h2{font-size:clamp(19px,5.25vw,22px);line-height:1.05;margin-bottom:3px}
+body.keys-up #game .hint{margin:3px 0 6px;font-size:12px;line-height:1.3;min-height:0}
+body.keys-up #game .notice:not(:empty){margin:4px 0 0;font-size:12px;line-height:1.3}
+body.keys-up.keys-tight .mast,body.keys-up.keys-tight .fig-note{display:none}
+body.keys-up.keys-tight main{padding-top:max(4px,env(safe-area-inset-top,0px))}
+body.keys-up.keys-tight .diorama{margin:3px 0 5px}
+body.keys-up.keys-tight #game{padding:6px 9px}
+body.keys-up.keys-tight #game h2{font-size:17px}
+body.keys-up.keys-tight .card-meta{margin-bottom:3px}
+body.keys-up.keys-tight .card-meta .eyebrow{font-size:9px;letter-spacing:.065em}
 </style></head>
 <body><div class="wrap"><header class="top">
 <a class="brand" href="/" aria-label="Ladder, today’s game"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 12 13-8 13 8-13 8z" fill="#d88657" stroke="#452e25" stroke-width="1.7"/><path d="m3 17 13 8 13-8M3 22l13 8 13-8" fill="none" stroke="#452e25" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">Ladder<span class="dot">.</span></span></a>
-<div class="tools">${archive.button}<button id="open-ranks" class="icon-btn" aria-label="Daily rankings" title="Daily rankings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-5v5M7 3h10v6a5 5 0 0 1-10 0zM7 6H4v2c0 2 1.3 3.4 3.6 3.8M17 6h3v2c0 2-1.3 3.4-3.6 3.8"/></svg></button><button id="open-help" class="icon-btn" aria-label="How to play" title="How to play">?</button></div>
+<div class="tools">${archive.button}<button id="open-help" class="icon-btn" aria-label="How to play" title="How to play">?</button></div>
 </header>
 <main><div class="mast"><span class="eyebrow" id="daily-theme">Daily Ladder</span><span class="edition" id="edition">SMALLER IS DEEPER</span></div>
 <figure class="diorama"><div class="dial" aria-label="Answers accepted"><span aria-hidden="true">↓</span> <span id="dial-name" class="dial-name">RUNGS</span> <strong id="depth">00</strong></div>
@@ -212,35 +244,40 @@ ${archive.css}
 <g fill="#645744" font-size="9" font-family="ui-monospace,monospace" letter-spacing="1"><text x="171" y="70">SURFACE</text><text x="481" y="60">FIELD SITE</text><text x="462" y="248">STRATA</text></g>
 </svg><figcaption class="fig-note" id="fig-note">Fig. 01 / The drill site</figcaption></figure>
 <header class="head"><h1 id="title">One day. One ladder.</h1><p id="blurb">Name one. Then work your way through the category.</p></header>
-<section class="card loading" id="loading"><p id="load-status" role="status">Opening today’s ladder…</p><button id="retry" class="minor" hidden>Try again</button></section>
+<section class="card loading" id="loading"><p id="load-status" role="status">Opening today’s ladder…</p><button id="retry" class="minor" hidden>Try again</button><a class="quiet" id="back-to-daily" href="/" hidden>Play today’s ladder</a></section>
 <section class="card" id="game" hidden aria-labelledby="round-title">
-<div class="card-meta"><span class="eyebrow" id="round-num"></span><div id="steps" class="steps" aria-hidden="true"></div></div>
+<div class="card-meta"><span class="eyebrow"><span id="round-num"></span><span id="round-direction"></span></span><div id="steps" class="steps" aria-hidden="true"></div></div>
 <h2 id="round-title"></h2>
 <p class="hint" id="hint"></p>
 <form id="guess-form" autocomplete="off">
 <label class="sr" for="guess">Your answer</label>
 <div class="guess-row"><input id="guess" name="guess" aria-describedby="hint feedback" maxlength="120" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Name something…" required><button type="submit" class="primary" id="submit"><span id="submit-label">Next rung</span> <span aria-hidden="true">↓</span></button></div>
 </form>
-<p class="notice" id="feedback" aria-live="polite" role="status"></p>
-<ol id="trail" class="trail" aria-label="Accepted answers in order"></ol>
+<p class="notice" id="feedback"></p>
+<ol id="trail" class="trail" role="list" aria-label="Accepted answers in order"></ol>
+<a id="reload-ladder" class="quiet" href="/" hidden>Open today’s ladder</a>
 <div class="round-foot"><button id="advance" class="quiet" type="button">Stuck? Bank my run</button></div>
 </section>
 <section class="card" id="result" hidden aria-labelledby="result-title">
-<div class="run-head"><div><span class="run-label">Field report</span><h2 id="result-title" class="result-num" tabindex="-1"></h2></div><span class="run-stamp" id="result-kicker">Run complete</span></div>
-<p id="result-desc"></p><div id="compare-slip" class="compare-slip" hidden></div><ol class="records" id="records" aria-label="Your answers in order"></ol>
-<div id="result-stats" class="rank" aria-label="Today’s scores" hidden></div><div class="result-footer"><button id="share" class="primary">Share my run</button><button id="copy" class="minor">Copy result</button><button id="result-ranks" class="minor">Rankings</button></div>
+<span class="run-label">Your score</span>
+<h2 id="result-title" class="result-num" tabindex="-1" aria-describedby="result-desc"></h2>
+<p id="result-desc" hidden></p>
+<div class="comparison" id="result-comparison" hidden><p id="comparison-line" hidden></p><dl class="score-grid" id="result-stats"></dl></div>
+<div class="result-footer"><button id="share" class="primary">Share result</button><button id="copy" class="minor">Copy result</button></div>
 <p class="notice" id="share-status" role="status"></p>
+<section class="result-section" aria-labelledby="records-title"><h3 class="result-heading" id="records-title">Your answers</h3><ol class="records" id="records" role="list" aria-label="Your answers in order"></ol><p id="empty-run" hidden>No accepted answers.</p></section>
+<section class="result-section" id="best-section" hidden aria-labelledby="best-title"><div id="best-head"><h3 class="result-heading" id="best-title">Today’s best run</h3><span id="best-count"></span></div><ol class="records" id="best-orders" role="list" aria-label="Best run answers in order"></ol><p id="best-empty" hidden>No accepted answers yet.</p></section>
 ${archive.resultButton}
 <p id="archive-run-note" hidden>Archive practice is unranked. <a href="/">Back to today’s ladder</a></p>
-<section id="more-games" class="more-games" hidden aria-labelledby="more-games-title"><h3 id="more-games-title">Try one more</h3><nav class="more-games-grid" id="more-games-grid" aria-label="More daily games"></nav></section>
-<details id="sources" class="details" hidden><summary>Sources</summary><div id="source-list"></div></details>
+<section id="more-games" class="more-games" hidden aria-label="More daily games"></section>
 </section>
-<section class="card" id="friend" hidden aria-labelledby="friend-title"><span class="eyebrow">Challenge from a friend</span><h2 class="result-num" id="friend-title"></h2><p id="friend-desc"></p><a class="minor" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Play today’s ladder</a></section>
-<footer><span><i class="live-dot"></i> NEW AT MIDNIGHT PT</span><span id="theme-motto">FOLLOW TODAY’S ORDER.</span></footer>
+<section class="card" id="friend" hidden aria-labelledby="friend-title"><span class="eyebrow">Challenge from a friend</span><h2 class="result-num" id="friend-title"></h2><p id="friend-desc"></p><a class="primary" href="/" style="display:inline-flex;align-items:center;text-decoration:none">Play today’s ladder</a></section>
+<footer><span><i class="live-dot"></i> New at midnight PT</span></footer>
+<p class="sr" id="play-announce" role="status" aria-atomic="true"></p>
 </main></div>
-<dialog id="help-dialog" class="dialog"><div class="dialog-head"><h2>How to play</h2><button class="icon-btn close-dialog" aria-label="Close instructions">×</button></div>
+<dialog id="help-dialog" class="dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">How to play</h2><button class="icon-btn close-dialog" aria-label="Close instructions">×</button></div>
 <ol class="how"><li><strong>Check the direction.</strong> Start at the end of the scale shown for today’s category.</li><li><strong>Keep going.</strong> Any answer farther along in that direction counts. Skip too far and you’ll leave fewer options.</li><li><strong>Watch the order.</strong> A recognized answer out of order ends your run. An unrecognized name lets you try again.</li><li><strong>Stuck?</strong> Bank your run. Each accepted answer is one point.</li></ol></dialog>
-${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head"><h2>Today’s rankings</h2><button class="icon-btn close-dialog" aria-label="Close rankings">×</button></div><div id="rank-content" aria-live="polite"></div></dialog>
+${archive.html}
 <script>
 (() => {
   'use strict';
@@ -263,7 +300,6 @@ ${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head">
       $('daily-theme').textContent=theme.title||'Daily Ladder';
       $('submit-label').textContent=theme.action||'Next rung';
       $('dial-name').textContent=theme.dial||'RUNGS';
-      $('theme-motto').textContent=(theme.motto||'Follow today’s order.').toUpperCase();
       $('default-rig').setAttribute('visibility','hidden');
       $('strata-track').setAttribute('visibility','visible');
     }
@@ -301,14 +337,68 @@ ${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head">
   async function request(path, body) {
     const response=await fetch(path,{cache:'no-store',credentials:'same-origin',...(body===undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
     let result; try{result=await response.json()}catch{throw new Error('Couldn’t reach the game. Try again.')}
-    if(!response.ok && !result.run) throw new Error(result.error||'Couldn’t reach the game. Try again.');
+    if(!response.ok && !result.run) throw Object.assign(new Error(result.error||'Couldn’t reach the game. Try again.'),{httpStatus:response.status});
     return result;
   }
   function view(name) {
     ['loading','game','result','friend'].forEach(id=>{$(id).hidden=id!==name;});
+    if(name!=='game'&&document.activeElement===$('guess'))$('guess').blur();
+  }
+  function keepSceneWithKeyboard(){
+    const field=$('guess'),game=$('game'),art=$('daily-art'),stage=art.closest('figure');
+    const viewport=window.visualViewport;
+    if(!viewport)return;
+    const touch=window.matchMedia('(any-pointer:coarse)');
+    const originalFit=art.getAttribute('preserveAspectRatio');
+    let baseline=Math.max(innerHeight,viewport.height),restoreY=null,frame=0,wasCompact=false;
+    function update(){
+      frame=0;
+      const focused=document.activeElement===field && !game.hidden;
+      const height=viewport.height;
+      if(!focused && !wasCompact)baseline=Math.max(innerHeight,height);
+      const keyboard=focused && touch.matches && Math.abs(viewport.scale-1)<.05 && baseline-height>95;
+      if(!keyboard){
+        if(wasCompact){
+          wasCompact=false;
+          document.body.classList.remove('keys-up','keys-tight');
+          art.setAttribute('preserveAspectRatio',originalFit);
+          document.documentElement.style.removeProperty('--keyboard-room');
+          if(restoreY!==null)window.scrollTo({top:restoreY,behavior:'instant'});
+          restoreY=null;
+        }
+        if(!focused)baseline=Math.max(innerHeight,height);
+        return;
+      }
+      wasCompact=true;
+      const room=Math.floor(height)+'px';
+      const root=document.documentElement;
+      if(root.style.getPropertyValue('--keyboard-room')!==room)root.style.setProperty('--keyboard-room',room);
+      document.body.classList.add('keys-up');
+      document.body.classList.toggle('keys-tight',height<340);
+      const fit=height<305?'xMidYMid meet':originalFit;
+      if(art.getAttribute('preserveAspectRatio')!==fit)art.setAttribute('preserveAspectRatio',fit);
+      const top=viewport.offsetTop,bottom=top+height;
+      const safeTop=Number.parseFloat(getComputedStyle(stage.closest('main')).paddingTop)||0;
+      const sceneBox=stage.getBoundingClientRect(),inputBox=field.getBoundingClientRect();
+      if(sceneBox.top<top+safeTop || inputBox.bottom>bottom-8){
+        const currentY=window.scrollY;
+        const target=Math.max(0,currentY+sceneBox.top-top-safeTop-3);
+        if(Math.abs(target-currentY)>2)window.scrollTo({top:target,behavior:'instant'});
+      }
+    }
+    function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+    field.addEventListener('focus',()=>{if(!wasCompact){baseline=Math.max(baseline,innerHeight,viewport.height);restoreY=window.scrollY;}schedule();});
+    field.addEventListener('blur',schedule);
+    window.addEventListener('ladder:fit-keyboard',schedule);
+    viewport.addEventListener('resize',schedule);
+    viewport.addEventListener('scroll',schedule);
+    window.addEventListener('orientationchange',()=>{baseline=Math.max(innerHeight,viewport.height);schedule();});
+    // Safari can focus the button on mouse-down and close the keyboard before the
+    // click submits. Keep focus on the existing text field while typing.
+    $('submit').addEventListener('mousedown',event=>{if(wasCompact)event.preventDefault();});
   }
   function setBusy(on) {
-    busy=on; $('submit').disabled=on; $('advance').disabled=on; $('guess').readOnly=on;
+    busy=on; $('submit').disabled=on; $('advance').disabled=on; $('guess').readOnly=on&&!document.body.classList.contains('keys-up');
     $('game').setAttribute('aria-busy',String(on));
   }
   function animateSetback(kind){
@@ -330,19 +420,26 @@ ${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head">
       node.append(li);
     }
   }
-  function displaySources() {
-    const list=$('source-list'); clean(list);
-    const links=Array.isArray(run.sources)?run.sources.flat():[];
-    for(const source of links) {
-      let url; try {url=new URL(typeof source==='string'?source:source?.url);}catch {continue;}
-      if(url.protocol!=='https:'&&url.protocol!=='http:')continue;
-      const a=el('a',source?.title||url.hostname.replace(/^www\./,''));
-      a.href=url.href; a.target='_blank'; a.rel='noopener noreferrer'; list.append(a);
-    }
-    $('sources').hidden=!list.childElementCount;
-  }
   function dayText(day,date) {
     return (day!==null&&day!==undefined?'NO. '+String(day).padStart(2,'0'):'DAILY')+(date?' / '+yearless(date).toUpperCase():'');
+  }
+  function whyRunEnded(f,last,scene){
+    const name=f?.name||f?.guess||'That answer';
+    const before=last?.name||'your last answer';
+    if(f?.reason==='duplicate')return name+' was already on your list.';
+    if(f?.reason==='equal')return name+' and '+before+' are tied.';
+    const verb={
+      geography:['has less land than','has more land than'],
+      money:['is worth less than','is worth more than'],
+      arcade:['sold fewer units than','sold more units than'],
+      states:['has fewer people than','has more people than'],
+      parks:['had fewer visitors than','had more visitors than'],
+      basketball:['scored fewer points than','scored more points than'],
+      cinema:['earned less than','earned more than'],
+      airports:['served fewer passengers than','served more passengers than'],
+      animation:['came out before','came out after'],
+    }[scene]||['is smaller than','is larger than'];
+    return name+' '+verb[f?.reason==='smaller'?0:1]+' '+before+'.';
   }
   function render(opts={}) {
     if(!run||!puzzle)return;
@@ -359,7 +456,8 @@ ${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head">
     applyDiorama(puzzle.scene,run.score,round.size||1,!opts.restore||run.score===0);
     if(run.status==='playing'){
       view('game');
-      $('round-num').textContent=(round.metric||'Today’s ladder')+' · '+(round.ruleLabel||(ascending?'low to high':'high to low'));
+      $('round-num').textContent=round.metric||'Today’s ladder';
+      $('round-direction').textContent=' · '+(round.ruleLabel||(ascending?'low to high':'high to low'));
       $('round-title').textContent=round.label||puzzle.title||'Today’s ladder';
       const hint=$('hint'); clean(hint);
       if(last)hint.append((round.nextHint||(ascending?'Go higher than':'Go lower than'))+' ',el('strong',last.name),' ('+amount(last.value)+(unit?' '+unit:'')+').');
@@ -370,28 +468,30 @@ ${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head">
       for(const step of steps)trail.append(el('li',step.name));
       $('feedback').textContent=opts.notice||'';
       if(opts.refocus) $('guess').focus({preventScroll:true});
+      window.dispatchEvent(new Event('ladder:fit-keyboard'));
       return;
     }
     view('result');
     const f=run.failure;
-    $('result-kicker').textContent=run.status==='bust'?'Out of order':run.status==='complete'?'Ladder complete':'Run banked';
     $('result-title').textContent=rungText(run.score||0);
+    $('result-desc').hidden=run.status==='stopped'&&!archiveMode;
     if(run.status==='bust'){
-      $('result-desc').textContent=f?.reason==='duplicate'?(f.name||f.guess||'That answer')+' was already on your ladder.':(f?.name||f?.guess||'That answer')+' wasn’t '+(ascending?'higher':'lower')+' than '+(last?.name||'your last answer')+' on this ladder.';
+      $('result-desc').textContent=whyRunEnded(f,last,puzzle.scene);
     } else if(run.status==='complete'){
-      $('result-desc').textContent='You made it to the end of today’s ladder.';
+      $('result-desc').textContent='You made it to the end of this ladder.';
     } else {
       $('result-desc').textContent=archiveMode?'Your practice run is saved.':'Your run is saved. A new ladder opens at midnight Pacific.';
     }
-    rowList($('records'),steps,unit); displaySources();
+    rowList($('records'),steps,unit);
+    $('records').hidden=steps.length===0; $('empty-run').hidden=steps.length>0;
     $('archive-run-note').hidden=!archiveMode;
-    for(const id of ['share','copy','result-ranks'])$(id).hidden=archiveMode;
-    if(!archiveMode){refreshResultRanks();showRecommendations();}
-    else {$('result-stats').hidden=true;$('compare-slip').hidden=true;}
+    for(const id of ['share','copy'])$(id).hidden=archiveMode;
+    if(!archiveMode){refreshResultRanks();showRecommendations();window.LadderArchive?.refresh();}
+    else {$('result-comparison').hidden=true;$('best-section').hidden=true;}
     if(opts.refocus)$('result-title').focus({preventScroll:true});
   }
   async function load(){
-    view('loading'); $('load-status').textContent='Opening today’s ladder…'; $('retry').hidden=true;
+    view('loading'); $('load-status').textContent='Opening today’s ladder…'; $('retry').hidden=true; $('back-to-daily').hidden=true;
     try {
       const match=location.pathname.match(/^\/s\/([A-Za-z0-9_-]+)\/?$/);
       if(match){
@@ -404,102 +504,97 @@ ${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head">
         if(Array.isArray(s.steps)&&s.steps.length){
           const detail=el('details',undefined,'details');
           detail.append(el('summary','Show their answers (spoilers)'));
-          const order=el('ol',undefined,'records'); rowList(order,s.steps,s.unit||''); detail.append(order);
+          const order=el('ol',undefined,'records'); order.setAttribute('role','list'); rowList(order,s.steps,s.unit||''); detail.append(order);
           $('friend').append(detail);
         }
         showDepth(s.score); applyDiorama(s.scene,s.score,s.puzzle?.rounds?.[0]?.size||1,false); view('friend'); return;
       }
       const query=dayParam===null?'':'?day='+encodeURIComponent(dayParam);
-      const [info,state]=await Promise.all([request('/api/puzzle'+query),request('/api/run'+query)]);
-      puzzle=state.puzzle||info;
+      const state=await request('/api/run'+query);
+      puzzle=state.puzzle;
       run=state.run;
       if(!run)throw new Error('The ladder couldn’t be started.');
       render({restore:true});
     } catch(err) {
       $('load-status').textContent=err.message||'The daily ladder is unavailable.';
-      $('retry').hidden=false;
+      const locked=dayParam!==null&&[403,404].includes(err.httpStatus);
+      $('retry').hidden=locked; $('back-to-daily').hidden=!locked;
     }
   }
   async function mutate(path,body){
     if(busy||!run||run.status!=='playing')return;
-    setBusy(true); $('feedback').textContent='';
+    const input=$('guess'),submitted=input.value,before=run.score;
+    let announcement='';
+    setBusy(true); $('feedback').textContent=''; $('reload-ladder').hidden=true;
     try {
       const oldStatus=run.status;
       const value=await request(path,{day:run.day,version:run.version,...(archiveMode?{archive:true}:{}),...body});
       if(value.run)run=value.run;
-      if(!value.error)$('guess').value='';
+      if(!value.error&&path==='/api/guess'&&input.value===submitted&&!composing)input.value='';
       render({notice:value.error||value.notice||'',refocus:true});
       if(oldStatus==='playing'&&run.status==='bust')animateSetback('scene-bust');
-      if(value.error&&run.status==='playing'){$('guess').select();if(path==='/api/guess')animateSetback('scene-miss');}
+      if(value.error&&run.status==='playing'){
+        if(input.value===submitted&&!composing)input.select();
+        if(path==='/api/guess')animateSetback('scene-miss');
+        announcement=value.error;
+      }else if(run.status==='playing'&&run.score>before){
+        announcement='Accepted. '+rungText(run.score)+'. '+$('hint').textContent;
+      }
     } catch (err) {
+      const stale=err.httpStatus===409;
       $('feedback').textContent=err.message||'Your answer wasn’t sent. Try again.';
-      $('guess').focus({preventScroll:true});
-    } finally {setBusy(false);}
+      announcement=$('feedback').textContent;
+      $('reload-ladder').hidden=!stale;
+      if(stale)$('reload-ladder').focus({preventScroll:true});
+      else input.focus({preventScroll:true});
+    } finally {
+      setBusy(false);
+      $('play-announce').textContent=announcement;
+      window.dispatchEvent(new Event('ladder:fit-keyboard'));
+    }
   }
   function getRanks(){
     if(!rankRequest)rankRequest=request('/api/ranks').finally(()=>rankRequest=null);
     return rankRequest;
   }
-  function comparisonLine(x){
-    if(Number.isFinite(x.betterThan))return ['Ahead of '+amount(x.betterThan)+'%','of today’s finishers'];
-    if(x.unlocked===false)return ['Unlock percentile','Share your result to see it'];
-    return x.enough===false?['Percentile pending','At least 5 finishers needed']:null;
+  function metric(label,value){
+    const d=el('div');d.append(el('dt',label),el('dd',value));return d;
   }
   async function refreshResultRanks(){
     try{
       const r=await getRanks();
-      if(archiveMode)return;
-      const stats=$('result-stats'); clean(stats);
-      for(const [label,val] of rankPairs(r))stats.append(rankTile(label,val));
-      stats.hidden=!stats.childElementCount;
-      const slip=$('compare-slip');const compare=comparisonLine(r);
-      clean(slip);
-      if(compare)slip.append(el('strong',compare[0]),el('span',compare[1]));
-      slip.hidden=!compare;
+      if(archiveMode||!r.count)return;
+      const stats=$('result-stats');clean(stats);
+      stats.append(metric('Today’s best',rungText(r.highest)),metric('Average',rungText(r.average)));
+      if(r.rank)stats.append(metric('Your rank','#'+amount(r.rank)));
+      const line=$('comparison-line');
+      const ranked=Number.isFinite(r.betterThan);
+      const local=r.localRank?'#'+amount(r.localRank)+' in '+r.localLabel+'.':'';
+      line.textContent=(ranked?'Ahead of '+amount(r.betterThan)+'% of finishers.':'')+(ranked&&local?' ':'')+local;
+      line.hidden=!line.textContent;
+      $('result-comparison').hidden=false;
+      const steps=Array.isArray(r.topSequence)?r.topSequence:[];
+      $('best-count').textContent=rungText(r.highest);
+      rowList($('best-orders'),steps,puzzle?.rounds?.[0]?.unit||'');
+      $('best-orders').hidden=steps.length===0;
+      $('best-empty').hidden=steps.length>0;
+      $('best-section').hidden=!Array.isArray(r.topSequence);
     }catch{}
   }
-  async function showRecommendations(){
+  function showRecommendations(){
     if(recommendationsStarted)return;
     recommendationsStarted=true;
-    try{
-      const data=await fetch('https://kytheros.app/carousel/games?game=ladder',{credentials:'omit'}).then(r=>r.ok?r.json():null);
-      const list=$('more-games-grid');
-      for(const game of (data?.games||[]).filter(g=>g.own&&g.id!=='ladder').slice(0,3)){
-        const url=new URL(game.url);if(url.origin!=='https://kytheros.app'||url.pathname!=='/carousel/go')continue;
-        const a=el('a',undefined,'more-game');a.href=url.href;
-        a.append(el('b',game.name),el('small',game.kicker));list.append(a);
-      }
-      $('more-games').hidden=!list.childElementCount;
-    }catch{}
-  }
-  function rankPairs(x){
-    if(!x.count)return [];
-    const stats=[['Average run',amount(x.average)],['Best run',rungText(x.highest)]];
-    if(x.rank)stats.push(['Your global rank','#'+amount(x.rank)]);
-    if(x.localRank)stats.push([x.localLabel?'In '+x.localLabel:'Your local rank','#'+amount(x.localRank)]);
-    return stats;
-  }
-  function rankTile(label,val){
-    const item=el('div',undefined,'rank-box'); item.append(el('span',label),el('strong',val));return item;
-  }
-  async function openRanks(){
-    const dialog=$('rank-dialog'); const target=$('rank-content');
-    if(!dialog.open){ dialog.showModal(); }
-    if(archiveMode){target.textContent='Archive practice does not affect daily rankings.';return;}
-    target.textContent='Loading today’s results…';
-    try {
-      const x=await getRanks(); clean(target);
-      if(!x.count){target.append(el('p','No completed runs yet. Finish yours to set the first score.'));return;}
-      const tiles=el('div',undefined,'rank');
-      for(const [label,val] of rankPairs(x))tiles.append(rankTile(label,val));
-      const compare=run?.status!=='playing'?comparisonLine(x):null;
-      if(compare){const badge=el('div',undefined,'compare-slip');badge.append(el('strong',compare[0]),el('span',compare[1]));target.append(badge);}
-      target.append(tiles,el('p',amount(x.count)+' finished '+(x.count===1?'run':'runs')+' today'));
-      if(Array.isArray(x.topSequence)&&x.topSequence.length&&run&&run.status!=='playing'){
-        const detail=el('details',undefined,'details'); detail.append(el('summary','See the best run in order'));
-        const order=el('ol',undefined,'records'); rowList(order,x.topSequence,puzzle?.rounds?.[0]?.unit||''); detail.append(order); target.append(detail);
-      }else if(run?.status==='playing'){ target.append(el('p','Finish your run to see the best sequence.')); }
-    }catch(err){target.textContent=err.message||'Rankings are temporarily unavailable.';}
+    const rail=$('more-games');
+    const mount=()=>{
+      if(!globalThis.GameCarousel||rail.querySelector('.gc'))return;
+      const box=globalThis.GameCarousel.mount(rail,{self:'ladder',heading:'More daily games',live:true,gameUrl:'https://ladder.kytheros.app/'});
+      rail.hidden=!box;
+    };
+    if(globalThis.GameCarousel){mount();return;}
+    const script=document.createElement('script');
+    script.src='https://kytheros.app/carousel.js';
+    script.onload=mount;
+    document.head.append(script);
   }
   async function copyValue(text){
     if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);return;}catch{}}
@@ -513,9 +608,8 @@ ${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head">
       const code=shareData.code||new URL(shareData.url).pathname.split('/').at(-1);
       const data=await request('/api/share/confirm',{code});
       if(data.unlocked){
-        status.textContent=sharedMessage+' Archive unlocked.';
+        status.textContent=data.alreadyUnlocked?sharedMessage:sharedMessage+' Archive unlocked.';
         window.dispatchEvent(new Event('ladder:archive-unlocked'));
-        await refreshResultRanks();
       }
     }catch{status.textContent=sharedMessage+' Archive couldn’t unlock. Try sharing again.';}
   }
@@ -536,8 +630,11 @@ ${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head">
       await confirmShare('Result and link copied.');
     }catch(err){status.textContent=err.message||'Couldn’t share this run.';}
   }
+  let composing=false;
+  $('guess').addEventListener('compositionstart',()=>{composing=true;});
+  $('guess').addEventListener('compositionend',()=>{composing=false;});
   $('guess-form').addEventListener('submit',ev=>{
-    ev.preventDefault(); const guess=$('guess').value.trim();
+    ev.preventDefault(); if(composing)return; const guess=$('guess').value.trim();
     if(guess)mutate('/api/guess',{guess});
   });
   $('advance').addEventListener('click',()=>{
@@ -546,12 +643,11 @@ ${archive.html}<dialog id="rank-dialog" class="dialog"><div class="dialog-head">
   });
   $('retry').addEventListener('click',load);
   $('open-help').addEventListener('click',()=>$('help-dialog').showModal());
-  $('open-ranks').addEventListener('click',openRanks);
-  $('result-ranks').addEventListener('click',openRanks);
   for(const close of document.querySelectorAll('.close-dialog'))close.addEventListener('click',()=>close.closest('dialog').close());
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',ev=>{if(ev.target===dialog){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dialog.close();}});
   $('share').addEventListener('click',()=>shareRun(false));
   $('copy').addEventListener('click',()=>shareRun(true));
+  keepSceneWithKeyboard();
   load();
 })();
 </script><script>

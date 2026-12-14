@@ -1,3 +1,4 @@
+import shareImage from './share-og.mjs';
 import page from './page.mjs';
 import puzzles from './puzzles.mjs';
 
@@ -17,7 +18,7 @@ const SECURITY_HEADERS = {
   'X-Frame-Options':'DENY',
   'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
 };
-const PAGE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://kytheros.app; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const PAGE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://kytheros.app; connect-src 'self' https://kytheros.app; img-src 'self' data: https://kytheros.app; font-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 function dateInPacific(now) {
   const parts=Object.fromEntries(PACIFIC.formatToParts(now).map(({type,value})=>[type,value]));
@@ -192,7 +193,7 @@ async function rankings(env,row,day,unlocked){
   const top=await sql.prepare('SELECT steps FROM runs WHERE day=? AND finished_at IS NOT NULL ORDER BY score DESC, finished_at ASC, player ASC LIMIT 1').bind(day).first();
   const rank=await sql.prepare('SELECT SUM(CASE WHEN score>? THEN 1 ELSE 0 END)+1 AS rank, SUM(CASE WHEN score<? THEN 1 ELSE 0 END) AS lower, COUNT(*) AS total FROM runs WHERE day=? AND finished_at IS NOT NULL').bind(row.score,row.score,day).first();
   base.rank=rank?.rank??null;
-  if(unlocked&&rank?.total>=PERCENTILE_MIN){
+  if(rank?.total>=PERCENTILE_MIN){
     base.lower=rank.lower??0;
     base.betterThan=base.percentile=Math.floor(100*base.lower/rank.total);
   }
@@ -214,7 +215,8 @@ async function share(env,row,calendar){
   if(!code)throw new Error('Could not create share');
   const base=env.PUBLIC_ORIGIN||CANONICAL;
   const url=base+'/s/'+code;
-  const text='Ladder #'+row.day+' · '+row.score+' rung'+(row.score===1?'':'s')+'\nCan you beat my run?\n'+url;
+  const title=puzzles[row.day-1]?.title;
+  const text='Ladder #'+row.day+' · '+row.score+' rung'+(row.score===1?'':'s')+(title?'\n'+title:'')+'\nCan you beat my run?\n'+url;
   return json({code,url,text,date:dateFor(calendar.startMs,row.day)});
 }
 async function confirmShare(req,env,code){
@@ -223,8 +225,8 @@ async function confirmShare(req,env,code){
   if(!player)return err('This share belongs to another browser.',403);
   const owned=await db(env).prepare('SELECT 1 FROM runs WHERE player=? AND share_code=? AND finished_at IS NOT NULL').bind(player,code).first();
   if(!owned)return err('This share belongs to another browser.',403);
-  await db(env).prepare('INSERT OR IGNORE INTO archive_unlocks(player,unlocked_at) VALUES(?,?)').bind(player,Date.now()).run();
-  return json({unlocked:true});
+  const write=await db(env).prepare('INSERT OR IGNORE INTO archive_unlocks(player,unlocked_at) VALUES(?,?)').bind(player,Date.now()).run();
+  return json({unlocked:true,...(write.meta?.changes===0?{alreadyUnlocked:true}:{})});
 }
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function html(body,status=200,extra={}) {return new Response(body,{status,headers:{...SECURITY_HEADERS,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':PAGE_CSP,'Cache-Control':'no-store',...extra}});}
@@ -233,8 +235,17 @@ async function readShare(env,code){
   return db(env).prepare('SELECT day, score, status, steps FROM runs WHERE share_code=? AND finished_at IS NOT NULL').bind(code).first();
 }
 function sharePage(base,code,result){
-  const description='A run of '+result.score+' rung'+(result.score===1?'':'s')+' on Ladder #'+result.day+'. How low can you go?';
-  const meta='<meta property="og:title" content="Ladder #'+result.day+'"><meta property="og:description" content="'+escapeHtml(description)+'"><meta property="og:url" content="'+escapeHtml(base+'/s/'+code)+'"><meta name="robots" content="noindex">';
+  const score=result.score+' rung'+(result.score===1?'':'s');
+  const title='Ladder #'+result.day+' · '+score;
+  const topic=puzzles[result.day-1]?.title;
+  const description=(topic?topic+'. ':'')+'Can you beat my run?';
+  const meta='<meta property="og:title" content="'+escapeHtml(title)+'">'
+    +'<meta property="og:description" content="'+escapeHtml(description)+'">'
+    +'<meta property="og:url" content="'+escapeHtml(base+'/s/'+code)+'">'
+    +'<meta property="og:image" content="'+escapeHtml(base+'/share-card.png')+'">'
+    +'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+    +'<meta property="og:image:alt" content="Ladder. A paper landscape with a winding trail.">'
+    +'<meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex">';
   return page.replace(/<meta\s+[^>]*\bproperty\s*=\s*["']og:(?:title|description|url)["'][^>]*>/gi,'')
     .replace(/<title>.*?<\/title>/is,'<title>Ladder #'+result.day+' | Shared run</title>')
     .replace(/<\/head>/i,meta+'</head>');
@@ -247,6 +258,9 @@ async function route(req,env){
   const puzzle=puzzles[day-1], round=roundFor(puzzle);
   const base=env.PUBLIC_ORIGIN||CANONICAL;
   if(req.method==='GET' || req.method==='HEAD'){
+    if(path==='/share-card.png')return new Response(req.method==='HEAD'?null:Uint8Array.from(atob(shareImage),c=>c.charCodeAt(0)),{
+      headers:{...SECURITY_HEADERS,'Content-Type':'image/png','Cache-Control':'public, max-age=86400'},
+    });
     if(path==='/' || path==='/index.html')return html(req.method==='HEAD'?null:page);
     if(path.startsWith('/s/')){
       const code=path.slice(3), result=await readShare(env,code);

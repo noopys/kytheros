@@ -76,7 +76,7 @@ try{
       await page.reload();await field.waitFor({state:'visible'});await assertStage(2,2);
       await field.fill(ordered[0].name);
       const rsp=page.waitForResponse(x=>x.url().endsWith('/api/guess'));await page.locator('#submit').click();const answerResponse=await rsp;assert.equal(answerResponse.status(),200,(await answerResponse.text())+' '+JSON.stringify((await ctx.cookies()).map(k=>k.name)));
-      await page.getByText('Out of order',{exact:true}).waitFor();
+      await page.locator('#result-title').waitFor();
       await assertStage(2,2);
     }
     assert.deepEqual(errors,[]);

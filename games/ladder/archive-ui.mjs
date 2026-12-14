@@ -170,7 +170,6 @@ const js=String.raw`
     state={unlocked:true,days:state?.days||[]};updateTicket();draw();refresh();
   });
   window.LadderArchive=Object.freeze({refresh,open});
-  refresh();
 })();
 `;
 export default {css,html,js,button,resultButton};

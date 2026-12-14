@@ -50,35 +50,80 @@ try {
     assert.ok(await page.getByRole('button',{name:'How to play'}).isVisible());
     const go=async v=>{await form.fill(v);await page.getByRole('button',{name:'Next stop'}).click();};
     await go('Narnia');
-    await page.getByText('No match. Check the spelling and try again.').waitFor({state:'visible'});
+    await page.locator('#feedback').getByText('No match. Check the spelling and try again.').waitFor({state:'visible'});
     await go('Canada');
-    await page.getByText(/less land area than Canada/i).waitFor({state:'visible'});
+    await page.locator('#hint').getByText(/less land area than Canada/i).waitFor({state:'visible'});
     await page.reload();
-    await page.getByText(/less land area than Canada/i).waitFor({state:'visible'});
+    await page.locator('#hint').getByText(/less land area than Canada/i).waitFor({state:'visible'});
     await go('Mexico');
-    await page.getByText(/less land area than Mexico/i).waitFor({state:'visible'});
+    await page.locator('#hint').getByText(/less land area than Mexico/i).waitFor({state:'visible'});
     await go('United States');
     await page.getByRole('heading',{name:'2 rungs'}).waitFor({state:'visible'});
     assert.deepEqual(await page.locator('#records li strong').allTextContents(),['1. Canada','2. Mexico']);
-    assert.ok(await page.getByText('United States wasn’t lower than Mexico on this ladder.').isVisible());
-    await page.locator('#result-stats').getByText('Average run').waitFor({state:'visible'});
-    await page.getByRole('button',{name:'Rankings',exact:true}).click();
-    await page.getByText('See the best run in order').click();
-    assert.deepEqual(await page.locator('#rank-content li strong').allTextContents(),['1. Canada','2. Mexico']);
-    await page.getByRole('button',{name:'Close rankings'}).click();
+    assert.ok(await page.locator('#result-desc').getByText(/United States.*Mexico/).isVisible());
+    await page.locator('#result-stats').getByText('Average',{exact:true}).waitFor({state:'visible'});
+    await page.getByRole('heading',{name:'Today’s best run'}).waitFor({state:'visible'});
+    assert.deepEqual(await page.locator('#best-orders li strong').allTextContents(),['1. Canada','2. Mexico']);
+    assert.equal(await page.locator('#rank-dialog, #result-ranks').count(),0);
+    const sequence=await page.locator('#result').evaluate(el=>{
+      const ids=['result-title','result-comparison','share','records-title','best-title'];
+      return ids.map(k=>el.querySelector('#'+k).getBoundingClientRect().top);
+    });
+    assert.deepEqual(sequence,[...sequence].sort((a,b)=>a-b));
+    assert.equal(await page.getByText('Sources',{exact:true}).count(),0);
     await page.getByRole('button',{name:'Copy result'}).click();
     await page.getByText('Result and link copied. Archive unlocked.').waitFor({state:'visible'});
     await page.getByRole('button',{name:'Puzzle archive'}).click();
     await page.getByText('No past ladders yet').waitFor();
     await page.getByRole('button',{name:'Close puzzle archive'}).click();
+    await page.getByRole('button',{name:'Copy result'}).click();
+    await page.getByText('Result and link copied.',{exact:true}).waitFor();
     const clipboard=await page.evaluate(()=>navigator.clipboard.readText());
     assert.match(clipboard,/Ladder #1.*2 rungs/);
+    assert.ok(clipboard.includes('North American countries')&&!clipboard.includes('Mexico'));
+    const shareHTML=await (await page.request.get(clipboard.split('\n').at(-1))).text();
+    assert.match(shareHTML,/og:image" content="[^"]+share-card\.png/);
+    const cover=await page.request.get(origin+'/share-card.png');
+    assert.equal(cover.headers()['content-type'],'image/png');
     await page.goto(clipboard.split('\n').at(-1));
     await page.getByRole('heading',{name:'2 rungs'}).waitFor({state:'visible'});
     assert.equal(await page.getByText('1. Canada').isVisible(),false);
     await page.getByText('Show their answers (spoilers)').click();
     assert.equal(await page.getByText('1. Canada').isVisible(),true);
   }
-  assert.deepEqual(errors,[]);
+  // Simulate iOS Safari shrinking the visual viewport, but not the layout viewport.
+  const touch=await b.newContext({viewport:{width:320,height:760},hasTouch:true,isMobile:true});
+  await touch.addInitScript(()=>{
+    const state=new EventTarget();
+    state.height=760;state.offsetTop=0;state.scale=1;
+    Object.defineProperty(window,'visualViewport',{value:state});
+    window.simulateKeyboard=(height)=>{state.height=height;state.dispatchEvent(new Event('resize'));};
+  });
+  const mobile=await touch.newPage();
+  mobile.on('pageerror',e=>errors.push(String(e)));
+  await mobile.goto(origin);
+  const answer=mobile.getByRole('textbox',{name:'Your answer'});
+  await answer.waitFor();
+  await answer.focus();
+  await mobile.evaluate(()=>window.simulateKeyboard(290));
+  await mobile.waitForSelector('body.keys-up.keys-tight');
+  await answer.fill('Canada');
+  await answer.press('Enter');
+  await mobile.waitForSelector('#daily-scene[data-rung="1"]');
+  for(const height of [420,340,330,294,270,250,235,210]){
+    await mobile.evaluate(h=>window.simulateKeyboard(h),height);
+    await mobile.waitForFunction(h=>getComputedStyle(document.documentElement).getPropertyValue('--keyboard-room').trim()===h+'px',height);
+    const bounds=await mobile.evaluate(()=>({
+      art:document.querySelector('.diorama').getBoundingClientRect().top,
+      input:document.getElementById('guess').getBoundingClientRect().bottom,
+      focused:document.activeElement.id
+    }));
+    assert.ok(bounds.art>=0&&bounds.input<=height,JSON.stringify({height,...bounds}));
+    assert.equal(bounds.focused,'guess');
+  }
+  await mobile.evaluate(()=>window.simulateKeyboard(760));
+  await mobile.waitForSelector('body:not(.keys-up)');
+  await touch.close();
+    assert.deepEqual(errors,[]);
   console.log('Passed: first-screen at 360/390/864, reduced motion, help, typo recovery, persistence, bust, ordered ranked results, clipboard and spoiler-safe links.');
 }finally{await b.close();server.close();}
