@@ -18,14 +18,30 @@ const {default:worker,getDay,dateInPacific,normalize,textGuess}=await import(pat
 after(()=>rm(tmp,{recursive:true,force:true}));
 const sql=await readFile(new URL('./schema.sql',import.meta.url),'utf8');
 const archiveSql=await readFile(new URL('./archive.sql',import.meta.url),'utf8');
+const attributionSql=await readFile(new URL('./share-attribution.sql',import.meta.url),'utf8');
+const shareRateSql=await readFile(new URL('./share-rate.sql',import.meta.url),'utf8');
 const origin='https://ladder.kytheros.app';
 function fixture(day=1,ctx){
   const native=new DatabaseSync(':memory:');
   native.exec(sql);
   native.exec(archiveSql);
+  native.exec(attributionSql);
   const today=dateInPacific(new Date());
   const start=new Date(Date.parse(today+'T00:00:00Z')-(day-1)*86400000).toISOString().slice(0,10);
-  const env={START_DATE:start,DB:{prepare(query){return {bind(...values){return {first:async()=>native.prepare(query).get(...values)??null,run:async()=>({meta:{changes:native.prepare(query).run(...values).changes}})};}};}}};
+  const env={START_DATE:start,DB:{
+    prepare(query){return {bind(...values){return {
+      first:async()=>native.prepare(query).get(...values)??null,
+      run:()=>({meta:{changes:native.prepare(query).run(...values).changes}}),
+    };}};},
+    async batch(statements){
+      native.exec('BEGIN');
+      try{
+        const results=statements.map(statement=>statement.run());
+        native.exec('COMMIT');
+        return results;
+      }catch(error){native.exec('ROLLBACK');throw error;}
+    },
+  }};
   async function req(path,{method='GET',cookie,body,raw,geo,headers:extras}={}){
     const headers={...extras};
     if(cookie)headers.cookie=cookie;
@@ -59,7 +75,8 @@ test('PostHog captures anonymous daily milestones after successful writes',async
   assert.deepEqual(guesses.map(x=>x.status).sort(),[200,409]);
   await f.bank(cookie,1);
   const {data:share}=await f.req('/api/share',{method:'POST',cookie,body:{}});
-  assert.equal(pending.length,4,'preparing a share is not a completed share');
+  await Promise.all(pending);
+  assert.equal(sends.length,4,'preparing a share is not a completed share');
   await f.req('/api/share/confirm',{method:'POST',cookie,body:{code:share.code}});
   await Promise.all(pending);
   assert.deepEqual(sends.map(x=>x.payload.event).sort(),
@@ -84,7 +101,8 @@ test('PostHog captures anonymous daily milestones after successful writes',async
     for(const value of [player,cookie.split('=')[1],'Middle',share.code])assert.ok(!encoded.includes(value));
   }
   await f.req('/api/run',{headers:{'sec-gpc':'1'}});
-  assert.equal(pending.length,5,'do not capture a request with global privacy control');
+  await Promise.all(pending);
+  assert.equal(sends.length,5,'do not capture a request with global privacy control');
   mock.mock.mockImplementation(async()=>{throw new Error('network unavailable');});
   assert.equal((await f.req('/api/run')).status,200);
   await Promise.all(pending);
@@ -107,14 +125,16 @@ test('PostHog gets first_source / first_referrer and share_link_opened like the 
   // A friend opens the share link (with a tag that must not override 'share'), then plays.
   const landing=await f.req('/s/'+share.code+'?utm_source=kytheros');
   const jar=cookiesOf(landing);
-  assert.deepEqual(jar.map(c=>c.split('=')[0]).sort(),['__Host-ladder-shared','__Host-ladder-src']);
+  assert.deepEqual(jar.map(c=>c.split('=')[0]).sort(),['__Host-ladder-shared','__Host-ladder-src','__Host-ladder-visit']);
   assert.ok(jar.includes('__Host-ladder-src=s~share'));
   const first=await f.req('/api/run',{cookie:jar.join('; ')});
   const player=first.headers.getSetCookie().find(c=>c.startsWith('__Host-ladder='));
   assert.ok(first.headers.getSetCookie().some(c=>/^__Host-ladder-shared=;.*Max-Age=0/.test(c)),'the share flag is cleared after one event');
-  const friend=[player.split(';')[0],'__Host-ladder-src=s~share'].join('; ');
+  const visit=jar.find(c=>c.startsWith('__Host-ladder-visit='));
+  const friend=[player.split(';')[0],'__Host-ladder-src=s~share',visit].join('; ');
   await f.guess(friend,'North Peak',0);
-  await f.bank(friend,1);
+  const done=await f.bank(friend,1);
+  assert.ok(done.headers.getSetCookie().some(c=>/^__Host-ladder-visit=;.*Max-Age=0/.test(c)));
   // A page load does not overwrite the first touch, and GPC browsers get no attribution cookies.
   assert.deepEqual(cookiesOf(await f.req('/?ref=other',{cookie:friend})),[]);
   assert.deepEqual(cookiesOf(await f.req('/?ref=other',{headers:{'sec-gpc':'1'}})),[]);
@@ -129,12 +149,140 @@ test('PostHog gets first_source / first_referrer and share_link_opened like the 
   const friendFinish=sends.filter(x=>x.event==='game_finished').find(x=>x.distinct_id===opened[0].distinct_id);
   assert.ok(friendFinish,'share_link_opened and game_finished share the anonymous id');
   assert.equal(friendFinish.properties.first_source,'share');
+  assert.equal(friendFinish.properties.via_share,true);
+  const conversion=f.native.prepare('SELECT * FROM share_attribution WHERE converted_at IS NOT NULL').get();
+  assert.equal(conversion.share_code,share.code);
+  const encoded=JSON.stringify(sends);
+  for(const value of [share.code,visit.split('=')[1],conversion.visit_hash,conversion.recipient_player,
+    f.native.prepare('SELECT player FROM runs WHERE share_code=?').get(share.code).player]){
+    assert.ok(!encoded.includes(value),'no private attribution data in events');
+    assert.ok(!JSON.stringify(done.data).includes(value),'no attribution in game results');
+  }
   assert.equal(opened[0].properties.game,'ladder');
   const referred=await f.req('/api/run',{cookie:'__Host-ladder-src=r~news.example.com'});
   await Promise.all(pending);
   assert.equal(referred.status,200);
   assert.equal(sends.at(-1).event,'visit_server');
   assert.equal(sends.at(-1).properties.first_referrer,'https://news.example.com/');
+});
+
+async function linkFor(f,answer='tiny'){
+  const {cookie}=await f.run();
+  assert.equal((await f.guess(cookie,answer,0)).data.run.status,'complete');
+  const {code}= (await f.req('/api/share',{method:'POST',cookie,body:{}})).data;
+  return {cookie,code,path:'/s/'+code};
+}
+function visitCookie(res){
+  const token=res.headers.getSetCookie().find(c=>c.startsWith('__Host-ladder-visit='));
+  assert.match(token,/; Path=\/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400$/);
+  return token.split(';')[0];
+}
+const conversions=f=>f.native.prepare('SELECT * FROM share_attribution WHERE converted_at IS NOT NULL').all();
+
+test('real share landings only; no self credits, previews, forged cookies, or opt-out side effects',async()=>{
+  const f=fixture(), a=await linkFor(f);
+  for(const opts of [{method:'HEAD'},{cookie:a.cookie},{headers:{dnt:'1'}},{headers:{'sec-gpc':'1'}},
+    {headers:{'sec-purpose':'prefetch'}},{headers:{'sec-fetch-dest':'image'}}]){
+    const res=await f.req(a.path,opts);
+    assert.equal(res.status,200);
+    assert.deepEqual(res.headers.getSetCookie(),[]);
+  }
+  assert.equal((await f.req('/s/not-a-real-link')).status,404);
+  const result=await f.req('/api/share/'+a.code);
+  assert.ok(!('player' in result.data));
+  assert.deepEqual(result.headers.getSetCookie(),[]);
+  assert.equal(f.native.prepare('SELECT count(*) n FROM share_attribution').get().n,0);
+  const b=await f.run();
+  await f.guess(b.cookie+'; __Host-ladder-visit='+crypto.randomUUID()+'; __Host-ladder-shared=1','tiny',0);
+  for(const headers of [{dnt:'1'},{'sec-gpc':'1'}]){
+    const open=await f.req(a.path);
+    assert.equal(open.headers.get('cache-control'),'no-store');
+    const visit=visitCookie(open);
+    assert.ok(!visit.includes(a.code));
+    const optout=await f.req(a.path,{headers,cookie:visit});
+    assert.ok(optout.headers.getSetCookie().every(c=>c.endsWith('Max-Age=0')));
+    const play=await f.run();
+    const done=await f.req('/api/guess',{method:'POST',headers,cookie:play.cookie+'; '+visit,body:{guess:'tiny',version:0}});
+    assert.equal(done.status,200);
+    assert.ok(done.headers.getSetCookie().some(c=>c.startsWith('__Host-ladder-visit=;')&&c.endsWith('Max-Age=0')));
+  }
+  assert.equal(conversions(f).length,0);
+  assert.equal(f.native.prepare('SELECT count(*) n FROM share_attribution WHERE recipient_player IS NOT NULL').get().n,0);
+});
+
+test('last valid link, saved midgame, same-version race and single-use replay protection',async()=>{
+  const f=fixture(), a=await linkFor(f), b=await linkFor(f);
+  const c=await f.run();
+  const first=visitCookie(await f.req(a.path,{cookie:c.cookie}));
+  const latest=visitCookie(await f.req(b.path,{cookie:c.cookie+'; '+first}));
+  const cookie=c.cookie+'; '+latest;
+  assert.equal((await f.guess(cookie,'wrong',0)).status,422);
+  await f.guess(cookie,'north',0);
+  assert.equal((await f.req('/api/run',{cookie})).data.run.version,1);
+  assert.equal(conversions(f).length,0);
+  const finishes=await Promise.all([f.bank(cookie,1),f.bank(cookie,1)]);
+  assert.deepEqual(finishes.map(r=>r.status).sort(),[200,409]);
+  assert.equal(conversions(f).length,1);
+  assert.equal(conversions(f)[0].share_code,b.code);
+  const d=await f.run();
+  assert.equal((await f.guess(d.cookie+'; '+latest,'tiny',0)).status,200);
+  assert.equal(conversions(f).length,1,'one landing cannot credit a second finish');
+});
+
+test('exact rolling sender cohort: multiple recipients count once and pre-launch results never qualify',async t=>{
+  let now=Date.now();
+  t.mock.method(Date,'now',()=>now);
+  const f=fixture();
+  f.native.exec(attributionSql); // Safe to reapply.
+  const old=await linkFor(f);
+  const launch=++now;
+  const sender=await linkFor(f);
+  const rate=(start,end)=>({...f.native.prepare(shareRateSql).get(start,end)});
+  assert.deepEqual(rate(launch,launch),{converted:0,finishers:0});
+  now++;
+  assert.deepEqual(rate(launch,now),{converted:0,finishers:1});
+  for(const link of [old,sender,sender]){
+    const visit=visitCookie(await f.req(link.path));
+    const c=await f.run();
+    await f.guess(c.cookie+'; '+visit,'tiny',0);
+  }
+  assert.equal(conversions(f).length,3);
+  assert.deepEqual(rate(launch,now+1),{converted:1,finishers:4});
+  assert.deepEqual(rate(launch,launch+604800001),{converted:0,finishers:3});
+  assert.deepEqual(rate(launch,launch+604800002),{converted:0,finishers:0});
+});
+
+test('only a different daily player finishing inside 24 hours qualifies; archives never consume a visit',async t=>{
+  let now=Date.now();
+  t.mock.method(Date,'now',()=>now);
+  const f=fixture(2), a=await linkFor(f,'north'), b=await linkFor(f,'north');
+  const link=visitCookie(await f.req(a.path));
+  const next=visitCookie(await f.req(a.path));
+  const third=visitCookie(await f.req(a.path));
+  const bCookie=b.cookie+'; '+third;
+  await f.req('/api/share/confirm',{method:'POST',cookie:bCookie,body:{code:b.code}});
+  await f.req('/api/run?day=1',{cookie:bCookie});
+  assert.equal((await f.req('/api/guess',{method:'POST',cookie:bCookie,body:{archive:true,day:1,version:0,guess:'tiny'}})).status,200);
+  assert.equal(conversions(f).length,0);
+  const c=await f.run(), d=await f.run();
+  now+=86399999;
+  await f.guess(c.cookie+'; '+link,'north',0);
+  now++;
+  await f.guess(d.cookie+'; '+next,'north',0);
+  assert.equal(conversions(f).length,1,'exclusive 24-hour boundary');
+});
+
+test('optional attribution failures never block a score or a valid share page',async()=>{
+  const f=fixture(), a=await linkFor(f), b=await f.run();
+  const visit=visitCookie(await f.req(a.path));
+  f.native.exec('DROP TABLE share_attribution');
+  const res=await f.req(a.path,{cookie:visit});
+  assert.equal(res.status,200);
+  assert.ok(res.headers.getSetCookie().some(c=>c.startsWith('__Host-ladder-visit=;')&&c.endsWith('Max-Age=0')));
+  const done=await f.guess(b.cookie+'; '+visit,'tiny',0);
+  assert.equal(done.status,200);
+  assert.equal(done.data.run.status,'complete');
+  assert.equal((await f.req('/api/ranks')).data.count,2);
 });
 
 test('the live Worker falls back to the public project token when POSTHOG_KEY is unset',async()=>{

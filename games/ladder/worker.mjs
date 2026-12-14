@@ -2,7 +2,7 @@ import shareImage from './share-og.mjs';
 import page from './page.mjs';
 import puzzles from './puzzles.mjs';
 import {scoreText} from './score-words.mjs';
-import {track,landingCookies,firstTouch,sharedVisit,clearShared} from './analytics.mjs';
+import {track,landingCookies,firstTouch,sharedVisit,clearShared,shareLanding,finishWithAttribution} from './analytics.mjs';
 
 const CANONICAL = 'https://ladder.kytheros.app';
 const START_DATE = '2026-12-13';
@@ -176,21 +176,24 @@ async function updateRun(env,req,row,expected,steps,status,failure,round,archive
   const common=[status,JSON.stringify(steps),failure?JSON.stringify(failure):null,steps.length];
   const stamp=done?Date.now():null, where=[row.player,row.day,expected];
   const d=db(env);
-  const r=archive?await d.prepare("UPDATE archive_runs SET version=version+1,status=?,steps=?,failure=?,score=?,finished_at=? WHERE player=? AND day=? AND status='playing' AND version=?")
-    .bind(...common,stamp,...where).run()
-    :await d.prepare("UPDATE runs SET version=version+1,status=?,steps=?,failure=?,score=?,country=?,locality=?,locality_label=?,finished_at=? WHERE player=? AND day=? AND status='playing' AND version=?")
-      .bind(...common,...(done?locality(req):[null,null,null]),stamp,...where).run();
+  const update=archive?d.prepare("UPDATE archive_runs SET version=version+1,status=?,steps=?,failure=?,score=?,finished_at=? WHERE player=? AND day=? AND status='playing' AND version=?")
+    .bind(...common,stamp,...where)
+    :d.prepare("UPDATE runs SET version=version+1,status=?,steps=?,failure=?,score=?,country=?,locality=?,locality_label=?,finished_at=? WHERE player=? AND day=? AND status='playing' AND version=?")
+      .bind(...common,...(done?locality(req):[null,null,null]),stamp,...where);
+  const {write,cookies,converted}=done&&!archive
+    ?await finishWithAttribution(req,d,ctx,update,row,stamp)
+    :{write:await update.run(),cookies:[]};
   const next=await selectRun(env,row.player,row.day,archive);
   if(!next)throw new Error('Run update result missing');
-  if(!r.meta?.changes)return err('Your ladder changed in another tab.',409,{run:viewRun(next,round,archive)});
+  if(!write.meta?.changes)return err('Your ladder changed in another tab.',409,{run:viewRun(next,round,archive)});
   if(!archive){
     if(steps.length>row.score){
       if(row.score===0)track(env,ctx,req,row,'game_started');
       track(env,ctx,req,row,'question_answered',{question:steps.length});
     }
-    if(done)track(env,ctx,req,row,'game_finished',{score:steps.length,outcome:status,...firstTouch(req)});
+    if(done)track(env,ctx,req,row,'game_finished',{score:steps.length,outcome:status,...firstTouch(req),...(converted?{via_share:true}:{})});
   }
-  return json({run:viewRun(next,round,archive)});
+  return withCookies(json({run:viewRun(next,round,archive)}),cookies);
 }
 async function rankings(env,row,day,unlocked){
   const sql=db(env);
@@ -262,7 +265,7 @@ function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&l
 function html(body,status=200,extra={}) {return new Response(body,{status,headers:{...SECURITY_HEADERS,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':PAGE_CSP,'Cache-Control':'no-store',...extra}});}
 async function readShare(env,code){
   if(!SHARE.test(code))return null;
-  return db(env).prepare('SELECT day, score, status, steps FROM runs WHERE share_code=? AND finished_at IS NOT NULL').bind(code).first();
+  return db(env).prepare('SELECT player, day, score, status, steps FROM runs WHERE share_code=? AND finished_at IS NOT NULL').bind(code).first();
 }
 function sharePage(base,code,result){
   const {title:topic,scene}=puzzles[result.day-1]??{};
@@ -295,7 +298,9 @@ async function route(req,env,ctx){
     if(path.startsWith('/s/')){
       const code=path.slice(3), result=await readShare(env,code);
       if(!result)return html(req.method==='HEAD'?null:page,404);
-      return req.method==='HEAD'?html(null):withCookies(html(sharePage(base,code,result)),landingCookies(req,{shared:true}));
+      if(req.method==='HEAD')return html(null);
+      const cookies=result.player===await playerOf(req)?[]:await shareLanding(req,db(env),ctx,code);
+      return withCookies(html(sharePage(base,code,result)),cookies);
     }
     if(path==='/api/health')return json({ok:!!round,day,date,days:puzzles.length}, round?200:503);
     if(path.startsWith('/api/share/')){
