@@ -9,6 +9,7 @@ import {SCORE_WORDS,scoreText} from './score-words.mjs';
 
 const tmp=await mkdtemp(join(tmpdir(),'ladder-worker-test-'));
 await copyFile(fileURLToPath(new URL('./worker.mjs',import.meta.url)),join(tmp,'worker.mjs'));
+await copyFile(fileURLToPath(new URL('./analytics.mjs',import.meta.url)),join(tmp,'analytics.mjs'));
 await copyFile(fileURLToPath(new URL('./share-og.mjs',import.meta.url)),join(tmp,'share-og.mjs'));
 await copyFile(fileURLToPath(new URL('./score-words.mjs',import.meta.url)),join(tmp,'score-words.mjs'));
 await writeFile(join(tmp,'page.mjs'),'export default `<!DOCTYPE html><html><head><title>Ladder</title><meta property="og:title" content="Ladder"><meta property="og:description" content="Daily game"></head><body>Ladder fixture</body></html>`;');
@@ -18,7 +19,7 @@ after(()=>rm(tmp,{recursive:true,force:true}));
 const sql=await readFile(new URL('./schema.sql',import.meta.url),'utf8');
 const archiveSql=await readFile(new URL('./archive.sql',import.meta.url),'utf8');
 const origin='https://ladder.kytheros.app';
-function fixture(day=1){
+function fixture(day=1,ctx){
   const native=new DatabaseSync(':memory:');
   native.exec(sql);
   native.exec(archiveSql);
@@ -32,7 +33,7 @@ function fixture(day=1){
     const body1=body!==undefined?JSON.stringify(body):raw;
     const request=new Request(origin+path,{method,headers,body:body1});
     if(geo)Object.defineProperty(request,'cf',{value:geo});
-    const res=await worker.fetch(request,env);
+    const res=await worker.fetch(request,env,ctx);
     return {status:res.status,headers:res.headers,data:res.headers.get('content-type')?.includes('json')?await res.json():await res.text()};
   }
   async function run(){const x=await req('/api/run');return {row:x.data.run,cookie:x.headers.get('set-cookie').split(';')[0],headers:x.headers};}
@@ -40,6 +41,48 @@ function fixture(day=1){
   async function bank(cookie,v,geo){return req('/api/advance',{method:'POST',cookie,body:{version:v},geo});}
   return {native,env,req,run,guess,bank};
 }
+
+test('PostHog captures anonymous daily milestones after successful writes',async(t)=>{
+  const sends=[], pending=[];
+  const mock=t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    sends.push({url,payload:JSON.parse(opts.body),headers:opts.headers});
+    return new Response('{"status":1}');
+  });
+  const f=fixture(1,{waitUntil:p=>pending.push(p)});
+  f.env.POSTHOG_KEY='phc_fixture';
+  const {cookie}=await f.run();
+  await f.req('/api/run',{cookie});
+  assert.equal((await f.guess(cookie,'made up guess',0)).status,422);
+  const guesses=await Promise.all([f.guess(cookie,'Middle',0),f.guess(cookie,'Middle',0)]);
+  assert.deepEqual(guesses.map(x=>x.status).sort(),[200,409]);
+  await f.bank(cookie,1);
+  const {data:share}=await f.req('/api/share',{method:'POST',cookie,body:{}});
+  assert.equal(pending.length,4,'preparing a share is not a completed share');
+  await f.req('/api/share/confirm',{method:'POST',cookie,body:{code:share.code}});
+  await Promise.all(pending);
+  assert.deepEqual(sends.map(x=>x.payload.event).sort(),
+    ['visit_server','game_started','question_answered','game_finished','share_clicked'].sort());
+  const finish=sends.find(x=>x.payload.event==='game_finished').payload;
+  assert.equal(finish.properties.score,1);
+  assert.equal(finish.properties.outcome,'stopped');
+  const player=f.native.prepare('SELECT player FROM runs').get().player;
+  for(const {url,payload,headers} of sends){
+    assert.equal(url,'https://us.i.posthog.com/i/v0/e/');
+    assert.match(payload.distinct_id,/^ladder_[a-f0-9]{64}$/);
+    assert.equal(payload.distinct_id,finish.distinct_id);
+    assert.equal(payload.properties.game,'ladder');
+    assert.equal(payload.properties.$process_person_profile,false);
+    assert.equal(payload.properties.$geoip_disable,true);
+    assert.deepEqual(headers,{'content-type':'application/json'});
+    const encoded=JSON.stringify(payload);
+    for(const value of [player,cookie.split('=')[1],'Middle',share.code])assert.ok(!encoded.includes(value));
+  }
+  await f.req('/api/run',{headers:{'sec-gpc':'1'}});
+  assert.equal(pending.length,5,'do not capture a request with global privacy control');
+  mock.mock.mockImplementation(async()=>{throw new Error('network unavailable');});
+  assert.equal((await f.req('/api/run')).status,200);
+  await Promise.all(pending);
+});
 
 test('Pacific rollover uses relative calendar date even in DST',()=>{
   assert.deepEqual(getDay('2026-12-13',new Date('2026-12-14T07:59:59Z')).day,1);

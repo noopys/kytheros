@@ -2,6 +2,7 @@ import shareImage from './share-og.mjs';
 import page from './page.mjs';
 import puzzles from './puzzles.mjs';
 import {scoreText} from './score-words.mjs';
+import {track} from './analytics.mjs';
 
 const CANONICAL = 'https://ladder.kytheros.app';
 const START_DATE = '2026-12-13';
@@ -110,10 +111,10 @@ async function session(req,env,day,create=false){
     player=await digest(issued);
     setCookie=cookieHeader(issued);
   }
-  await db(env).prepare("INSERT OR IGNORE INTO runs(player,day,status) VALUES(?,?,'playing')").bind(player,day).run();
+  const write=await db(env).prepare("INSERT OR IGNORE INTO runs(player,day,status) VALUES(?,?,'playing')").bind(player,day).run();
   row=await selectRun(env,player,day);
   if(!row)throw new Error('Could not re-read run');
-  return {row,player,setCookie};
+  return {row,player,setCookie,created:!!write.meta?.changes};
 }
 function stepsOf(row) { return JSON.parse(row.steps); }
 function follows(value,last,direction) { return direction==='asc'?value>last:value<last; }
@@ -169,7 +170,7 @@ function isSameSite(req,url,env) {
   const canonical=env.PUBLIC_ORIGIN||CANONICAL;
   return req.headers.get('sec-fetch-site')!=='cross-site'&&(!origin||origin===url.origin||origin===canonical);
 }
-async function updateRun(env,req,row,expected,steps,status,failure,round,archive=false){
+async function updateRun(env,req,row,expected,steps,status,failure,round,archive=false,ctx){
   const done=status!=='playing';
   const common=[status,JSON.stringify(steps),failure?JSON.stringify(failure):null,steps.length];
   const stamp=done?Date.now():null, where=[row.player,row.day,expected];
@@ -181,6 +182,13 @@ async function updateRun(env,req,row,expected,steps,status,failure,round,archive
   const next=await selectRun(env,row.player,row.day,archive);
   if(!next)throw new Error('Run update result missing');
   if(!r.meta?.changes)return err('Your ladder changed in another tab.',409,{run:viewRun(next,round,archive)});
+  if(!archive){
+    if(steps.length>row.score){
+      if(row.score===0)track(env,ctx,req,row,'game_started');
+      track(env,ctx,req,row,'question_answered',{question:steps.length});
+    }
+    if(done)track(env,ctx,req,row,'game_finished',{score:steps.length,outcome:status});
+  }
   return json({run:viewRun(next,round,archive)});
 }
 async function rankings(env,row,day,unlocked){
@@ -239,13 +247,14 @@ async function share(env,row,calendar){
   const text='Ladder #'+row.day+' · '+scoreText(row.score,scene)+(title?'\n'+title:'')+'\nCan you beat my score?\n'+url;
   return json({code,url,text,date:dateFor(calendar.startMs,row.day)});
 }
-async function confirmShare(req,env,code){
+async function confirmShare(req,env,code,ctx){
   if(typeof code!=='string'||!SHARE.test(code))return err('Invalid share code.',400);
   const player=await playerOf(req);
   if(!player)return err('This share belongs to another browser.',403);
-  const owned=await db(env).prepare('SELECT 1 FROM runs WHERE player=? AND share_code=? AND finished_at IS NOT NULL').bind(player,code).first();
+  const owned=await db(env).prepare('SELECT player,day,score FROM runs WHERE player=? AND share_code=? AND finished_at IS NOT NULL').bind(player,code).first();
   if(!owned)return err('This share belongs to another browser.',403);
   const write=await db(env).prepare('INSERT OR IGNORE INTO archive_unlocks(player,unlocked_at) VALUES(?,?)').bind(player,Date.now()).run();
+  track(env,ctx,req,owned,'share_clicked',{score:owned.score,confirmed:true});
   return json({unlocked:true,...(write.meta?.changes===0?{alreadyUnlocked:true}:{})});
 }
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
@@ -271,7 +280,7 @@ function sharePage(base,code,result){
     .replace(/<\/head>/i,meta+'</head>');
 }
 
-async function route(req,env){
+async function route(req,env,ctx){
   const u=new URL(req.url), {pathname:path}=u;
   const calendar=getDay(env.START_DATE??START_DATE);
   const {day,date}=calendar;
@@ -321,7 +330,8 @@ async function route(req,env){
       if(!round)return err('There is no new ladder today.',404);
       if(path==='/api/puzzle')return json(publicPuzzle(puzzle,day,date));
       if(req.method==='HEAD')return json({});
-      const {row,setCookie}=await session(req,env,day,true);
+      const {row,setCookie,created}=await session(req,env,day,true);
+      if(created)track(env,ctx,req,row,'visit_server',{path:'/'});
       return json({run:viewRun(row,round),puzzle:publicPuzzle(puzzle,day,date)},200,setCookie?{'Set-Cookie':setCookie}:{});
     }
     if(path==='/api/ranks'){
@@ -334,7 +344,7 @@ async function route(req,env){
   if(req.method!=='POST')return json({error:'Method not allowed.'},405,{Allow:'POST'});
   if(!isSameSite(req,u,env))return err('Invalid origin.',403);
   const {v,error}=await bodyOf(req); if(error)return error;
-  if(path==='/api/share/confirm')return confirmShare(req,env,v.code);
+  if(path==='/api/share/confirm')return confirmShare(req,env,v.code,ctx);
   const archive=v.archive===true;
   let row,playRound=round;
   if(archive){
@@ -356,16 +366,16 @@ async function route(req,env){
   if(!Number.isSafeInteger(version)||version<0)return err('Invalid run version.',400);
   if(row.status!=='playing'||row.version!==version)return err('Your ladder changed in another tab.',409,{run:viewRun(row,playRound,archive)});
   const steps=stepsOf(row);
-  if(path==='/api/advance')return updateRun(env,req,row,version,steps,'stopped',null,playRound,archive);
+  if(path==='/api/advance')return updateRun(env,req,row,version,steps,'stopped',null,playRound,archive,ctx);
   if(typeof v.guess!=='string'||!v.guess.trim()||v.guess.length>120)return err('Enter a name up to 120 characters.',400,{run:viewRun(row,playRound,archive)});
   const attempt=textGuess(v.guess,steps,playRound.entries,directionOf(playRound));
   if(!attempt)return err('No match. Check the spelling and try again.',422,{run:viewRun(row,playRound,archive)});
-  if(attempt.failure)return updateRun(env,req,row,version,steps,'bust',attempt.failure,playRound,archive);
-  return updateRun(env,req,row,version,attempt.steps,attempt.status,null,playRound,archive);
+  if(attempt.failure)return updateRun(env,req,row,version,steps,'bust',attempt.failure,playRound,archive,ctx);
+  return updateRun(env,req,row,version,attempt.steps,attempt.status,null,playRound,archive,ctx);
 }
 
-export default {async fetch(req,env){
-  try{return await route(req,env);}
+export default {async fetch(req,env,ctx){
+  try{return await route(req,env,ctx);}
   catch(e){console.error('Ladder request failed',e?.message??String(e));return err('Ladder is temporarily unavailable.',503);}
 }};
 export {dateInPacific,getDay,normalize,textGuess};
