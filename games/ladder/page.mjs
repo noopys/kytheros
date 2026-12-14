@@ -92,7 +92,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
 <a class="brand" href="/" aria-label="Ladder, today’s game"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 12 13-8 13 8-13 8z" fill="#d88657" stroke="#452e25" stroke-width="1.7"/><path d="m3 17 13 8 13-8M3 22l13 8 13-8" fill="none" stroke="#452e25" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">Ladder<span class="dot">.</span></span></a>
 <div class="tools"><button id="open-ranks" class="icon-btn" aria-label="Daily rankings" title="Daily rankings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-5v5M7 3h10v6a5 5 0 0 1-10 0zM7 6H4v2c0 2 1.3 3.4 3.6 3.8M17 6h3v2c0 2-1.3 3.4-3.6 3.8"/></svg></button><button id="open-help" class="icon-btn" aria-label="How to play" title="How to play">?</button></div>
 </header>
-<main><div class="mast"><span class="eyebrow">The daily dig</span><span class="edition" id="edition">SMALLER IS DEEPER</span></div>
+<main><div class="mast"><span class="eyebrow">Daily Ladder</span><span class="edition" id="edition">SMALLER IS DEEPER</span></div>
 <figure class="diorama"><div class="dial" aria-label="Answers accepted"><span aria-hidden="true">↓</span> DEPTH <strong id="depth">00</strong></div>
 <svg viewBox="0 0 720 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A miniature orange drill rig on a folded-paper landscape with visible layers of rock beneath it">
 <defs>
