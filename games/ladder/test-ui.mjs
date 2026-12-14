@@ -48,7 +48,7 @@ try {
     await page.getByRole('heading',{name:'How to play'}).waitFor({state:'visible'});
     await page.keyboard.press('Escape');
     assert.ok(await page.getByRole('button',{name:'How to play'}).isVisible());
-    const go=async v=>{await form.fill(v);await page.getByRole('button',{name:'Next stop'}).click();};
+    const go=async v=>{await form.fill(v);await page.getByRole('button',{name:'Climb'}).click();};
     await go('Narnia');
     await page.locator('#feedback').getByText('No match. Check the spelling and try again.').waitFor({state:'visible'});
     await go('Canada');
@@ -59,15 +59,16 @@ try {
     await page.locator('#hint').getByText(/less land area than Mexico/i).waitFor({state:'visible'});
     await go('United States');
     await page.getByRole('heading',{name:'2 countries'}).waitFor({state:'visible'});
-    assert.deepEqual(await page.locator('#records li strong').allTextContents(),['1. Canada','2. Mexico']);
+    assert.deepEqual(await page.locator('#records .rung-name').allTextContents(),['United States','Mexico','Canada']);
+    assert.equal(await page.locator('#records .rung.broke').count(),1);
     assert.ok(await page.locator('#result-desc').getByText(/United States.*Mexico/).isVisible());
     await page.locator('#result-stats').getByText('Average',{exact:true}).waitFor({state:'visible'});
-    await page.getByRole('heading',{name:'Today’s best'}).waitFor({state:'visible'});
-    assert.deepEqual(await page.locator('#best-orders li strong').allTextContents(),['1. Canada','2. Mexico']);
+    await page.locator('#best-section summary').getByText('Today’s best ladder').waitFor({state:'visible'});
+    assert.deepEqual(await page.locator('#best-orders .rung-name').allTextContents(),['Canada','Mexico']);
     assert.equal(await page.locator('#rank-dialog, #result-ranks').count(),0);
-    assert.equal(await page.locator('.result-footer button').count(),1);
+    assert.equal(await page.locator('.share-row button').count(),1);
     const sequence=await page.locator('#result').evaluate(el=>{
-      const ids=['result-title','result-comparison','share','records-title','best-title'];
+      const ids=['result-title','share','result-comparison','records-title','best-section'];
       return ids.map(k=>el.querySelector('#'+k).getBoundingClientRect().top);
     });
     assert.deepEqual(sequence,[...sequence].sort((a,b)=>a-b));
@@ -97,12 +98,12 @@ try {
     await page.locator('#result-stats dd').evaluateAll(els=>els.forEach(el=>el.style.removeProperty('font-size')));
     await page.setViewportSize({width:390,height:844});
     await page.unroute('**/api/ranks');
-    await page.getByRole('button',{name:'Share',exact:true}).click();
+    await page.getByRole('button',{name:'Share my ladder',exact:true}).click();
     await page.getByText('Result and link copied. Archive unlocked.').waitFor({state:'visible'});
-    await page.getByRole('button',{name:'Puzzle archive'}).click();
+    await page.getByRole('button',{name:'Archive unlocked'}).click();
     await page.getByText('No past ladders yet').waitFor();
     await page.getByRole('button',{name:'Close puzzle archive'}).click();
-    await page.getByRole('button',{name:'Share',exact:true}).click();
+    await page.getByRole('button',{name:'Share my ladder',exact:true}).click();
     await page.getByText('Result and link copied.',{exact:true}).waitFor();
     const clipboard=await page.evaluate(()=>navigator.clipboard.readText());
     assert.match(clipboard,/Ladder #1.*2 countries/);
@@ -113,9 +114,10 @@ try {
     assert.equal(cover.headers()['content-type'],'image/png');
     await page.goto(clipboard.split('\n').at(-1));
     await page.getByRole('heading',{name:'2 countries'}).waitFor({state:'visible'});
-    assert.equal(await page.getByText('1. Canada').isVisible(),false);
-    await page.getByText('Show their answers (spoilers)').click();
-    assert.equal(await page.getByText('1. Canada').isVisible(),true);
+    const theirs=page.locator('#friend .rung-name').filter({hasText:'Canada'});
+    assert.equal(await theirs.isVisible(),false);
+    await page.getByText('Show their ladder (spoilers)').click();
+    assert.equal(await theirs.isVisible(),true);
   }
   // Simulate iOS Safari shrinking the visual viewport, but not the layout viewport.
   const touch=await b.newContext({viewport:{width:320,height:760},hasTouch:true,isMobile:true});

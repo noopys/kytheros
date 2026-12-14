@@ -60,8 +60,8 @@ try{
       if(captures)await page.locator('.diorama').screenshot({path:captures+'/'+(t.index+1)+'-'+rung+'.png'});
     };
     await assertStage(0,0);
-    assert.notEqual(await page.locator('#daily-theme').textContent(),'Daily Ladder');
-    assert.notEqual((await page.locator('#submit').textContent()).trim(),'Next rung ↓');
+    assert.equal(await page.locator('#title').textContent(),t.name);
+    assert.equal((await page.locator('#submit').textContent()).trim(),'Climb');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
     assert.ok((await field.boundingBox()).width>150);
     const ordered=t.round.direction==='asc'?[...t.round.entries].reverse():t.round.entries;

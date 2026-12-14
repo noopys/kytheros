@@ -1,43 +1,39 @@
-// Inject css into <style>, button into .tools, html near the other dialogs,
+// Inject css into <style>, button wherever a header button is wanted, html near the other dialogs,
 // resultButton below the finished-run share controls, and js near </script>.
 // On a successful share confirmation dispatch ladder:archive-unlocked or
 // call window.LadderArchive.refresh(); the next archive open also rechecks.
 const css=String.raw`
-#ladder-archive-dialog{max-width:min(calc(100% - 28px),466px);padding:19px 18px 18px}
-.arch-plate{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:0 0 13px;border-bottom:1px solid var(--line)}
-.arch-plate h2{margin:4px 0 0;font-size:clamp(28px,7.7vw,38px)}
-.arch-over{font:700 10px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.13em;color:var(--orange)}
+#ladder-archive-dialog{max-width:min(calc(100% - 28px),460px)}
+.arch-plate{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 12px;border-bottom:1.5px dashed var(--line)}
+.arch-plate h2{margin:0;font:800 24px/1.1 var(--round);letter-spacing:-.02em}
 #ladder-archive-body:focus{outline:0}
 #ladder-archive-body{margin:14px 0 0}
-.arch-copy{color:var(--muted);font-size:14px;line-height:1.45;margin:5px 0 0}
-.arch-empty{padding:15px 13px;border:1px dashed #bbae96;border-radius:4px;background:#f6ecda}
-.arch-empty strong{font:700 21px/1.1 var(--serif);letter-spacing:-.035em}
-.arch-ticket{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 11px;margin:13px 0 0;min-height:51px;background:#f7efdd;border:1px dashed #baa78a;border-radius:4px;color:var(--ink)}
-.arch-ticket:hover{background:#ede1c8}
-.arch-ticket svg{width:24px;height:24px;margin:auto;color:var(--blue)}
-.arch-ticket b{display:block;font-size:13px;line-height:1.25}
-.arch-ticket small{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin-top:2px}
-.arch-ticket-tail{color:var(--blue);font-size:20px;line-height:1}
-.arch-line{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
-.arch-line li{border-bottom:1px solid var(--line)}
-.arch-line a{min-height:57px;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 5px 8px 0;color:var(--ink);text-decoration:none}
-.arch-line a:hover{background:#f4ebd9}
-.arch-line a:focus-visible{outline-offset:-2px}
-.arch-index{display:grid;place-items:center;align-self:stretch;min-height:35px;color:var(--blue);background:#e8dfcb;border:1px solid #cbbba1;border-radius:3px;font:800 11px/1 var(--mono);white-space:nowrap}
-.arch-day-title{display:block;font-weight:770;font-size:14px;overflow-wrap:anywhere}
-.arch-day-date{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
-.arch-end{font-size:18px;color:var(--blue)}
-.arch-cta{margin-top:11px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.arch-cta a{display:inline-flex;align-items:center;text-decoration:none}
-.arch-park{margin:12px 0 0;display:inline-flex;min-height:44px;align-items:center;font-size:13px;font-weight:650}
-.arch-svg-closed{color:var(--blue)}
-@media(max-width:360px){#ladder-archive-dialog{padding:15px 14px}.arch-ticket{gap:7px}.arch-line a{gap:7px}}
+.arch-copy{color:var(--muted);font-size:14px;line-height:1.45;margin:4px 0 0}
+.arch-empty{padding:14px 15px;border-radius:16px;background:var(--paper-hi);border:1.5px dashed var(--paper-deep)}
+.arch-empty strong{font:800 18px/1.2 var(--round)}
+.arch-ticket{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px 10px 10px;margin:14px 0 0;min-height:60px;border-radius:16px;background:var(--paper-hi);border:1.5px solid var(--paper-edge);box-shadow:0 3px 0 var(--paper-deep);color:var(--ink);transition:transform .1s,box-shadow .1s}
+.arch-ticket:active{transform:translateY(2px);box-shadow:0 1px 0 var(--paper-deep)}
+.arch-ticket svg{width:40px;height:40px;padding:9px;border-radius:12px;background:var(--moss-soft);color:var(--moss-deep)}
+.arch-ticket b{display:block;font:800 15px/1.2 var(--round)}
+.arch-ticket small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
+.arch-ticket-tail{color:var(--muted);font:800 22px/1 var(--round)}
+.arch-line{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.arch-line a{min-height:56px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px 8px 8px;border-radius:14px;background:var(--paper-hi);border:1.5px solid var(--paper-edge);box-shadow:0 3px 0 var(--paper-deep);color:var(--ink);text-decoration:none}
+.arch-line a:active{transform:translateY(2px);box-shadow:0 1px 0 var(--paper-deep)}
+.arch-line a[aria-current]{border-color:var(--rust)}
+.arch-index{display:grid;place-items:center;width:44px;height:38px;border-radius:10px;background:var(--moss);color:#f4f1dc;font:800 13px/1 var(--round);white-space:nowrap}
+.arch-day-title{display:block;font-weight:750;font-size:15px;overflow-wrap:anywhere}
+.arch-day-date{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.arch-end{font:800 20px/1 var(--round);color:var(--muted)}
+.arch-cta{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.arch-park{margin:12px 0 0;display:inline-flex;min-height:44px;align-items:center;font-size:14px;font-weight:700}
+@media(max-width:360px){.arch-ticket{gap:9px}.arch-line a{gap:9px}}
 `;
 const icon=String.raw`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8.5h16V20H4zM3 4h18v4.5H3zM10 12.4h4"/></svg>`;
 const button=String.raw`<button id="ladder-open-archive" class="icon-btn arch-svg-closed" type="button" aria-label="Puzzle archive" title="Puzzle archive">`+icon+`</button>`;
 const resultButton=String.raw`<button id="ladder-result-archive" class="arch-ticket" type="button">`+icon+String.raw`<span><b id="ladder-arch-ticket-title">Puzzle archive</b><small id="ladder-arch-ticket-note">Share your result to unlock past ladders.</small></span><span class="arch-ticket-tail" aria-hidden="true">›</span></button>`;
 const html=String.raw`<dialog id="ladder-archive-dialog" class="dialog" aria-labelledby="ladder-archive-title">
-<div class="arch-plate"><div><span class="arch-over">The field files</span><h2 id="ladder-archive-title">Puzzle archive</h2></div><button id="ladder-close-archive" type="button" class="icon-btn" aria-label="Close puzzle archive" autofocus>×</button></div>
+<div class="arch-plate"><h2 id="ladder-archive-title">Puzzle archive</h2><button id="ladder-close-archive" type="button" class="icon-btn" aria-label="Close puzzle archive" autofocus>×</button></div>
 <div id="ladder-archive-body" aria-live="polite" tabindex="-1"><p class="arch-copy">Opening the archive…</p></div>
 </dialog>`;
 const js=String.raw`

@@ -1,18 +1,17 @@
 // Inline in Ladder's existing page bundle. Scores and counts come only from
 // the finished-player ranks response, never from guesses or estimated ranks.
 const css = String.raw`
-.ld-plot{display:flex;align-items:flex-end;justify-content:center;margin:14px 0 10px;line-height:1.2;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
-.ld-bin{flex:1 1 0;min-width:0;max-width:76px;font-size:12px}
-.ld-stack{display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:7px}
-.ld-stack i{width:7px;height:7px;border-radius:50%;background:#78869c}
-.ld-bin.ld-mine{color:var(--blue);font-weight:750}
-.ld-mine .ld-stack i{background:var(--blue)}
-.ld-mine .ld-stack i:first-child{background:var(--paper2);outline:2px solid var(--orange);outline-offset:-1px}
-.ld-label{display:block;border-top:1px solid var(--line);padding-top:5px}
-.ld-mine .ld-label{border-color:var(--blue);box-shadow:inset 0 2px var(--blue)}
+.ld-plot{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:16px 0 8px;line-height:1.2;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.ld-bin{flex:1 1 0;min-width:0;max-width:64px;font:700 12px/1.2 var(--round)}
+.ld-stack{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;padding-bottom:6px}
+.ld-stack i{width:22px;max-width:80%;height:6px;border-radius:3px;background:var(--paper-deep)}
+.ld-bin.ld-mine{color:var(--rust-deep);font-weight:800}
+.ld-mine .ld-stack i{background:var(--rust)}
+.ld-label{display:block;border-top:2px solid var(--line);padding-top:5px}
+.ld-mine .ld-label{border-color:var(--rust)}
 .ld-pointer{display:block;height:1.3em;font-size:11px;line-height:1.3;width:max-content;position:relative;left:50%;transform:translateX(-50%)}
-.ld-scale{text-align:center;color:var(--muted);font-size:12px;line-height:1.3;margin:-5px 0 12px}
-@media(forced-colors:active){.ld-stack i{border:2px solid CanvasText}.ld-mine .ld-stack i:first-child{outline:2px solid Highlight;outline-offset:1px}}
+.ld-scale{text-align:center;color:var(--muted);font-size:12px;line-height:1.3;margin:-4px 0 4px}
+@media(forced-colors:active){.ld-stack i{border:2px solid CanvasText}.ld-mine .ld-stack i{background:Highlight}}
 `;
 
 const js = String.raw`
