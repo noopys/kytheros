@@ -48,6 +48,8 @@ test('PostHog captures anonymous daily milestones after successful writes',async
     const {batch,created_at}=JSON.parse(opts.body);
     assert.equal(batch.length,1);
     assert.equal(created_at,batch[0].timestamp);
+    // Cloudflare Workers only implement redirect 'follow' and 'manual'; 'error' throws before anything is sent.
+    assert.ok(['follow','manual',undefined].includes(opts.redirect),'redirect mode '+opts.redirect+' throws in Workers');
     sends.push({url,payload:batch[0],headers:opts.headers});
     return Response.json({results:{[batch[0].uuid]:{result:'ok'}}});
   });

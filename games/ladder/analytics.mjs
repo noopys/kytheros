@@ -19,7 +19,9 @@ export function track(env,ctx,req,row,event,properties={}){
       const id=[...new Uint8Array(hashed)].map(v=>v.toString(16).padStart(2,'0')).join('');
       const uuid=crypto.randomUUID(),timestamp=new Date().toISOString();
       const res=await fetch(CAPTURE,{
-        method:'POST',redirect:'error',signal:AbortSignal.timeout(3500),
+        // Workers' fetch throws a TypeError on redirect:'error' (only follow and manual exist there), which silently dropped
+        // every event. manual keeps the key from following a redirect; a 3xx is not ok, so it is logged as rejected below.
+        method:'POST',redirect:'manual',signal:AbortSignal.timeout(3500),
         // Capture v1 rejects a request without User-Agent (400 missing_required_headers), and Workers' fetch sends none.
         headers:{'content-type':'application/json',authorization:'Bearer '+key,'user-agent':SDK,
           'PostHog-Sdk-Info':SDK,'PostHog-Attempt':'1',
