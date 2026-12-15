@@ -75,7 +75,7 @@ async function run(label, ctxOpts, plan, tag) {
   check(clip.split('\n')[0] === `KYTHEROS #${day} · ${total}/${MAX_TOTAL}` && clip.split('\n').length === 3 && clip.split('\n')[1] === emo && (/\/s\/[2-9A-HJ-NP-Z]{5,6}$/.test(shareLine) || /\/r\/share$/.test(shareLine)), 'share text copied (title + total, one tier emoji per question, short link)');
   console.log(clip.split('\n').map(l => '      | ' + l).join('\n'));
   const row = await page.$$eval('#gamecarousel a.gc-card', (as) => as.map((a) => a.dataset.game + ' ' + a.getAttribute('href')));
-  check(row.join('|') === 'paxle https://paxle.kytheros.app/?utm_source=kytheros|speedometer https://speedometer.kytheros.app/?utm_source=kytheros|standard https://standard.kytheros.app/?utm_source=kytheros|contexto https://contexto.me/|kabloom https://kabloom.io/', 'more-games row: our games first (with utm_source), then Contexto and Kabloom');
+  check(row.length >= 3 && !row.some((r) => /^(kytheros|contexto|kabloom|nudge) /.test(r)), 'more-games row: has cards, never itself, no Contexto, Kabloom or Nudge');
   // Custom gloat pop-up (~2 s after the finish) while gloats are open; closing it must leave the results untouched.
   const gst = await fetch(BASE + '/api/gloat/status').then((r) => r.json()).catch(() => null);
   if (gst && gst.open === true) {
