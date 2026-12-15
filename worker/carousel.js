@@ -40,11 +40,12 @@ const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://pa
 //    over the last 28 days, with recent days counting more (a day's clicks count half as much a week later).
 //  - Click spam: a click only counts when that game's row actually showed that card that day (clicks are capped at
 //    views for each from/to pair per day), and clicks to itself never count.
-//  - New outside games: for their first 7 days (from the first time they call the carousel) they jump to the second card, so
-//    players see them before they have sent anyone. After the week they rank on their clicks alone.
-//  - Logan's own games come before outside games (ranked among themselves the same way); ties keep list order.
+//  - New games: for their first 7 days (from the first time they call the carousel) they get a score boost on top of
+//    their clicks. The boost starts equal to the top game's score and fades evenly to nothing over the 7 days, so a new
+//    game with no clicks starts near the front and then has to earn its place.
+//  - Every game ranks on the same score, Logan's own included; ties keep list order.
 //  - Never the requester itself. Outside games show once Logan turns them on from the stats page (carousel_sites.approved).
-const RANK_DAYS = 28, HALF_LIFE_DAYS = 7, NEW_DAYS = 7, NEW_SLOT = 1;
+const RANK_DAYS = 28, HALF_LIFE_DAYS = 7, NEW_DAYS = 7;
 async function pickGames(who, env) {
   const [sites, rank] = await Promise.all([joinedGames(env), rankInfo(env)]);
   const network = NETWORK.map((g) => withOwnLook(g, sites.get(g.id)));
@@ -54,13 +55,13 @@ async function pickGames(who, env) {
   const pins = PINNED.filter((g) => Date.now() < g.until && !isPinSelf(g));
   const pinned = (g) => pins.some((p) => p.id === g.id || (g.hosts || []).some((h) => p.hosts.includes(h)));
   const list = [...network, ...outside].filter((g) => g.id !== who.src && g.id !== who.fromSite && !pinned(g));
-  const score = (g) => rank.score.get(g.id) || 0;
-  const byScore = (arr) => arr.map((g, i) => [g, score(g), i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).map((x) => x[0]);
-  const isNew = (g) => !g.own && rank.firstSeen.has(g.id) && Date.now() - rank.firstSeen.get(g.id) < NEW_DAYS * 864e5;
-  const fresh = byScore(list.filter(isNew));
-  const rest = list.filter((g) => !isNew(g));
-  const ordered = [...byScore(rest.filter((g) => g.own)), ...byScore(rest.filter((g) => !g.own))];
-  ordered.splice(Math.min(NEW_SLOT, ordered.length), 0, ...fresh);
+  const clicks = (g) => rank.score.get(g.id) || 0;
+  const top = Math.max(0, ...list.map(clicks));
+  const boost = (g) => {
+    const age = rank.firstSeen.has(g.id) ? (Date.now() - rank.firstSeen.get(g.id)) / 864e5 : Infinity;
+    return age < NEW_DAYS ? top * (1 - age / NEW_DAYS) : 0;
+  };
+  const ordered = list.map((g, i) => [g, clicks(g) + boost(g), i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).map((x) => x[0]);
   return [...pins, ...ordered];
 }
 // Each game's score (players it sent out, recent days weighted more) and when it first called the carousel.
@@ -287,29 +288,52 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #2a3270}th{color:
 <p class="m">Change the window with &amp;days=7 or &amp;days=90. Raw data: &amp;format=json.</p></main></body></html>`, 'no-store');
 }
 
-// kytheros.app/carousel-adds: tracked link clicks, then every game that has added the tag. Open to anyone (Logan's call).
+// kytheros.app/carousel-adds: tracked link clicks, then every game that uses the carousel. Open to anyone (Logan's call).
+// One entry per site: rows for the same site (e.g. a game that called by name and later by address) are merged, and
+// requests with no game name and no site are left out. Each game shows the players it sent out and the players it got.
 async function adds(env) {
   await ensure(env);
-  const [rows, links] = await Promise.all([
+  const [rows, links, flows] = await Promise.all([
     env.DB.prepare("SELECT * FROM carousel_sites WHERE src != 'carousel-page' ORDER BY last_seen DESC").all().then((r) => r.results || []),
     env.DB.prepare('SELECT * FROM carousel_links ORDER BY last_click DESC').all().then((r) => r.results || []),
+    env.DB.prepare("SELECT src, dst, SUM(n) AS n FROM carousel_counts WHERE kind = 'click' AND src != dst GROUP BY src, dst").all().then((r) => r.results || []),
   ]);
   const ago = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
-  const li = rows.map((s) => {
-    const known = BY_ID.has(s.src), nm = known ? name(s.src) : (s.claimed || s.src);
-    const href = s.url || (s.actual ? `https://${s.actual}/` : ''), shown = s.url ? s.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '') : s.actual;
-    const site = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(shown)}</a>` : '<span class="m">site not known</span>';
-    return `<li><b>${esc(nm)}</b>${known && BY_ID.get(s.src).own ? ' <span class="tag">yours</span>' : ''}${s.approved ? ' <span class="tag on">in rows</span>' : ''}<br>${site}${s.actual && !s.verified ? ' <span class="m">(not confirmed)</span>' : ''}<br><span class="m">Last seen ${ago(s.last_seen)} · ${s.loads} loads</span></li>`;
+  const siteOf = (s) => (BY_ID.has(s.src) ? BY_ID.get(s.src).hosts[0] : '') || hostOf(s.url || '') || clean(s.actual);
+  const looksLikeHost = (t) => /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(t || '');
+  const games = new Map();
+  for (const s of rows) {
+    const site = siteOf(s);
+    if (!site || s.src === 'unknown') continue; // no name and no site: nothing to show
+    const g = games.get(site) || { site, ids: new Set(), rows: [], loads: 0, last: 0, approved: 0, verified: 0, url: '' };
+    g.ids.add(s.src); g.rows.push(s); g.loads += s.loads || 0; g.last = Math.max(g.last, s.last_seen || 0);
+    g.approved ||= s.approved ? 1 : 0; g.verified ||= s.verified ? 1 : 0; g.url ||= s.url || '';
+    games.set(site, g);
+  }
+  for (const g of games.values()) {
+    const net = NETWORK.find((n) => n.hosts.includes(g.site));
+    if (net) g.ids.add(net.id);
+    g.net = net;
+    g.name = net ? net.name : (g.rows.map((r) => r.claimed).find((c) => c && !looksLikeHost(c)) || g.rows[0].claimed || g.site);
+    g.out = flows.filter((f) => g.ids.has(f.src)).reduce((t, f) => t + f.n, 0);
+    g.in = flows.filter((f) => g.ids.has(f.dst) && !g.ids.has(f.src)).reduce((t, f) => t + f.n, 0);
+  }
+  const list = [...games.values()].sort((x, y) => y.out - x.out || y.in - x.in || y.last - x.last);
+  const li = list.map((g) => {
+    const href = g.url || `https://${g.site}/`, shown = g.url ? g.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '') : g.site;
+    return `<li><b>${esc(g.name)}</b>${g.net && g.net.own ? ' <span class="tag">yours</span>' : ''}${g.approved ? ' <span class="tag on">in rows</span>' : ''}<br><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(shown)}</a>${g.verified ? '' : ' <span class="m">(not confirmed)</span>'}
+<div class="io"><span><b>${g.out}</b> clicks out</span><span><b>${g.in}</b> clicks in</span></div><span class="m">Last seen ${ago(g.last)} · ${g.loads} loads</span></li>`;
   }).join('');
   return html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Carousel adds</title><style>body{margin:0;background:#0b1030;color:#e9ecff;font:16px/1.45 system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:24px 16px 48px}
 h1{color:#ffd23f;font-size:22px;margin:0 0 4px}.m{color:#a3a9d6;font-size:14px}ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
 li{background:#1a1f45;border:2px solid #3a4378;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}a{color:#8fd3ff}
+.io{display:flex;gap:18px;margin:6px 0 2px}.io b{color:#ffd23f;font-size:18px}
 .tag{font-size:12px;padding:1px 7px;border-radius:99px;background:#262c5c;color:#b9b3ff}.tag.on{background:#2d4a2a;color:#9be39b}</style></head><body><main>
-<h1>Carousel links clicked (${links.length})</h1><p class="m">Any kytheros.app/carousel/ link ending in four letters opens the carousel page and is counted here.</p>
-<ul>${links.map((l) => `<li><b>kytheros.app/carousel/${esc(l.code)}</b><br><span class="m">${l.clicks} ${l.clicks === 1 ? 'click' : 'clicks'} · last ${ago(l.last_click)}</span></li>`).join('') || '<li class="m">No link clicks yet.</li>'}</ul>
-<h1 style="margin-top:28px">Games using the carousel (${rows.length})</h1><p class="m">Every game that has loaded the carousel tag, most recent first.</p>
-<ul>${li || '<li class="m">No games yet.</li>'}</ul></main></body></html>`, 'no-store');
+<h1>Games using the carousel (${list.length})</h1><p class="m">Clicks out: players this game sent to other games from its carousel. Clicks in: players other games sent to it. All time, most clicks out first.</p>
+<ul>${li || '<li class="m">No games yet.</li>'}</ul>
+<h1 style="margin-top:28px">Carousel links clicked (${links.length})</h1><p class="m">Any kytheros.app/carousel/ link ending in four letters opens the carousel page and is counted here.</p>
+<ul>${links.map((l) => `<li><b>kytheros.app/carousel/${esc(l.code)}</b><br><span class="m">${l.clicks} ${l.clicks === 1 ? 'click' : 'clicks'} · last ${ago(l.last_click)}</span></li>`).join('') || '<li class="m">No link clicks yet.</li>'}</ul></main></body></html>`, 'no-store');
 }
 
 /** kytheros.app/carousel-adds. Returns a Response. */
