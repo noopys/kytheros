@@ -26,20 +26,27 @@ const BY_ID = new Map(NETWORK.map((g) => [g.id, g]));
 // Pinned: shown first in every row (before Logan's own games) until `until`, then the normal order comes back by itself.
 // The entry stays here afterwards so links already handed out keep redirecting; delete it any time after it ends.
 const PINNED = [
-  // Logan, 2026-12-15: Five Flags first for 3 days, through Thursday Dec 17 (Pacific). Ends at midnight PT that night.
+  // Five Flags was pinned first on 2026-12-15, then Logan took the pin off the same morning; it now shows as a normal
+  // outside game (carousel_sites 'five-flags', approved). Kept here, already ended, so links handed out during the pin still redirect.
   { id: 'fiveflags', name: 'Five Flags', kicker: 'Name the country each flag is in', url: 'https://fiveflags.gg/', image: 'https://fiveflags.gg/og-v5.jpg',
-    hosts: ['fiveflags.gg'], outside: true, until: Date.parse('2026-12-18T08:00:00Z') },
+    hosts: ['fiveflags.gg'], outside: true, until: Date.parse('2026-12-15T17:00:00Z') },
 ];
 const PIN_BY_ID = new Map(PINNED.map((g) => [g.id, g]));
 // Card pictures: each game's link-preview image. Known ones are listed; for the rest the og:image on the game's home page is used.
 const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://paxle.kytheros.app/og-v2.png', standard: 'https://standard.kytheros.app/og.png' };
 
-// Which games to show to a given requester. This is the one place to change the rules (rotation, weighting by
-// players sent, per-game deals). Today: Logan's own games first, then the outside games ranked by how many players each
-// sent through its carousel in the last 30 days (ties keep list order), never the requester itself.
-// Outside games that added the tag show up once Logan turns them on from the stats page (carousel_sites.approved).
+// Which games to show to a given requester, and in what order. This is the one place to change the rules.
+//  - Rank: each game's score is the players it sent to other games through its own carousel (clicks out, from= on /go)
+//    over the last 28 days, with recent days counting more (a day's clicks count half as much a week later).
+//  - Click spam: a click only counts when that game's row actually showed that card that day (clicks are capped at
+//    views for each from/to pair per day), and clicks to itself never count.
+//  - New outside games: for their first 7 days (from the first time they call the carousel) they jump to the second card, so
+//    players see them before they have sent anyone. After the week they rank on their clicks alone.
+//  - Logan's own games come before outside games (ranked among themselves the same way); ties keep list order.
+//  - Never the requester itself. Outside games show once Logan turns them on from the stats page (carousel_sites.approved).
+const RANK_DAYS = 28, HALF_LIFE_DAYS = 7, NEW_DAYS = 7, NEW_SLOT = 1;
 async function pickGames(who, env) {
-  const [sites, sent] = await Promise.all([joinedGames(env), playersSent(env)]);
+  const [sites, rank] = await Promise.all([joinedGames(env), rankInfo(env)]);
   const network = NETWORK.map((g) => withOwnLook(g, sites.get(g.id)));
   const outside = [...sites.values()].filter((r) => r.approved && !BY_ID.has(r.src) && r.url).map(outsideGame);
   // A pinned game never shows in its own row: matched by id, by the site the request came from, or by the name it sent.
@@ -47,18 +54,36 @@ async function pickGames(who, env) {
   const pins = PINNED.filter((g) => Date.now() < g.until && !isPinSelf(g));
   const pinned = (g) => pins.some((p) => p.id === g.id || (g.hosts || []).some((h) => p.hosts.includes(h)));
   const list = [...network, ...outside].filter((g) => g.id !== who.src && g.id !== who.fromSite && !pinned(g));
-  const others = list.filter((g) => !g.own).map((g, i) => [g, sent.get(g.id) || 0, i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).map((x) => x[0]);
-  return [...pins, ...list.filter((g) => g.own), ...others];
+  const score = (g) => rank.score.get(g.id) || 0;
+  const byScore = (arr) => arr.map((g, i) => [g, score(g), i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).map((x) => x[0]);
+  const isNew = (g) => !g.own && rank.firstSeen.has(g.id) && Date.now() - rank.firstSeen.get(g.id) < NEW_DAYS * 864e5;
+  const fresh = byScore(list.filter(isNew));
+  const rest = list.filter((g) => !isNew(g));
+  const ordered = [...byScore(rest.filter((g) => g.own)), ...byScore(rest.filter((g) => !g.own))];
+  ordered.splice(Math.min(NEW_SLOT, ordered.length), 0, ...fresh);
+  return [...pins, ...ordered];
 }
-// Players each game sent to the others over the last 30 days (clicks out of its carousel).
-async function playersSent(env) {
-  if (!env.DB) return new Map();
+// Each game's score (players it sent out, recent days weighted more) and when it first called the carousel.
+async function rankInfo(env) {
+  const out = { score: new Map(), firstSeen: new Map() };
+  if (!env.DB) return out;
   try {
     await ensure(env);
-    const since = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
-    const r = await env.DB.prepare("SELECT src, SUM(n) AS n FROM carousel_counts WHERE kind = 'click' AND day >= ?1 GROUP BY src").bind(since).all();
-    return new Map((r.results || []).map((x) => [x.src, x.n]));
-  } catch { return new Map(); }
+    const since = new Date(Date.now() - (RANK_DAYS - 1) * 864e5).toISOString().slice(0, 10);
+    const [clicks, seen] = await Promise.all([
+      env.DB.prepare(`SELECT c.day, c.src, MIN(c.n, COALESCE(v.n, 0)) AS n FROM carousel_counts c
+        LEFT JOIN carousel_counts v ON v.kind = 'view' AND v.day = c.day AND v.src = c.src AND v.dst = c.dst
+        WHERE c.kind = 'click' AND c.day >= ?1 AND c.src != c.dst`).bind(since).all(),
+      env.DB.prepare('SELECT src, first_seen FROM carousel_sites').all(),
+    ]);
+    const today = Date.parse(new Date().toISOString().slice(0, 10));
+    for (const x of clicks.results || []) {
+      const age = Math.max(0, (today - Date.parse(x.day)) / 864e5);
+      out.score.set(x.src, (out.score.get(x.src) || 0) + x.n * Math.pow(0.5, age / HALF_LIFE_DAYS));
+    }
+    for (const x of seen.results || []) out.firstSeen.set(x.src, x.first_seen);
+  } catch { /* no ranking data: list order */ }
+  return out;
 }
 // Games that added the tag, keyed by src. Read once per request; empty when the database isn't there.
 async function joinedGames(env) {
