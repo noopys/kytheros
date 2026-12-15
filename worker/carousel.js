@@ -42,10 +42,11 @@ const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://pa
 //    views for each from/to pair per day), and clicks to itself never count.
 //  - New games: for their first 7 days (from the first time they call the carousel) they get a score boost on top of
 //    their clicks. The boost starts equal to the top game's score and fades evenly to nothing over the 7 days, so a new
-//    game with no clicks starts near the front and then has to earn its place.
+//    game with no clicks starts near the front and then has to earn its place. Games that were in the carousel when it
+//    launched (first seen before LAUNCH) never got a boost: they joined an empty carousel, not a running one.
 //  - Every game ranks on the same score, Logan's own included; ties keep list order.
 //  - Never the requester itself. Outside games show once Logan turns them on from the stats page (carousel_sites.approved).
-const RANK_DAYS = 28, HALF_LIFE_DAYS = 7, NEW_DAYS = 7;
+const RANK_DAYS = 28, HALF_LIFE_DAYS = 7, NEW_DAYS = 7, LAUNCH = Date.parse('2026-12-14T12:00:00Z');
 async function pickGames(who, env) {
   const [sites, rank] = await Promise.all([joinedGames(env), rankInfo(env)]);
   const network = NETWORK.map((g) => withOwnLook(g, sites.get(g.id)));
@@ -58,7 +59,7 @@ async function pickGames(who, env) {
   const clicks = (g) => rank.score.get(g.id) || 0;
   const top = Math.max(0, ...list.map(clicks));
   const boost = (g) => {
-    const age = rank.firstSeen.has(g.id) ? (Date.now() - rank.firstSeen.get(g.id)) / 864e5 : Infinity;
+    const first = rank.firstSeen.get(g.id), age = first && first >= LAUNCH ? (Date.now() - first) / 864e5 : Infinity;
     return age < NEW_DAYS ? top * (1 - age / NEW_DAYS) : 0;
   };
   const ordered = list.map((g, i) => [g, clicks(g) + boost(g), i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).map((x) => x[0]);
@@ -314,7 +315,8 @@ async function adds(env) {
     const net = NETWORK.find((n) => n.hosts.includes(g.site));
     if (net) g.ids.add(net.id);
     g.net = net;
-    g.name = net ? net.name : (g.rows.map((r) => r.claimed).find((c) => c && !looksLikeHost(c)) || g.rows[0].claimed || g.site);
+    const word = [...g.ids].find((id) => id && !looksLikeHost(id));
+    g.name = net ? net.name : (g.rows.map((r) => r.claimed).find((c) => c && !looksLikeHost(c)) || (word ? word.replace(/(^|-)(\w)/g, (m, d, c) => (d ? ' ' : '') + c.toUpperCase()) : '') || g.rows[0].claimed || g.site);
     g.out = flows.filter((f) => g.ids.has(f.src)).reduce((t, f) => t + f.n, 0);
     g.in = flows.filter((f) => g.ids.has(f.dst) && !g.ids.has(f.src)).reduce((t, f) => t + f.n, 0);
   }
