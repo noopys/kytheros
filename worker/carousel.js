@@ -239,10 +239,17 @@ async function pagePreview(pageUrl) {
 }
 
 // Any game a card can point at: a network game, or an outside game Logan has turned on.
+// Games taken out of the carousel (Logan, Dec 15). Kept only so a click from a page that still shows the old card lands on the game.
+const RETIRED = new Map([
+  ['contexto', { id: 'contexto', name: 'Contexto', url: 'https://contexto.me/', hosts: ['contexto.me'] }],
+  ['kabloom', { id: 'kabloom', name: 'Kabloom', url: 'https://kabloom.io/', hosts: ['kabloom.io'] }],
+  ['nudge', { id: 'nudge', name: 'Nudge', url: 'https://nudge.kytheros.app/', own: true, hosts: ['nudge.kytheros.app'] }],
+]);
 async function gameById(env, id) {
   const sites = await joinedGames(env);
   if (BY_ID.has(id)) return withOwnLook(BY_ID.get(id), sites.get(id));
   if (PIN_BY_ID.has(id)) return PIN_BY_ID.get(id);
+  if (RETIRED.has(id)) return RETIRED.get(id);
   const r = sites.get(id);
   return r && r.approved && r.url ? outsideGame(r) : null;
 }

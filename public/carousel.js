@@ -23,8 +23,6 @@
     { id: 'speedometer', name: 'Speedometer', kicker: 'Daily percent game', url: 'https://speedometer.kytheros.app/', own: true, preview: true },
     { id: 'standard', name: 'Standard', kicker: 'Daily averages game', url: 'https://standard.kytheros.app/', own: true, preview: true },
     { id: 'ladder', name: 'Ladder', kicker: 'Name something smaller', url: 'https://ladder.kytheros.app/', own: true, preview: true },
-    { id: 'contexto', name: 'Contexto', kicker: 'Find the secret word', url: 'https://contexto.me/', preview: true },
-    { id: 'kabloom', name: 'Kabloom', kicker: 'Daily trivia game', url: 'https://kabloom.io/', preview: true },
   ];
 
   // Drawn cover art: shows at once, and stays if a game's preview picture (from kytheros.app/carousel/img/) can't load. 160x120 viewBox, cropped to the tile.
