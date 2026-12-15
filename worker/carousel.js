@@ -63,7 +63,8 @@ async function pickGames(who, env) {
     return age < NEW_DAYS ? top * (1 - age / NEW_DAYS) : 0;
   };
   const ordered = list.map((g, i) => [g, clicks(g) + boost(g), i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).map((x) => x[0]);
-  return [...pins, ...ordered];
+  const out = [...pins, ...ordered]; out.sites = sites.state || 'live';
+  return out;
 }
 // Each game's score (players it sent out, recent days weighted more) and when it first called the carousel.
 let lastRank = null;
@@ -86,7 +87,7 @@ async function rankInfo(env) {
     }
     for (const x of seen.results || []) out.firstSeen.set(x.src, x.first_seen);
     lastRank = out;
-  } catch { return lastRank || out; /* no ranking data: the last good one, else list order */ }
+  } catch (e) { console.error('carousel: reading ranking failed', String(e && e.message || e)); return lastRank || out; /* the last good one, else list order */ }
   return out;
 }
 // Games that added the tag, keyed by src. Read once per request; empty when the database isn't there.
@@ -95,15 +96,17 @@ async function rankInfo(env) {
 let lastSites = null;
 async function joinedGames(env) {
   if (!env.DB) return new Map();
-  await ensure(env).catch(() => {}); // the tables already exist; a failed setup step must not hide the list
+  await ensure(env).catch((e) => console.error('carousel: table setup failed', String(e && e.message || e))); // tables exist; never hide the list
   for (let i = 0; i < 2; i++) {
     try {
       const r = await env.DB.prepare('SELECT src, claimed, actual, verified, url, image, description, page_image, page_description, approved FROM carousel_sites WHERE approved = 1 OR image IS NOT NULL OR description IS NOT NULL').all();
       lastSites = new Map((r.results || []).map((x) => [x.src, x]));
+      lastSites.state = i ? 'retry' : 'live';
       return lastSites;
-    } catch { /* try once more */ }
+    } catch (e) { console.error('carousel: reading joined games failed (try ' + (i + 1) + ')', String(e && e.message || e)); }
   }
-  return lastSites || new Map();
+  const kept = new Map(lastSites || []); kept.state = lastSites ? 'cached' : 'none';
+  return kept;
 }
 // A network game uses the picture and description its own tag sent, but only when that came from its real site.
 function withOwnLook(g, r) {
@@ -402,7 +405,10 @@ export async function handleCarousel(request, env, ctx, url) {
     // A game may call this from its own server (no browser), so plain HTTP clients and an empty user agent count too.
     // Only crawlers and link-preview bots are left out.
     if (!CRAWLER.test(request.headers.get('user-agent') || '') && env.DB) ctx.waitUntil(logViews(env, who, shown).catch(() => {}));
-    return jsonRes({ games });
+    const res = jsonRes({ games });
+    res.headers.set('x-carousel-sites', shown.sites || 'live'); // live, retry, cached or none: how the outside games were read
+    res.headers.set('access-control-expose-headers', 'x-carousel-sites');
+    return res;
   }
 
   if (p === '/carousel/go') {
