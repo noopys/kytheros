@@ -14,7 +14,7 @@ for(const t of tests){
   assert.ok(t.art,t.scene);
   const phases=new Set(Array.from(t.art.svg.matchAll(/\bphase-(\d+)\b/g),m=>Number(m[1])));
   assert.ok(phases.size>=3,t.scene);
-  assert.ok(!/<script\b|(?:href|src)\s*=\s*["']https?:/i.test(t.art.svg),t.scene);
+  assert.ok(!/<script\b|(?:href|src)\s*=\s*["']https?:/i.test(t.art.svg+(t.art.backdrop||'')),t.scene);
 }
 const {chromium}=await import(process.env.PLAYWRIGHT_CORE||'playwright-core');
 const packaged=process.env.CHROMIUM_BIN?null:(await import(process.env.SPARTICUZ_CHROMIUM||'@sparticuz/chromium')).default;
@@ -61,16 +61,51 @@ try{
     };
     await assertStage(0,0);
     assert.equal(await page.locator('#title').textContent(),t.name);
-    assert.equal((await page.locator('#submit').textContent()).trim(),'Climb');
+    assert.equal(await page.locator('#default-landscape').getAttribute('visibility'),t.art.backdrop?'hidden':'visible');
+    assert.equal(await page.locator('#scene-backdrop > *').count()>0,!!t.art.backdrop);
+    assert.equal((await page.locator('#submit').textContent()).trim(),'Submit');
+    assert.equal(await page.locator('#submit svg').count(),0);
+    assert.equal(await page.locator('#round-num').innerText(),t.round.metric);
+    if(t.round.scope){
+      await page.evaluate(()=>document.body.classList.add('keys-up'));
+      assert.equal(await page.locator('#round-num').innerText(),t.round.scope);
+      await page.evaluate(()=>document.body.classList.remove('keys-up'));
+    }
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
     assert.ok((await field.boundingBox()).width>150);
-    const ordered=t.round.direction==='asc'?[...t.round.entries].reverse():t.round.entries;
+    // Strict ordering permits only one answer per distinct value.
+    const descending=[...new Map(t.round.entries.map(e=>[e.value,e])).values()];
+    const ordered=t.round.direction==='asc'?descending.reverse():descending;
+    const {rounds:[publicRound]}=await (await page.request.get(origin+'/api/puzzle')).json();
+    assert.equal(publicRound.size,t.round.entries.length);
+    assert.equal(publicRound.maxScore,ordered.length);
+    assert.equal(await page.locator('#climb-left').textContent(),ordered.length.toLocaleString('en-US')+' still possible');
     for(let k=0;k<2;k++){
       await field.fill(ordered[k].name);
       const rsp=page.waitForResponse(x=>x.url().endsWith('/api/guess'));await page.locator('#submit').click();
       const answerResponse=await rsp;assert.equal(answerResponse.status(),200,(await answerResponse.text())+' '+JSON.stringify((await ctx.cookies()).map(k=>k.name)));
       await page.waitForFunction(n=>document.querySelector('#daily-scene').dataset.rung===String(n),k+1);
       await assertStage(k+1,k+1);
+      const {value}=ordered[k];
+      const unit=t.round.unit;
+      const shown=unit?value.toLocaleString('en-US')+' '+unit:String(value);
+      assert.equal(await page.locator('#trail .rung-val').first().textContent(),shown);
+      assert.equal(await page.locator('#climb-left').textContent(),(ordered.length-k-1).toLocaleString('en-US')+' still possible');
+    }
+    if(t.scene==='money' && t.index===1){
+      await field.fill('Phil Anschutz');
+      const reply=page.waitForResponse(x=>x.url().endsWith('/api/guess'));
+      await page.locator('#submit').click();
+      assert.equal((await reply).status(),422);
+      await page.locator('#feedback').getByText('No match on this list. Try another answer.').waitFor();
+      assert.equal(await page.locator('#trail .rung').count(),2);
+    }
+    if(t.scene==='space'){
+      // Naming the largest planet now ends the ladder, but doesn't mean the others were played.
+      await field.fill(ordered.at(-1).name);
+      await page.locator('#submit').click();
+      await page.locator('#result-title').waitFor();
+      assert.equal(await page.locator('#result-desc').textContent(),'You reached the end of the ladder.');
     }
     if(t.scene==='geography'){
       await page.reload();await field.waitFor({state:'visible'});await assertStage(2,2);

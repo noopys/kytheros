@@ -8,9 +8,9 @@ import motionC from './motion-c.mjs';
 const art = {...motionA,...motionB,...motionC};
 const phaseCSS=Array.from({length:12},(_,i)=>'#daily-scene[data-phase="'+i+'"] .phase-'+i+'{display:inline}').join('\n');
 const motionCSS = Object.values(art).map(scene=>scene.css).join('\n');
-const embeddedArt = JSON.stringify(Object.fromEntries(Object.entries(art).map(([id,{svg,label,phaseLabels}])=>{
+const embeddedArt = JSON.stringify(Object.fromEntries(Object.entries(art).map(([id,{svg,label,phaseLabels,backdrop}])=>{
   const found=[...new Set(Array.from(svg.matchAll(/\bphase-(\d+)\b/g),m=>Number(m[1])))].sort((a,b)=>a-b);
-  return [id,{svg,label,phaseLabels,phases:found}];
+  return [id,{svg,label,phaseLabels,backdrop,phases:found}];
 }))).replace(/</g,'\\u003c');
 
 export default String.raw`<!doctype html>
@@ -203,16 +203,20 @@ ${distributionChart.css}
 body.keys-up .top,body.keys-up .head,body.keys-up .foot,body.keys-up #game .climb{display:none}
 body.keys-up main{padding-top:max(8px,env(safe-area-inset-top,0px))}
 body.keys-up .diorama{scroll-margin-top:8px;border-radius:18px}
-body.keys-up .diorama svg{height:clamp(59px,calc(var(--keyboard-room,350px) - 176px - env(safe-area-inset-top,0px)),170px)}
+body.keys-up .diorama svg{height:clamp(44px,calc(var(--keyboard-room,350px) - var(--panel-room,176px)),170px)}
 body.keys-up #game{margin-top:10px;padding:10px 12px 12px}
 body.keys-up .rule{margin-bottom:8px}
+.chip .compact-scope,body.keys-up .chip .full-metric{display:none}
+body.keys-up .chip .compact-scope{display:inline}
 body.keys-up .chip{min-height:24px;font-size:12px;padding:2px 10px}
 body.keys-up .hint{margin-top:8px;font-size:13px;line-height:1.3}
-body.keys-up .notice{margin-top:6px;padding:6px 10px;font-size:13px}
+body.keys-up #game:has(#feedback:not(:empty)) #hint{display:none}
+body.keys-up #feedback{margin-top:8px;padding:0;background:none;font-size:13px;line-height:1.3}
 body.keys-up.keys-tight main{padding-top:max(4px,env(safe-area-inset-top,0px))}
 body.keys-up.keys-tight #game{margin-top:6px;padding:8px 10px}
-body.keys-up.keys-tight .rule{margin-bottom:6px}
-body.keys-up.keys-tight .hint{margin-top:6px;font-size:12px}
+body.keys-up.keys-tight .rule{margin-bottom:6px;gap:4px}
+body.keys-up.keys-tight .chip{padding-inline:6px}
+body.keys-up.keys-tight .hint,body.keys-up.keys-tight #feedback{margin-top:6px;font-size:12px}
 body.keys-up.keys-tight #guess,body.keys-up.keys-tight .primary{min-height:46px}
 </style></head>
 <body><div class="wrap"><header class="top">
@@ -231,6 +235,7 @@ body.keys-up.keys-tight #guess,body.keys-up.keys-tight .primary{min-height:46px}
 <clipPath id="front"><path d="M139 125L367 190V247L139 182Z"/></clipPath>
 <clipPath id="right"><path d="M367 190L599 128V183L367 247Z"/></clipPath>
 </defs>
+<g id="default-landscape">
 <path d="M0 0H720V260H0z" fill="url(#table)"/>
 <ellipse cx="381" cy="226" rx="211" ry="15" fill="#6c5133" opacity=".26" filter="url(#soft)"/>
 <path d="M139 125L367 190V247L139 182Z" fill="url(#sw)"/>
@@ -256,6 +261,7 @@ body.keys-up.keys-tight #guess,body.keys-up.keys-tight .primary{min-height:46px}
 </g><g fill="#9eb070">
 <path d="m251 96 11 22-11 4zM225 108l8 15-8 3zM505 97l10 19-10 4zM528 105l10 18-10 3z"/>
 </g>
+</g><g id="scene-backdrop"></g>
 <g id="default-rig"><path d="M335 132l32-9 32 9-32 15z" fill="#45453e" stroke="#e3bc80" stroke-width="1.5"/>
 <path d="m367 144-13 37 13 12 13-12z" fill="#6e5444" opacity=".64"/>
 <path d="M367 145v91" stroke="#e8c692" stroke-width="1.5" stroke-dasharray="3 4" opacity=".8"/>
@@ -279,7 +285,7 @@ body.keys-up.keys-tight #guess,body.keys-up.keys-tight .primary{min-height:46px}
 <div class="rule"><span class="chip metric" id="round-num"></span><span class="chip dir" id="round-direction"></span></div>
 <form id="guess-form" autocomplete="off">
 <label class="sr" for="guess">Your answer</label>
-<div class="guess-row"><input id="guess" name="guess" aria-describedby="hint feedback" maxlength="120" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Type an answer" required><button type="submit" class="primary" id="submit">Climb<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div class="guess-row"><input id="guess" name="guess" aria-describedby="round-num round-direction hint feedback" maxlength="120" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Type an answer" required><button type="submit" class="primary" id="submit">Submit</button></div>
 </form>
 <p class="hint" id="hint"></p>
 <p class="notice" id="feedback"></p>
@@ -305,7 +311,7 @@ ${archive.resultButton}
 <p class="sr" id="play-announce" role="status" aria-atomic="true"></p>
 </main></div>
 <dialog id="help-dialog" class="dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">How to play</h2><button class="icon-btn close-dialog" type="button" aria-label="Close instructions">×</button></div>
-<ol class="how"><li><b>1</b><span>Name anything in today’s category.</span></li><li><b>2</b><span>Each answer after that has to follow the direction on the card. Small steps leave you more room to climb.</span></li><li><b>3</b><span>A real answer out of order ends the run. A misspelled name just lets you try again.</span></li></ol>
+<ol class="how"><li><b>1</b><span>Name anything in today’s category.</span></li><li><b>2</b><span>Each answer after that has to follow the direction on the card. Small steps leave you more room to climb.</span></li><li><b>3</b><span>Repeating an answer or going the wrong way ends your ladder. You can try again after a tie or a name we don’t recognize.</span></li></ol>
 <p class="how-foot">Stop whenever you like to keep your score. A new ladder opens at midnight Pacific.</p></dialog>
 ${archive.html}
 <script>
@@ -329,6 +335,8 @@ ${archive.html}
     if(isNew){
       activeTheme=key;
       stage.dataset.scene=key;
+      $('default-landscape').setAttribute('visibility',theme.backdrop?'hidden':'visible');
+      $('scene-backdrop').innerHTML=theme.backdrop||'';
       stage.innerHTML=theme.svg;
       $('default-rig').setAttribute('visibility','hidden');
     }
@@ -356,6 +364,9 @@ ${archive.html}
   const clean = (node) => node.replaceChildren();
   const el = (tag,value,cls) => { const a=document.createElement(tag); if(value!==undefined)a.textContent=value; if(cls)a.className=cls; return a; };
   const amount = (n) => Number.isFinite(Number(n)) && n!==null && n!=='' ? nf.format(Number(n)) : '—';
+  // Scores use tenths, but sales figures use hundredths and release years are ungrouped.
+  const metricNumber = new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+  const rungValue = (value,unit) => unit?metricNumber.format(value)+' '+unit:String(value);
   async function request(path, body) {
     const response=await fetch(path,{cache:'no-store',credentials:'same-origin',...(body===undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
     let result; try{result=await response.json()}catch{throw new Error('Couldn’t reach the game. Try again.')}
@@ -384,6 +395,7 @@ ${archive.html}
           wasCompact=false;
           document.body.classList.remove('keys-up','keys-tight');
           art.setAttribute('preserveAspectRatio',originalFit);
+          art.style.removeProperty('--panel-room');
           document.documentElement.style.removeProperty('--keyboard-room');
           if(restoreY!==null)window.scrollTo({top:restoreY,behavior:'instant'});
           restoreY=null;
@@ -397,10 +409,13 @@ ${archive.html}
       if(root.style.getPropertyValue('--keyboard-room')!==room)root.style.setProperty('--keyboard-room',room);
       document.body.classList.add('keys-up');
       document.body.classList.toggle('keys-tight',height<340);
-      const fit=height<305?'xMidYMid meet':originalFit;
-      if(art.getAttribute('preserveAspectRatio')!==fit)art.setAttribute('preserveAspectRatio',fit);
       const top=viewport.offsetTop,bottom=top+height;
       const safeTop=Number.parseFloat(getComputedStyle(stage.closest('main')).paddingTop)||0;
+      // Leave room for a wrapped rule or answer, without moving the field to a new screen.
+      const panelRoom=Math.max(160,game.offsetHeight+14)+safeTop;
+      art.style.setProperty('--panel-room',panelRoom+'px');
+      const fit=height-panelRoom<129?'xMidYMid meet':originalFit;
+      if(art.getAttribute('preserveAspectRatio')!==fit)art.setAttribute('preserveAspectRatio',fit);
       const sceneBox=stage.getBoundingClientRect(),inputBox=field.getBoundingClientRect();
       if(sceneBox.top<top+safeTop || inputBox.bottom>bottom-8){
         const currentY=window.scrollY;
@@ -411,6 +426,12 @@ ${archive.html}
     function schedule(){if(!frame)frame=requestAnimationFrame(update);}
     field.addEventListener('focus',()=>{if(!wasCompact){baseline=Math.max(baseline,innerHeight,viewport.height);restoreY=window.scrollY;}schedule();});
     field.addEventListener('blur',schedule);
+    field.addEventListener('input',()=>{
+      if($('feedback').textContent&&$('reload-ladder').hidden){
+        $('feedback').textContent='';
+        schedule();
+      }
+    });
     window.addEventListener('ladder:fit-keyboard',schedule);
     viewport.addEventListener('resize',schedule);
     viewport.addEventListener('scroll',schedule);
@@ -444,7 +465,7 @@ ${archive.html}
     if(!topFirst)list.reverse();
     for (const {step,index} of list) {
       const li=el('li',undefined,'rung'+(fresh&&index===steps.length-1?' fresh':''));
-      li.append(el('span',String(index+1),'rung-n'),el('span',step.name,'rung-name'),el('span',amount(step.value)+(unit?' '+unit:''),'rung-val'));
+      li.append(el('span',String(index+1),'rung-n'),el('span',step.name,'rung-name'),el('span',rungValue(step.value,unit),'rung-val'));
       node.append(li);
     }
   }
@@ -472,7 +493,7 @@ ${archive.html}
       money:['is worth less than','is worth more than'],
       arcade:['sold fewer units than','sold more units than'],
       states:['has fewer people than','has more people than'],
-      parks:['had fewer visitors than','had more visitors than'],
+      parks:['had fewer visits than','had more visits than'],
       basketball:['scored fewer points than','scored more points than'],
       cinema:['earned less than','earned more than'],
       airports:['served fewer passengers than','served more passengers than'],
@@ -505,7 +526,10 @@ ${archive.html}
     applyDiorama(puzzle.scene,run.score,!opts.restore||run.score===0);
     if(run.status==='playing'){
       view('game');
-      $('round-num').textContent=round.metric||'Today’s ladder';
+      // While typing, the header is hidden. Keep the list’s scope in the existing chip.
+      const metric=round.metric||'Today’s ladder';
+      if(round.scope)$('round-num').replaceChildren(el('span',metric,'full-metric'),el('span',round.scope,'compact-scope'));
+      else $('round-num').textContent=metric;
       $('round-direction').textContent=round.ruleLabel||(ascending?'Lower → higher':'Higher → lower');
       const noun=(Object.hasOwn(scoreWords,puzzle.scene)?scoreWords[puzzle.scene]:null)?.[0];
       $('guess').placeholder=noun?'Type '+(/^[aeiou]/i.test(noun)?'an ':'a ')+noun:'Type an answer';
@@ -513,7 +537,7 @@ ${archive.html}
       if(last)hint.append((round.nextHint||(ascending?'Go higher than':'Go lower than'))+' ',el('strong',last.name),'.');
       else hint.textContent=round.startHint||(ascending?'Start at the low end.':'Start at the high end.');
       $('climb-count').textContent=scoreText(run.score||0);
-      const left=Number.isFinite(run.remaining)?run.remaining:(steps.length?null:round.size);
+      const left=Number.isFinite(run.remaining)?run.remaining:(steps.length?null:round.maxScore);
       $('climb-left').textContent=Number.isFinite(left)?amount(left)+' still possible':'';
       const trail=$('trail');
       if(steps.length)ladderList(trail,steps,unit,{fresh:opts.fresh});
@@ -528,13 +552,13 @@ ${archive.html}
     const f=run.failure;
     $('result-title').textContent=scoreText(run.score||0);
     if(run.status==='bust')$('result-desc').textContent=whyRunEnded(f,last,puzzle.scene);
-    else if(run.status==='complete')$('result-desc').textContent='You reached the end of the ladder. Every possible answer, in order.';
+    else if(run.status==='complete')$('result-desc').textContent='You reached the end of the ladder.';
     else $('result-desc').textContent=archiveMode?'Your practice score is saved.':'You stopped here, and your score is saved.';
     $('result-desc').hidden=false;
     ladderList($('records'),steps,unit);
     if(run.status==='bust'&&f?.name){
       const broke=el('li',undefined,'rung broke');
-      broke.append(el('span','✕','rung-n'),el('span',f.name,'rung-name'),el('span',Number.isFinite(f.value)?amount(f.value)+(unit?' '+unit:''):'','rung-val'));
+      broke.append(el('span','✕','rung-n'),el('span',f.name,'rung-name'),el('span',Number.isFinite(f.value)?rungValue(f.value,unit):'','rung-val'));
       broke.setAttribute('aria-label',f.name+', out of order');
       $('records').prepend(broke);
     }
@@ -628,7 +652,7 @@ ${archive.html}
       const local=r.localRank?'#'+amount(r.localRank)+' in '+r.localLabel+'.':'';
       line.textContent=(ranked?'You climbed higher than '+amount(r.betterThan)+'% of players today.':'')+(ranked&&local?' ':'')+local;
       line.hidden=!line.textContent;
-      renderLadderDistribution($('score-distribution'),{distribution:r.distribution,score:run.score,count:r.count});
+      renderLadderDistribution($('score-distribution'),{distribution:r.distribution,score:run.score,count:r.count,maxScore:puzzle.rounds[0].maxScore});
       $('result-comparison').hidden=false;
       const steps=Array.isArray(r.topSequence)?r.topSequence:[];
       $('best-count').textContent=scoreText(r.highest);

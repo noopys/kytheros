@@ -48,9 +48,9 @@ try {
     await page.getByRole('heading',{name:'How to play'}).waitFor({state:'visible'});
     await page.keyboard.press('Escape');
     assert.ok(await page.getByRole('button',{name:'How to play'}).isVisible());
-    const go=async v=>{await form.fill(v);await page.getByRole('button',{name:'Climb'}).click();};
+    const go=async v=>{await form.fill(v);await page.getByRole('button',{name:'Submit',exact:true}).click();};
     await go('Narnia');
-    await page.locator('#feedback').getByText('No match. Check the spelling and try again.').waitFor({state:'visible'});
+    await page.locator('#feedback').getByText('No match on this list. Try another answer.').waitFor({state:'visible'});
     await go('Canada');
     await page.locator('#hint').getByText(/less land area than Canada/i).waitFor({state:'visible'});
     await page.reload();
@@ -96,8 +96,27 @@ try {
       }
     }
     await page.locator('#result-stats dd').evaluateAll(els=>els.forEach(el=>el.style.removeProperty('font-size')));
-    await page.setViewportSize({width:390,height:844});
+    // A later category can have hundreds of answers. Validate scores against that list, not a fixed 50.
     await page.unroute('**/api/ranks');
+    await page.route('**/api/run',async route=>{
+      const response=await route.fetch();
+      const json=await response.json();
+      json.puzzle.rounds[0].size=560;
+      json.puzzle.rounds[0].maxScore=426;
+      await route.fulfill({response,json});
+    });
+    const distribution=Array.from({length:52},(_,score)=>({score,count:1})).concat({score:426,count:1});
+    await page.route('**/api/ranks',route=>route.fulfill({json:{count:53,highest:426,average:33.1,rank:51,distribution}}));
+    await page.setViewportSize({width:320,height:844});
+    await page.reload();
+    await page.locator('#score-distribution').getByText('You',{exact:true}).waitFor();
+    assert.match(await page.locator('.ld-plot').getAttribute('aria-label'),/1 scored 426/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320);
+    await page.unroute('**/api/run');
+    await page.unroute('**/api/ranks');
+    await page.setViewportSize({width:390,height:844});
+    await page.reload();
+    await page.locator('#result-title').waitFor();
     await page.getByRole('button',{name:'Share my ladder',exact:true}).click();
     await page.getByText('Result and link copied. Archive unlocked.').waitFor({state:'visible'});
     await page.getByRole('button',{name:'Archive unlocked'}).click();
@@ -149,6 +168,20 @@ try {
     assert.ok(bounds.art>=0&&bounds.input<=height,JSON.stringify({height,...bounds}));
     assert.equal(bounds.focused,'guess');
   }
+  // The retry replaces the hint while typing, and both must fit above the keyboard.
+  await answer.fill('Narnia');
+  await answer.press('Enter');
+  await mobile.locator('#feedback').waitFor({state:'visible'});
+  assert.ok(await mobile.locator('#hint').isHidden());
+  for(const height of [210,270,295,320,340]){
+    await mobile.evaluate(h=>window.simulateKeyboard(h),height);
+    await mobile.waitForFunction(h=>document.documentElement.style.getPropertyValue('--keyboard-room')===h+'px',height);
+    const box=await mobile.locator('#feedback').boundingBox();
+    assert.ok(box.y+box.height<=height,JSON.stringify({height,...box}));
+  }
+  await answer.fill('M');
+  assert.ok(await mobile.locator('#feedback').isHidden());
+  assert.match(await mobile.locator('#hint').innerText(),/Canada/);
   await mobile.evaluate(()=>window.simulateKeyboard(760));
   await mobile.waitForSelector('body:not(.keys-up)');
   await touch.close();

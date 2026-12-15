@@ -179,6 +179,32 @@ function visitCookie(res){
 }
 const conversions=f=>f.native.prepare('SELECT * FROM share_attribution WHERE converted_at IS NOT NULL').all();
 
+test('stopping without an accepted answer saves a finish but never claims a shared play',async t=>{
+  const sends=[], pending=[];
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    sends.push(JSON.parse(opts.body));
+    return Response.json({status:'Ok'});
+  });
+  const f=fixture(1,{waitUntil:p=>pending.push(p)});
+  f.env.POSTHOG_KEY='phc_fixture';
+  const link=await linkFor(f);
+  const visit=visitCookie(await f.req(link.path));
+  const recipient=await f.run();
+  const cookie=recipient.cookie+'; '+visit;
+  assert.equal((await f.guess(cookie,'unknown',0)).status,422);
+  const done=await f.bank(cookie,0);
+  assert.equal(done.status,200);
+  assert.equal(done.data.run.score,0);
+  assert.equal(done.data.run.status,'stopped');
+  assert.ok(done.headers.getSetCookie().some(c=>c.startsWith('__Host-ladder-visit=;')&&c.endsWith('Max-Age=0')));
+  assert.equal((await f.req('/api/ranks',{cookie})).data.count,2);
+  assert.equal(conversions(f).length,0);
+  await Promise.all(pending);
+  const finish=sends.find(x=>x.event==='game_finished'&&x.properties.score===0);
+  assert.ok(finish);
+  assert.ok(!('via_share' in finish.properties));
+});
+
 test('real share landings only; no self credits, previews, forged cookies, or opt-out side effects',async()=>{
   const f=fixture(), a=await linkFor(f);
   for(const opts of [{method:'HEAD'},{cookie:a.cookie},{headers:{dnt:'1'}},{headers:{'sec-gpc':'1'}},
@@ -315,7 +341,7 @@ test('puzzle and health expose no answers; bank never cycles',async()=>{
   const f=fixture();
   let a=await f.req('/api/puzzle');
   assert.equal(a.status,200);
-  assert.deepEqual(a.data.rounds[0],{label:'Fixture',metric:'Size',unit:'cm',size:4,scope:'Fixture only',direction:'desc',ruleLabel:'Higher → lower',startHint:'Start with the biggest one you know.',nextHint:'Go smaller than'});
+  assert.deepEqual(a.data.rounds[0],{label:'Fixture',metric:'Size',unit:'cm',size:4,maxScore:3,scope:'Fixture only',direction:'desc',ruleLabel:'Higher → lower',startHint:'Start with the biggest one you know.',nextHint:'Go smaller than'});
   assert.doesNotMatch(JSON.stringify(a.data),/North Peak|Tiny|alias|source/);
   a=await f.req('/api/health');
   assert.equal(a.data.days,2);
@@ -346,6 +372,7 @@ test('unknown retry, accents and aliases, skip choices, and auto-completion',asy
   const {cookie}=await f.run();
   const unknown=await f.guess(cookie,'missing',0);
   assert.equal(unknown.status,422);
+  assert.equal(unknown.data.error,'No match on this list. Try another answer.');
   assert.equal(unknown.data.run.version,0);
   const a=await f.guess(cookie,'e middle',0);
   assert.deepEqual(a.data.run.steps,[{name:'É Middle',value:7}]);
@@ -359,8 +386,27 @@ test('unknown retry, accents and aliases, skip choices, and auto-completion',asy
   assert.equal(normalize('Píña d’Oeste!'),'pina doeste');
 });
 
-test('larger, equal and duplicate bust without encouraging another guess',async()=>{
-  for(const [name,reason] of [['North Peak','larger'],['Same Size','equal'],['middle','duplicate']]){
+test('tied entries share one possible point and let you retry without a write in either direction',async()=>{
+  for(const [day,first,last] of [[1,'north','tiny'],[2,'tiny','north']]){
+    const f=fixture(day);
+    const {cookie,row}=await f.run();
+    assert.equal(row.remaining,3); // four names, three values
+    assert.equal((await f.guess(cookie,first,0)).data.run.remaining,2);
+    const before=(await f.guess(cookie,'middle',1)).data.run;
+    const tie=await f.guess(cookie,'Same Size',2);
+    assert.equal(tie.status,422);
+    assert.match(tie.data.error,/ties your last answer/);
+    assert.deepEqual(tie.data.run,before);
+    assert.deepEqual((await f.req('/api/run',{cookie})).data.run,before);
+    assert.equal((await f.req('/api/ranks',{cookie})).data.count,0);
+    const next=(await f.guess(cookie,last,2)).data.run;
+    assert.equal(next.status,'complete');
+    assert.equal(next.score,3);
+  }
+});
+
+test('larger and duplicate answers still bust without encouraging another guess',async()=>{
+  for(const [name,reason] of [['North Peak','larger'],['middle','duplicate']]){
     const f=fixture();
     const {cookie}=await f.run();
     await f.guess(cookie,'middle',0);
@@ -376,8 +422,8 @@ test('larger, equal and duplicate bust without encouraging another guess',async(
 test('ascending ladders publish category hints and score only strictly upward chains',async()=>{
   const f=fixture(2), a=await f.run(), b=await f.run(), c=await f.run();
   const p=await f.req('/api/puzzle');
-  assert.deepEqual(p.data.rounds[0],{label:'Fixture',metric:'Size',unit:'cm',size:4,scope:'Fixture only',direction:'asc',ruleLabel:'Smaller → larger',startHint:'Start with a small peak.',nextHint:'Name a taller peak than'});
-  assert.equal((await f.guess(a.cookie,'tiny',0)).data.run.remaining,3);
+  assert.deepEqual(p.data.rounds[0],{label:'Fixture',metric:'Size',unit:'cm',size:4,maxScore:3,scope:'Fixture only',direction:'asc',ruleLabel:'Smaller → larger',startHint:'Start with a small peak.',nextHint:'Name a taller peak than'});
+  assert.equal((await f.guess(a.cookie,'tiny',0)).data.run.remaining,2);
   assert.equal((await f.guess(a.cookie,'middle',1)).data.run.remaining,1);
   const bust=await f.guess(a.cookie,'tiny',2);
   assert.equal(bust.data.run.failure.reason,'duplicate');

@@ -101,7 +101,7 @@ ${pine(300,104,.6)}${pine(317,101,.52)}${pine(443,103,.58)}${pine(459,114,.48)}$
 <path d="m308 86 13-4v9l-13 4zm135-15 18-5v12l-18 5z" fill="#e7debf" stroke="#586978" stroke-width="1.1" stroke-linejoin="round"/>
 <path d="m447 74 9-3v6l-9 3z" fill="none" stroke="#9c704e" stroke-width=".7"/>
 <g class="lmb-hoopnet"><path d="m444 82 4 10 6 2 4-13m-12 5 10 5m-8-8 7 9m-1-11-4 12m-5-4 12-5" fill="none" stroke="#f2e6cc" stroke-width=".9"/><ellipse cx="451" cy="82" rx="7" ry="3" fill="none" stroke="#a25037" stroke-width="1.65"/></g>
-<ellipse cx="434" cy="130" rx="6" ry="2.5" fill="#6f5741" opacity=".31"/>
+<ellipse class="lmb-shade" cx="434" cy="130" rx="6" ry="2.5" fill="#6f5741" opacity=".31"/>
 <g class="lmb-ball">
 <circle cx="434" cy="124" r="5.7" fill="#c4774c" stroke="#714b39" stroke-width="1"/>
 <path d="M429 124q5-4 10-1m-5-5q-2 7 1 11m-6-7q2 1 4-3" fill="none" stroke="#774d3f" stroke-width=".75"/>
@@ -182,13 +182,14 @@ vignette('basketball','lmb-ball',`
   <ellipse class="lmb-bounce-shadow" cx="374" cy="123" rx="10" ry="3" fill="#674f3f" opacity=".42"/>
   <g class="lmb-dribble"><circle cx="374" cy="114" r="9" fill="#cd8459" stroke="#784d38" stroke-width="1.35"/><path d="M366 113q8 7 16 0m-10-5q7 7 3 15m-7-12q2 3 0 5" stroke="#86523b" stroke-width="1.2" fill="none"/><path d="m369 111 2-2" stroke="#efad75" stroke-width="1.25" stroke-linecap="round"/></g>
 `,`
+  <g transform="translate(-53 -10)">
   <path d="m417 116v-35m38 33V80" stroke="#4c616e" stroke-width="2.2" stroke-linecap="round"/>
   <path d="m412 82 45-10V52l-45 10z" fill="#536c80" stroke="#3f5666" stroke-width="1.4"/>
   <path d="m415 78 39-8V55l-39 9z" fill="#394e60"/>
   <path d="m419 67 10-2v10l-10 2zm22-5 10-2v10l-10 2z" fill="#ca9e6e"/>
   <path class="lmb-scoreflip" d="m419 66 10-2v9l-10 2zm22-5 10-2v9l-10 2z" fill="#f4daa1" stroke="#a5825d" stroke-width=".8"/>
   <path d="m423 69 2 2 2-4m18-3 2 2 2-4" stroke="#6b6747" stroke-width=".9" stroke-linecap="round" fill="none"/>
-  <path class="lmb-scorestar" d="m466 65 1 4 4 1-4 1-1 4-1-4-4-1 4-1z" fill="#f8d495"/>
+  <path class="lmb-scorestar" d="m466 65 1 4 4 1-4 1-1 4-1-4-4-1 4-1z" fill="#f8d495"/></g>
 `,`
 #daily-scene.scene-move .lmb-dribble{transform-origin:374px 123px;animation:lmb-dribble 1170ms linear both}
 #daily-scene.scene-move .lmb-bounce-shadow{transform-origin:374px 123px;animation:lmb-bounce-shadow 1170ms linear both}
@@ -199,5 +200,66 @@ vignette('basketball','lmb-ball',`
 @keyframes lmb-scoreflip{0%,25%{transform:scaleY(1);fill:#ae895f}45%{transform:scaleY(.05)}72%,100%{transform:scaleY(1);fill:#f4daa1}}
 @keyframes lmb-scorestar{0%,46%{opacity:0}67%{opacity:1}100%{opacity:.42}}
 `);
+
+// A two-sided bowl of folding seats, with a maple floor framed by the team colors.
+// Its center line passes through (360, 150), coincident with the court at rest.
+function arena() {
+  const bleachers = (side) => `<g transform="matrix(${side} .315 0 1 360 0)">
+    <path d="M0 10H184V91H0Z" fill="#263b50" stroke="#213245" stroke-width="2"/>
+    <path d="M0 11H184V17H0Z" fill="#4c697e"/>
+    <path d="M0 19H184M0 43H184" stroke="#c88752" stroke-width="2"/>
+    <path d="M0 25H184" stroke="#ffe5a1" stroke-width="4" stroke-dasharray="7 7"/>
+    ${[0,1,2].map(tier=>`<g transform="translate(0 ${tier*15})">
+      <path d="M0 47H184V52H0Z" fill="#466178"/>
+      ${Array.from({length:12},(_,i)=>i===3||i===8
+        ? `<path d="M${i*15+2} 38h13m-13 6h13m-13 6h13" stroke="#acac9c" stroke-width="2"/>`
+        : `<use href="#court-seat" x="${i*15+3}" y="35" fill="${tier===1?'#be6a46':'#964745'}"/>`).join('')}
+    </g>`).join('')}
+    <path d="M0 83H184V95H0Z" fill="#3d5971" stroke="#243646" stroke-width="1.5"/>
+    <path d="M4 86H180" stroke="#e1b17c" stroke-dasharray="26 9" stroke-width="2"/>
+  </g>`;
+  return `<defs>
+    <g id="court-seat" stroke-linejoin="round">
+      <path d="M0 3Q0 0 3 0H8Q11 0 11 3V11H0Z" stroke="#593e39"/>
+      <path d="M2 2H9M0 9H11" stroke="#f4b980" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <path d="M0 0H720V260H0Z" fill="url(#table)"/>
+  <ellipse cx="363" cy="214" rx="171" ry="19" fill="#735435" opacity=".28" filter="url(#soft)"/>
+  <g stroke-linejoin="round">
+    <path d="M176 149L360 91L544 149V168L360 229L176 168Z" fill="#324c68" stroke="#233448" stroke-width="2"/>
+    <path d="M360 206L544 149V168L360 229Z" fill="#243447"/>
+    <path d="M176 158L360 217L544 158" fill="none" stroke="#d89557" stroke-width="4"/>
+    <path d="M176 149L360 91L544 149L360 209Z" fill="#9e4940" stroke="#21364a" stroke-width="2"/>
+    <path d="M188 149L360 95L532 149L360 204Z" fill="#c38a54" stroke="#ffdfaf" stroke-width="2"/>
+    ${bleachers(-1)}${bleachers(1)}
+    <path d="M344 12L360 7L376 12V53L360 64L344 53Z" fill="#ac5143" stroke="#5c3434" stroke-width="1.5"/>
+    <path d="M350 15L360 12L370 15V50L360 57L350 50Z" fill="#2e465e" stroke="#eac483" stroke-width="2"/>
+    <path d="M360 22L363 30L371 30L365 36L367 44L360 39L353 44L355 36L349 30L357 30Z" fill="#ffe4a7"/>
+  </g>`;
+}
+const basketball=scenes.basketball;
+basketball.backdrop=arena();
+basketball.svg=`<g transform="translate(-170 -33) scale(1.38 1.5)">${basketball.svg}</g>`;
+basketball.phaseLabels=[
+  'A terracotta basketball drops through the hoop in a tiny indoor arena.',
+  'A long shot arcs from the bench side of the court and swishes through the net.',
+  'A shorter bank shot taps the backboard before dropping into the net.',
+  'A basketball dribbles twice on the maple floor at center court.',
+  'A scoreboard flips above the court and a little gold star flashes.'
+];
+basketball.css+=`
+#daily-scene[data-scene="basketball"][data-phase="1"].scene-move .lmb-ball{animation-name:lmb-longshot}
+#daily-scene[data-scene="basketball"][data-phase="2"].scene-move .lmb-ball{animation-name:lmb-bank}
+#daily-scene[data-scene="basketball"]:is([data-phase="3"],[data-phase="4"]) .lmb-hoopnet{animation:none}
+#daily-scene[data-scene="basketball"][data-phase="3"] :is(.lmb-ball,.lmb-shade){display:none}
+@keyframes lmb-longshot{
+  0%{transform:translate(-104px,-6px)}15%{transform:translate(-69px,-59px)}29%{transform:translate(-38px,-80px)}39%{transform:translate(-14px,-78px)}
+  54%{transform:translate(17px,-42px)}70%{transform:translate(17px,-14px)}77%{transform:translate(15px,0)}88%{transform:translate(9px,-9px)}100%{transform:none}}
+@keyframes lmb-bank{
+  0%{transform:translate(-28px,5px)}17%{transform:translate(-12px,-49px)}31%{transform:translate(3px,-61px)}
+  40%{transform:translate(11px,-55px)}46%{transform:translate(14px,-58px)}54%{transform:translate(17px,-42px)}
+  72%{transform:translate(14px,-19px)}82%{transform:translate(10px,0)}92%{transform:translate(5px,-6px)}100%{transform:none}}
+`;
 
 export default scenes;

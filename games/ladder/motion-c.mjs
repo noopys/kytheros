@@ -1,6 +1,6 @@
 // The small props are original folded-paper SVG, composited on Ladder's shared plot.
 const cinema = {
-  label: 'A miniature film camera on a wooden tripod',
+  label: 'A miniature film camera turning on a velvet-curtained stage',
   svg: `<g stroke-linejoin="round">
     <ellipse cx="367" cy="153" rx="62" ry="11" fill="#5b5035" opacity=".24"/>
     <path d="M321 150l44-13 49 12-43 16z" fill="#d9b681" stroke="#775944" stroke-width="1.2"/>
@@ -25,7 +25,7 @@ const cinema = {
 @keyframes lm-c-beam{0%,100%{opacity:.62}10%,42%,73%{opacity:.2}16%,54%,80%{opacity:.84}}`
 };
 const airports = {
-  label: 'A miniature paper airplane on a folded airstrip',
+  label: 'A miniature paper airplane lifts off beside an airport terminal',
   svg: `<g stroke-linejoin="round">
     <path d="m281 144 137-55 36 12-140 60z" fill="#717b6e" stroke="#546455" stroke-width="1.5"/>
     <path d="m281 144 33 17v4l-33-17zm33 17 140-60v4l-140 60z" fill="#4e6059"/>
@@ -51,7 +51,7 @@ const airports = {
 @keyframes lm-a-shadow{0%{transform:translate(-38px,17px)}68%{transform:translate(7px,-2px) scale(.72);opacity:.12}100%{transform:none;opacity:.31}}`
 };
 const animation = {
-  label: 'A tiny clothbound flipbook with a turning illustrated page',
+  label: 'A clothbound flipbook turns on a lamp-lit animator’s desk',
   svg: `<g stroke-linejoin="round">
     <ellipse cx="369" cy="150" rx="72" ry="12" fill="#63513a" opacity=".22"/>
     <path d="m302 124 65-31 67 20-61 37z" fill="#a4624e" stroke="#754737" stroke-width="1.7"/>
@@ -176,7 +176,7 @@ const animationScenes = staged(animation,
 @keyframes lm-f-rotor{from{stroke-dashoffset:32;opacity:.45}to{stroke-dashoffset:0;opacity:1}}`
 );
 
-cinemaScenes.phaseLabels = [cinema.label, 'A miniature film clapperboard snaps shut', 'A tiny outdoor projector flickers onto a screen'];
+cinemaScenes.phaseLabels = [cinema.label, 'A miniature film clapperboard snaps shut', 'A tiny projector flickers onto a screen between velvet curtains'];
 airportScenes.phaseLabels = [airports.label, 'A tiny baggage tug hauls a cart beside the terminal', 'A paper airplane approaches a miniature runway with lights'];
 animationScenes.phaseLabels = [animation.label, 'A pencil draws a shape on an animator’s tilted desk', 'A miniature zoetrope spins on a wooden stand'];
 
@@ -250,5 +250,149 @@ extra(animationScenes,4,'A brush paints a tiny ink stroke beside a bottle and sh
   <g class="lm-f-brush"><path d="m379 124 25-26 12-10 2 3-12 12-24 25z" fill="#bb8057" stroke="#805c47" stroke-width="1.2"/><path d="m379 124 6 3-4 5-9 3 4-8z" fill="#6f8a90" stroke="#536c76" stroke-width="1.1"/><path d="m376 129 4 2-8 4z" fill="#384b63"/></g>
   <path d="m409 141 12-6 6 2-12 7z" fill="#d2a46c" stroke="#9a704e"/>`,
 `#daily-scene[data-scene="animation"].scene-move .lm-f-brush{transform-origin:398px 109px;animation:lm-f-brush 1.21s ease-in-out both}#daily-scene[data-scene="animation"].scene-move .lm-f-stroke{transform-origin:360px 136px;animation:lm-f-stroke 1.21s ease both}@keyframes lm-f-brush{0%{transform:translate(15px,-24px) rotate(23deg)}46%{transform:translate(-13px,8px) rotate(-8deg)}69%{transform:translate(1px,0)}100%{transform:none}}@keyframes lm-f-stroke{0%,43%{transform:scale(.2);opacity:0}70%{transform:scale(1.02);opacity:1}100%{transform:none}}`);
+
+// A studio stage cut out like a toy theater. The footlights follow the curved apron.
+function soundstage() {
+  const wing=side=>`<g transform="translate(360 0) scale(${side} 1)">
+    <path d="M0 13L174 45V152L0 111Z" fill="#28374b" stroke="#463135" stroke-width="2"/>
+    <path d="M0 32L170 62M0 104L142 134" fill="none" stroke="#607082" stroke-width="2"/>
+    <path d="M0 12L178 45V71Q156 79 137 63Q111 75 86 52Q60 62 42 43Q20 49 0 33Z" fill="#943e3a" stroke="#652d30" stroke-width="2"/>
+    <path d="M0 29Q20 45 42 39Q60 58 86 48Q111 71 137 59Q156 75 172 69" stroke="#e0af61" stroke-width="2" fill="none"/>
+    <path d="M0 11L179 44V53L0 20Z" fill="#d69856" stroke="#714136" stroke-width="2"/>
+    <path d="M118 44Q114 79 144 101Q126 116 111 142Q120 151 131 145Q141 156 154 151Q162 159 180 154L175 53Z" fill="#a9433e" stroke="#642d31" stroke-width="2"/>
+    <path d="M129 47Q130 77 150 101Q135 120 132 144M155 52Q156 76 162 100L157 150M176 54L173 100L178 153" fill="none" stroke="#732d35" stroke-width="7"/>
+    <path d="M139 47Q137 74 155 101Q145 121 142 146M165 54L168 100L166 150" fill="none" stroke="#d17151" stroke-width="3"/>
+    <path d="M140 95L177 101V109L142 104Z" fill="#ffce79" stroke="#965834" stroke-width="1.5"/>
+    <path d="M145 100Q133 102 131 116" stroke="#f2bd6c" stroke-width="2.5" fill="none"/>
+    <path d="M131 110L136 121L127 121Z" fill="#efbd71" stroke="#925837"/>
+    <path d="M113 78L103 76L93 84L90 73L97 66L114 69Z" fill="#172935" stroke="#e2ab6b" stroke-width="1.4"/>
+    <path d="M92 74L96 83L35 153L-12 132Z" fill="url(#film-light)"/>
+    <ellipse cx="94" cy="78" rx="3.7" ry="7.5" transform="rotate(-25 94 78)" fill="#ffe9ad"/>
+  </g>`;
+  return `<defs><linearGradient id="film-light" x1="1" y1="0" x2=".3" y2="1">
+    <stop stop-color="#fff0ac" stop-opacity=".48"/><stop offset="1" stop-color="#fff0ac" stop-opacity=".05"/>
+  </linearGradient></defs>
+  <path d="M0 0H720V260H0Z" fill="url(#table)"/>
+  <ellipse cx="360" cy="213" rx="166" ry="21" fill="#65472c" opacity=".27" filter="url(#soft)"/>
+  <g stroke-linejoin="round">
+    <path d="M180 151Q197 218 360 218T540 151V169Q520 236 360 236T180 169Z" fill="#633737" stroke="#462c31" stroke-width="2"/>
+    <path d="M181 163Q202 228 360 228T539 163" fill="none" stroke="#cf8d4c" stroke-width="2"/>
+    <path d="M181 151L360 96L539 151Q520 219 360 219T181 151Z" fill="#ae6744" stroke="#633a32" stroke-width="2"/>
+    <path d="M191 149L360 102L529 149Q510 211 360 211T191 149Z" fill="#d79d66" stroke="#edc483" stroke-width="2"/>
+    <path d="M217 169H503M244 182H476M270 193H450" fill="none" stroke="#bf8458" stroke-width="1.6"/>
+    ${wing(-1)}${wing(1)}
+    <ellipse cx="360" cy="163" rx="108" ry="32" fill="#fbe5a7" opacity=".58"/>
+    ${Array.from({length:13},(_,i)=>{
+      const angle=(i-6)*.191;
+      return `<g transform="translate(${Math.round(360+164*Math.sin(angle))} ${Math.round(148+66*Math.cos(angle))})">
+        <ellipse rx="7.5" ry="3.5" fill="#6c3b31"/><circle cy="-3" r="4" fill="#fff3bb" stroke="#d6934d"/>
+      </g>`;
+    }).join('')}
+    <path d="M360 10L366 22L379 24L369 34L372 46L360 40L348 46L351 34L341 24L354 22Z" fill="#ffc968" stroke="#924c37" stroke-width="2"/>
+  </g>`;
+}
+cinemaScenes.backdrop=soundstage();
+cinemaScenes.svg=`<g transform="translate(-75 1) scale(1.19 1.1)">${cinemaScenes.svg}</g>`;
+
+function apron() {
+  return `<path d="M0 0H720V260H0Z" fill="url(#table)"/>
+  <ellipse cx="360" cy="213" rx="171" ry="20" fill="#694b33" opacity=".28" filter="url(#soft)"/>
+  <g stroke-linejoin="round">
+    <path d="M175 147L360 80L545 147V166L360 234L175 166Z" fill="#696a64" stroke="#434a47" stroke-width="2"/>
+    <path d="M360 213L545 147V166L360 234Z" fill="#474f51"/>
+    <path d="M175 147L360 80L545 147L360 213Z" fill="#afb1a2" stroke="#555f59" stroke-width="2"/>
+    <path d="M179 156L360 221L541 156" stroke="#d2b67d" fill="none" stroke-width="2"/>
+    <!-- Painted taxiways and edge lamps. -->
+    <path d="M221 151L357 199L505 147" fill="none" stroke="#737c79" stroke-width="16"/>
+    <path d="M221 151L357 199L505 147M390 187Q374 182 384 166M315 184Q301 178 306 162" stroke="#ffdc78" stroke-width="2.2" fill="none"/>
+    <path d="M200 150L358 205L519 148" stroke="#fdf6bb" stroke-width="4" stroke-dasharray="4 14" fill="none"/>
+    <!-- Terminal with a glazed concourse and control tower. -->
+    <g transform="matrix(1 -.35 0 1 201 106)">
+      <path d="M0 0H153V36H0Z" fill="#93765b" stroke="#625344" stroke-width="2"/>
+      <path d="M0 0L23 -14H176L153 0Z" fill="#f0cf92" stroke="#947052" stroke-width="2"/>
+      <path d="M153 0L176 -14V22L153 36Z" fill="#80634e" stroke="#615144" stroke-width="2"/>
+      <path d="M3 5H150V25H3Z" fill="#446c7d" stroke="#364758" stroke-width="2"/>
+      <path d="M8 11H148" stroke="#91b7b6" stroke-width="6"/>
+      <path d="M4 15H149" stroke="#c5b899" stroke-width="20" stroke-dasharray="3 13"/>
+      <path d="M2 30H152" stroke="#f1d5a6" stroke-width="4"/>
+    </g>
+    <g transform="translate(235 69)">
+      <path d="M-12 40L-8 -4H8L13 40L0 46Z" fill="#dfbd86" stroke="#725642" stroke-width="1.6"/>
+      <path d="M0 1L8 -4L13 40L0 46Z" fill="#94765d"/>
+      <path d="M-20 -17L0 -24L21 -16L15 1L0 7L-15 0Z" fill="#547989" stroke="#3c515c" stroke-width="2"/>
+      <path d="M-19 -16L0 -9L20 -16M0 -9V6M-10 -13L-8 2M10 -13L8 2" fill="none" stroke="#bdc4ab" stroke-width="2.5"/>
+      <path d="M-22 -17L0 -26L22 -17L0 -9Z" fill="#f6d799" stroke="#986043" stroke-width="1.8"/>
+      <path d="M0 -17V-40" stroke="#4c5656" stroke-width="2.7"/><circle cy="-40" r="3.5" fill="#bc4b38"/>
+    </g>
+    <ellipse cx="479" cy="131" rx="17" ry="5" fill="#5d5d4b" opacity=".36"/>
+    <path d="M471 130H487M479 130V70" stroke="#4f5d5c" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M479 75L488 68V85Z" fill="none" stroke="#6e5146" stroke-width="1.5"/>
+    <path d="M488 68L529 81V90L488 85Z" fill="#be4b37" stroke="#893f31"/>
+    <path d="M496 71L504 73V87L496 86ZM512 76L519 78V89L512 88Z" fill="#fff1ce"/>
+    <ellipse cx="488" cy="76.5" rx="3.2" ry="8.5" fill="#81372d" stroke="#ffe1bd"/>
+  </g>`;
+}
+airportScenes.backdrop=apron();
+airportScenes.svg=`<g transform="translate(-36 7) scale(1.08)">${airportScenes.svg}</g>`;
+
+// Five pinned studies show a complete bounce without spelling out a movie title.
+function animationDesk() {
+  return `<defs>
+    <linearGradient id="ink-lamp" x1="0" y1="0" x2=".4" y2="1">
+      <stop stop-color="#fff2a0" stop-opacity=".52"/><stop offset="1" stop-color="#fff1ac" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0H720V260H0Z" fill="url(#table)"/>
+  <ellipse cx="362" cy="208" rx="172" ry="23" fill="#634633" opacity=".29" filter="url(#soft)"/>
+  <g stroke-linejoin="round">
+    <!-- Desk legs, maple edge, drawer, green cutting mat. -->
+    <path d="M193 149L219 156V190L206 194L193 190ZM492 151L519 147V183L506 188L492 184ZM322 191L350 190V227L336 232L322 228Z" fill="#ae704c" stroke="#754635" stroke-width="2"/>
+    <path d="M206 158L219 156V190L206 194ZM506 156L519 150V183L506 188ZM336 196H350V227L336 232Z" fill="#714435"/>
+    <path d="M179 133L338 174L541 125V153L338 218L179 164Z" fill="#9e6040" stroke="#653d33" stroke-width="2"/>
+    <path d="M338 191L541 127V153L338 218Z" fill="#734638"/>
+    <path d="M190 148L325 193V208L190 162Z" fill="#bf8357" stroke="#804236" stroke-width="1.5"/>
+    <path d="M237 169L277 182" stroke="#643b36" stroke-width="6" stroke-linecap="round"/>
+    <path d="M237 167L277 180" stroke="#ecc381" stroke-width="4" stroke-linecap="round"/>
+    <path d="M178 133L381 66L542 125L339 194Z" fill="#dda66b" stroke="#894f36" stroke-width="2"/>
+    <path d="M179 138L338 193L541 129" fill="none" stroke="#edc584" stroke-width="3"/>
+    <path d="M223 135L379 86L502 126L344 181Z" fill="#466f6c" stroke="#744737" stroke-width="2"/>
+    <path d="M238 136L380 91L487 126L344 176Z" fill="none" stroke="#adc3a0" stroke-width="2" stroke-dasharray="2 5"/>
+    <!-- Corkboard. -->
+    <g transform="matrix(1 -.09 0 1 275 39)">
+      <path d="M0 0H214V65H0Z" fill="#925538" stroke="#72412c" stroke-width="2"/>
+      <path d="M5 5H209V60H5Z" fill="#ba8054" stroke="#e5ab71" stroke-width="2"/>
+      ${[0,12,24,12,0].map((y,i)=>`<g transform="translate(${i*40+10} 9) rotate(${[1,-2,3,-3,1][i]} 17 23)">
+        <rect x="1" y="2" width="34" height="46" fill="#71402e" opacity=".38"/>
+        <rect width="34" height="46" fill="#fff0c6" stroke="#bc8255"/>
+        <path d="M4 40H30" stroke="#879887" stroke-width="1.3"/>
+        <ellipse cx="17" cy="39" rx="${y===24?10:6}" ry="1.5" fill="#dabc86"/>
+        <ellipse cx="17" cy="${10+y}" rx="${y===24?10:6}" ry="${y===24?4:6}" fill="#ca5c46" stroke="#954534"/>
+        <circle cx="17" cy="1" r="2.8" fill="#396171"/>
+      </g>`).join('')}
+    </g>
+    <!-- Adjustable lamp with a pool of light on the desktop. -->
+    <ellipse cx="222" cy="132" rx="21" ry="7" fill="#71422f" opacity=".35"/>
+    <ellipse cx="222" cy="128" rx="19" ry="8" fill="#28565c" stroke="#283f42" stroke-width="2"/>
+    <path d="M221 126L199 71L240 39L250 50" fill="none" stroke="#213e44" stroke-width="8"/>
+    <path d="M221 126L199 71L240 39L250 50" fill="none" stroke="#6e9892" stroke-width="3"/>
+    <g fill="#f6bd6e" stroke="#42443e" stroke-width="2"><circle cx="199" cy="71" r="6"/><circle cx="240" cy="39" r="5"/></g>
+    <path d="M241 76L274 52L353 154L251 158Z" fill="url(#ink-lamp)"/>
+    <path d="M238 48Q253 30 279 54L239 81Q224 60 238 48Z" fill="#327071" stroke="#27484a" stroke-width="2"/>
+    <path d="M237 77L276 51" stroke="#8db3a1" stroke-width="3"/>
+    <ellipse cx="259" cy="67" rx="24" ry="5" transform="rotate(-34 259 67)" fill="#ffecad" stroke="#835339" stroke-width="1.5"/>
+    <!-- Pencil cup. -->
+    <ellipse cx="492" cy="124" rx="19" ry="7" fill="#6b382b" opacity=".35"/>
+    <ellipse cx="488" cy="95" rx="16" ry="6" fill="#593c32"/>
+    ${['#bc5547','#40878b','#d4953d','#334967'].map((color,i)=>`<g transform="translate(${480+i*6} 105) rotate(${-21+i*15})">
+      <rect x="-2.8" y="-34" width="5.6" height="34" fill="${color}" stroke="#563e35"/>
+      <path d="M-3-34L0-43L3-34Z" fill="#ffe6b2" stroke="#795544"/>
+      <path d="M-1-40L0-44L1-40Z" fill="#45343a"/>
+    </g>`).join('')}
+    <path d="M472 95Q488 104 504 95L501 123Q488 131 475 123Z" fill="#ab503e" stroke="#753f33" stroke-width="2"/>
+    <path d="M474 100Q488 108 502 100M475 119Q488 126 501 119" fill="none" stroke="#edbc74" stroke-width="2"/>
+  </g>`;
+}
+animationScenes.backdrop=animationDesk();
+animationScenes.svg=`<g transform="translate(-51 -1) scale(1.11 1.03)">${animationScenes.svg}</g>`;
 
 export default { cinema: cinemaScenes, airports: airportScenes, animation: animationScenes };

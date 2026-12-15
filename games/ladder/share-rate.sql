@@ -19,6 +19,7 @@ WITH bounds AS (
                      AND recipient.finished_at=a.converted_at
   CROSS JOIN window
   WHERE recipient.player<>sender.player
+    AND recipient.score > 0
     AND sender.finished_at<=a.opened_at
     AND a.converted_at >= lo AND a.converted_at < hi
     AND a.converted_at >= a.opened_at AND a.converted_at < a.opened_at+86400000

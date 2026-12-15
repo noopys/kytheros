@@ -15,13 +15,14 @@ const css = String.raw`
 `;
 
 const js = String.raw`
-function ladderScoreBins({distribution, score, count} = {}) {
+function ladderScoreBins({distribution, score, count, maxScore} = {}) {
   if (!Number.isSafeInteger(count) || count < 5 || !Number.isSafeInteger(score) ||
-      !Array.isArray(distribution) || !distribution.length || distribution.length > 51) return null;
+      !Number.isSafeInteger(maxScore) || maxScore < 1 ||
+      !Array.isArray(distribution) || !distribution.length || distribution.length > maxScore+1) return null;
   const totals = new Map();
   let sum = 0;
   for (const row of distribution) {
-    if (!row || !Number.isInteger(row.score) || row.score < 0 || row.score > 50 ||
+    if (!row || !Number.isInteger(row.score) || row.score < 0 || row.score > maxScore ||
         !Number.isSafeInteger(row.count) || row.count < 0) return null;
     if (!row.count) continue;
     sum += row.count;
@@ -30,9 +31,9 @@ function ladderScoreBins({distribution, score, count} = {}) {
   if (sum !== count || !totals.has(score)) return null;
 
   const low = Math.min(...totals.keys()), high = Math.max(...totals.keys());
-  // Leave room for 'You' and two-digit ranges even on the narrowest phones.
+  // Give three-digit ranges enough room on narrow phones.
   const span = high - low + 1;
-  const width = span <= 8 ? 1 : Math.ceil(span / 4);
+  const width = span <= (high >= 100 ? 6 : 8) ? 1 : Math.ceil(span / (high >= 100 ? 3 : 4));
   const bins = [];
   for (let start = low; start <= high; start += width) {
     const end = Math.min(high, start + width - 1);

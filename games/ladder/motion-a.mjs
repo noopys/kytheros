@@ -37,8 +37,105 @@ const coin = (x,y,delay) => `<g transform="translate(${x} ${y})"><g class="la-co
   <ellipse rx="7.2" ry="2.6" fill="none" stroke="#f4d893" stroke-width=".9"/>
 </g></g>`;
 
+const tabletop=`<path d="M0 0H720V260H0Z" fill="url(#table)"/>
+  <ellipse cx="362" cy="214" rx="169" ry="18" fill="#624023" opacity=".32" filter="url(#soft)"/>`;
+
+// The setting stays put as the camera moves the day's five props on the counter.
+// Coordinates are in daily-art's 720×260 viewBox, centered for the narrow phone crop.
+function vaultRoom() {
+  const copies = (id, count, place) => Array.from({length:count}, (_,i) =>
+    `<use href="#vault-${id}" transform="${place(i)}"/>`).join('');
+  return `<defs>
+    <linearGradient id="vault-steel" x2=".52" y2="1"><stop stop-color="#a5b6ab"/><stop offset="1" stop-color="#526668"/></linearGradient>
+    <linearGradient id="vault-brass" x2="0" y2="1"><stop stop-color="#ffe4a2"/><stop offset="1" stop-color="#bf7c38"/></linearGradient>
+    <radialGradient id="vault-glow"><stop stop-color="#ffdc84" stop-opacity=".66"/><stop offset="1" stop-color="#ffcf7e" stop-opacity="0"/></radialGradient>
+    <g id="vault-drawer">
+      <rect width="30" height="18" rx="1.4" fill="#627878" stroke="#354244"/>
+      <path d="M1 17V1H29" fill="none" stroke="#9fada0"/>
+      <rect x="8" y="6" width="14" height="6" rx="1" fill="#273d42"/>
+      <path d="M10 10V7H20V10" fill="none" stroke="#e3bb71" stroke-width="2"/>
+    </g>
+    <circle id="vault-rivet" cy="-36" r="1.65" fill="#f8d797" stroke="#5a5145"/>
+    <g id="vault-sconce">
+      <ellipse cy="11" rx="15" ry="27" fill="url(#vault-glow)"/>
+      <path d="M-6-5H6V2H-6Z M-5 20H5V23H-5Z" fill="#a67240" stroke="#553f32"/>
+      <rect x="-4" y="1" width="8" height="19" rx="2" fill="#fff2ba" stroke="#e6b866"/>
+    </g>
+    <g id="vault-bar" stroke="#8c582e" stroke-linejoin="round">
+      <path d="M-16 0L-13-9L3-15L14-12L17-4L0 3Z" fill="#d99137"/>
+      <path d="M-13-9L3-15L14-12L-2-6Z" fill="#ffe798"/>
+      <path d="M-16 0L-13-9L-2-6L0 3Z" fill="#f8c557"/>
+    </g>
+  </defs>
+  ${tabletop}
+  <g stroke-linejoin="round">
+    <!-- Layered base and marble floor. -->
+    <path d="M168 161V178L360 238L552 178V161Z" fill="#82503a" stroke="#5b3928" stroke-width="1.5"/>
+    <path d="M360 218V237L551 177V161Z" fill="#543731"/>
+    <path d="M169 172L360 232L551 172" fill="none" stroke="#dca151" stroke-width="2"/>
+    <path d="M168 161L360 101L552 161L360 221Z" fill="#e6c794" stroke="#855a3f" stroke-width="1.6"/>
+    <path d="M184 161L360 106L536 161L360 216Z" fill="#f1dbad" stroke="#b88454" stroke-width="2"/>
+    <path d="M216 146L408 206M264 131L456 191M312 116L504 176M216 176L408 116M264 191L456 131M312 206L504 146" fill="none" stroke="#bb976a" opacity=".68"/>
+    <!-- The two cut walls share the floor's perspective. -->
+    <path d="M168 161V61L360 6L552 61V161L542 164L360 108L178 164Z" fill="#654334" stroke="#52362b" stroke-width="1.6"/>
+    <path d="M178 159V66L360 12V104Z" fill="#586562"/>
+    <path d="M360 12L542 66V159L360 104Z" fill="#394e50"/>
+    <path d="M169 61L360 6L551 61L542 66L360 13L178 66Z" fill="#c99461" stroke="#704332"/>
+    <path d="M179 69L360 16L541 69M178 154L360 99L542 154" fill="none" stroke="#c99c61" stroke-width="2"/>
+    <path d="M174 66V160M546 66V160M360 15V105" stroke="#ad7549" stroke-width="3"/>
+    <!-- Steel door with a recessed brass handwheel. -->
+    <g transform="matrix(.96 -.288 0 .96 265 86)">
+      <circle cx="4" cy="3" r="45" fill="#293f41"/>
+      <circle r="44" fill="url(#vault-steel)" stroke="#243939" stroke-width="2"/>
+      <circle r="40" fill="#425455" stroke="#d4b97d" stroke-width="1.7"/>
+      ${copies('rivet',12,i=>'rotate('+i*30+')')}
+      <clipPath id="vault-inside"><circle r="32"/></clipPath>
+      <g clip-path="url(#vault-inside)">
+        <circle r="32" fill="#263638"/>
+        <path d="M-31 0L-15-20H19L32-5V29H-30Z" fill="#17282a"/>
+        <g transform="translate(1 6) scale(.76)">
+          <use href="#vault-bar" x="-9" y="-3"/>
+          <use href="#vault-bar" x="11" y="-1"/>
+          <use href="#vault-bar" y="-13"/>
+        </g>
+        <path d="M-32 4H32V8H-32Z" fill="#a16c43" stroke="#f2cd8a"/>
+        <use href="#vault-bar" x="-8" y="26"/><use href="#vault-bar" x="12" y="26"/>
+      </g>
+      <g class="la-hatch">
+      <circle r="31" fill="url(#vault-steel)" stroke="#253637" stroke-width="2"/>
+      <path d="M-32-11H-23M-32 11H-23M23-11H32M23 11H32M-11-30V-24M11-30V-24M-11 30V24M11 30V24" stroke="#3e5356" stroke-width="4"/>
+      <path class="la-bolts" d="M27-14H41V-7H27ZM27 7H41V14H27Z" fill="url(#vault-brass)" stroke="#5f4228" stroke-width="1.6"/>
+      <path d="M-46-23H-36V-10H-46ZM-46 10H-36V23H-46Z" fill="url(#vault-brass)" stroke="#634632" stroke-width="1.5"/>
+      <circle cy="2" r="20" stroke="#354445" stroke-width="4" fill="none"/>
+      <g class="la-handwheel" fill="none" stroke="url(#vault-brass)" stroke-width="3.8">
+        <circle r="20"/>
+        <path d="M0-20V20M-17-10L17 10M17-10L-17 10" stroke="#e8b467"/>
+        <circle r="6" fill="#ffdf91" stroke="#895830" stroke-width="2"/>
+      </g>
+      </g>
+    </g>
+    <g transform="matrix(1 .3 0 1 378 29)">
+      <rect x="-3" y="-3" width="132" height="84" rx="2" fill="#2d3c3c" stroke="#ac8053" stroke-width="2"/>
+      ${copies('drawer',16,i=>'translate('+i%4*32+' '+Math.floor(i/4)*20+')')}
+    </g>
+    ${copies('sconce',3,i=>['translate(197 93)','translate(334 52)','translate(524 93)'][i])}
+    <!-- Gold reserves, then the walnut counting desk with its inlaid felt top. -->
+    <ellipse cx="241" cy="158" rx="44" ry="8" fill="#664a35" opacity=".29"/>
+    ${copies('bar',5,i=>['translate(245 145)','translate(228 153)','translate(247 157)','translate(237 145)','translate(253 138)'][i])}
+    <ellipse cx="367" cy="178" rx="102" ry="23" fill="#5c3927" opacity=".23"/>
+    <path d="M267 151V167L335 194H391L461 167V151Z" fill="#734331" stroke="#58392b" stroke-width="1.4"/>
+    <path d="M391 194L461 167V151L391 175Z" fill="#54362c"/>
+    <path d="M268 163L335 190H391L460 163" fill="none" stroke="#dca258" stroke-width="2"/>
+    <path d="M265 148L334 123H402L463 145V156L391 182H335L265 156Z" fill="#a96141" stroke="#5b3526" stroke-width="2"/>
+    <path d="M265 148L334 123H402L463 145L391 174H335Z" fill="#cc8f55" stroke="#5b3526" stroke-width="1.6"/>
+    <path d="M275 148L335 126H401L453 145L390 170H336Z" fill="#496860" stroke="#f4cc86" stroke-width="1.5"/>
+  </g>`;
+}
+
 const money = {
-  label:'A little brass counting tray where three paper coins drop into place',
+  backdrop:vaultRoom(),
+  pose:'translate(39 23) scale(.88 .94)',
+  label:'Three coins on a brass counting tray',
   svg:`<ellipse cx="367" cy="148" rx="107" ry="17" fill="#50654d" opacity=".24"/>
   <path d="m281 126 96-30 74 18-82 38-89-17z" fill="#795741" stroke="#674838" stroke-width="1.6" stroke-linejoin="round"/>
   <path d="m281 126 96-32 73 19-81 33z" fill="#dda968" stroke="#795a3b" stroke-width="1.6"/>
@@ -52,27 +149,143 @@ const money = {
     <path d="m367 85 27 5m-27 2 27 5m-27 2 15 3" stroke="#a78962" stroke-width="1.2" stroke-linecap="round"/>
   </g>
   ${coin(341,122,0)}${coin(366,128,100)}${coin(389,121,200)}`,
-  css:`#daily-scene.scene-move .la-ledger{animation:la-ledger-stand .64s both;transform-box:fill-box;transform-origin:center bottom}
+  css:`/* The inner door stays open on later answers, restored games and reduced motion. */
+#daily-art:has(#daily-scene[data-scene="money"]:not([data-rung="0"])) .la-hatch{transform-box:fill-box;transform-origin:14% center;transform:scaleX(.28) skewY(13deg)}
+#daily-art:has(#daily-scene[data-scene="money"]:not([data-rung="0"])) .la-bolts{transform:translateX(-14px)}
+@media (prefers-reduced-motion:no-preference){
+  #daily-art:has(.scene-move[data-scene="money"][data-rung="1"]) .la-handwheel{animation:la-vault-turn .45s both;transform-box:fill-box;transform-origin:center}
+  #daily-art:has(.scene-move[data-scene="money"][data-rung="1"]) .la-bolts{animation:la-unbolt .21s .45s both}
+  #daily-art:has(.scene-move[data-scene="money"][data-rung="1"]) .la-hatch{animation:la-open-vault .58s .68s both}
+}
+@keyframes la-unbolt{from{transform:translateX(0)}}
+@keyframes la-open-vault{from{transform:none}80%{transform:scaleX(.25) skewY(14deg)}}
+#daily-scene.scene-move .la-ledger{animation:la-ledger-stand .64s both;transform-box:fill-box;transform-origin:center bottom}
 #daily-scene.scene-move .la-coin{animation:la-coin-land .76s var(--coin-delay,0ms) both;transform-box:fill-box;transform-origin:center}
 @keyframes la-ledger-stand{0%{transform:scaleY(.45) skewX(-12deg);opacity:.55}72%{transform:scaleY(1.03)}100%{transform:none;opacity:1}}
 @keyframes la-coin-land{0%{opacity:0;transform:translateY(-44px) scaleY(.6) rotate(27deg)}47%{opacity:1;transform:translateY(1px) scaleY(.8) rotate(-12deg)}65%{transform:translateY(-7px) scaleY(.92) rotate(7deg)}83%{transform:translateY(0) scaleY(.9)}100%{transform:none}}`
 };
 
+// Folded night sky behind a cratered lunar cross-section. All sky cut-outs
+// stay outside the central camera track so the satellite and comet read cleanly.
+const moonBase = `${tabletop}
+  <defs>
+    <linearGradient id="la-night" x2="0" y2="1">
+      <stop stop-color="#263451"/><stop offset=".52" stop-color="#455b78"/><stop offset="1" stop-color="#dd9d7b"/>
+    </linearGradient>
+    <path id="la-spark" d="M0-6L1-1L6 0L1 1L0 6L-1 1L-6 0L-1-1Z" fill="#ffe4a4"/>
+    <g id="la-crater">
+      <ellipse rx="17" ry="5.6" fill="#807b82" stroke="#f7e2b7" stroke-width="1.6"/>
+      <path d="M-14 2Q-5-4 16 0Q12 7-9 4Z" fill="#afa49b"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round">
+    <path d="M181 158C182-38 538-38 539 158Z" fill="url(#la-night)" stroke="#373e54" stroke-width="3"/>
+    <path d="M185 158C186-33 534-33 535 158" fill="none" stroke="#e4bb82" stroke-width="1.6"/>
+    <g fill="#fbedd0">
+      <circle cx="237" cy="86" r="1.8"/><circle cx="287" cy="74" r="1.6"/><circle cx="342" cy="40" r="2"/>
+      <circle cx="365" cy="56" r="1.3"/><circle cx="442" cy="83" r="1.8"/><circle cx="491" cy="110" r="1.6"/>
+      <path d="M263 64L299 48L335 58L396 38L430 54" fill="none" stroke="#f6dbaa" stroke-dasharray="1 13" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <use href="#la-spark" x="260" y="68"/><use href="#la-spark" x="315" y="35"/><use href="#la-spark" x="402" y="53"/>
+    <use href="#la-spark" x="485" y="90"/><use href="#la-spark" x="214" y="111"/>
+    <g transform="rotate(-18 452 72)">
+      <circle cx="452" cy="72" r="17" fill="#dea175" stroke="#674d4d" stroke-width="1.3"/>
+      <path d="M438 63Q452 70 465 61M436 78Q454 86 468 77" fill="none" stroke="#f7ce88" stroke-width="4"/>
+      <path d="M435 68C394 78 511 79 469 68" fill="none" stroke="#ffe5b3" stroke-width="3"/>
+    </g>
+    <path d="M182 153L228 114L250 119L295 90L334 119L409 111L462 122L487 102L535 143L521 167H198Z" fill="#a09ca2" stroke="#55556a" stroke-width="1.3"/>
+    <path d="M221 139L295 90L274 133L340 112L371 129L452 141L487 102L482 134L510 123L530 144Z" fill="#686977"/>
+    <path d="M171 167Q173 210 361 239Q541 218 549 167Z" fill="#545166" stroke="#433e4b" stroke-width="2"/>
+    <path d="M176 176Q200 209 361 230Q520 211 543 176" fill="none" stroke="#caa583" stroke-width="4"/>
+    <ellipse cx="360" cy="164" rx="189" ry="54" fill="#c8bdb0" stroke="#75676a" stroke-width="2"/>
+    <ellipse cx="360" cy="163" rx="184" ry="51" fill="#e8d8bd" stroke="#f4e7cb" stroke-width="1.5"/>
+    <use href="#la-crater" x="481" y="144"/><use href="#la-crater" x="499" y="169"/>
+    <use href="#la-crater" x="305" y="195"/><use href="#la-crater" x="230" y="177"/>
+    <path d="M262 182Q292 174 327 186M356 202Q399 202 416 190M442 189Q465 183 487 186" fill="none" stroke="#c6b49d" stroke-width="3" stroke-linecap="round"/>
+    <!-- Airmail-gold radio dish with a weighted foot. -->
+    <g transform="translate(241 146)">
+      <ellipse cy="10" rx="23" ry="5" fill="#99857b" opacity=".4"/>
+      <path d="M-13 6L0-20L13 6Z" fill="#74828b" stroke="#394658" stroke-width="2"/>
+      <path d="M-16 6H16L12 11H-12Z" fill="#c9935a" stroke="#735542" stroke-width="1.5"/>
+      <g transform="rotate(-28 0 -20)">
+        <path d="M-20-30Q0-3 20-30Z" fill="#c9845d" stroke="#643d39" stroke-width="1.6"/>
+        <ellipse cy="-30" rx="20" ry="5.5" fill="#fff1c9" stroke="#80594c" stroke-width="1.4"/>
+        <path d="M0-29V-44" stroke="#694b46" stroke-width="2.2"/>
+        <circle cy="-44" r="3.4" fill="#e29c4e" stroke="#734836"/>
+      </g>
+    </g>
+  </g>`;
+
+// A carpeted coin-op room with an original gamepad sign and a gumball machine.
+const arcadeRoom = `${tabletop}
+  <defs>
+    <pattern id="la-checkered" width="64" height="20" patternUnits="userSpaceOnUse" x="8" y="1">
+      <rect width="64" height="20" fill="#60767b"/>
+      <path d="M0 0L32 10L64 0ZM0 20L32 10L64 20Z" fill="#afbcab"/>
+    </pattern>
+    <g id="la-cart"><path d="M0 0H12V26H0Z" fill="currentColor" stroke="#423638" stroke-width="1.7"/><path d="M2 5H10M2 8H10M3 21H9" stroke="#ffe4aa" stroke-width="2"/></g>
+  </defs>
+  <g stroke-linejoin="round">
+    <path d="M168 161V179L360 239L552 179V161Z" fill="#704036" stroke="#432f32" stroke-width="2"/>
+    <path d="M360 220V238L551 178V161Z" fill="#4e3640"/>
+    <path d="M169 171L360 231L551 171" fill="none" stroke="#db8b54" stroke-width="3"/>
+    <path d="M168 161L360 101L552 161L360 221Z" fill="url(#la-checkered)" stroke="#533736" stroke-width="2"/>
+    <path d="M168 161V61L360 6L552 61V161L542 164L360 108L178 164Z" fill="#8e4138" stroke="#633631" stroke-width="2"/>
+    <path d="M178 159V66L360 12V104Z" fill="#b85744"/>
+    <path d="M169 61L360 6L551 61L542 66L360 13L178 66Z" fill="#ffcd7e" stroke="#804134"/>
+    <path d="M179 116L360 61L541 116M179 128L360 73L541 128" stroke="#e69353" stroke-width="9" fill="none"/>
+    <path d="M179 125L360 70L541 125" stroke="#ffda87" stroke-width="4" fill="none"/>
+    <path d="M178 156L360 102L542 156" stroke="#633635" stroke-width="5" fill="none"/>
+    <path d="M184 76L360 22L536 76" stroke="#651e21" stroke-width="6" fill="none"/>
+    <path d="M184 76L360 22L536 76" stroke="#ffe6a0" stroke-width="4.6" stroke-dasharray=".1 14" stroke-linecap="round" fill="none"/>
+    <g transform="matrix(1 -.3 0 1 249 100)">
+      <rect x="-46" y="-34" width="92" height="68" rx="7" fill="#522e35"/>
+      <rect x="-45" y="-37" width="88" height="65" rx="6" fill="#314857" stroke="#f4bf71" stroke-width="3"/>
+      <path d="M-31-15Q-30-20-22-20H21Q29-20 30-15L36 7Q37 20 26 15L13 6H-13L-25 15Q-38 21-36 6Z" fill="#f5e4c3" stroke="#142e40" stroke-width="2"/>
+      <path d="M-24-5H-8M-16-13V3" stroke="#313748" stroke-width="5" stroke-linecap="square"/>
+      <circle cx="13" cy="-3" r="4" fill="#da5344"/><circle cx="23" cy="-9" r="4" fill="#da5344"/>
+    </g>
+    <g transform="matrix(1 .3 0 1 435 72)">
+      <path d="M-51-24H49V13H-51Z" fill="#54323a" stroke="#613126"/>
+      <use href="#la-cart" x="-45" y="-18" color="#dd7853"/><use href="#la-cart" x="-31" y="-18" color="#57a29b"/>
+      <use href="#la-cart" x="-17" y="-18" color="#dfab4e"/><use href="#la-cart" x="-3" y="-18" color="#607f98"/>
+      <use href="#la-cart" transform="translate(23 -20) rotate(24)" color="#c9534b"/>
+      <path d="M-56 9H54V16H-56Z" fill="#ce834f" stroke="#683c35" stroke-width="2"/>
+      <path d="M-54 9H52" stroke="#ffdb90" stroke-width="2"/>
+    </g>
+    <ellipse cx="360" cy="159" rx="111" ry="36" fill="#653a3d" stroke="#603137" stroke-width="2"/>
+    <ellipse cx="360" cy="157" rx="110" ry="35" fill="#b84f40" stroke="#e9ac6a" stroke-width="2"/>
+    <ellipse cx="360" cy="157" rx="101" ry="31" fill="#f6cea0" stroke="#fadd96" stroke-width="2"/>
+    <g transform="translate(494 146)">
+      <ellipse cy="14" rx="22" ry="6" fill="#3b3d41" opacity=".48"/>
+      <path d="M-11-13H11L15 11Q0 16-15 11Z" fill="#dd5942" stroke="#733032" stroke-width="2"/>
+      <circle cy="-26" r="17" fill="#e8ebc1" stroke="#4b4346" stroke-width="2"/>
+      <circle cx="-8" cy="-23" r="5" fill="#e15f45"/><circle cy="-17" r="5" fill="#4a7871"/>
+      <circle cx="7" cy="-25" r="6" fill="#eda844"/><circle cy="-29" r="4" fill="#c0514a"/>
+      <path d="M-10-31Q-9-35-5-36" stroke="#fff6d0" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M-8-40V-44H8V-40Z" fill="#b84230" stroke="#733032"/>
+      <rect x="-6" y="-6" width="12" height="9" rx="2" fill="#623e40"/>
+      <path d="M-3-2H3" stroke="#f4be68" stroke-width="3"/>
+    </g>
+  </g>`;
+
 const space = {
-  label:'A cobalt paper orrery with a ringed planet and a tiny moon swinging into orbit',
+  backdrop:moonBase,
+  pose:'translate(-7 21)',
+  label:'A cobalt orrery and a radio dish on a paper moon',
   svg:`<ellipse cx="369" cy="143" rx="100" ry="22" fill="#50654d" opacity=".27"/>
   <path d="m292 134 84-31 68 14-70 32-80-11z" fill="#765c43" stroke="#70583f" stroke-width="1.3"/>
   <path d="m293 130 83-29 67 15-69 28z" fill="#7f9396" stroke="#536965" stroke-width="1.5"/>
   <path d="m371 130-1-26m8 24-1-25" stroke="#6f533c" stroke-width="3.3" stroke-linecap="round"/>
   <g class="la-orbit">
-    <ellipse cx="372" cy="86" rx="63" ry="22" transform="rotate(-17 372 86)" fill="none" stroke="#567486" stroke-width="2"/>
+    <ellipse cx="372" cy="86" rx="63" ry="22" transform="rotate(-17 372 86)" fill="none" stroke="#a4c6cf" stroke-width="2.3"/>
     <ellipse cx="372" cy="86" rx="52" ry="29" transform="rotate(35 372 86)" fill="none" stroke="#e1c089" stroke-width="2"/>
     <circle cx="429" cy="68" r="7.4" fill="#cb815c" stroke="#815647" stroke-width="1.15"/>
     <path d="M425 65c2-2 4-2 6-1" stroke="#f1b887" stroke-width="1.1" stroke-linecap="round" fill="none"/>
     <circle cx="331" cy="108" r="4.5" fill="#eee2b2" stroke="#8b7b60" stroke-width="1"/>
   </g>
   <g class="la-planet">
-    <circle cx="372" cy="86" r="26" fill="#4c627b" stroke="#46586b" stroke-width="1.5"/>
+    <circle cx="372" cy="86" r="26" fill="#3b5477" stroke="#2b3856" stroke-width="1.5"/>
     <path d="M350 75c5-12 15-16 25-15 9 1 15 5 18 9a52 52 0 0 1-43 6Z" fill="#a9b1a3"/>
     <path d="M347 87c17 0 34-4 49-12m-45 24c16-1 32-5 45-12" stroke="#798e9a" opacity=".85" stroke-width="4" fill="none" stroke-linecap="round"/>
     <path d="M308 106c23 10 121-24 126-41" fill="none" stroke="#dbc395" stroke-width="2.2" stroke-linecap="round"/>
@@ -85,7 +298,9 @@ const space = {
 };
 
 const arcade = {
-  label:'A tiny folded-paper arcade cabinet; its cartridge seats and the screen lights up',
+  backdrop:arcadeRoom,
+  pose:'translate(-8 26)',
+  label:'A game room with a miniature arcade cabinet; its cartridge seats and the screen lights up',
   svg:`<ellipse cx="366" cy="146" rx="94" ry="18" fill="#4f6953" opacity=".27"/>
   <path d="m299 130 75-25 63 16-66 27z" fill="#af9868" stroke="#796849" stroke-width="1.4"/>
   <g class="la-cabinet">
@@ -141,7 +356,7 @@ const phases = {
     `}
   ],
   money:[
-    {label:'A miniature bank vault, with a brass wheel and embossed lock',pos:'center',css:'la-vault-turn 1.1s both',svg:`
+    {label:'A miniature steel safe with a turning brass wheel',pos:'center',css:'la-vault-turn 1.1s both',svg:`
       <ellipse cx="371" cy="146" rx="99" ry="16" fill="#4d6c58" opacity=".26"/>
       <path d="m324 75 46-21 57 15v65l-42 17-61-19z" fill="#78868a" stroke="#4f5b5c" stroke-width="1.5"/>
       <path d="m324 75 61 16 42-22-57-15z" fill="#a6aa96" stroke="#646e6b" stroke-width="1.4"/>
@@ -151,17 +366,24 @@ const phases = {
       <g transform="translate(355 111)"><g class="la-alt-art"><circle r="9" fill="none" stroke="#e4ba70" stroke-width="2.5"/><path d="M0-9V9m-9-9H9m-6-6 12 12" stroke="#e4ba70" stroke-width="1.5" stroke-linecap="round"/><circle r="2.4" fill="#efd59c"/></g></g>
       <path d="m399 119 13-6v9l-13 6z" fill="#b18a58" stroke="#d6b47f" stroke-width="1"/>
     `},
-    {label:'A miniature balance scale with two brass pans and paper bundles',pos:'center 25%',css:'la-scale-tilt .99s both',svg:`
+    {label:'A brass balance weighs two bundles of banknotes',pos:'51% 12%',css:'la-scale-tilt .99s both',svg:`
       <ellipse cx="367" cy="145" rx="103" ry="14" fill="#4b6956" opacity=".23"/>
-      <path d="m333 135 45-13 28 7-43 15z" fill="#a17a50" stroke="#72573d" stroke-width="1.4"/>
-      <path d="M369 128V73" stroke="#9b683f" stroke-width="6" stroke-linecap="round"/>
-      <path d="m365 75 4-10 6 8-6 8z" fill="#dbac61" stroke="#8d6540" stroke-width="1.3"/>
+      <path d="M334 135L378 122L406 129V135L363 151L334 141Z" fill="#7a482a" stroke="#563b2b" stroke-width="1.5"/>
+      <path d="M334 135L378 122L406 129L363 145Z" fill="url(#vault-brass)" stroke="#67432a" stroke-width="2"/>
+      <path d="M369 132V73" stroke="#67442d" stroke-width="10" stroke-linecap="round"/>
+      <path d="M369 132V73" stroke="#d7984e" stroke-width="7" stroke-linecap="round"/>
+      <path d="M367 130V75" stroke="#ffe397" stroke-width="2"/>
       <g class="la-alt-art">
-        <path d="m308 91 61-13 57 11" fill="none" stroke="#b18850" stroke-width="4" stroke-linecap="round"/>
-        <path d="m310 91-13 28m13-28 15 28m100-30-17 29m17-29 15 29" fill="none" stroke="#6f674c" stroke-width="1.25"/>
-        <path d="M294 118q11 14 35 1m74-2q14 15 41 1" fill="#bb8b55" stroke="#8a6547" stroke-width="2"/>
-        <path d="m304 111 17-2v9l-17 2zm110-2 17 1v7l-17-1z" fill="#8d9f77" stroke="#67795c" stroke-width="1"/>
+        <path d="M305 91L369 79L428 90" fill="none" stroke="#503d2b" stroke-width="9" stroke-linecap="round"/>
+        <path d="M305 91L369 79L428 90" fill="none" stroke="url(#vault-brass)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M306 92L289 118H324ZM427 91L408 117H446Z" fill="none" stroke="#523b27" stroke-width="3.5"/>
+        <path d="M306 92L289 118H324ZM427 91L408 117H446Z" fill="none" stroke="#ffe49d" stroke-width="1.5"/>
+        <path d="M295 110L317 108V118L295 120ZM416 108L438 109V118L416 117Z" fill="#9bbb87" stroke="#375d45" stroke-width="1.5"/>
+        <path d="M306 109V118M427 109V118" stroke="#fff1be" stroke-width="4"/>
+        <path d="M284 118Q305 142 329 118ZM403 117Q426 141 451 117Z" fill="url(#vault-brass)" stroke="#604025" stroke-width="2"/>
+        <path d="M287 119H326M406 118H448" stroke="#fff1af" stroke-width="2"/>
       </g>
+      <circle cx="369" cy="79" r="7" fill="#ffdc7e" stroke="#7b4b2a" stroke-width="2"/>
     `}
   ],
   space:[
@@ -182,7 +404,7 @@ const phases = {
     `},
     {label:'A miniature hilltop observatory opening its cobalt telescope dome',pos:'center 77%',css:'la-dome-open .86s both',svg:`
       <ellipse cx="365" cy="150" rx="100" ry="17" fill="#49675a" opacity=".24"/>
-      <path d="m281 136 45-36 45-12 68 23 29 19-103 24z" fill="#909c75" stroke="#68856b" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="m281 136 45-36 45-12 68 23 29 19-103 24z" fill="#bdb1a2" stroke="#74636b" stroke-width="1.3" stroke-linejoin="round"/>
       <path d="M327 114v20c18 17 65 17 83-2v-22z" fill="#eee2b8" stroke="#836f55" stroke-width="1.6"/>
       <path d="m389 114 21-4v22l-21 10z" fill="#bdac89"/>
       <path d="M327 114q0-44 41-50 39 4 42 46-40 26-83 4Z" fill="#728b9b" stroke="#4d627a" stroke-width="1.6"/>
@@ -306,7 +528,7 @@ const pyramid = {
 phases.geography.unshift(liberty,niagara,pyramid);
 
 phases.money.push(
-  {label:'A leather coin purse opens on a tiny market counter',pos:'center bottom',css:'la-extra-open .96s both',svg:`
+  {label:'A leather coin purse opens on a walnut counter',pos:'center bottom',css:'la-extra-open .96s both',svg:`
     <ellipse cx="367" cy="152" rx="91" ry="13" fill="#596951" opacity=".25"/>
     <path d="m286 132 86-27 76 15-76 30z" fill="#b9a475" stroke="#84734e" stroke-width="1.35"/>
     <path d="m321 107 21-18 53 7 20 27-28 21-57-6-13-10z" fill="#b27655" stroke="#775341" stroke-width="1.6" stroke-linejoin="round"/>
@@ -315,7 +537,7 @@ phases.money.push(
     <g class="la-alt-art"><path d="m334 100 9-28 51 6 12 29-36 12z" fill="#e0ab73" stroke="#895d45" stroke-width="1.5" stroke-linejoin="round"/><path d="m341 98 6-23 43 6 10 23-30 10z" fill="#bd8b5f" stroke="#eac294" stroke-width="1.1" stroke-dasharray="2 2"/><circle cx="369" cy="105" r="3" fill="#efcf93" stroke="#855f42" stroke-width="1"/></g>
     <ellipse cx="318" cy="132" rx="9" ry="4" fill="#e1b66a" stroke="#8a6644" stroke-width="1.1"/>
   `},
-  {label:'A little brass cash register slides open, showing an empty drawer',pos:'center bottom',css:'la-extra-drawer 1.03s both',svg:`
+  {label:'A brass cash register slides its drawer open',pos:'center bottom',css:'la-extra-drawer 1.03s both',svg:`
     <ellipse cx="367" cy="153" rx="102" ry="13" fill="#516751" opacity=".24"/>
     <path d="m284 131 83-23 77 16-75 26z" fill="#b4a07a" stroke="#8b7a56" stroke-width="1.25"/>
     <path d="m327 111 22-44 37-5 31 43-26 32-64-8z" fill="#b78855" stroke="#785b44" stroke-width="1.45" stroke-linejoin="round"/>
@@ -403,10 +625,12 @@ const altFrames = `
 function withPhases(key, scene) {
   const variations = phases[key];
   function group(n, markup){return `<g class="scene-phase phase-${n}">${markup}</g>`;}
+  const frames=group(0,scene.svg)+variations.map((q,i)=>group(i+1,q.svg)).join('');
   return {
     label:scene.label,
-    phaseLabels:[scene.label,...variations.map(q=>q.label)],
-    svg:group(0,scene.svg)+variations.map((q,i)=>group(i+1,q.svg)).join(''),
+    backdrop:scene.backdrop,
+    phaseLabels:[scene.label,...variations.map(q=>q.label)].map(label=>key==='money'?label+' in a bank vault':label),
+    svg:scene.pose?`<g transform="${scene.pose}">${frames}</g>`:frames,
     css:scene.css+(key==='geography'?`
 #daily-scene[data-scene="geography"].scene-move .la-falls-flow{stroke-dasharray:3 4;animation:la-niagara-flow 1s linear both}
 #daily-scene[data-scene="geography"].scene-move .la-castillo{animation:la-pyramid-stand .95s both;transform-box:fill-box;transform-origin:center bottom}

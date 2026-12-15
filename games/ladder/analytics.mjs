@@ -125,10 +125,12 @@ export async function shareLanding(req,db,ctx,code){
 }
 
 /** Commit a daily finish. Never call this for practice or nonterminal guesses. */
-export async function finishWithAttribution(req,db,ctx,update,row,stamp){
+export async function finishWithAttribution(req,db,ctx,update,row,stamp,finalScore){
   const token=readCookie(req,VISIT);
   const cookies=token?[clearVisit()]:[];
-  if(canAttribute(req)){
+  // Banking an empty ladder still finishes the game, but it isn't a referred play.
+  // Use the submitted score: a single answer can finish a ladder with row.score still 0.
+  if(finalScore>0&&canAttribute(req)){
     if(token&&/^[a-f0-9-]{36}$/.test(token)){
       try{
         // A D1 batch is one transaction. Match the exact same CAS guard as the

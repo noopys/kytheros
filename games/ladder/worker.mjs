@@ -39,7 +39,7 @@ function publicPuzzle(puzzle, day,date) {
   const round=roundFor(puzzle);
   const direction=directionOf(round), asc=direction==='asc';
   return {day,date,title:puzzle.title,blurb:puzzle.blurb,scene:puzzle.scene,
-    rounds:[{label:round.label,metric:round.metric,unit:round.unit,size:round.entries.length,
+    rounds:[{label:round.label,metric:round.metric,unit:round.unit,size:round.entries.length,maxScore:remainingCount(round.entries),
       direction, ruleLabel:round.ruleLabel??(asc?'Lower → higher':'Higher → lower'),
       startHint:round.startHint??(asc?'Start with the smallest one you know.':'Start with the biggest one you know.'),
       nextHint:round.nextHint??(asc?'Go larger than':'Go smaller than'),
@@ -119,13 +119,18 @@ async function session(req,env,day,create=false){
 }
 function stepsOf(row) { return JSON.parse(row.steps); }
 function follows(value,last,direction) { return direction==='asc'?value>last:value<last; }
-function remainingCount(entries,value,direction) { return entries.filter(x=>follows(x.value,value,direction)).length; }
+// Two entries with the same value offer different answers, but only one point.
+function remainingCount(entries,last,direction) {
+  const values=new Set();
+  for(const {value} of entries)if(last===undefined||follows(value,last,direction))values.add(value);
+  return values.size;
+}
 function viewRun(row,round,archive=false){
   const steps=stepsOf(row);
   return {
     day:row.day, version:row.version, status:row.status, score:row.score, round:0, steps, ...(archive?{archive:true}:{}),
     failure:row.failure?JSON.parse(row.failure):null,
-    remaining:row.status==='playing' && steps.length ? remainingCount(round.entries,steps.at(-1).value,directionOf(round)):null,
+    remaining:row.status==='playing'?remainingCount(round.entries,steps.at(-1)?.value,directionOf(round)):null,
     ...(row.status==='playing'?{}:{sources:Array.isArray(round.source)?round.source:round.source?[round.source]:[]}),
   };
 }
@@ -137,7 +142,8 @@ function textGuess(guess,steps,entries,direction='desc') {
   const {name,value}=target;
   const last=steps.at(-1);
   if(steps.some(s=>s.name===name))return {failure:{guess:name,reason:'duplicate',name,value}};
-  if(last&&!follows(value,last.value,direction))return {failure:{guess:name,reason:value===last.value?'equal':direction==='asc'?'smaller':'larger',name,value}};
+  if(last&&value===last.value)return {retry:'That ties your last answer. Try another.'};
+  if(last&&!follows(value,last.value,direction))return {failure:{guess:name,reason:direction==='asc'?'smaller':'larger',name,value}};
   const next=[...steps,{name,value}];
   return {steps:next,status:remainingCount(entries,value,direction)===0?'complete':'playing'};
 }
@@ -181,7 +187,7 @@ async function updateRun(env,req,row,expected,steps,status,failure,round,archive
     :d.prepare("UPDATE runs SET version=version+1,status=?,steps=?,failure=?,score=?,country=?,locality=?,locality_label=?,finished_at=? WHERE player=? AND day=? AND status='playing' AND version=?")
       .bind(...common,...(done?locality(req):[null,null,null]),stamp,...where);
   const {write,cookies,converted}=done&&!archive
-    ?await finishWithAttribution(req,d,ctx,update,row,stamp)
+    ?await finishWithAttribution(req,d,ctx,update,row,stamp,steps.length)
     :{write:await update.run(),cookies:[]};
   const next=await selectRun(env,row.player,row.day,archive);
   if(!next)throw new Error('Run update result missing');
@@ -378,7 +384,7 @@ async function route(req,env,ctx){
   if(path==='/api/advance')return updateRun(env,req,row,version,steps,'stopped',null,playRound,archive,ctx);
   if(typeof v.guess!=='string'||!v.guess.trim()||v.guess.length>120)return err('Enter a name up to 120 characters.',400,{run:viewRun(row,playRound,archive)});
   const attempt=textGuess(v.guess,steps,playRound.entries,directionOf(playRound));
-  if(!attempt)return err('No match. Check the spelling and try again.',422,{run:viewRun(row,playRound,archive)});
+  if(!attempt||attempt.retry)return err(attempt?.retry||'No match on this list. Try another answer.',422,{run:viewRun(row,playRound,archive)});
   if(attempt.failure)return updateRun(env,req,row,version,steps,'bust',attempt.failure,playRound,archive,ctx);
   return updateRun(env,req,row,version,attempt.steps,attempt.status,null,playRound,archive,ctx);
 }
