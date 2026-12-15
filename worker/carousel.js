@@ -15,6 +15,7 @@ import PAGE from './carousel-page.json';
 import { isBot } from './analytics.js';
 
 const ORIGIN = 'https://kytheros.app';
+const CRAWLER = /bot|crawl|spider|slurp|lighthouse|pagespeed|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|slack|inspectiontool|mediapartners|ia_archiver|archive\.org|iframely|scrapy/i;
 const { GAMES, ART } = globalThis.GameCarousel;
 
 // Every game in the network. hosts: the sites that count as that game (to leave it out of its own row and credit its clicks).
@@ -22,6 +23,14 @@ const { GAMES, ART } = globalThis.GameCarousel;
 const HOSTS = { kytheros: ['kytheros.app'], paxle: ['paxle.kytheros.app'], speedometer: ['speedometer.kytheros.app'], standard: ['standard.kytheros.app'], ladder: ['ladder.kytheros.app'], contexto: ['contexto.me'], kabloom: ['kabloom.io'] };
 const NETWORK = GAMES.map((g) => ({ ...g, hosts: HOSTS[g.id] || [new URL(g.url).hostname] }));
 const BY_ID = new Map(NETWORK.map((g) => [g.id, g]));
+// Pinned: shown first in every row (before Logan's own games) until `until`, then the normal order comes back by itself.
+// The entry stays here afterwards so links already handed out keep redirecting; delete it any time after it ends.
+const PINNED = [
+  // Logan, 2026-12-15: Five Flags first for 3 days, through Thursday Dec 17 (Pacific). Ends at midnight PT that night.
+  { id: 'fiveflags', name: 'Five Flags', kicker: 'Name the country each flag is in', url: 'https://fiveflags.gg/', image: 'https://fiveflags.gg/og-v5.jpg',
+    hosts: ['fiveflags.gg'], outside: true, until: Date.parse('2026-12-18T08:00:00Z') },
+];
+const PIN_BY_ID = new Map(PINNED.map((g) => [g.id, g]));
 // Card pictures: each game's link-preview image. Known ones are listed; for the rest the og:image on the game's home page is used.
 const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://paxle.kytheros.app/og-v2.png', standard: 'https://standard.kytheros.app/og.png' };
 
@@ -33,9 +42,13 @@ async function pickGames(who, env) {
   const [sites, sent] = await Promise.all([joinedGames(env), playersSent(env)]);
   const network = NETWORK.map((g) => withOwnLook(g, sites.get(g.id)));
   const outside = [...sites.values()].filter((r) => r.approved && !BY_ID.has(r.src) && r.url).map(outsideGame);
-  const list = [...network, ...outside].filter((g) => g.id !== who.src && g.id !== who.fromSite);
+  // A pinned game never shows in its own row: matched by id, by the site the request came from, or by the name it sent.
+  const isPinSelf = (g) => g.id === who.src || g.id === who.fromSite || g.hosts.includes(who.actual) || g.hosts.includes(who.src) || slug(g.name) === who.src || g.id === slug(who.src);
+  const pins = PINNED.filter((g) => Date.now() < g.until && !isPinSelf(g));
+  const pinned = (g) => pins.some((p) => p.id === g.id || (g.hosts || []).some((h) => p.hosts.includes(h)));
+  const list = [...network, ...outside].filter((g) => g.id !== who.src && g.id !== who.fromSite && !pinned(g));
   const others = list.filter((g) => !g.own).map((g, i) => [g, sent.get(g.id) || 0, i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).map((x) => x[0]);
-  return [...list.filter((g) => g.own), ...others];
+  return [...pins, ...list.filter((g) => g.own), ...others];
 }
 // Players each game sent to the others over the last 30 days (clicks out of its carousel).
 async function playersSent(env) {
@@ -202,6 +215,7 @@ async function pagePreview(pageUrl) {
 async function gameById(env, id) {
   const sites = await joinedGames(env);
   if (BY_ID.has(id)) return withOwnLook(BY_ID.get(id), sites.get(id));
+  if (PIN_BY_ID.has(id)) return PIN_BY_ID.get(id);
   const r = sites.get(id);
   return r && r.approved && r.url ? outsideGame(r) : null;
 }
@@ -318,7 +332,9 @@ export async function handleCarousel(request, env, ctx, url) {
       url: `${ORIGIN}/carousel/go?from=${from}&to=${encodeURIComponent(g.id)}`,
       image: imgUrl(g),
     }));
-    if (!isBot(request.headers.get('user-agent') || '') && env.DB) ctx.waitUntil(logViews(env, who, shown).catch(() => {}));
+    // A game may call this from its own server (no browser), so plain HTTP clients and an empty user agent count too.
+    // Only crawlers and link-preview bots are left out.
+    if (!CRAWLER.test(request.headers.get('user-agent') || '') && env.DB) ctx.waitUntil(logViews(env, who, shown).catch(() => {}));
     return jsonRes({ games });
   }
 
