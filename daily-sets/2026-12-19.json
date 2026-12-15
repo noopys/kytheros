@@ -1,0 +1,50 @@
+[
+  {
+    "q": "A crane lifted Claude P.’s elephant-sized rubber band ball in Detroit in 2026. To the nearest kilogram, what did it weigh?",
+    "a": 5252,
+    "unit": "kg",
+    "icon": "ball",
+    "src": "https://www.guinnessworldrecords.com/world-records/largest-rubber-band-ball",
+    "fact": "Claude worked on the ball for 11 years before Guinness verified its weight."
+  },
+  {
+    "q": "How many stairs lead from the plaza all the way to the top of the Eiffel Tower, including the section closed to the public?",
+    "a": 1665,
+    "unit": "steps",
+    "icon": "building",
+    "src": "https://paristourist.info/eiffel-tower-how-many-steps/",
+    "fact": "Visitors can climb as far as the second floor, then take an elevator to the top."
+  },
+  {
+    "q": "Simon Fannon knitted a scarf while running the 2026 London Marathon. To the nearest foot, how long was it at the finish?",
+    "a": 18,
+    "unit": "feet",
+    "icon": "trophy",
+    "src": "https://www.guinnessworldrecords.com/world-records/longest-scarf-knitted-whilst-running-a-marathon",
+    "fact": "Fannon finished the race in five hours, 48 minutes and eight seconds."
+  },
+  {
+    "q": "The pricier original iPhone launched at $599 in the U.S. What did Apple charge for the cheaper version?",
+    "a": 499,
+    "unit": "$",
+    "icon": "phone",
+    "src": "https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/",
+    "fact": "The cheaper model had 4 GB of storage. The $599 model doubled that to 8 GB."
+  },
+  {
+    "q": "Michael Jordan’s Dream Team swept the 1992 Olympics. To the nearest point, how much did Team USA win by on average?",
+    "a": 44,
+    "unit": "points",
+    "icon": "ball",
+    "src": "https://www.teamusa.com/hall-of-fame/hall-of-fame-members/1992-us-olympic-mens-basketball-team",
+    "fact": "Barcelona was the first Olympics to feature active NBA players."
+  },
+  {
+    "q": "Visitors could walk inside a record-setting gingerbread house in Texas. How many feet long was it?",
+    "a": 60,
+    "unit": "feet",
+    "icon": "candy",
+    "src": "https://www.guinnessworldrecords.com/news/2013/12/largest-gingerbread-house-for-charity-gets-us-in-the-christmas-spirit-53612",
+    "fact": "Visitors could meet Santa inside. Their admission helped raise money for charity."
+  }
+]

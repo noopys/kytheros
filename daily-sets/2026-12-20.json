@@ -1,0 +1,50 @@
+[
+  {
+    "q": "Disney stitched together a version of Let It Go from Frozen with Elsa switching languages. How many languages are in that video?",
+    "a": 25,
+    "unit": "languages",
+    "icon": "snow",
+    "src": "https://video.disney.com/watch/let-it-go-in-25-languages-4f06e85c30ce6b18db34b461",
+    "fact": "The singers keep the same melody across the language changes, so it plays like one continuous song."
+  },
+  {
+    "q": "You can build the house from Home Alone with LEGO, traps and all. How many pieces come in the set, according to its building instructions?",
+    "a": 3955,
+    "unit": "pieces",
+    "icon": "brick",
+    "src": "https://www.lego.com/en-us/service/buildinginstructions/21330",
+    "fact": "LEGO’s model also includes the tree house and the burglars’ van."
+  },
+  {
+    "q": "A message in a bottle thrown from a German ship washed up in Australia in 2018. Rounded down, how many years had passed?",
+    "a": 131,
+    "unit": "years",
+    "icon": "wave",
+    "src": "https://www.guinnessworldrecords.com/world-records/oldest-message-in-a-bottle",
+    "fact": "The bottle contained a slip explaining where and when it had been dropped in the Indian Ocean."
+  },
+  {
+    "q": "In soccer, how many yards is the penalty spot from the goal line?",
+    "a": 12,
+    "unit": "yards",
+    "icon": "target",
+    "src": "https://www.theifab.com/laws/latest/the-field-of-play/",
+    "fact": "The spot is centered between the goalposts, giving the kicker the same angle to either corner."
+  },
+  {
+    "q": "The Smithsonian’s deep-blue Hope Diamond comes in under 50 carats. To the nearest carat, how much does it weigh?",
+    "a": 46,
+    "unit": "carats",
+    "icon": "gem",
+    "src": "https://www.gia.edu/gems-gemology/summer-1989-hope-diamond-crowningshield",
+    "fact": "The unmounted diamond was weighed at 45.52 carats. It’s normally surrounded by white diamonds in its pendant."
+  },
+  {
+    "q": "The giant clock faces above Big Ben are made of milky glass. How many pieces of glass are in one face?",
+    "a": 324,
+    "unit": "pieces",
+    "icon": "clock",
+    "src": "https://www.srm.com/news-and-comment/elizabeth-tower-and-digital-construction/",
+    "fact": "Each face is seven metres wide. Behind each one, 28 bulbs light the glass."
+  }
+]

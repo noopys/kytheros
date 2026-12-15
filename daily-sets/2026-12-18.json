@@ -1,0 +1,50 @@
+[
+  {
+    "q": "In October 2026, Ron Wallace grew a pumpkin as heavy as a car. To the nearest pound, what did it weigh?",
+    "a": 3156,
+    "unit": "lb",
+    "icon": "leaf",
+    "src": "https://www.guinnessworldrecords.com/news/2026/10/pumpkinpalooza-how-the-worlds-biggest-pumpkin-record-fell-twice-in-one-week",
+    "fact": "The pumpkin broke a world record at a Rhode Island weigh-off, then became a record-setting jack-o’-lantern."
+  },
+  {
+    "q": "Artist Florentijn Hofman floated a giant yellow rubber duck in a French dock. How many metres long was its 2007 version?",
+    "a": 32,
+    "unit": "metres",
+    "icon": "bird",
+    "src": "https://www.guinnessworldrecords.com/world-records/776594-largest-bath-toy",
+    "fact": "A bathtub built to match the duck’s scale would be more than two miles long."
+  },
+  {
+    "q": "Rafting through the Grand Canyon takes days. How many miles long is the canyon, measured along the Colorado River?",
+    "a": 277,
+    "unit": "miles",
+    "icon": "wave",
+    "src": "https://www.nps.gov/grca/faqs.htm",
+    "fact": "The National Park Service measures the canyon from Lees Ferry to the Grand Wash Cliffs."
+  },
+  {
+    "q": "In December 2025, Liu Liwen set a distance record with one paper airplane throw. To the nearest metre, how far did it fly?",
+    "a": 98,
+    "unit": "metres",
+    "icon": "plane",
+    "src": "https://www.guinnessworldrecords.com/world-records/farthest-flight-by-a-paper-aircraft",
+    "fact": "The Shanghai throw stretched farther than a full American football field from goal line to goal line."
+  },
+  {
+    "q": "NASA sent photos of life on Earth into deep space on the Voyager Golden Record. How many images are on it?",
+    "a": 115,
+    "unit": "images",
+    "icon": "satellite",
+    "src": "https://science.nasa.gov/mission/voyager/golden-record-contents/images/",
+    "fact": "The records also carry sounds, including crashing surf, thunder and whale song."
+  },
+  {
+    "q": "A fire wiped out Congress’s library. How many volumes did Congress buy from Thomas Jefferson to rebuild it in 1815?",
+    "a": 6487,
+    "unit": "volumes",
+    "icon": "book",
+    "src": "https://www.loc.gov/exhibits/thomas-jeffersons-library/overview.html",
+    "fact": "A second fire on Christmas Eve in 1851 destroyed nearly two-thirds of the books Congress bought from Jefferson."
+  }
+]

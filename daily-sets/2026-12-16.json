@@ -1,0 +1,50 @@
+[
+  {
+    "q": "To the nearest Earth day, how long does Mercury take to orbit the Sun?",
+    "a": 88,
+    "unit": "days",
+    "icon": "planet",
+    "src": "https://science.nasa.gov/mercury/facts/",
+    "fact": "Mercury’s solar day, from sunrise to sunrise, takes about twice as long as its year."
+  },
+  {
+    "q": "According to the World Wildlife Fund, how many feet long can a male narwhal’s tusk grow?",
+    "a": 10,
+    "unit": "feet",
+    "icon": "whale",
+    "src": "https://www.worldwildlife.org/resources/facts/unicorn-of-the-sea-narwhal-facts/",
+    "fact": "That tusk is a single long tooth. Narwhals can dive more than a mile down when hunting."
+  },
+  {
+    "q": "To the nearest gram, how much does a 1971 Eisenhower dollar made for circulation weigh?",
+    "a": 23,
+    "unit": "g",
+    "icon": "coin",
+    "src": "https://fraser.stlouisfed.org/files/docs/publications/usmint/usmint_1971_annual-report.pdf#page=73",
+    "fact": "The circulating coin weighed 22.68 grams. Its reverse shows an eagle landing on the Moon, a nod to Apollo 11."
+  },
+  {
+    "q": "Olympia the snowwoman towered over Bethel, Maine, in 2008. To the nearest metre, how tall was she?",
+    "a": 37,
+    "unit": "m",
+    "icon": "snow",
+    "src": "https://www.guinnessworldrecords.com/world-records/tallest-snowman",
+    "fact": "Olympia stood 37.21 metres tall. Her builders used skis for eyelashes."
+  },
+  {
+    "q": "To the nearest ounce, how much does a standard Oscar statuette weigh?",
+    "a": 136,
+    "unit": "oz",
+    "icon": "trophy",
+    "src": "https://www.oscars.org/oscars/statuette",
+    "fact": "It weighs 8½ pounds. The gold knight stands on a film reel."
+  },
+  {
+    "q": "On the Golden Gate Bridge, how many feet is it from one main tower to the other?",
+    "a": 4200,
+    "unit": "feet",
+    "icon": "bridge",
+    "src": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/",
+    "fact": "The bridge is 8,981 feet long from abutment to abutment. The main span is only the stretch between its towers."
+  }
+]

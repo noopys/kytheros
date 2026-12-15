@@ -1,0 +1,50 @@
+[
+  {
+    "q": "In an Olympic swimming pool, how many metres does a swimmer travel in one length?",
+    "a": 50,
+    "unit": "m",
+    "icon": "wave",
+    "src": "https://www.worldaquatics.com/news/1980866/swimming-history-and-presentation",
+    "fact": "A pool of this length is called long course. Short-course competitions use 25-metre pools."
+  },
+  {
+    "q": "How many pounds does Philadelphia’s Liberty Bell itself weigh, excluding the clapper and yoke?",
+    "a": 2080,
+    "unit": "lb",
+    "icon": "bell",
+    "src": "https://www.nps.gov/inde/faqs.htm",
+    "fact": "The bell weighs a little over a U.S. ton even without the wooden yoke that supports it."
+  },
+  {
+    "q": "How many individual light and dark squares make up a standard chessboard?",
+    "a": 64,
+    "unit": "squares",
+    "icon": "chess",
+    "src": "https://handbook.fide.com/chapter/e012023",
+    "fact": "The board is set so each player has a light square in the near right-hand corner."
+  },
+  {
+    "q": "Disneyland built its own Matterhorn for a bobsled ride. How many feet tall is the Disneyland version?",
+    "a": 147,
+    "unit": "feet",
+    "icon": "mountain",
+    "src": "https://disneyparksblog.com/dlr/matterhorn-bobsleds-turns-65-at-disneyland/",
+    "fact": "Disney planned the mountain at roughly one hundredth the height of the original in Switzerland."
+  },
+  {
+    "q": "How many years after the U.S. ZIP Code launched in 1963 did the Postal Service introduce ZIP+4?",
+    "a": 20,
+    "unit": "years",
+    "icon": "mailbox",
+    "src": "https://about.usps.com/news/state-releases/fl/2009/fl_2009_1028a.htm",
+    "fact": "ZIP+4 arrived in 1983 and helped narrow a delivery address to a group of streets or a building."
+  },
+  {
+    "q": "To the nearest minute, how long does the Hubble Space Telescope take to orbit Earth, according to NASA?",
+    "a": 95,
+    "unit": "minutes",
+    "icon": "telescope",
+    "src": "https://science.nasa.gov/mission/hubble/overview/about-hubble/",
+    "fact": "Hubble circles Earth about 15 times per day."
+  }
+]
