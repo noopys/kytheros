@@ -57,7 +57,7 @@ async function pickGames(who, env) {
   const pinned = (g) => pins.some((p) => p.id === g.id || (g.hosts || []).some((h) => p.hosts.includes(h)));
   const list = [...network, ...outside].filter((g) => g.id !== who.src && g.id !== who.fromSite && !pinned(g));
   const clicks = (g) => rank.score.get(g.id) || 0;
-  const top = Math.max(0, ...list.map(clicks));
+  const top = Math.max(1, ...list.map(clicks)); // at least 1, so a new game still moves up when nobody has clicks yet
   const boost = (g) => {
     const first = rank.firstSeen.get(g.id), age = first && first >= LAUNCH ? (Date.now() - first) / 864e5 : Infinity;
     return age < NEW_DAYS ? top * (1 - age / NEW_DAYS) : 0;
@@ -66,11 +66,12 @@ async function pickGames(who, env) {
   return [...pins, ...ordered];
 }
 // Each game's score (players it sent out, recent days weighted more) and when it first called the carousel.
+let lastRank = null;
 async function rankInfo(env) {
   const out = { score: new Map(), firstSeen: new Map() };
   if (!env.DB) return out;
   try {
-    await ensure(env);
+    await ensure(env).catch(() => {});
     const since = new Date(Date.now() - (RANK_DAYS - 1) * 864e5).toISOString().slice(0, 10);
     const [clicks, seen] = await Promise.all([
       env.DB.prepare(`SELECT c.day, c.src, MIN(c.n, COALESCE(v.n, 0)) AS n FROM carousel_counts c
@@ -84,17 +85,25 @@ async function rankInfo(env) {
       out.score.set(x.src, (out.score.get(x.src) || 0) + x.n * Math.pow(0.5, age / HALF_LIFE_DAYS));
     }
     for (const x of seen.results || []) out.firstSeen.set(x.src, x.first_seen);
-  } catch { /* no ranking data: list order */ }
+    lastRank = out;
+  } catch { return lastRank || out; /* no ranking data: the last good one, else list order */ }
   return out;
 }
 // Games that added the tag, keyed by src. Read once per request; empty when the database isn't there.
+// A failed read used to return an empty list, which silently dropped every outside game (Five Flags) from that request's row.
+// Now it tries twice and, if the database still fails, reuses the last list this Worker read successfully.
+let lastSites = null;
 async function joinedGames(env) {
   if (!env.DB) return new Map();
-  try {
-    await ensure(env);
-    const r = await env.DB.prepare('SELECT src, claimed, actual, verified, url, image, description, page_image, page_description, approved FROM carousel_sites WHERE approved = 1 OR image IS NOT NULL OR description IS NOT NULL').all();
-    return new Map((r.results || []).map((x) => [x.src, x]));
-  } catch { return new Map(); }
+  await ensure(env).catch(() => {}); // the tables already exist; a failed setup step must not hide the list
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await env.DB.prepare('SELECT src, claimed, actual, verified, url, image, description, page_image, page_description, approved FROM carousel_sites WHERE approved = 1 OR image IS NOT NULL OR description IS NOT NULL').all();
+      lastSites = new Map((r.results || []).map((x) => [x.src, x]));
+      return lastSites;
+    } catch { /* try once more */ }
+  }
+  return lastSites || new Map();
 }
 // A network game uses the picture and description its own tag sent, but only when that came from its real site.
 function withOwnLook(g, r) {
