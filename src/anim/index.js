@@ -146,6 +146,12 @@ const SCENES = [
   { id: 'final-jeopardy', date: '2026-12-13', index: 3, text: /Final Jeopardy/i, from: 0, load: () => import('./d13-jeopardy.js') },
   { id: 'pledge-words', date: '2026-12-13', index: 4, text: /Pledge of Allegiance/i, from: 0, load: () => import('./d13-pledge.js') },
   { id: 'route66', date: '2026-12-13', index: 5, text: /original Route 66/i, from: 0, load: () => import('./d13-route66.js') },
+  { id: 'd15-whoa-yo', date: '2026-12-15', index: 0, text: /Beth Johnson/i, from: 0, load: () => import('./n36-yoyo.js') },
+  { id: 'd15-longest-baseball', date: '2026-12-15', index: 1, text: /Pawtucket Red Sox/i, from: 0, load: () => import('./n36-baseball.js') },
+  { id: 'd15-gateway-arch', date: '2026-12-15', index: 2, text: /Gateway Arch in St/i, from: 0, load: () => import('./n36-gateway.js') },
+  { id: 'd15-apollo-eagle', date: '2026-12-15', index: 3, text: /Apollo 11/i, from: 0, load: () => import('./d15-second-three.js').then(m => ({ createScene: m.apollo })) },
+  { id: 'd15-record-pizza', date: '2026-12-15', index: 4, text: /record-setting pizza Airrack/i, from: 0, load: () => import('./d15-second-three.js').then(m => ({ createScene: m.pizza })) },
+  { id: 'd15-giant-kelp', date: '2026-12-15', index: 5, text: /Giant kelp/i, from: 0, load: () => import('./d15-second-three.js').then(m => ({ createScene: m.kelp })) },
 ];
 
 const LOAD_TIMEOUT_MS = 1500;

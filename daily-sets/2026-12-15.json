@@ -1,0 +1,50 @@
+[
+  {
+    "q": "Beth Johnson built a working yo-yo so big she needed a crane to throw it. How many pounds did it weigh?",
+    "a": 4620,
+    "unit": "lb",
+    "icon": "ball",
+    "src": "https://www.guinnessworldrecords.com/world-records/largest-yo-yo",
+    "fact": "She called it the Whoa-Yo. It dropped 120 feet from the crane before bouncing back up."
+  },
+  {
+    "q": "The Pawtucket Red Sox and Rochester Red Wings played the longest game in pro baseball history. How many innings did it last?",
+    "a": 33,
+    "unit": "innings",
+    "icon": "ball",
+    "src": "https://www.mlb.com/milb/history",
+    "fact": "The teams played 32 innings in April 1981, then came back in June and finished in just one more."
+  },
+  {
+    "q": "How many feet tall is the Gateway Arch in St. Louis?",
+    "a": 630,
+    "unit": "feet",
+    "icon": "building",
+    "src": "https://www.nps.gov/jeff/planyourvisit/gateway-arch-fact-sheet.htm",
+    "fact": "The legs are just as far apart at ground level as the arch is tall."
+  },
+  {
+    "q": "To the nearest minute, how long was Apollo 11's lunar module on the Moon, from touchdown to liftoff?",
+    "a": 1296,
+    "unit": "minutes",
+    "icon": "rocket",
+    "src": "https://www.nasa.gov/history/apollo-11-mission-overview/",
+    "fact": "The Eagle stayed on the Moon for 21 hours, 36 minutes and 21 seconds. Its lower stage is still there."
+  },
+  {
+    "q": "How many pounds of marinara sauce went into the record-setting pizza Airrack and Pizza Hut made in Los Angeles in 2023?",
+    "a": 4948,
+    "unit": "lb",
+    "icon": "pizza",
+    "src": "https://www.guinnessworldrecords.com/world-records/largest-pizza",
+    "fact": "It covered nearly 1,300 square meters. The team baked it in sections and donated the pizza to local charities."
+  },
+  {
+    "q": "Giant kelp can grow tall enough to form an underwater forest. How many feet tall can it reach, according to Monterey Bay Aquarium?",
+    "a": 175,
+    "unit": "feet",
+    "icon": "leaf",
+    "src": "https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/giant-kelp",
+    "fact": "Giant kelp can grow two feet in a day under ideal conditions."
+  }
+]
