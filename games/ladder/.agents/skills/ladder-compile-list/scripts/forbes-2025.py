@@ -56,7 +56,7 @@ for i,(rank,raw,amount,country,business,industry) in enumerate(rows,1):
     assert value >= 1 and (not entries or entries[-1]['value'] >= value)
     name = raw.strip()
     aliases = list(extras.get(name,[]))
-    if name+' & family' in family_names:
+    if name+' & family' in family_names or name.replace(',','').replace('.','')+' & family' in family_names:
         aliases.extend([name+' & family',name+' and family'])
     if rank in qualifiers:
         tag = qualifiers[rank]
