@@ -6,14 +6,16 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {SCORE_WORDS,scoreText} from './score-words.mjs';
+import {TIMED_FIRST_DAY,TURN_MS} from './turn-clock.mjs';
 
 const tmp=await mkdtemp(join(tmpdir(),'ladder-worker-test-'));
 await copyFile(fileURLToPath(new URL('./worker.mjs',import.meta.url)),join(tmp,'worker.mjs'));
+await copyFile(fileURLToPath(new URL('./turn-clock.mjs',import.meta.url)),join(tmp,'turn-clock.mjs'));
 await copyFile(fileURLToPath(new URL('./analytics.mjs',import.meta.url)),join(tmp,'analytics.mjs'));
 await copyFile(fileURLToPath(new URL('./share-og.mjs',import.meta.url)),join(tmp,'share-og.mjs'));
 await copyFile(fileURLToPath(new URL('./score-words.mjs',import.meta.url)),join(tmp,'score-words.mjs'));
 await writeFile(join(tmp,'page.mjs'),'export default `<!DOCTYPE html><html><head><title>Ladder</title><meta property="og:title" content="Ladder"><meta property="og:description" content="Daily game"></head><body>Ladder fixture</body></html>`;');
-await writeFile(join(tmp,'puzzles.mjs'),`const round={label:'Fixture',metric:'Size',unit:'cm',scope:'Fixture only',source:['https://example.org/source'],entries:[{name:'North Peak',value:9,aliases:['north']},{name:'É Middle',value:7,aliases:['middle']},{name:'Same Size',value:7},{name:'Tiny',value:1}]}; export default [{title:'Fixture',blurb:'Tests',scene:'paper',rounds:[round]},{title:'Fixture Ascent',blurb:'Tests',scene:'space',rounds:[{...round,direction:'asc',ruleLabel:'Smaller → larger',startHint:'Start with a small peak.',nextHint:'Name a taller peak than'}]}];`);
+await writeFile(join(tmp,'puzzles.mjs'),`const round={label:'Fixture',metric:'Size',unit:'cm',scope:'Fixture only',source:['https://example.org/source'],entries:[{name:'North Peak',value:9,aliases:['north']},{name:'É Middle',value:7,aliases:['middle']},{name:'Same Size',value:7},{name:'Tiny',value:1}]}; const base={title:'Fixture',blurb:'Tests',scene:'paper',rounds:[round]}; export default [base,{title:'Fixture Ascent',blurb:'Tests',scene:'space',rounds:[{...round,direction:'asc',ruleLabel:'Smaller → larger',startHint:'Start with a small peak.',nextHint:'Name a taller peak than'}]},base,base,base,base];`);
 const {default:worker,getDay,dateInPacific,normalize,textGuess}=await import(pathToFileURL(join(tmp,'worker.mjs')));
 after(()=>rm(tmp,{recursive:true,force:true}));
 const sql=await readFile(new URL('./schema.sql',import.meta.url),'utf8');
@@ -344,7 +346,7 @@ test('puzzle and health expose no answers; bank never cycles',async()=>{
   assert.deepEqual(a.data.rounds[0],{label:'Fixture',metric:'Size',unit:'cm',size:4,maxScore:3,scope:'Fixture only',direction:'desc',ruleLabel:'Higher → lower',startHint:'Start with the biggest one you know.',nextHint:'Go smaller than'});
   assert.doesNotMatch(JSON.stringify(a.data),/North Peak|Tiny|alias|source/);
   a=await f.req('/api/health');
-  assert.equal(a.data.days,2);
+  assert.equal(a.data.days,6);
   assert.equal(a.status,200);
   f.env.START_DATE='2026-01-01';
   assert.equal((await f.req('/api/puzzle')).status,404);
@@ -593,9 +595,61 @@ test('rolling previews are playable without a database, account, or daily score'
   assert.equal((await play([],'tiny')).data.run.score,1);
   assert.equal((await play(['Tiny'],'north')).data.run.status,'complete');
   assert.equal((await play(['Tiny'],'tiny')).data.run.status,'bust');
-  assert.equal((await req('/preview2')).status,404);
+  assert.equal((await req('/preview6')).status,404);
   env.START_DATE=new Date(Date.parse(env.START_DATE)+86400000).toISOString().slice(0,10);
   assert.equal((await req('/preview2/api/run')).data.puzzle.day,2);
   assert.equal((await play([],'tiny')).status,409);
   assert.equal((await req('/preview/api/order')).status,404);
+});
+
+test('daily clock starts after first accepted answer and only accepted steps renew it',async(t)=>{
+  const now=Date.parse('2026-12-17T15:00:00Z'), clock=t.mock.method(Date,'now',()=>now);
+  const f=fixture(TIMED_FIRST_DAY);
+  const {cookie,row}=await f.run();
+  assert.equal(row.timed,true);
+  assert.equal(row.deadline,null);
+  const timeout=(version)=>f.req('/api/timeout',{method:'POST',cookie,body:{version}});
+  assert.equal((await timeout(0)).status,409);
+  clock.mock.mockImplementation(()=>now+60000);
+  assert.equal((await f.guess(cookie,'unknown',0)).data.run.deadline,null);
+  const {data:{run:one}}=await f.guess(cookie,'north',0);
+  assert.equal(one.deadline,now+60000+TURN_MS);
+  assert.deepEqual(one.steps,[{name:'North Peak',value:9}]);
+  clock.mock.mockImplementation(()=>one.deadline-1);
+  assert.equal((await timeout(1)).data.run.status,'playing','no premature timeout');
+  assert.equal((await f.guess(cookie,'unknown',1)).data.run.deadline,one.deadline);
+  const {data:{run:two}}=await f.guess(cookie,'middle',1);
+  assert.equal(two.deadline,one.deadline-1+TURN_MS);
+  assert.equal((await f.guess(cookie,'same size',2)).data.run.deadline,two.deadline);
+  clock.mock.mockImplementation(()=>two.deadline);
+  const late=await f.guess(cookie,'tiny',2);
+  assert.equal(late.data.run.status,'stopped');
+  assert.equal(late.data.run.score,2);
+  assert.equal(late.data.run.deadline,null);
+  assert.deepEqual(late.data.run.failure,{reason:'timeout'});
+  assert.equal(f.native.prepare('SELECT finished_at FROM runs').get().finished_at,two.deadline);
+  assert.equal((await timeout(2)).status,409);
+});
+
+test('countdown survives reload and expired tries are finalized once',async(t)=>{
+  const now=Date.parse('2026-12-17T15:00:00Z'),clock=t.mock.method(Date,'now',()=>now);
+  const f=fixture(TIMED_FIRST_DAY);
+  const {cookie}=await f.run();
+  const first=(await f.guess(cookie,'north',0)).data.run;
+  clock.mock.mockImplementation(()=>now+1000);
+  assert.equal((await f.req('/api/run',{cookie})).data.run.deadline,first.deadline);
+  clock.mock.mockImplementation(()=>first.deadline+1);
+  const results=await Promise.all([f.req('/api/run',{cookie}),f.req('/api/run',{cookie})]);
+  for(const r of results)assert.equal(r.data.run.failure.reason,'timeout');
+  assert.equal(f.native.prepare('SELECT version FROM runs').get().version,2);
+  assert.equal((await f.req('/api/ranks',{cookie})).status,200);
+});
+
+test('timer does not rewrite previous daily rules',async(t)=>{
+  t.mock.method(Date,'now',()=>Date.parse('2026-12-16T15:00:00Z'));
+  const f=fixture(4);
+  const {cookie,row}=await f.run();
+  assert.ok(!row.timed);
+  const next=(await f.guess(cookie,'north',0)).data.run;
+  assert.ok(!next.timed && !Object.hasOwn(next,'deadline'));
 });

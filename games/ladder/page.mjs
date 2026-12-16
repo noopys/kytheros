@@ -3,6 +3,7 @@ import style from './style.mjs';
 import {mark} from './identity.mjs';
 import distributionChart from './score-distribution.mjs';
 import {SCORE_WORDS} from './score-words.mjs';
+import {TURN_MS} from './turn-clock.mjs';
 import archive from './archive-ui.mjs';
 import motionA from './motion-a.mjs';
 import motionB from './motion-b.mjs';
@@ -120,7 +121,11 @@ body.keys-tight main{padding-top:3px}
 <section class="card loading" id="loading"><p id="load-status" role="status">Setting up today’s ladder…</p><button id="retry" class="minor" type="button" hidden>Try again</button><a class="minor" id="back-to-daily" href="/" hidden>Play today’s ladder</a></section>
 <section class="card" id="game" hidden aria-label="Your turn">
 <p class="typing-rule" id="typing-rule"></p>
-<p class="hint" id="hint"></p>
+<div class="turn-prompt"><p class="hint" id="hint"></p>
+<div id="turn-clock" class="turn-clock" role="timer" aria-live="off" hidden>
+<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="clock-track" cx="18" cy="18" r="15"/><circle id="clock-sweep" cx="18" cy="18" r="15" pathLength="100"/></svg>
+<span id="clock-seconds" aria-hidden="true"></span><span id="clock-label" class="sr"></span>
+</div></div>
 <form id="guess-form" autocomplete="off">
 <label class="sr" for="guess">Your answer</label>
 <div class="guess-row"><input id="guess" name="guess" aria-describedby="round-num round-direction hint feedback" maxlength="120" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Type an answer" required><button type="submit" class="primary" id="submit">Submit</button></div>
@@ -151,7 +156,7 @@ ${archive.resultButton}
 <p class="sr" id="play-announce" role="status" aria-atomic="true"></p>
 </main></div>
 <dialog id="help-dialog" class="dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">How to play</h2><button class="icon-btn close-dialog" type="button" aria-label="Close instructions">×</button></div>
-<ol class="how"><li id="help-prompt">Type one name at a time in the order shown.</li><li>Each correct name earns one point. You can skip ahead, but you can’t come back for skipped points.</li><li>Going the wrong way or repeating a name ends the game. You keep your points. Ties and unrecognized names are free retries.</li></ol>
+<ol class="how"><li id="help-prompt">Type one name at a time in the order shown.</li><li>Each correct name earns one point. You can skip ahead, but you can’t come back for skipped points.</li><li>Going the wrong way or repeating a name ends the game. You keep your points. Ties and unrecognized names are free retries.</li><li id="clock-help" hidden>No clock on your first answer. Then you have 15 seconds after each accepted answer. A retry doesn’t reset the clock.</li></ol>
 <p class="how-foot">Choose Finish when you’re out of ideas. A new category opens at midnight Pacific.</p></dialog>
 ${archive.html}
 <script>
@@ -215,7 +220,48 @@ ${archive.html}
   const metricNumber = new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
   const rungValue = (value,unit) => unit?metricNumber.format(value)+' '+unit:String(value);
   const previewPath=location.pathname.match(/^\/preview(?:[1-9]\d*)?(?=\/?$)/)?.[0];
+  const turnMs=${TURN_MS};
+  let clockStart,clockFrame=0,clockWake=0,clockBackoff=0;
+  function cancelClockTick(){
+    cancelAnimationFrame(clockFrame); clearTimeout(clockWake);
+    clockFrame=clockWake=0;
+  }
+  function tickClock(){
+    cancelClockTick();
+    const dial=$('turn-clock');
+    if(run?.status!=='playing'||!clockStart||!run.timed||!run.deadline){
+      dial.hidden=true;
+      dial.classList.remove('is-urgent');
+      return;
+    }
+    dial.hidden=false;
+    const left=Math.max(0,clockStart.left-Math.max(performance.now()-clockStart.monotonic,Date.now()-clockStart.wall));
+    const seconds=Math.ceil(left/1000);
+    const arc=reduced()?seconds*1000:left;
+    $('clock-sweep').style.strokeDashoffset=String(100*(1-Math.min(1,arc/turnMs)));
+    if($('clock-seconds').textContent!==String(seconds)){
+      $('clock-seconds').textContent=seconds;
+      $('clock-label').textContent=seconds+' second'+(seconds===1?'':'s')+' left';
+    }
+    dial.classList.toggle('is-urgent',seconds<=5);
+    if(left===0&&!busy&&performance.now()>=clockBackoff){
+      clockBackoff=performance.now()+500;
+      void mutate('/api/timeout',{});
+      return;
+    }
+    if(!document.hidden&&!reduced()&&left>0)clockFrame=requestAnimationFrame(tickClock);
+    else clockWake=setTimeout(tickClock,left>0?Math.max(25,left-(seconds-1)*1000):250);
+  }
+  function syncClock(state,elapsed){
+    const left=state?.timed&&Number.isFinite(state.deadline)&&Number.isFinite(state.serverNow)
+      ?Math.max(0,state.deadline-state.serverNow-Math.min(500,elapsed/2)):null;
+    clockStart=left===null?null:{left,monotonic:performance.now(),wall:Date.now()};
+  }
+  document.addEventListener('visibilitychange',tickClock);
+  window.addEventListener('pageshow',tickClock);
+  window.addEventListener('online',()=>{clockBackoff=0;tickClock();});
   async function request(path, body) {
+    const started=performance.now();
     if(previewPath){
       path=previewPath+path;
       if(body)body.names=run.steps.map(s=>s.name);
@@ -223,6 +269,7 @@ ${archive.html}
     const response=await fetch(path,{cache:'no-store',credentials:'same-origin',...(body===undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
     let result; try{result=await response.json()}catch{throw new Error('Couldn’t reach the game. Try again.')}
     if(!response.ok && !result.run) throw Object.assign(new Error(result.error||'Couldn’t reach the game. Try again.'),{httpStatus:response.status});
+    if(result.run)syncClock(result.run,performance.now()-started);
     return result;
   }
   function view(name) {
@@ -364,6 +411,8 @@ ${archive.html}
     $('blurb').textContent=puzzle.blurb||'';
     $('blurb').hidden=run.status!=='playing'||!puzzle.blurb;
     applyDiorama(puzzle.scene,run.score,!!opts.fresh);
+    $('clock-help').hidden=!run.timed;
+    tickClock();
     if(run.status==='playing'){
       view('game');
       const order=round.ruleLabel||(ascending?'lowest → highest':'highest → lowest');
@@ -380,6 +429,7 @@ ${archive.html}
       else hint.textContent=round.startHint||(ascending?'Start at the low end.':'Start at the high end.');
       document.querySelector('.climb').hidden=!steps.length;
       $('tip').hidden=!!steps.length;
+      $('tip').textContent=run.timed?'First answer untimed. Then you have 15 seconds each.':'One point per answer. You can skip ahead, but going back or repeating ends your run.';
       $('climb-count').textContent=scoreText(run.score||0);
       const left=Number.isFinite(run.remaining)?run.remaining:(steps.length?null:round.maxScore);
       $('climb-left').textContent=Number.isFinite(left)?amount(left)+' still possible':'';
@@ -393,7 +443,8 @@ ${archive.html}
     view('result');
     const f=run.failure;
     $('result-title').textContent=scoreText(run.score||0);
-    if(run.status==='bust')$('result-desc').textContent=whyRunEnded(f,last,puzzle.scene);
+    if(f?.reason==='timeout')$('result-desc').textContent='Time’s up. Your score is saved.';
+    else if(run.status==='bust')$('result-desc').textContent=whyRunEnded(f,last,puzzle.scene);
     else if(run.status==='complete')$('result-desc').textContent=run.score===round.maxScore?'Perfect order. You got every possible point.':'Nothing comes after '+last.name+' in this order.';
     else $('result-desc').textContent=previewPath?'Preview finished.':archiveMode?'Your practice score is saved.':'You stopped here, and your score is saved.';
     $('result-desc').hidden=false;
@@ -419,7 +470,7 @@ ${archive.html}
     }
     if(!archiveMode&&!previewPath){refreshResultRanks();showRecommendations();window.LadderArchive?.refresh();tickFoot();}
     else {$('result-comparison').hidden=true;$('best-section').hidden=true;$('foot').textContent='A new ladder every midnight Pacific';}
-    if(opts.refocus){$('result-title').focus({preventScroll:true});window.scrollTo(0,0);}
+    if(opts.refocus){if($('help-dialog').open)$('help-dialog').close();$('result-title').focus({preventScroll:true});window.scrollTo(0,0);}
   }
   async function load(){
     view('loading'); $('load-status').textContent='Setting up today’s ladder…'; $('retry').hidden=true; $('back-to-daily').hidden=true;
@@ -475,25 +526,27 @@ ${archive.html}
       if(value.run)run=value.run;
       if(previewPath)try{sessionStorage.setItem('preview-'+run.day,JSON.stringify(run));}catch{}
       if(!value.error&&path==='/api/guess'&&input.value===submitted&&!composing)input.value='';
-      render({notice:value.error||value.notice||'',refocus:true,fresh:run.score>before});
+      render({notice:value.error||value.notice||'',refocus:path!=='/api/timeout'||run.status!=='playing',fresh:run.score>before});
       if(oldStatus==='playing'&&run.status==='bust')animateSetback('scene-bust');
       if(value.error&&run.status==='playing'){
         if(input.value===submitted&&!composing)input.select();
         if(path==='/api/guess')animateSetback('scene-miss');
         announcement=value.error;
       }else if(run.status==='playing'&&run.score>before){
-        announcement='Accepted. '+scoreText(run.score)+'. '+$('hint').textContent;
+        announcement='Accepted. '+scoreText(run.score)+'. '+(run.timed?'15 seconds. ':'')+$('hint').textContent;
       }
     } catch (err) {
       const stale=err.httpStatus===409;
+      if(path==='/api/timeout')clockBackoff=performance.now()+(stale?60000:2500);
       $('feedback').textContent=err.message||'Your answer wasn’t sent. Try again.';
       announcement=$('feedback').textContent;
       $('reload-ladder').hidden=!stale;
       if(stale)$('reload-ladder').focus({preventScroll:true});
-      else input.focus({preventScroll:true});
+      else if(path!=='/api/timeout')input.focus({preventScroll:true});
     } finally {
       setBusy(false);
       $('play-announce').textContent=announcement;
+      tickClock();
       window.dispatchEvent(new Event('ladder:fit-keyboard'));
     }
   }

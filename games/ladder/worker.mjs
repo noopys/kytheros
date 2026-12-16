@@ -2,6 +2,7 @@ import shareImage from './share-og.mjs';
 import page from './page.mjs';
 import puzzles from './puzzles.mjs';
 import {scoreText} from './score-words.mjs';
+import {isTimedDaily,TURN_MS} from './turn-clock.mjs';
 import {track,landingCookies,firstTouch,sharedVisit,clearShared,shareLanding,finishWithAttribution} from './analytics.mjs';
 
 const CANONICAL = 'https://ladder.kytheros.app';
@@ -117,7 +118,14 @@ async function session(req,env,day,create=false){
   if(!row)throw new Error('Could not re-read run');
   return {row,player,setCookie,created:!!write.meta?.changes};
 }
-function stepsOf(row) { return JSON.parse(row.steps); }
+function storedSteps(row) { return JSON.parse(row.steps); }
+// Keep persisted timing metadata out of answer history, best runs, and share data.
+function stepsOf(row) { return storedSteps(row).map(({name,value})=>({name,value})); }
+function turnDeadline(row){
+  if(row.status!=='playing'||!isTimedDaily(row.day))return null;
+  const deadline=storedSteps(row).at(-1)?.deadline;
+  return Number.isSafeInteger(deadline)?deadline:null;
+}
 function follows(value,last,direction) { return direction==='asc'?value>last:value<last; }
 // Two entries with the same value offer different answers, but only one point.
 function remainingCount(entries,last,direction) {
@@ -126,8 +134,10 @@ function remainingCount(entries,last,direction) {
   return values.size;
 }
 function viewRun(row,round,archive=false){
-  const steps=stepsOf(row);
+  const steps=stepsOf(row), timed=!archive&&isTimedDaily(row.day);
+  const deadline=timed?turnDeadline(row):null;
   return {
+    ...(timed?{timed:true,deadline,serverNow:Date.now()}:{}),
     day:row.day, version:row.version, status:row.status, score:row.score, round:0, steps, ...(archive?{archive:true}:{}),
     failure:row.failure?JSON.parse(row.failure):null,
     remaining:row.status==='playing'?remainingCount(round.entries,steps.at(-1)?.value,directionOf(round)):null,
@@ -206,9 +216,11 @@ function isSameSite(req,url,env) {
   return req.headers.get('sec-fetch-site')!=='cross-site'&&(!origin||origin===url.origin||origin===canonical);
 }
 async function updateRun(env,req,row,expected,steps,status,failure,round,archive=false,ctx){
-  const done=status!=='playing';
-  const common=[status,JSON.stringify(steps),failure?JSON.stringify(failure):null,steps.length];
-  const stamp=done?Date.now():null, where=[row.player,row.day,expected];
+  const done=status!=='playing', now=Date.now();
+  const timed=!archive&&isTimedDaily(row.day);
+  const saved=timed&&!done?steps.map((step,i)=>i===steps.length-1?{...step,deadline:now+TURN_MS}:step):steps;
+  const common=[status,JSON.stringify(saved),failure?JSON.stringify(failure):null,steps.length];
+  const stamp=done?(failure?.reason==='timeout'?turnDeadline(row):now):null, where=[row.player,row.day,expected];
   const d=db(env);
   const update=archive?d.prepare("UPDATE archive_runs SET version=version+1,status=?,steps=?,failure=?,score=?,finished_at=? WHERE player=? AND day=? AND status='playing' AND version=?")
     .bind(...common,stamp,...where)
@@ -225,9 +237,12 @@ async function updateRun(env,req,row,expected,steps,status,failure,round,archive
       if(row.score===0)track(env,ctx,req,row,'game_started');
       track(env,ctx,req,row,'question_answered',{question:steps.length});
     }
-    if(done)track(env,ctx,req,row,'game_finished',{score:steps.length,outcome:status,...firstTouch(req),...(converted?{via_share:true}:{})});
+    if(done)track(env,ctx,req,row,'game_finished',{score:steps.length,outcome:failure?.reason==='timeout'?'timeout':status,...firstTouch(req),...(converted?{via_share:true}:{})});
   }
   return withCookies(json({run:viewRun(next,round,archive)}),cookies);
+}
+function timeoutRun(env,req,row,round,ctx){
+  return updateRun(env,req,row,row.version,stepsOf(row),'stopped',{reason:'timeout'},round,false,ctx);
 }
 async function rankings(env,row,day,unlocked){
   const sql=db(env);
@@ -359,6 +374,7 @@ async function preview(req,env,url,calendar,offset,api){
 }
 
 async function route(req,env,ctx){
+  const arrivedAt=Date.now();
   const u=new URL(req.url), {pathname:path}=u;
   const calendar=getDay(env.START_DATE??START_DATE);
   const ahead=path.match(/^\/preview([1-9]\d*)?(?:\/api\/(run|guess|advance))?\/?$/);
@@ -423,11 +439,17 @@ async function route(req,env,ctx){
       if(!round)return err('There is no new ladder today.',404);
       if(path==='/api/puzzle')return json(publicPuzzle(puzzle,day,date));
       if(req.method==='HEAD')return json({});
-      const {row,setCookie,created}=await session(req,env,day,true);
+      let {row,setCookie,created}=await session(req,env,day,true);
       if(created)track(env,ctx,req,row,'visit_server',{path:'/',...firstTouch(req)});
       const cookies=setCookie?[setCookie]:[];
       // A friend's share link was opened in this browser: record it once, with the same anonymous id as the games that follow.
       if(sharedVisit(req)){track(env,ctx,req,row,'share_link_opened');cookies.push(clearShared());}
+      const deadline=turnDeadline(row);
+      if(deadline!==null&&arrivedAt>=deadline){
+        const out=await timeoutRun(env,req,row,round,ctx);
+        for(const cookie of out.headers.getAll?.('Set-Cookie')??out.headers.getSetCookie())cookies.push(cookie);
+        row=await selectRun(env,row.player,row.day);
+      }
       return withCookies(json({run:viewRun(row,round),puzzle:publicPuzzle(puzzle,day,date)}),cookies);
     }
     if(path==='/api/ranks'){
@@ -436,7 +458,7 @@ async function route(req,env,ctx){
     }
     return err('Not found.',404);
   }
-  if(!['/api/guess','/api/advance','/api/share','/api/share/confirm'].includes(path))return err('Not found.',404);
+  if(!['/api/guess','/api/advance','/api/timeout','/api/share','/api/share/confirm'].includes(path))return err('Not found.',404);
   if(req.method!=='POST')return json({error:'Method not allowed.'},405,{Allow:'POST'});
   if(!isSameSite(req,u,env))return err('Invalid origin.',403);
   const {v,error}=await bodyOf(req); if(error)return error;
@@ -461,6 +483,12 @@ async function route(req,env,ctx){
   const {version}=v;
   if(!Number.isSafeInteger(version)||version<0)return err('Invalid run version.',400);
   if(row.status!=='playing'||row.version!==version)return err('Your ladder changed in another tab.',409,{run:viewRun(row,playRound,archive)});
+  const deadline=archive?null:turnDeadline(row);
+  if(deadline!==null&&arrivedAt>=deadline)return timeoutRun(env,req,row,playRound,ctx);
+  if(path==='/api/timeout'){
+    if(deadline===null)return err('There is no countdown yet.',409,{run:viewRun(row,playRound,archive)});
+    return json({run:viewRun(row,playRound,archive)});
+  }
   const steps=stepsOf(row);
   if(path==='/api/advance')return updateRun(env,req,row,version,steps,'stopped',null,playRound,archive,ctx);
   if(typeof v.guess!=='string'||!v.guess.trim()||v.guess.length>120)return err('Enter a name up to 120 characters.',400,{run:viewRun(row,playRound,archive)});

@@ -40,6 +40,14 @@ h1{font:730 clamp(28px,6.15vw,43px)/1.08 var(--display);letter-spacing:-.046em;t
 #blurb,.hint{font-size:15px;line-height:1.42;color:var(--muted);margin-top:5px;text-wrap:pretty}
 .hint{color:var(--ink);font-weight:600;font-size:16px;margin:0 0 9px}
 .hint strong{color:var(--rust-deep);font-weight:750}
+.turn-prompt:has(.turn-clock:not([hidden])){display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.turn-prompt:has(.turn-clock:not([hidden])) .hint{flex:1;min-width:0;margin:0}
+.turn-clock{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;margin-left:auto;color:var(--ink);font:720 14px/1 var(--body);font-variant-numeric:tabular-nums}
+.turn-clock svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:2.25}
+.clock-track{stroke:var(--line)}
+#clock-sweep{stroke:var(--moss);stroke-dasharray:100;stroke-linecap:round;transform-origin:50% 50%;transform:rotate(-90deg)}
+.turn-clock.is-urgent{color:var(--rust-deep)}
+.turn-clock.is-urgent #clock-sweep{stroke:currentColor}
 .guess-row{gap:9px}
 #guess{flex:1;min-width:0;min-height:54px;border:1.5px solid #919ba5;border-radius:10px;background:var(--paper-hi);padding:11px 15px;line-height:1.25;font-size:18px}
 #guess:focus{outline:2px solid var(--ink);outline-offset:-2px}
