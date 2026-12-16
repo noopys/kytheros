@@ -420,8 +420,9 @@ async function handleRequest(request, env, ctx, url) {
     if (click && (request.method === 'GET' || request.method === 'HEAD')) return redirectClick(request, env, click[1], request.method === 'GET');
     const sharePath = url.pathname.match(/^\/s\/([^/]+)\/?$/);
     if (sharePath && (request.method === 'GET' || request.method === 'HEAD')) return redirectShare(request, env, sharePath[1], request.method === 'GET', ctx);
+    if (/^\/(carousel-ads|carousel-add|carousel_adds|carouseladds|carousel-adds\.html)\/?$/i.test(url.pathname)) return Response.redirect(url.origin + '/carousel-adds', 302); // common misspellings
     if (url.pathname === '/carousel-adds' || url.pathname === '/carousel-adds/') {
-      try { return await handleCarouselAdds(request, env, url); } catch (e) { return bad('server error', 500); }
+      try { return await handleCarouselAdds(request, env, url); } catch (e) { console.error('carousel-adds failed', e); return bad('server error', 500); }
     }
     if (url.pathname === '/carousel' || url.pathname.startsWith('/carousel/')) {
       try { const r = await handleCarousel(request, env, ctx, url); if (r) return r; } catch (e) { return bad('server error', 500); }

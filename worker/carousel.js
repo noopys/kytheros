@@ -312,12 +312,21 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #2a3270}th{color:
 // One entry per site: rows for the same site (e.g. a game that called by name and later by address) are merged, and
 // requests with no game name and no site are left out. Each game shows the players it sent out and the players it got.
 async function adds(env) {
-  await ensure(env);
-  const [rows, links, flows] = await Promise.all([
+  await ensure(env).catch((e) => console.error('carousel-adds: ensure failed', e)); // the tables exist already
+  const read = () => Promise.all([
     env.DB.prepare("SELECT * FROM carousel_sites WHERE src != 'carousel-page' ORDER BY last_seen DESC").all().then((r) => r.results || []),
     env.DB.prepare('SELECT * FROM carousel_links ORDER BY last_click DESC').all().then((r) => r.results || []),
     env.DB.prepare("SELECT src, dst, SUM(n) AS n FROM carousel_counts WHERE kind = 'click' AND src != dst GROUP BY src, dst").all().then((r) => r.results || []),
   ]);
+  let data;
+  try { data = await read(); } catch (e) {
+    console.error('carousel-adds: read failed, retrying', e);
+    try { data = await read(); } catch (e2) {
+      console.error('carousel-adds: read failed twice', e2);
+      return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carousel adds</title><body style="background:#0b1030;color:#e9ecff;font:16px system-ui;padding:24px">The numbers could not be loaded just now. Refresh in a moment.</body>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '5' } });
+    }
+  }
+  const [rows, links, flows] = data;
   const ago = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   const siteOf = (s) => (BY_ID.has(s.src) ? BY_ID.get(s.src).hosts[0] : '') || hostOf(s.url || '') || clean(s.actual);
   const looksLikeHost = (t) => /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(t || '');
