@@ -317,7 +317,7 @@ function sharePage(base,code,result){
     +'<meta property="og:url" content="'+escapeHtml(base+'/s/'+code)+'">'
     +'<meta property="og:image" content="'+escapeHtml(base+'/share-card.png')+'">'
     +'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-    +'<meta property="og:image:alt" content="Ladder. A paper landscape with a winding trail.">'
+    +'<meta property="og:image:alt" content="Ladder. A tabletop arcade, mechanical solar system and lighthouse.">'
     +'<meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex">';
   return page.replace(/<meta\s+[^>]*\bproperty\s*=\s*["']og:(?:title|description|url)["'][^>]*>/gi,'')
     .replace(/<title>.*?<\/title>/is,'<title>Ladder #'+result.day+' | Shared score</title>')
