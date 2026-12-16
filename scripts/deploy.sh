@@ -20,6 +20,10 @@ trap cleanup EXIT
 scripts/ensure-node-modules.sh
 cd "$WT"; ln -s /workspace/kytheros/node_modules node_modules
 env -u GITHUB_TOKEN_PAXLE -u GITHUB_TOKEN_KYTHEROS npm run build >/dev/null   # build runs repo code (may be a contributor's): keep the GitHub tokens out of its env
+# Build Ladder while the clean checkout still has Three.js and esbuild.
+# Preserve the independent release gate if its art fails to compile.
+ladder_built=1
+env -u GITHUB_TOKEN_PAXLE -u GITHUB_TOKEN_KYTHEROS node games/ladder/build.mjs || ladder_built=0
 rm node_modules; mkdir -p node_modules/.cache
 "$WR" d1 migrations list kytheros --remote 2>/dev/null | grep -q "No migrations to apply" || echo "WARN: pending D1 migrations; apply them deliberately (deploy-notes), not applied here"
 PREV=$("$WR" deployments list --name kytheros 2>/dev/null | grep -o '(100%) [0-9a-f-]*' | tail -1 | cut -c8-)
@@ -47,9 +51,11 @@ LADDER_TREE=$(git rev-parse HEAD:games/ladder 2>/dev/null || true)
 ladder_log() { grep -v -i -E "token|secret" | sed 's/Current Version ID/Ladder version ID/' || true; }
 if [ -z "$LADDER_TREE" ] || [ "$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('tree',''))" "$LADDER_SYNC" 2>/dev/null)" = "$LADDER_TREE" ]; then
   echo "ladder: unchanged, not deployed"
-elif node -e "require('node:sqlite')" 2>/dev/null && ! (cd games/ladder && node --test test-backend.mjs > /tmp/ladder-test-$SHA.log 2>&1); then
+elif [ "$ladder_built" != 1 ]; then
+  echo "WARN: Ladder miniature build failed; Ladder not deployed"
+elif node -e "require('node:sqlite')" 2>/dev/null && ! (cd games/ladder && node --test test-backend.mjs test-bank.mjs > /tmp/ladder-test-$SHA.log 2>&1); then
   echo "WARN: ladder backend tests failed; Ladder not deployed (log /tmp/ladder-test-$SHA.log)"
-elif LOUT=$("$WR" deploy -c games/ladder/wrangler.jsonc 2>&1); then
+elif LOUT=$(LADDER_PREBUILT=1 "$WR" deploy -c games/ladder/wrangler.jsonc 2>&1); then
   echo "$LOUT" | ladder_log
   python3 - "$LADDER_TREE" "$FULL" "$LADDER_SYNC" <<'PY'
 import json, sys, datetime
