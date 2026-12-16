@@ -72,7 +72,6 @@ async function rankInfo(env) {
   const out = { score: new Map(), firstSeen: new Map() };
   if (!env.DB) return out;
   try {
-    await ensure(env).catch(() => {});
     const since = new Date(Date.now() - (RANK_DAYS - 1) * 864e5).toISOString().slice(0, 10);
     const [clicks, seen] = await Promise.all([
       env.DB.prepare(`SELECT c.day, c.src, MIN(c.n, COALESCE(v.n, 0)) AS n FROM carousel_counts c
@@ -96,9 +95,9 @@ async function rankInfo(env) {
 let lastSites = null;
 async function joinedGames(env) {
   if (!env.DB) return new Map();
-  await ensure(env).catch((e) => console.error('carousel: table setup failed', String(e && e.message || e))); // tables exist; never hide the list
   for (let i = 0; i < 2; i++) {
     try {
+      if (i) await ensure(env).catch(() => {}); // only after a failed read: the tables exist, and the check costs a trip to the database
       const r = await env.DB.prepare('SELECT src, claimed, actual, verified, url, image, description, page_image, page_description, approved FROM carousel_sites WHERE approved = 1 OR image IS NOT NULL OR description IS NOT NULL').all();
       lastSites = new Map((r.results || []).map((x) => [x.src, x]));
       lastSites.state = i ? 'retry' : 'live';
@@ -169,11 +168,7 @@ function ensure(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS carousel_counts (day TEXT NOT NULL, kind TEXT NOT NULL, src TEXT NOT NULL, dst TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, src, dst))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS carousel_links (code TEXT PRIMARY KEY, clicks INTEGER NOT NULL DEFAULT 0, first_click INTEGER NOT NULL, last_click INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS carousel_sites (src TEXT PRIMARY KEY, claimed TEXT, actual TEXT, verified INTEGER NOT NULL DEFAULT 0, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, loads INTEGER NOT NULL DEFAULT 0, url TEXT, image TEXT, description TEXT, page_image TEXT, page_description TEXT, approved INTEGER NOT NULL DEFAULT 0)'),
-  ]).then(() => env.DB.batch([
-    // One-off: remove the "Cool Game" test entry from 2026-12-13 (it never came from a real site). Safe to delete this later.
-    env.DB.prepare("DELETE FROM carousel_counts WHERE (src = 'cool-game' OR dst = 'cool-game') AND EXISTS (SELECT 1 FROM carousel_sites WHERE src = 'cool-game' AND COALESCE(actual, '') = '')"),
-    env.DB.prepare("DELETE FROM carousel_sites WHERE src = 'cool-game' AND COALESCE(actual, '') = ''"),
-  ])).catch((e) => { ready = null; throw e; });
+  ]).catch((e) => { ready = null; throw e; });
   return ready;
 }
 const bump = (env, kind, src, dst) => env.DB.prepare('INSERT INTO carousel_counts (day, kind, src, dst, n) VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT (day, kind, src, dst) DO UPDATE SET n = n + 1').bind(today(), kind, src, dst);
@@ -312,9 +307,7 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #2a3270}th{color:
 // One entry per site: rows for the same site (e.g. a game that called by name and later by address) are merged, and
 // requests with no game name and no site are left out. Each game shows the players it sent out and the players it got.
 async function adds(env, url) {
-  const t0 = Date.now();
-  await ensure(env).catch((e) => console.error('carousel-adds: ensure failed', e)); // the tables exist already
-  const t1 = Date.now();
+  const t0 = Date.now(), t1 = t0; // no table check up front: the tables exist, and the check cost ~300 ms on the first load after each deploy
   const read = () => Promise.all([
     env.DB.prepare("SELECT * FROM carousel_sites WHERE src != 'carousel-page' ORDER BY last_seen DESC").all().then((r) => r.results || []),
     env.DB.prepare('SELECT * FROM carousel_links ORDER BY last_click DESC').all().then((r) => r.results || []),
@@ -323,6 +316,7 @@ async function adds(env, url) {
   let data;
   try { data = await read(); } catch (e) {
     console.error('carousel-adds: read failed, retrying', e);
+    await ensure(env).catch(() => {});
     try { data = await read(); } catch (e2) {
       console.error('carousel-adds: read failed twice', e2);
       return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carousel adds</title><body style="background:#0b1030;color:#e9ecff;font:16px system-ui;padding:24px">The numbers could not be loaded just now. Refresh in a moment.</body>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '5' } });
