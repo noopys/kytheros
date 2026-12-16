@@ -134,10 +134,38 @@ function viewRun(row,round,archive=false){
     ...(row.status==='playing'?{}:{sources:Array.isArray(round.source)?round.source:round.source?[round.source]:[]}),
   };
 }
+// Frozen round arrays can be reused across requests. A collision is a free
+// retry even if an unchecked future edition slips through review.
+const lookups=new WeakMap();
+function lookup(entries){
+  if(lookups.has(entries))return lookups.get(entries);
+  const byName=new Map();
+  for(const entry of entries){
+    for(const name of [entry.name,...(entry.aliases??[])]){
+      const key=normalize(name);
+      byName.set(key,byName.has(key)&&byName.get(key)!==entry ? null : entry);
+    }
+  }
+  // Reserve an unqualified homonym for a follow-up, never the first row.
+  const qualifiers=new Map();
+  for(const {name} of entries){
+    const match=name.match(/^(.+) \(([^()]+)\)$/);
+    if(!match)continue;
+    const base=normalize(match[1]);
+    if(!qualifiers.has(base))qualifiers.set(base,[]);
+    qualifiers.get(base).push(match[2]);
+  }
+  for(const [base,choices] of qualifiers)if(choices.length>1&&!byName.has(base))
+    byName.set(base,{retry:'Which one? Add '+choices.join(' or ')+' to the name.'});
+  lookups.set(entries,byName);
+  return byName;
+}
 function textGuess(guess,steps,entries,direction='desc') {
   const key=normalize(guess);
   if(!key)return null;
-  const target=entries.find(e=>[e.name,...(e.aliases??[])].some(alias=>normalize(alias)===key));
+  const target=lookup(entries).get(key);
+  if(target===null)return {retry:'That name fits several entries. Try a fuller name.'};
+  if(target?.retry)return target;
   if(!target)return null;
   const {name,value}=target;
   const last=steps.at(-1);

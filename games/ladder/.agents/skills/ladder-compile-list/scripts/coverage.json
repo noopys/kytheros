@@ -1,0 +1,14 @@
+[
+  ["geography",23,23,"desc","largest → smallest"],
+  ["money",10,10,"desc","highest → lowest"],
+  ["space",8,8,"asc","smallest → largest"],
+  ["arcade",12,12,"desc","most → fewest"],
+  ["states",50,50,"asc","fewest → most"],
+  ["parks",63,63,"desc","most → fewest"],
+  ["lakes",5,5,"desc","largest → smallest"],
+  ["basketball",560,426,"asc","fewest → most"],
+  ["cinema",200,200,"desc","highest → lowest"],
+  ["airports",100,100,"desc","most → fewest"],
+  ["animation",10,10,"asc","earliest → latest"],
+  ["money",3028,247,"desc","highest → lowest"]
+]

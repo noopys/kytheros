@@ -1,17 +1,18 @@
+import billionaires from './data/forbes-2025.mjs';
 // Ladder: server-side daily puzzle bank. Do not import into the browser bundle.
 // See puzzles-sources.md for scope, provenance, and authoring rules.
 export default [
   {
     "title": "North American countries",
-    "blurb": "Use land area, not total area. Independent countries only; Central America and the Caribbean count.",
+    "blurb": "All 23 independent countries, including Central America and the Caribbean.",
     "scene": "geography",
     "rounds": [
       {
         "label": "Name a North American country",
-        "metric": "Land area",
+        "metric": "Land area (km²)",
         "unit": "km²",
         "direction": "desc",
-        "ruleLabel": "Larger → smaller",
+        "ruleLabel": "largest → smallest",
         "startHint": "Start with the largest country you can name.",
         "nextHint": "Name a country with less land area than",
         "scope": "North American countries",
@@ -185,15 +186,15 @@ export default [
   },
   {
     "title": "Forbes’ 2025 top 10",
-    "blurb": "Name one of the world’s ten richest people by estimated net worth on March 7, 2025.",
+    "blurb": "The ten richest people on March 7, 2025.",
     "scene": "money",
     "rounds": [
       {
         "label": "Name someone from Forbes’ 2025 top ten",
-        "metric": "Estimated net worth",
+        "metric": "Estimated net worth (USD)",
         "unit": "billion USD",
         "direction": "desc",
-        "ruleLabel": "Richer → less wealthy",
+        "ruleLabel": "highest → lowest",
         "startHint": "Start with the richest person you know on the list.",
         "nextHint": "Name someone with a lower net worth than",
         "scope": "Forbes’ 2025 top 10",
@@ -290,17 +291,17 @@ export default [
   },
   {
     "title": "Planets of the solar system",
-    "blurb": "The eight official planets, ranked by diameter at the equator. No dwarf planets this round.",
+    "blurb": "All 8 planets. Dwarf planets are excluded.",
     "scene": "space",
     "rounds": [
       {
         "label": "Name a planet",
-        "metric": "Equatorial diameter",
+        "metric": "Equatorial diameter (km)",
         "unit": "km",
         "direction": "asc",
-        "ruleLabel": "Smaller → larger",
+        "ruleLabel": "smallest → largest",
         "startHint": "Start with the smallest planet you can name.",
-        "nextHint": "Name a planet with a larger diameter than",
+        "nextHint": "Name a larger planet than",
         "scope": "8 planets",
         "entries": [
           {
@@ -373,17 +374,17 @@ export default [
   },
   {
     "title": "Nintendo systems",
-    "blurb": "Use worldwide hardware sales through September 30, 2026. Nintendo lists 12 system families. Models in the same family count once.",
+    "blurb": "12 system families through September 2026. Models in a family count once.",
     "scene": "arcade",
     "rounds": [
       {
         "label": "Name a Nintendo system family",
-        "metric": "Lifetime hardware sales",
+        "metric": "Consoles sold worldwide",
         "unit": "million units",
         "direction": "desc",
-        "ruleLabel": "More → fewer sales",
+        "ruleLabel": "most → fewest",
         "startHint": "Start with the best-selling system you can name.",
-        "nextHint": "Name a family that sold fewer units than",
+        "nextHint": "Name a system that sold fewer units than",
         "scope": "12 Nintendo families",
         "entries": [
           {
@@ -640,15 +641,15 @@ export default [
   },
   {
     "title": "U.S. state populations",
-    "blurb": "Use the official April 1, 2020 Census. Only the 50 states count, not D.C. or territories.",
+    "blurb": "All 50 states. D.C. and territories are excluded.",
     "scene": "states",
     "rounds": [
       {
         "label": "Name a U.S. state",
-        "metric": "2020 resident population",
+        "metric": "Residents in the 2020 Census",
         "unit": "people",
         "direction": "asc",
-        "ruleLabel": "Fewer → more people",
+        "ruleLabel": "fewest → most",
         "startHint": "Start with the least populous state you can name.",
         "nextHint": "Name a state with more people than",
         "scope": "50 states · 2020 Census",
@@ -1069,15 +1070,15 @@ export default [
   },
   {
     "title": "U.S. national parks",
-    "blurb": "Use 2025 recreation visits to the 63 U.S. national parks that year, including those in the territories. Monuments and parkways don’t count.",
+    "blurb": "All 63 national parks, including those in U.S. territories.",
     "scene": "parks",
     "rounds": [
       {
         "label": "Name a U.S. national park",
-        "metric": "2025 recreation visits",
+        "metric": "Recreation visits in 2025",
         "unit": "visits",
         "direction": "desc",
-        "ruleLabel": "More → fewer visits",
+        "ruleLabel": "most → fewest",
         "startHint": "Start with the busiest park you can name.",
         "nextHint": "Name a park with fewer visits than",
         "scope": "63 U.S. parks in 2025",
@@ -1156,15 +1157,15 @@ export default [
   },
   {
     "title": "The Great Lakes",
-    "blurb": "Use water surface area. Michigan and Huron count separately, as in NOAA’s figures.",
+    "blurb": "All 5 lakes. Count Michigan and Huron separately.",
     "scene": "lakes",
     "rounds": [
       {
         "label": "Name a Great Lake",
-        "metric": "Water surface area",
+        "metric": "Surface area (mi²)",
         "unit": "mi²",
         "direction": "desc",
-        "ruleLabel": "Larger → smaller",
+        "ruleLabel": "largest → smallest",
         "startHint": "Start with the largest lake you can name.",
         "nextHint": "Name a lake with less surface area than",
         "scope": "5 Great Lakes",
@@ -1214,16 +1215,16 @@ export default [
   },
   {
     "title": "NBA scorers",
-    "blurb": "Anyone who scored in the 2024–25 NBA regular season counts. Use total points across all teams, not points per game.",
+    "blurb": "All 560 players with at least one point. Add up all teams.",
     "scene": "basketball",
     "rounds": [
       {
         "label": "Name an NBA player who scored",
-        "metric": "Regular-season points",
+        "metric": "Total points in the 2024–25 regular season",
         "unit": "points",
         "direction": "asc",
-        "ruleLabel": "Fewer → more points",
-        "startHint": "Start with a player who scored very few points.",
+        "ruleLabel": "fewest → most",
+        "startHint": "Start with the lowest scorer you can name.",
         "nextHint": "Name a player with more points than",
         "scope": "2024–25 NBA scorers",
         "entries": [
@@ -1798,15 +1799,15 @@ export default [
   },
   {
     "title": "2024 worldwide box office",
-    "blurb": "Use all 200 releases on Box Office Mojo’s 2024 worldwide chart. For a film with two re-releases, include the year.",
+    "blurb": "All 200 titles on Box Office Mojo’s chart. Include the year for re-releases.",
     "scene": "cinema",
     "rounds": [
       {
         "label": "Name a release on the worldwide chart",
-        "metric": "Worldwide gross",
+        "metric": "Worldwide box office (USD)",
         "unit": "USD",
         "direction": "desc",
-        "ruleLabel": "Higher → lower gross",
+        "ruleLabel": "highest → lowest",
         "startHint": "Start with the biggest hit you can name.",
         "nextHint": "Name a movie that grossed less than",
         "scope": "Mojo’s 2024 chart",
@@ -2020,15 +2021,15 @@ export default [
   },
   {
     "title": "The world’s busiest airports",
-    "blurb": "Use the 100 airports in WAIS’s public 2025 ranking by total passengers. Enter an airport name or three-letter code.",
+    "blurb": "The 100 airports in the WAIS ranking. Three-letter codes work too.",
     "scene": "airports",
     "rounds": [
       {
         "label": "Name an airport in the WAIS top 100",
-        "metric": "2025 total passengers",
+        "metric": "Total passengers in 2025",
         "unit": "passengers",
         "direction": "desc",
-        "ruleLabel": "More → fewer passengers",
+        "ruleLabel": "most → fewest",
         "startHint": "Start with the busiest airport you can name.",
         "nextHint": "Name an airport with fewer passengers than",
         "scope": "WAIS 2025 top 100",
@@ -2142,15 +2143,15 @@ export default [
   },
   {
     "title": "Disney Animation, 1989–1999",
-    "blurb": "Use the year each Walt Disney Animation film opened in theaters, not its premiere. No Pixar, remakes or direct-to-video films.",
+    "blurb": "10 theatrical features from Walt Disney Animation Studios. Pixar films are excluded.",
     "scene": "animation",
     "rounds": [
       {
         "label": "Name a Disney Animation film from 1989 to 1999",
-        "metric": "Theatrical opening year",
+        "metric": "Theatrical release year",
         "unit": "",
         "direction": "asc",
-        "ruleLabel": "Earlier → later",
+        "ruleLabel": "earliest → latest",
         "startHint": "Start with the earliest film you can name.",
         "nextHint": "Name a film that opened later than",
         "scope": "Disney Animation 1989–99",
@@ -2290,5 +2291,25 @@ export default [
         ]
       }
     ]
+  },
+  {
+    title: 'Forbes’ 2025 World’s Billionaires',
+    blurb: 'All 3,028 people on the March 7 list. Use full names. Ties count once.',
+    scene: 'money',
+    rounds: [{
+      label: 'Name a billionaire',
+      metric: 'Estimated net worth (USD)',
+      unit: 'billion USD',
+      direction: 'desc',
+      ruleLabel: 'highest → lowest',
+      startHint: 'Start with the richest person you can name.',
+      nextHint: 'Name someone worth less than',
+      scope: 'Forbes 2025 · net worth',
+      entries: billionaires,
+      source: [
+        'https://www.forbes.com/sites/forbespr/2025/04/01/elon-musk-tops-forbes-39th-annual-billionaires-list/',
+        'https://github.com/johnrdoran/Forbes-Billionaire-Data/blob/main/Forbes%20Billionaire%20List%202025.csv'
+      ]
+    }]
   }
 ];
