@@ -179,7 +179,7 @@ function ensure(env) {
 const bump = (env, kind, src, dst) => env.DB.prepare('INSERT INTO carousel_counts (day, kind, src, dst, n) VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT (day, kind, src, dst) DO UPDATE SET n = n + 1').bind(today(), kind, src, dst);
 
 async function logViews(env, who, shown) {
-  await ensure(env);
+  await ensure(env).catch((e) => console.error('carousel ensure failed before recording', who.src, e)); // the tables exist already; don't let this stop a new game being recorded
   const now = Date.now(), verified = who.verified ? 1 : 0, trusted = !BY_ID.has(who.src) || verified === 1;
   await env.DB.batch([
     ...shown.map((g) => bump(env, 'view', who.src, g.id)),
@@ -404,7 +404,7 @@ export async function handleCarousel(request, env, ctx, url) {
     }));
     // A game may call this from its own server (no browser), so plain HTTP clients and an empty user agent count too.
     // Only crawlers and link-preview bots are left out.
-    if (!CRAWLER.test(request.headers.get('user-agent') || '') && env.DB) ctx.waitUntil(logViews(env, who, shown).catch(() => {}));
+    if (!CRAWLER.test(request.headers.get('user-agent') || '') && env.DB) ctx.waitUntil(logViews(env, who, shown).catch((e) => console.error('carousel record failed', who.src, who.actual, e)));
     const res = jsonRes({ games });
     res.headers.set('x-carousel-sites', shown.sites || 'live'); // live, retry, cached or none: how the outside games were read
     res.headers.set('access-control-expose-headers', 'x-carousel-sites');
