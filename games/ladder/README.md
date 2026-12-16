@@ -6,7 +6,7 @@ A daily order game at https://ladder.kytheros.app/. One category opens at midnig
 
 Start with [the local instructions](AGENTS.md), [full-list workflow](.agents/skills/ladder-compile-list/SKILL.md) and [mechanical animation workflow](.agents/skills/ladder-animate/SKILL.md).
 
-From this directory run `node --experimental-sqlite dev.mjs`. Open [today](http://localhost:5173/) or [tomorrow](http://localhost:5173/preview). To inspect a specific numbered round use [day 12](http://localhost:5173/?preview=12) and change the number. [Clear the override](http://localhost:5173/?preview=0) to return to the calendar. Local scores are in memory and edits reload the browser. Preview routes are local only. Run `node --experimental-sqlite --test test-backend.mjs test-bank.mjs` for rules and coverage.
+From this directory run `node --experimental-sqlite dev.mjs`. Open [today](http://localhost:5173/) or [tomorrow](http://localhost:5173/preview). To inspect a specific numbered round use [day 12](http://localhost:5173/?preview=12) and change the number. [Clear the override](http://localhost:5173/?preview=0) to return to the calendar. Local scores are in memory and edits reload the browser. On both localhost and [the live site](https://ladder.kytheros.app/preview), /preview is tomorrow and /preview2, /preview3, etc. count ahead from midnight Pacific. In-progress previews survive reloads in the same tab. Scores stay out of daily play. Only the absolute ?preview=N override is local. Run `node --experimental-sqlite --test test-backend.mjs test-bank.mjs` for rules and coverage.
 
 ## Source and operation
 

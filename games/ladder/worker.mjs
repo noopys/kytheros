@@ -178,10 +178,10 @@ function textGuess(guess,steps,entries,direction='desc') {
 function requiredJSON(req) {
   return /^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||'');
 }
-async function bodyOf(req) {
+async function bodyOf(req,limit=MAX_BODY) {
   if(!requiredJSON(req))return {error:err('Expected JSON.',415)};
   const size=req.headers.get('content-length');
-  if(size!==null&&(!/^\d+$/.test(size)||Number(size)>MAX_BODY))return {error:err('Request is too large.',413)};
+  if(size!==null&&(!/^\d+$/.test(size)||Number(size)>limit))return {error:err('Request is too large.',413)};
   if(!req.body)return {error:err('Missing request body.',400)};
   const reader=req.body.getReader(), chunks=[];
   let n=0;
@@ -190,7 +190,7 @@ async function bodyOf(req) {
       const {done,value}=await reader.read();
       if(done)break;
       n+=value.byteLength;
-      if(n>MAX_BODY){await reader.cancel();return {error:err('Request is too large.',413)};}
+      if(n>limit){await reader.cancel();return {error:err('Request is too large.',413)};}
       chunks.push(value);
     }
     const buf=new Uint8Array(n);let pos=0;
@@ -324,9 +324,45 @@ function sharePage(base,code,result){
     .replace(/<\/head>/i,meta+'</head>');
 }
 
+// Previews are stateless. Reconstruct only the canonical names already played.
+// Never issue a daily cookie, store a run, or expose the answer list.
+async function preview(req,env,url,calendar,offset,api){
+  const day=calendar.day+offset,puzzle=puzzles[day-1],round=roundFor(puzzle);
+  const read=req.method==='GET'||req.method==='HEAD';
+  if(!api&&read)return html(req.method==='HEAD'?null:page,round?200:404,{'X-Robots-Tag':'noindex'});
+  if(!round)return err('That day hasn’t been scheduled yet.',404);
+  const steps=[],direction=directionOf(round);
+  function state(status='playing',failure=null){
+    return {day,steps,score:steps.length,version:steps.length,status,failure,round:0,
+      remaining:status==='playing'?remainingCount(round.entries,steps.at(-1)?.value,direction):null};
+  }
+  if(read&&api==='run')return json({puzzle:publicPuzzle(puzzle,day,dateFor(calendar.startMs,day)),run:state()});
+  if(req.method!=='POST'||!['guess','advance'].includes(api))return err('Not found.',404);
+  if(!isSameSite(req,url,env))return err('Invalid origin.',403);
+  const {v,error}=await bodyOf(req,65536);
+  if(error)return error;
+  if(v.day!==day)return err('The preview changed at midnight. Reload to play.',409);
+  if(!Array.isArray(v.names)||v.names.length>round.entries.length)return err('Invalid preview.',400);
+  const index=lookup(round.entries);
+  for(const name of v.names){
+    const item=typeof name==='string'&&index.get(normalize(name));
+    if(!item||item.name!==name||steps.length&&!follows(item.value,steps.at(-1).value,direction))return err('Reload this preview.',409);
+    steps.push({name,value:item.value});
+  }
+  if(api==='advance')return json({run:state('stopped')});
+  if(typeof v.guess!=='string'||v.guess.length>120)return err('Enter a name up to 120 characters.',400);
+  const attempt=textGuess(v.guess,steps,round.entries,direction);
+  if(!attempt||attempt.retry)return err(attempt?.retry||'No match on this list. Try another answer.',422,{run:state()});
+  if(attempt.failure)return json({run:state('bust',attempt.failure)});
+  steps.push(attempt.steps.at(-1));
+  return json({run:state(attempt.status)});
+}
+
 async function route(req,env,ctx){
   const u=new URL(req.url), {pathname:path}=u;
   const calendar=getDay(env.START_DATE??START_DATE);
+  const ahead=path.match(/^\/preview([1-9]\d*)?(?:\/api\/(run|guess|advance))?\/?$/);
+  if(ahead)return preview(req,env,u,calendar,Number(ahead[1]||1),ahead[2]);
   const {day,date}=calendar;
   const puzzle=puzzles[day-1], round=roundFor(puzzle);
   const base=env.PUBLIC_ORIGIN||CANONICAL;

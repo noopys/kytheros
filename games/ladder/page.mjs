@@ -214,7 +214,12 @@ ${archive.html}
   // Scores use tenths, but sales figures use hundredths and release years are ungrouped.
   const metricNumber = new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
   const rungValue = (value,unit) => unit?metricNumber.format(value)+' '+unit:String(value);
+  const previewPath=location.pathname.match(/^\/preview(?:[1-9]\d*)?(?=\/?$)/)?.[0];
   async function request(path, body) {
+    if(previewPath){
+      path=previewPath+path;
+      if(body)body.names=run.steps.map(s=>s.name);
+    }
     const response=await fetch(path,{cache:'no-store',credentials:'same-origin',...(body===undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
     let result; try{result=await response.json()}catch{throw new Error('Couldn’t reach the game. Try again.')}
     if(!response.ok && !result.run) throw Object.assign(new Error(result.error||'Couldn’t reach the game. Try again.'),{httpStatus:response.status});
@@ -344,7 +349,7 @@ ${archive.html}
     return h?h+' h '+m+' min':Math.max(1,m)+' min';
   }
   function tickFoot(){
-    if(run&&!archiveMode&&run.status!=='playing')$('foot').textContent='Next ladder in '+untilMidnightPacific();
+    if(run&&!previewPath&&!archiveMode&&run.status!=='playing')$('foot').textContent='Next ladder in '+untilMidnightPacific();
   }
   function render(opts={}) {
     if(!run||!puzzle)return;
@@ -354,7 +359,7 @@ ${archive.html}
     const unit=round.unit||'';
     archiveMode=run.archive===true;
     const ascending=round.direction==='asc';
-    $('edition').textContent=dayText(puzzle.day,puzzle.date,archiveMode);
+    $('edition').textContent=(previewPath?'Preview · ':'')+dayText(puzzle.day,puzzle.date,archiveMode);
     $('title').textContent=puzzle.title||'Today’s ladder';
     $('blurb').textContent=puzzle.blurb||'';
     $('blurb').hidden=run.status!=='playing'||!puzzle.blurb;
@@ -390,7 +395,7 @@ ${archive.html}
     $('result-title').textContent=scoreText(run.score||0);
     if(run.status==='bust')$('result-desc').textContent=whyRunEnded(f,last,puzzle.scene);
     else if(run.status==='complete')$('result-desc').textContent=run.score===round.maxScore?'Perfect order. You got every possible point.':'Nothing comes after '+last.name+' in this order.';
-    else $('result-desc').textContent=archiveMode?'Your practice score is saved.':'You stopped here, and your score is saved.';
+    else $('result-desc').textContent=previewPath?'Preview finished.':archiveMode?'Your practice score is saved.':'You stopped here, and your score is saved.';
     $('result-desc').hidden=false;
     ladderList($('records'),steps,unit);
     if(run.status==='bust'&&f?.name){
@@ -404,7 +409,15 @@ ${archive.html}
     $('share').closest('.share-row').hidden=archiveMode;
     $('share-label').textContent=navigator.share?'Share result':'Copy result & link';
     $('order-label').textContent='Full order · '+amount(round.size)+' '+scoreWords[puzzle.scene][1];
-    if(!archiveMode){refreshResultRanks();showRecommendations();window.LadderArchive?.refresh();tickFoot();}
+    if(previewPath){
+      $('share').closest('.share-row').hidden=true;
+      $('full-order').hidden=$('ladder-result-archive').hidden=true;
+      $('archive-run-note').hidden=false;
+      const again=el('a','Play again');again.href=previewPath;
+      const today=el('a','Play today’s ladder');today.href='/';
+      $('archive-run-note').replaceChildren(again,' · ',today);
+    }
+    if(!archiveMode&&!previewPath){refreshResultRanks();showRecommendations();window.LadderArchive?.refresh();tickFoot();}
     else {$('result-comparison').hidden=true;$('best-section').hidden=true;$('foot').textContent='A new ladder every midnight Pacific';}
     if(opts.refocus){$('result-title').focus({preventScroll:true});window.scrollTo(0,0);}
   }
@@ -432,13 +445,22 @@ ${archive.html}
       const query=dayParam===null?'':'?day='+encodeURIComponent(dayParam);
       const state=await request('/api/run'+query);
       puzzle=state.puzzle;
-      if(location.pathname==='/preview')puzzle.date=new Date(Date.parse(puzzle.date)+86400000).toISOString().slice(0,10);
+      if(previewPath){
+        $('reload-ladder').href=previewPath;
+        $('reload-ladder').textContent='Reload preview';
+      }
       run=state.run;
+      if(previewPath){
+        try{
+          const saved=JSON.parse(sessionStorage.getItem('preview-'+run.day));
+          if(saved?.status==='playing'&&saved.day===run.day)run=saved;
+        }catch{}
+      }
       if(!run)throw new Error('The ladder couldn’t be started.');
       render({restore:true});
     } catch(err) {
       $('load-status').textContent=err.message||'The daily ladder is unavailable.';
-      const locked=dayParam!==null&&[403,404].includes(err.httpStatus);
+      const locked=(previewPath||dayParam!==null)&&[403,404].includes(err.httpStatus);
       $('retry').hidden=locked; $('back-to-daily').hidden=!locked;
     }
   }
@@ -451,6 +473,7 @@ ${archive.html}
       const oldStatus=run.status;
       const value=await request(path,{day:run.day,version:run.version,...(archiveMode?{archive:true}:{}),...body});
       if(value.run)run=value.run;
+      if(previewPath)try{sessionStorage.setItem('preview-'+run.day,JSON.stringify(run));}catch{}
       if(!value.error&&path==='/api/guess'&&input.value===submitted&&!composing)input.value='';
       render({notice:value.error||value.notice||'',refocus:true,fresh:run.score>before});
       if(oldStatus==='playing'&&run.status==='bust')animateSetback('scene-bust');

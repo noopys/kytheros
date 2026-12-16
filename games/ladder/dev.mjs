@@ -56,10 +56,8 @@ createServer(async(req,res)=>{
       if(url.searchParams.has('reset'))headers.push('ladder-local=; Path=/; Max-Age=0');
       res.writeHead(302,{'Set-Cookie':headers,Location:'/'}).end();return;
     }
-    const tomorrow=url.pathname==='/preview'||(url.pathname.startsWith('/api/')&&req.headers.referer===origin+'/preview');
-    if(url.pathname==='/preview')url.pathname='/';
-    const sessionCookie=tomorrow?'ladder-tomorrow=':'ladder-local=';
-    const preview=tomorrow?worker.getDay().day+1:Number(cookies.find(c=>c.startsWith('previewDay='))?.slice(11));
+    const sessionCookie='ladder-local=';
+    const preview=url.pathname.startsWith('/preview')?0:Number(cookies.find(c=>c.startsWith('previewDay='))?.slice(11));
     const today=worker.dateInPacific(new Date());
     const start=preview>0&&preview<10000?new Date(Date.parse(today)-(preview-1)*86400000).toISOString().slice(0,10):undefined;
     const chunks=[];for await(const chunk of req)chunks.push(chunk);

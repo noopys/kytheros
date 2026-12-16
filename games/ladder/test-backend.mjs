@@ -581,3 +581,21 @@ test('full order is sorted, private to a finisher and omits aliases',async()=>{
   assert.equal((await f.req(path,{cookie:b.cookie})).status,403);
   assert.equal((await f.req(path+'&practice=1',{cookie:a.cookie})).status,403);
 });
+
+test('rolling previews are playable without a database, account, or daily score',async()=>{
+  const {req,env}=fixture(1);
+  delete env.DB;
+  const start=await req('/preview/api/run');
+  assert.equal(start.data.puzzle.day,2);
+  assert.equal(start.headers.has('set-cookie'),false);
+  assert.equal(start.data.puzzle.rounds[0].entries,undefined);
+  const play=(names,guess)=>req('/preview/api/guess',{method:'POST',body:{day:2,names,guess}});
+  assert.equal((await play([],'tiny')).data.run.score,1);
+  assert.equal((await play(['Tiny'],'north')).data.run.status,'complete');
+  assert.equal((await play(['Tiny'],'tiny')).data.run.status,'bust');
+  assert.equal((await req('/preview2')).status,404);
+  env.START_DATE=new Date(Date.parse(env.START_DATE)+86400000).toISOString().slice(0,10);
+  assert.equal((await req('/preview2/api/run')).data.puzzle.day,2);
+  assert.equal((await play([],'tiny')).status,409);
+  assert.equal((await req('/preview/api/order')).status,404);
+});
