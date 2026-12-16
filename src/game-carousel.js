@@ -190,7 +190,11 @@
       + `<ul class="gc-track" role="list">${cards}</ul>`
       + `<button type="button" class="gc-nav gc-prev" aria-label="Previous games" disabled>${ARROW('M10 3L5 8l5 5')}</button>`
       + `<button type="button" class="gc-nav gc-next" aria-label="More games">${ARROW('M6 3l5 5-5 5')}</button>`;
-    if (!games.length) box.hidden = true;
+    const selfGame = GAMES.find((g) => g.id === self);
+    const gameUrl = opts.gameUrl || (selfGame && selfGame.url) || '';
+    const willFetch = opts.live !== false && !!gameUrl && !(opts.live === undefined && isLocal());
+    // Wait for the live list before showing anything, so the row never flashes the built-in list first; the built-in list shows only if the live one fails.
+    if (!games.length || willFetch) box.hidden = true;
     el.appendChild(box);
 
     const track = box.querySelector('.gc-track'), prev = box.querySelector('.gc-prev'), next = box.querySelector('.gc-next');
@@ -221,11 +225,9 @@
     track.addEventListener('scroll', update, { passive: true });
     if (typeof ResizeObserver === 'function') new ResizeObserver(update).observe(track); else addEventListener('resize', update);
     update();
-    const selfGame = GAMES.find((g) => g.id === self);
-    const gameUrl = opts.gameUrl || (selfGame && selfGame.url) || '';
-    if (opts.live !== false && gameUrl && !(opts.live === undefined && isLocal())) {
+    if (willFetch) {
       fetchList(gameUrl, opts.api, { link: opts.link, image: opts.image, description: opts.description }).then((list) => {
-        if (!list) { if (!games.length) box.remove(); return; }
+        if (!list) { if (!games.length) box.remove(); else { box.hidden = false; update(); } return; }
         track.innerHTML = cardsHtml(list, self, opts.newTab);
         box.hidden = false; track.scrollLeft = 0; update();
         if (typeof opts.onLoad === 'function') { try { opts.onLoad(list); } catch {} }
