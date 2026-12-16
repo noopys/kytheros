@@ -1,3 +1,6 @@
+import space from './space.mjs';
+import style from './style.mjs';
+import {mark} from './identity.mjs';
 import distributionChart from './score-distribution.mjs';
 import {SCORE_WORDS} from './score-words.mjs';
 import archive from './archive-ui.mjs';
@@ -5,8 +8,8 @@ import motionA from './motion-a.mjs';
 import motionB from './motion-b.mjs';
 import motionC from './motion-c.mjs';
 
-const art = {...motionA,...motionB,...motionC};
-const phaseCSS=Array.from({length:12},(_,i)=>'#daily-scene[data-phase="'+i+'"] .phase-'+i+'{display:inline}').join('\n');
+const art = {...motionA,...motionB,...motionC,space};
+const phaseCSS=Array.from({length:24},(_,i)=>'#daily-scene[data-phase="'+i+'"] .phase-'+i+'{display:inline}').join('\n');
 const motionCSS = Object.values(art).map(scene=>scene.css).join('\n');
 const embeddedArt = JSON.stringify(Object.fromEntries(Object.entries(art).map(([id,{svg,label,phaseLabels,backdrop}])=>{
   const found=[...new Set(Array.from(svg.matchAll(/\bphase-(\d+)\b/g),m=>Number(m[1])))].sort((a,b)=>a-b);
@@ -15,216 +18,50 @@ const embeddedArt = JSON.stringify(Object.fromEntries(Object.entries(art).map(([
 
 export default String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ladder | The daily order game</title>
-<meta name="description" content="One category, one ordered ladder. Name an answer, then follow the day’s direction as far as you can.">
-<meta property="og:title" content="Ladder"><meta property="og:description" content="One ordered ladder a day. How far can you go?">
-<meta name="theme-color" content="#f5e8cb">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23f5e8cb'/%3E%3Cpath d='m10 27 22-12 22 12-22 12z' fill='%23b6c38a' stroke='%23452e25' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='m10 35 22 12 22-12M10 43l22 12 22-12' fill='none' stroke='%23a6533f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Ladder | Daily ranking trivia</title>
+<meta name="description" content="Name as many things as you can in order. Each day brings a new category and a new way to rank it.">
+<meta property="og:title" content="Ladder"><meta property="og:description" content="How many can you name in order? Play a new ranking challenge every day.">
+<meta name="theme-color" content="#fffcf4">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(mark)}">
 <style>
-:root{color-scheme:light;
-  --ink:#3f2a21;--muted:#7a6151;--faint:#a48d77;
-  --paper:#fdf6e5;--paper-hi:#fffbf1;--paper-edge:#e3cfa7;--paper-deep:#cdb185;
-  --line:#e6d4b0;--table:#f5e8cb;
-  --rust:#a6533f;--rust-deep:#7a3a2b;--rust-soft:#f6e0d2;
-  --moss:#5b765c;--moss-deep:#41573f;--moss-soft:#e4e9cf;
-  --earth:#cb925a;--earth-deep:#8b5b3e;
-  --round:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold",system-ui,sans-serif;
-  --body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  --lift:0 1px 0 #fffaf0 inset,0 3px 0 var(--paper-deep),0 12px 22px -16px #5b3d2770}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-html{background:#efdfbf}
-body{min-height:100svh;margin:0;min-width:280px;color:var(--ink);font:15px/1.45 var(--body);
-  background:radial-gradient(120% 60% at 50% -10%,#fff6de 0,transparent 70%) no-repeat,linear-gradient(#f7ebcf,#efdfbf 60%);}
-body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.5;
-  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.11' filter='url(%23n)'/%3E%3C/svg%3E")}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-a{color:var(--rust-deep);text-underline-offset:3px}
-button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c98d5c;outline-offset:3px}
-[hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-.wrap{width:min(100% - 28px,600px);margin:auto}
-
-/* Header */
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px}
-.brand{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
-.brand svg{width:30px;height:30px;flex:none}
-.wordmark{font:800 25px/1 var(--round);letter-spacing:-.025em}
-.icon-btn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid var(--paper-edge);background:var(--paper);color:var(--ink);font:800 18px/1 var(--round);box-shadow:0 2px 0 var(--paper-deep);transition:transform .12s,box-shadow .12s}
-.icon-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--paper-deep)}
-.icon-btn svg{width:18px;height:18px}
-
-/* The stage */
-.diorama{position:relative;margin:0;border-radius:22px;overflow:hidden;isolation:isolate;background:#efe0c0;
-  box-shadow:0 0 0 1.5px #e6d2aa,0 5px 0 #d8c094,0 22px 34px -22px #5b3d27a0}
-.diorama svg{display:block;width:100%;height:clamp(196px,57vw,318px)}
-.diorama:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;
-  background:radial-gradient(130% 90% at 50% 40%,transparent 62%,#8a6a4422),url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.17' filter='url(%23t)'/%3E%3C/svg%3E");mix-blend-mode:multiply}
-
-/* Today’s category */
-.head{text-align:center;padding:20px 6px 4px}
-.edition{display:block;font:700 12px/1.3 var(--round);color:var(--muted);letter-spacing:.02em;margin-bottom:6px}
-.head h1{font:800 clamp(27px,7.6vw,38px)/1.06 var(--round);letter-spacing:-.03em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
-.head p{margin:8px auto 0;max-width:34em;color:var(--muted);font-size:14px;line-height:1.45;text-wrap:pretty}
-
-/* Paper cards */
-.card{position:relative;margin-top:16px;background:var(--paper);border:1.5px solid var(--paper-edge);border-radius:22px;padding:16px;box-shadow:var(--lift)}
-.loading{text-align:center;color:var(--muted);padding:24px 16px}
-.loading p{margin:0 0 6px}
-
-.rule{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 12px;border-radius:99px;font:800 13px/1.2 var(--round);white-space:nowrap}
-.chip.metric{background:var(--moss-soft);color:var(--moss-deep);box-shadow:inset 0 0 0 1.5px #c7d0a8}
-.chip.dir{background:var(--rust-soft);color:var(--rust-deep);box-shadow:inset 0 0 0 1.5px #e8c3ad}
-
-.guess-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-#guess{width:100%;min-width:0;min-height:52px;padding:10px 14px;border:2px solid var(--paper-edge);border-radius:16px;background:var(--paper-hi);font-size:17px;color:var(--ink);box-shadow:inset 0 2px 0 #6b4a3010;text-overflow:ellipsis;transition:border-color .15s,box-shadow .15s}
-#guess::placeholder{color:#9a8370;opacity:1}
-#guess:focus{outline:0;border-color:var(--rust);box-shadow:inset 0 2px 0 #6b4a3010,0 0 0 4px #a6533f26}
-.primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:10px 20px;border:0;border-radius:16px;background:var(--rust);color:#fff7ea;font:800 17px/1 var(--round);letter-spacing:.005em;text-decoration:none;white-space:nowrap;
-  box-shadow:0 1px 0 #ffffff38 inset,0 4px 0 var(--rust-deep),0 10px 18px -12px #7a3a2bb0;transition:transform .1s,box-shadow .1s,background .15s}
-.primary:hover{background:#b05b46}
-.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #ffffff38 inset,0 1px 0 var(--rust-deep)}
-.primary svg{width:18px;height:18px}
-button[disabled]{opacity:.6;cursor:default}
-.primary[disabled]:active{transform:none}
-.minor{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:14px;border:1.5px solid var(--paper-edge);background:var(--paper-hi);color:var(--ink);font:800 15px/1 var(--round);text-decoration:none;box-shadow:0 3px 0 var(--paper-deep);transition:transform .1s,box-shadow .1s}
-.minor:active{transform:translateY(2px);box-shadow:0 1px 0 var(--paper-deep)}
-.quiet{background:none;border:0;padding:8px 4px;min-height:40px;color:var(--muted);font:700 13px/1 var(--round);text-decoration:underline;text-decoration-color:#c9b08c;text-underline-offset:4px}
-.quiet:hover{color:var(--ink)}
-
-.hint{margin:12px 2px 0;color:var(--muted);font-size:14px;line-height:1.4;text-align:center;text-wrap:pretty}
-.hint strong{color:var(--ink);font-weight:750}
-.notice{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--rust-soft);color:var(--rust-deep);font-size:14px;font-weight:650;text-align:center}
-.notice:empty{display:none}
-#guess-form.miss .guess-row{animation:ld-nudge .34s}
-@keyframes ld-nudge{0%,100%{transform:none}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
-
-/* The ladder itself: two rails and a paper rung for every accepted answer. */
-.climb{margin:16px 0 0}
-.climb-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 9px;font:800 13px/1.2 var(--round);color:var(--muted)}
-.climb-head strong{color:var(--ink);font-size:15px}
-.ladder{position:relative;list-style:none;margin:0;padding:6px 16px 2px;counter-reset:none}
-.ladder:before,.ladder:after{content:'';position:absolute;top:0;bottom:0;width:7px;border-radius:4px;background:linear-gradient(90deg,var(--earth),var(--earth-deep));box-shadow:1px 1px 0 #6e452f40}
-.ladder:before{left:4px}.ladder:after{right:4px}
-.rung{position:relative;z-index:1;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;margin:0 0 8px;padding:7px 12px 7px 8px;border-radius:12px;background:var(--paper-hi);border:1.5px solid var(--paper-edge);box-shadow:0 3px 0 var(--paper-deep)}
-.rung-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--moss);color:#f4f1dc;font:800 13px/1 var(--round);font-variant-numeric:tabular-nums}
-.rung-name{font-weight:750;line-height:1.25;overflow-wrap:anywhere}
-.rung-val{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.rung.ghost{background:transparent;border-style:dashed;border-color:var(--paper-deep);box-shadow:none;color:var(--faint);grid-template-columns:28px minmax(0,1fr)}
-.rung.ghost .rung-n{background:transparent;border:1.5px dashed var(--paper-deep);color:var(--faint)}
-.rung.broke{background:var(--rust-soft);border-color:#e3b9a3;box-shadow:0 3px 0 #d6a58c;transform:rotate(-1.2deg);color:var(--rust-deep)}
-.rung.broke .rung-n{background:var(--rust);color:#fff4e6}
-.rung.broke .rung-name{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#a6533f99}
-.rung.broke .rung-val{color:var(--rust-deep)}
-.rung.fresh{animation:ld-rung .5s cubic-bezier(.2,.9,.3,1.25) both}
-.rung.fresh .rung-n{animation:ld-pop .5s .12s cubic-bezier(.2,.9,.3,1.4) both}
-@keyframes ld-rung{from{opacity:0;transform:translateY(-14px) scale(.96)}}
-@keyframes ld-pop{from{transform:scale(.3)}}
-.climb-foot{display:flex;justify-content:center;margin-top:4px}
-
-/* Results */
-#result{text-align:center}
-.result-kicker{display:block;font:800 13px/1.2 var(--round);color:var(--muted)}
-#result-title{font:800 clamp(42px,12vw,60px)/1 var(--round);letter-spacing:-.035em;margin:6px 0 6px;color:var(--ink)}
-#result-title:focus{outline:0}
-#result-desc{margin:0 auto;max-width:30em;color:var(--muted);font-size:15px;text-wrap:pretty}
-.share-row{margin:18px 0 0}
-.share-row .primary{width:100%;max-width:340px}
-#share-status{background:var(--moss-soft);color:var(--moss-deep)}
-.comparison{margin:20px 0 0}
-.score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
-.score-grid>div{min-width:0;padding:10px 6px 9px;border-radius:14px;background:var(--paper-hi);border:1.5px solid var(--line)}
-.score-grid dt{font:800 11px/1.2 var(--round);color:var(--muted)}
-.score-grid dd{margin:4px 0 0;font:800 clamp(20px,6vw,26px)/1.05 var(--round);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
-#comparison-line{margin:10px 0 0;color:var(--muted);font-size:14px}
-.result-section{margin-top:22px;text-align:left}
-.result-heading{margin:0 4px 9px;font:800 15px/1.2 var(--round)}
-.result-heading span{color:var(--muted);font-weight:700}
-#empty-run{margin:0 4px;color:var(--muted)}
-.fold{margin-top:14px;border-radius:16px;border:1.5px solid var(--line);background:#fbf1dc}
-.fold summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;cursor:pointer;list-style:none;font:800 15px/1.2 var(--round)}
-.fold summary::-webkit-details-marker{display:none}
-.fold summary:after{content:'';width:9px;height:9px;flex:none;border:solid var(--muted);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
-.fold[open] summary:after{transform:rotate(-135deg) translate(-2px,-2px)}
-.fold summary span{color:var(--muted);font-weight:700;margin-left:auto}
-.fold .ladder{margin:2px 10px 12px}
-#archive-run-note{margin:16px 0 0;color:var(--muted);font-size:14px}
-.more-games{margin:22px -4px 0;text-align:left}
-.foot{margin:22px 0 30px;text-align:center;color:var(--muted);font:700 13px/1.4 var(--round)}
-
-/* Friend’s challenge */
-#friend{text-align:center}
-#friend-title{font:800 clamp(36px,10vw,52px)/1 var(--round);letter-spacing:-.03em;margin:6px 0 6px}
-#friend-desc{margin:0 0 16px;color:var(--muted)}
-#friend .fold{text-align:left}
-
-/* Dialogs */
-.dialog{width:100%;max-width:min(calc(100% - 28px),430px);max-height:calc(100% - 40px);padding:20px;border:1.5px solid var(--paper-edge);border-radius:24px;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--paper-deep),0 30px 60px -20px #3a241880}
-.dialog::backdrop{background:#3d2a1f8c;backdrop-filter:blur(2px)}
-.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.dialog-head h2{margin:0;font:800 24px/1.1 var(--round);letter-spacing:-.02em}
-.how{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.how li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:11px;align-items:start;font-size:15px;line-height:1.42}
-.how li b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--moss);color:#f4f1dc;font:800 14px/1 var(--round)}
-.how-foot{margin:16px 0 0;padding-top:12px;border-top:1.5px dashed var(--line);color:var(--muted);font-size:13px}
-
-@media (min-width:640px){
-  .top{padding:22px 0 14px}
-  .card{padding:20px 22px}
-  .head{padding-top:26px}
-}
-@media (max-width:350px){.wrap{width:calc(100% - 20px)}.card{padding:14px 12px}.primary{padding-inline:14px}.rung{gap:8px}}
-@media (any-pointer:coarse){.quiet{min-height:44px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
-
-/* Scene machinery: shared by every diorama module. */
-#bit{transform:translateY(var(--drop,0px));transition:transform .45s cubic-bezier(.15,.9,.33,1.15)}
+${style}
 #daily-scene .scene-phase{display:none}
 ${phaseCSS}
-#daily-scene.scene-move .scene-phase{animation:ladder-appear .44s ease-out both}
-#shot-camera{transform-box:view-box;transform-origin:50% 46%}
-#shot-camera.scene-arrive{animation:ladder-arrive .64s cubic-bezier(.19,.74,.29,1) both}
-@keyframes ladder-arrive{from{transform:translate(var(--arrival-x,8px),5px) scale(.89);opacity:.58}52%{transform:translate(0,-1px) scale(1.028);opacity:1}to{transform:translate(0,0) scale(1);opacity:1}}
-#surface-camera{transform:translate(var(--pan-x,0px),var(--pan-y,0px));transition:transform .43s cubic-bezier(.22,.6,.23,1)}
-#surface-camera.scene-bust{animation:ladder-bump .44s ease-out}
-#surface-camera.scene-miss{animation:ladder-miss .35s ease-out}
-@keyframes ladder-bump{0%,100%{translate:0 0}23%{translate:-5px 1px}45%{translate:4px -2px}66%{translate:-2px 0}}
-@keyframes ladder-miss{0%,100%{opacity:1}45%{opacity:.76}}
-@keyframes ladder-appear{from{opacity:0}to{opacity:1}}
 ${motionCSS}
+#miniature{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.modeled{background:none;overflow:visible}
+.modeled:after{display:none}
+.modeled #daily-art,.modeled #daily-art *{visibility:hidden!important}
+
 
 ${archive.css}
 ${distributionChart.css}
 
 /* On-screen keyboard: keep the stage and the answer field together in one short flow.
    Nothing is moved, cloned, or fixed over the keyboard. */
-body.keys-up .top,body.keys-up .head,body.keys-up .foot,body.keys-up #game .climb{display:none}
-body.keys-up main{padding-top:max(8px,env(safe-area-inset-top,0px))}
-body.keys-up .diorama{scroll-margin-top:8px;border-radius:18px}
-body.keys-up .diorama svg{height:clamp(44px,calc(var(--keyboard-room,350px) - var(--panel-room,176px)),170px)}
-body.keys-up #game{margin-top:10px;padding:10px 12px 12px}
-body.keys-up .rule{margin-bottom:8px}
-.chip .compact-scope,body.keys-up .chip .full-metric{display:none}
-body.keys-up .chip .compact-scope{display:inline}
-body.keys-up .chip{min-height:24px;font-size:12px;padding:2px 10px}
-body.keys-up .hint{margin-top:8px;font-size:13px;line-height:1.3}
+body.keys-up :is(.top,.head,.subject,.foot,.climb,.note){display:none}
+body.keys-up main{padding-top:6px}
+body.keys-up #daily-art{height:clamp(32px,calc(var(--keyboard-room,350px) - var(--panel-room,165px)),160px)}
+body.keys-up #game{margin-top:8px}
+body.keys-up .hint,body.keys-up .notice{font-size:14px;line-height:1.23;margin:6px 0}
 body.keys-up #game:has(#feedback:not(:empty)) #hint{display:none}
-body.keys-up #feedback{margin-top:8px;padding:0;background:none;font-size:13px;line-height:1.3}
-body.keys-up.keys-tight main{padding-top:max(4px,env(safe-area-inset-top,0px))}
-body.keys-up.keys-tight #game{margin-top:6px;padding:8px 10px}
-body.keys-up.keys-tight .rule{margin-bottom:6px;gap:4px}
-body.keys-up.keys-tight .chip{padding-inline:6px}
-body.keys-up.keys-tight .hint,body.keys-up.keys-tight #feedback{margin-top:6px;font-size:12px}
-body.keys-up.keys-tight #guess,body.keys-up.keys-tight .primary{min-height:46px}
-</style></head>
+body.keys-up .typing-rule{display:block}
+.typing-rule{display:none;text-align:center;font-size:13px;font-weight:650;line-height:1.2}
+body.keys-tight .hint,body.keys-tight .notice,body.keys-tight .typing-rule{font-size:12px}
+body.keys-tight #guess,body.keys-tight .primary{min-height:44px;padding-block:7px}
+body.keys-tight main{padding-top:3px}
+</style><script type="module" src="/miniatures.js"></script></head>
 <body><div class="wrap"><header class="top">
-<a class="brand" href="/" aria-label="Ladder, today’s game"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 12.5 13-7.5 13 7.5-13 7.5z" fill="#b6c38a" stroke="#452e25" stroke-width="1.7" stroke-linejoin="round"/><path d="m3 17.5 13 7.5 13-7.5M3 22.5l13 7.5 13-7.5" fill="none" stroke="#a6533f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wordmark">Ladder</span></a>
-<button id="open-help" class="icon-btn" type="button" aria-label="How to play" title="How to play">?</button>
+<a class="brand" href="/" aria-label="Ladder, today’s game">${mark}Ladder</a>
+<span class="edition" id="edition"></span>
+<button id="open-help" class="icon-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.3 9a2.8 2.8 0 1 1 4.1 2.45c-1 .65-1.4 1.1-1.4 2.2M12 17v.1"/></svg>How to play</button>
 </header>
 <main>
-<figure class="diorama">
+<header class="head" hidden>
+<h1><span class="lead">Rank from</span> <span class="order" id="round-direction"><span id="from"></span><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M2 14h37M27 2l13 12-13 12" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="sr"> to </span><span id="to"></span></span></h1>
+<p class="byline">by <span id="round-num"></span></p>
+</header>
+<figure class="diorama" hidden>
 <svg id="daily-art" viewBox="0 0 720 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A miniature folded-paper landscape on a tabletop">
 <defs>
 <linearGradient id="table" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f7ebcd"/><stop offset="1" stop-color="#dccaab"/></linearGradient>
@@ -278,24 +115,25 @@ body.keys-up.keys-tight #guess,body.keys-up.keys-tight .primary{min-height:46px}
 </g>
 </g>
 <g id="surface-camera"><g id="shot-camera"><g id="daily-scene" data-phase="0" aria-hidden="true"></g></g></g>
-</svg></figure>
-<header class="head"><span class="edition" id="edition">Today’s ladder</span><h1 id="title">One day. One ladder.</h1><p id="blurb"></p></header>
+</svg><canvas id="miniature" aria-hidden="true"></canvas></figure>
+<section class="subject" hidden><h2 id="title"></h2><p id="blurb"></p></section>
 <section class="card loading" id="loading"><p id="load-status" role="status">Setting up today’s ladder…</p><button id="retry" class="minor" type="button" hidden>Try again</button><a class="minor" id="back-to-daily" href="/" hidden>Play today’s ladder</a></section>
 <section class="card" id="game" hidden aria-label="Your turn">
-<div class="rule"><span class="chip metric" id="round-num"></span><span class="chip dir" id="round-direction"></span></div>
+<p class="typing-rule" id="typing-rule"></p>
+<p class="hint" id="hint"></p>
 <form id="guess-form" autocomplete="off">
 <label class="sr" for="guess">Your answer</label>
 <div class="guess-row"><input id="guess" name="guess" aria-describedby="round-num round-direction hint feedback" maxlength="120" autocapitalize="words" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Type an answer" required><button type="submit" class="primary" id="submit">Submit</button></div>
 </form>
-<p class="hint" id="hint"></p>
 <p class="notice" id="feedback"></p>
-<a id="reload-ladder" class="minor" href="/" hidden>Reload today’s ladder</a>
-<div class="climb"><div class="climb-head"><strong id="climb-count">0 answers</strong><span id="climb-left"></span></div>
-<ol id="trail" class="ladder" role="list" aria-label="Your accepted answers, newest first"></ol>
-<div class="climb-foot"><button id="advance" class="quiet" type="button">Stop here and keep my score</button></div></div>
+<a id="reload-ladder" class="minor" href="/" hidden>Reload today’s game</a>
+<p class="note" id="tip">One point per answer. You can skip ahead, but going back or repeating ends your run.</p>
+<div class="climb" hidden><div class="climb-head"><strong id="climb-count"></strong><span id="climb-left"></span>
+<button id="advance" class="quiet" type="button">Finish</button></div>
+<ol id="trail" class="ladder" role="list" aria-label="Your accepted answers, newest first"></ol></div>
 </section>
 <section class="card" id="result" hidden aria-labelledby="result-title">
-<span class="result-kicker" id="result-kicker">You climbed</span>
+
 <h2 id="result-title" tabindex="-1" aria-describedby="result-desc"></h2>
 <p id="result-desc" hidden></p>
 <div class="share-row"><button id="share" class="primary" type="button">Share my ladder<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6 6.5 10 3l4 3.5M4.5 10v5.5h11V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="notice" id="share-status" role="status"></p></div>
@@ -306,13 +144,13 @@ ${archive.resultButton}
 <p id="archive-run-note" hidden>Archive games don’t count toward today’s ranks. <a href="/">Back to today’s ladder</a></p>
 <section id="more-games" class="more-games" hidden aria-label="More daily games"></section>
 </section>
-<section class="card" id="friend" hidden aria-labelledby="friend-title"><span class="result-kicker">A friend climbed</span><h2 id="friend-title"></h2><p id="friend-desc"></p><a class="primary" href="/">Play today’s ladder</a></section>
-<p class="foot" id="foot">A new ladder every midnight Pacific</p>
+<section class="card" id="friend" hidden aria-labelledby="friend-title"><span class="result-kicker">Your friend scored</span><h2 id="friend-title"></h2><p id="friend-desc"></p><a class="primary" href="/">Play today’s ladder</a></section>
+<p class="foot" id="foot"></p>
 <p class="sr" id="play-announce" role="status" aria-atomic="true"></p>
 </main></div>
 <dialog id="help-dialog" class="dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">How to play</h2><button class="icon-btn close-dialog" type="button" aria-label="Close instructions">×</button></div>
-<ol class="how"><li><b>1</b><span>Name anything in today’s category.</span></li><li><b>2</b><span>Each answer after that has to follow the direction on the card. Small steps leave you more room to climb.</span></li><li><b>3</b><span>Repeating an answer or going the wrong way ends your ladder. You can try again after a tie or a name we don’t recognize.</span></li></ol>
-<p class="how-foot">Stop whenever you like to keep your score. A new ladder opens at midnight Pacific.</p></dialog>
+<ol class="how"><li id="help-prompt">Type one name at a time in the order shown.</li><li>Each correct name earns one point. You can skip ahead, but you can’t come back for skipped points.</li><li>Going the wrong way or repeating a name ends the game. You keep your points. Ties and unrecognized names are free retries.</li></ol>
+<p class="how-foot">Choose Finish when you’re out of ideas. A new category opens at midnight Pacific.</p></dialog>
 ${archive.html}
 <script>
 (() => {
@@ -324,9 +162,22 @@ ${archive.html}
   const dayParam=new URLSearchParams(location.search).get('day');
   const scoreWords = ${JSON.stringify(SCORE_WORDS)};
   const scoreText=(n,scene=puzzle?.scene)=>amount(n)+' '+((Object.hasOwn(scoreWords,scene)?scoreWords[scene]:null)||scoreWords.other||['answer','answers'])[Number(n)===1?0:1];
+  const descriptions={
+    geography:'An atlas globe, orbiting propeller plane and compass',
+    money:'A vault with a brass dial, sliding locks and stacked coins',
+    space:'An orrery with enameled planets on geared brass arms',
+    arcade:'A miniature game room with a working driving game on a CRT',
+    states:'A commuter train on an elevated railway',
+    parks:'An eagle gliding over a forest lookout',
+    lakes:'A freighter passing a lighthouse',
+    basketball:'A basketball bouncing through a hoop',
+    airports:'An airliner at a runway',
+    cinema:'A brass film projector and a tiny theater',
+    animation:'A flipbook on an animator’s desk'
+  };
   const themeArt = ${embeddedArt};
   const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let activeTheme, renderedRung;
+  let activeTheme, renderedRung, motionTimer;
   function applyDiorama(key,score=0,animate=true){
     const stage=$('daily-scene');
     const theme=Object.hasOwn(themeArt,key)?themeArt[key]:null;
@@ -342,24 +193,18 @@ ${archive.html}
     }
     if(!isNew&&renderedRung===score)return;
     renderedRung=score;
-    stage.dataset.rung=String(score);
+    stage.dataset.rung=stage.dataset.score=String(score);
     const phases=theme.phases?.length?theme.phases:[0];
     const later=phases.slice(1);
     const phase=score===0||!later.length?phases[0]:later[(score-1)%later.length];
     stage.dataset.phase=String(phase);
-    $('daily-art').setAttribute('aria-label',theme.phaseLabels?.[phase]||theme.label||'A miniature folded-paper scene');
-    const camera=$('surface-camera');
-    const pan=score===0?0:((score*7)%17)-8;
-    camera.style.setProperty('--pan-x',pan+'px');
-    camera.style.setProperty('--pan-y',((score*3)%9)+'px');
-    if(!animate||reduced())return;
-    const shot=$('shot-camera');
-    shot.style.setProperty('--arrival-x',(score%2===0?1:-1)*(12+score%5*2)+'px');
+    $('daily-art').setAttribute('aria-label',descriptions[key]||theme.label||'A miniature folded-paper scene');
+    clearTimeout(motionTimer);
     stage.classList.remove('scene-move');
-    shot.classList.remove('scene-arrive');
+    if(!animate||reduced()||isNew)return;
     void stage.getBoundingClientRect();
     stage.classList.add('scene-move');
-    if(score>0)shot.classList.add('scene-arrive');
+    motionTimer=setTimeout(()=>stage.classList.remove('scene-move'),1800);
   }
   const clean = (node) => node.replaceChildren();
   const el = (tag,value,cls) => { const a=document.createElement(tag); if(value!==undefined)a.textContent=value; if(cls)a.className=cls; return a; };
@@ -374,6 +219,8 @@ ${archive.html}
     return result;
   }
   function view(name) {
+    document.body.dataset.view=name;
+    for(const section of document.querySelectorAll('.head,.subject,.diorama'))section.hidden=name==='loading';
     ['loading','game','result','friend'].forEach(id=>{$(id).hidden=id!==name;});
     if(name!=='game'&&document.activeElement===$('guess'))$('guess').blur();
   }
@@ -446,19 +293,11 @@ ${archive.html}
   }
   function animateSetback(kind){
     if(reduced())return;
-    const surface=$('surface-camera');
-    surface.classList.remove('scene-bust','scene-miss');
-    void surface.getBoundingClientRect();
-    surface.classList.add(kind);
     if(kind==='scene-miss'){
       const form=$('guess-form');
       form.classList.remove('miss');void form.offsetWidth;form.classList.add('miss');
     }
   }
-  function showDepth(n) {
-    $('bit').style.setProperty('--drop',Math.min(65,(n||0)*5)+'px');
-  }
-  // Rungs read newest first, the way a ladder climbs; the number keeps the order.
   function ladderList(node,steps,unit,{fresh=false,topFirst=false}={}) {
     clean(node);
     const list=Array.from(steps||[]).map((step,index)=>({step,index}));
@@ -469,19 +308,14 @@ ${archive.html}
       node.append(li);
     }
   }
-  function ghostRung(node,text){
-    const li=el('li',undefined,'rung ghost');
-    li.append(el('span','1','rung-n'),el('span',text,'rung-name'));
-    node.append(li);
-  }
   function dayText(day,date,isArchive=false) {
     let when='';
     if(typeof date==='string'){
       const d=new Date(date+'T12:00:00Z');
-      if(!Number.isNaN(d.valueOf()))when=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
+      if(!Number.isNaN(d.valueOf()))when=d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
     }
-    const num=day!==null&&day!==undefined?'No. '+day:'';
-    return [isArchive?'From the archive':'',num,when].filter(Boolean).join(' · ')||'Today’s ladder';
+    const num=day!==null&&day!==undefined?'#'+day:'';
+    return [isArchive?'Practice':'',num,when].filter(Boolean).join(' · ')||'Today’s ladder';
   }
   function whyRunEnded(f,last,scene){
     const name=f?.name||f?.guess||'That answer';
@@ -521,28 +355,29 @@ ${archive.html}
     $('edition').textContent=dayText(puzzle.day,puzzle.date,archiveMode);
     $('title').textContent=puzzle.title||'Today’s ladder';
     $('blurb').textContent=puzzle.blurb||'';
-    $('blurb').hidden=!puzzle.blurb;
-    showDepth(run.score);
-    applyDiorama(puzzle.scene,run.score,!opts.restore||run.score===0);
+    $('blurb').hidden=run.status!=='playing'||!puzzle.blurb;
+    applyDiorama(puzzle.scene,run.score,!!opts.fresh);
     if(run.status==='playing'){
       view('game');
-      // While typing, the header is hidden. Keep the list’s scope in the existing chip.
-      const metric=round.metric||'Today’s ladder';
-      if(round.scope)$('round-num').replaceChildren(el('span',metric,'full-metric'),el('span',round.scope,'compact-scope'));
-      else $('round-num').textContent=metric;
-      $('round-direction').textContent=round.ruleLabel||(ascending?'Lower → higher':'Higher → lower');
+      const order=round.ruleLabel||(ascending?'lowest → highest':'highest → lowest');
+      const [from,to]=order.split(' → ');
+      $('from').textContent=from;
+      $('to').textContent=to;
+      $('round-num').textContent=round.metric.replace(/^[A-Z]/,c=>c.toLowerCase());
+      $('typing-rule').textContent=(round.scope||puzzle.title)+' · '+order;
+      $('help-prompt').textContent='Name as many as you can, one at a time. '+round.startHint+' Then go from '+from+' to '+to+' by '+$('round-num').textContent+'.';
       const noun=(Object.hasOwn(scoreWords,puzzle.scene)?scoreWords[puzzle.scene]:null)?.[0];
       $('guess').placeholder=noun?'Type '+(/^[aeiou]/i.test(noun)?'an ':'a ')+noun:'Type an answer';
       const hint=$('hint'); clean(hint);
-      if(last)hint.append((round.nextHint||(ascending?'Go higher than':'Go lower than'))+' ',el('strong',last.name),'.');
+      if(last)hint.append((round.nextHint||(ascending?'Go higher than':'Go lower than'))+' ',el('strong',last.name),' ('+rungValue(last.value,unit)+').');
       else hint.textContent=round.startHint||(ascending?'Start at the low end.':'Start at the high end.');
+      document.querySelector('.climb').hidden=!steps.length;
+      $('tip').hidden=!!steps.length;
       $('climb-count').textContent=scoreText(run.score||0);
       const left=Number.isFinite(run.remaining)?run.remaining:(steps.length?null:round.maxScore);
       $('climb-left').textContent=Number.isFinite(left)?amount(left)+' still possible':'';
       const trail=$('trail');
       if(steps.length)ladderList(trail,steps,unit,{fresh:opts.fresh});
-      else {clean(trail);ghostRung(trail,'Your first answer lands here');}
-      $('advance').textContent=steps.length?'Stop here and keep '+scoreText(run.score):'Stop here';
       $('feedback').textContent=opts.notice||'';
       if(opts.refocus) $('guess').focus({preventScroll:true});
       window.dispatchEvent(new Event('ladder:fit-keyboard'));
@@ -552,7 +387,7 @@ ${archive.html}
     const f=run.failure;
     $('result-title').textContent=scoreText(run.score||0);
     if(run.status==='bust')$('result-desc').textContent=whyRunEnded(f,last,puzzle.scene);
-    else if(run.status==='complete')$('result-desc').textContent='You reached the end of the ladder.';
+    else if(run.status==='complete')$('result-desc').textContent=run.score===round.maxScore?'Perfect order. You got every possible point.':'Nothing comes after '+last.name+' in this order.';
     else $('result-desc').textContent=archiveMode?'Your practice score is saved.':'You stopped here, and your score is saved.';
     $('result-desc').hidden=false;
     ladderList($('records'),steps,unit);
@@ -579,18 +414,19 @@ ${archive.html}
         $('title').textContent=s.title||'A friend’s ladder';
         $('blurb').hidden=true;
         $('friend-title').textContent=scoreText(s.score,s.scene);
-        $('friend-desc').textContent='Can you climb higher? Play first, then peek at their answers.';
+        $('friend-desc').textContent='How many can you name in order?';
         if(Array.isArray(s.steps)&&s.steps.length){
           const detail=el('details',undefined,'fold');
           detail.append(el('summary','Show their ladder (spoilers)'));
           const order=el('ol',undefined,'ladder'); order.setAttribute('role','list'); ladderList(order,s.steps,s.unit||''); detail.append(order);
           $('friend').append(detail);
         }
-        showDepth(s.score); applyDiorama(s.scene,s.score,false); view('friend'); return;
+        applyDiorama(s.scene,s.score,false); view('friend'); return;
       }
       const query=dayParam===null?'':'?day='+encodeURIComponent(dayParam);
       const state=await request('/api/run'+query);
       puzzle=state.puzzle;
+      if(location.pathname==='/preview')puzzle.date=new Date(Date.parse(puzzle.date)+86400000).toISOString().slice(0,10);
       run=state.run;
       if(!run)throw new Error('The ladder couldn’t be started.');
       render({restore:true});
@@ -650,7 +486,7 @@ ${archive.html}
       stats.append(metric('Today’s best',amount(r.highest)),metric('Average',amount(r.average)));
       const line=$('comparison-line');
       const local=r.localRank?'#'+amount(r.localRank)+' in '+r.localLabel+'.':'';
-      line.textContent=(ranked?'You climbed higher than '+amount(r.betterThan)+'% of players today.':'')+(ranked&&local?' ':'')+local;
+      line.textContent=(ranked?'You outscored '+amount(r.betterThan)+'% of players today.':'')+(ranked&&local?' ':'')+local;
       line.hidden=!line.textContent;
       renderLadderDistribution($('score-distribution'),{distribution:r.distribution,score:run.score,count:r.count,maxScore:puzzle.rounds[0].maxScore});
       $('result-comparison').hidden=false;
@@ -663,7 +499,7 @@ ${archive.html}
     }catch{}
   }
   function showRecommendations(){
-    if(recommendationsStarted)return;
+    if(recommendationsStarted||location.hostname!=='ladder.kytheros.app')return;
     recommendationsStarted=true;
     const rail=$('more-games');
     const mount=()=>{
@@ -723,7 +559,7 @@ ${archive.html}
   });
   $('guess-form').addEventListener('animationend',ev=>{if(ev.animationName==='ld-nudge')$('guess-form').classList.remove('miss');});
   $('advance').addEventListener('click',()=>{
-    if(!run?.score&&!window.confirm('Stop with no accepted answers?'))return;
+    if(!run?.score||!window.confirm('Finish with '+scoreText(run.score)+'? You won’t be able to add more.'))return;
     mutate('/api/advance',{});
   });
   $('retry').addEventListener('click',load);

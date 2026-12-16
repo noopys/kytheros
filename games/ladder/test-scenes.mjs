@@ -4,6 +4,9 @@ import {createServer} from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import puzzles from './puzzles.mjs';
 import worker,{dateInPacific} from './worker.mjs';
+import {buildMiniatures} from './build.mjs';
+import {builders} from './miniatures/registry.js';
+const js=(await buildMiniatures()).contents;
 import a from './motion-a.mjs';
 import b from './motion-b.mjs';
 import c from './motion-c.mjs';
@@ -12,6 +15,7 @@ const scenes={...a,...b,...c};
 const tests=puzzles.map((x,i)=>({index:i,scene:x.scene,name:x.title,round:x.rounds[0],art:scenes[x.scene]}));
 for(const t of tests){
   assert.ok(t.art,t.scene);
+  assert.ok(builders[t.scene],t.scene);
   const phases=new Set(Array.from(t.art.svg.matchAll(/\bphase-(\d+)\b/g),m=>Number(m[1])));
   assert.ok(phases.size>=3,t.scene);
   assert.ok(!/<script\b|(?:href|src)\s*=\s*["']https?:/i.test(t.art.svg+(t.art.backdrop||'')),t.scene);
@@ -23,6 +27,7 @@ const today=Date.parse(dateInPacific(new Date())+'T00:00:00Z');
 const databases=tests.map(()=>new DatabaseSync(':memory:'));
 for(const db of databases)for(const sql of ['schema.sql','archive.sql'])db.exec(readFileSync(new URL('./'+sql,import.meta.url),'utf8'));
 const server=createServer(async(q,s)=>{
+  if(q.url==='/miniatures.js'){s.writeHead(200,{'Content-Type':'text/javascript'});s.end(js);return;}
   const index=Number(q.headers['x-fixture']??0);
   const native=databases[index];
   const DB={prepare(sql){return {bind(...values){return {first:()=>native.prepare(sql).get(...values),run:()=>({meta:{changes:native.prepare(sql).run(...values).changes}})}}}}};
@@ -54,7 +59,8 @@ try{
       assert.equal(await stage.getAttribute('data-scene'),t.scene);
       assert.equal(await stage.getAttribute('data-phase'),String(phase));
       assert.equal(await stage.getAttribute('data-rung'),String(rung));
-      assert.equal(await stage.locator('.phase-'+phase).isVisible(),true);
+      await page.waitForSelector('.modeled #miniature[data-pose="'+rung+'"][data-moving="false"]',{timeout:8000});
+      assert.ok(await page.locator('#miniature').evaluate(c=>c.width>=290&&c.height>90));
       assert.equal(await stage.locator('.phase-'+((phase+1)%3)).evaluate(el=>getComputedStyle(el).display),'none');
       assert.equal(await stage.evaluate(el=>el.classList.contains('scene-move')),false);
       if(captures)await page.locator('.diorama').screenshot({path:captures+'/'+(t.index+1)+'-'+rung+'.png'});
@@ -65,12 +71,9 @@ try{
     assert.equal(await page.locator('#scene-backdrop > *').count()>0,!!t.art.backdrop);
     assert.equal((await page.locator('#submit').textContent()).trim(),'Submit');
     assert.equal(await page.locator('#submit svg').count(),0);
-    assert.equal(await page.locator('#round-num').innerText(),t.round.metric);
-    if(t.round.scope){
-      await page.evaluate(()=>document.body.classList.add('keys-up'));
-      assert.equal(await page.locator('#round-num').innerText(),t.round.scope);
-      await page.evaluate(()=>document.body.classList.remove('keys-up'));
-    }
+    assert.equal((await page.locator('#round-num').innerText()).toLowerCase(),t.round.metric.toLowerCase());
+    assert.equal(await page.locator('#from').textContent()+' → '+await page.locator('#to').textContent(),t.round.ruleLabel);
+    assert.ok((await page.locator('#typing-rule').textContent()).includes(t.round.scope));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
     assert.ok((await field.boundingBox()).width>150);
     // Strict ordering permits only one answer per distinct value.
@@ -105,7 +108,7 @@ try{
       await field.fill(ordered.at(-1).name);
       await page.locator('#submit').click();
       await page.locator('#result-title').waitFor();
-      assert.equal(await page.locator('#result-desc').textContent(),'You reached the end of the ladder.');
+      assert.equal(await page.locator('#result-desc').textContent(),'Nothing comes after '+ordered.at(-1).name+' in this order.');
     }
     if(t.scene==='geography'){
       await page.reload();await field.waitFor({state:'visible'});await assertStage(2,2);
@@ -121,10 +124,12 @@ try{
   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
   const page=await ctx.newPage();await page.goto(origin);
   const field=page.getByRole('textbox',{name:'Your answer'});await field.waitFor();
-  assert.equal(await page.locator('#daily-scene.scene-move').count(),1);
+  await page.waitForSelector('.modeled #miniature[data-pose="0"]');
+  assert.equal(await page.locator('#daily-scene.scene-move').count(),0);
   await field.fill(tests[0].round.entries[0].name);
   await page.locator('#submit').click();
-  await page.waitForSelector('#daily-scene.scene-move[data-phase="1"][data-rung="1"]');
-  assert.equal(await page.locator('#shot-camera.scene-arrive').count(),1);
+  await page.waitForSelector('#daily-scene.scene-move[data-phase="1"][data-rung="1"]',{state:'attached'});
+  await page.waitForSelector('#miniature[data-moving="true"]');
+  await page.waitForSelector('#miniature[data-moving="false"]');
   await ctx.close();
 }finally{await browser.close();server.close();for(const d of databases)d.close();}

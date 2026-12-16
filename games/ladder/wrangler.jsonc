@@ -5,6 +5,8 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-12-13",
   "workers_dev": false,
+  "build": { "command": "node games/ladder/build.mjs" },
+  "assets": { "directory": "./dist" },
   "routes": [{ "pattern": "ladder.kytheros.app", "custom_domain": true }],
   "d1_databases": [
     { "binding": "DB", "database_name": "ladder", "database_id": "a8533fbe-4c8e-4c68-ba35-6a25c90b947c" }

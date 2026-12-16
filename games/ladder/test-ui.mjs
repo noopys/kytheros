@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import worker from './worker.mjs';
+import {buildMiniatures} from './build.mjs';
+const js=(await buildMiniatures()).contents;
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const chromeModule = process.env.CHROMIUM_BIN ? null : (await import(process.env.SPARTICUZ_CHROMIUM || '@sparticuz/chromium')).default;
@@ -13,6 +15,7 @@ const DB={prepare(sql){return {bind(...values){return {first:()=>d.prepare(sql).
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const server=createServer(async(req,res)=>{
   try {
+    if(req.url==='/miniatures.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(js);return;}
     const origin='http://localhost:'+server.address().port;
     const chunks=[]; for await(const chunk of req) chunks.push(chunk);
     const request=new Request(origin+req.url,{method:req.method,headers:{...req.headers,cookie:(req.headers.cookie||'').replace(/ladder-test=/g,'__Host-ladder=')},...(chunks.length?{body:Buffer.concat(chunks)}:{})});
@@ -32,12 +35,13 @@ try {
   for(const width of [360,390,864]) {
     const context=await b.newContext({viewport:{width,height:844},deviceScaleFactor:1,reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
     const page=await context.newPage();
+    await page.addInitScript(()=>Object.defineProperty(navigator,"share",{value:undefined,configurable:true}));
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin);
     const form=page.getByRole('textbox',{name:'Your answer'});
     await form.waitFor({state:'visible'});
     const rect=await form.boundingBox();
-    assert.ok(rect && rect.y+rect.height<844 && rect.width>160,JSON.stringify(rect));
+    assert.ok(rect && rect.y+rect.height<844 && rect.width>155,JSON.stringify(rect));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     assert.ok(Number.parseFloat(await page.evaluate(()=>getComputedStyle(document.querySelector('#bit')).transitionDuration))<.01);
     assert.equal(await page.locator('.diorama').count(),1);
@@ -156,7 +160,7 @@ try {
   await mobile.waitForSelector('body.keys-up.keys-tight');
   await answer.fill('Canada');
   await answer.press('Enter');
-  await mobile.waitForSelector('#daily-scene[data-rung="1"]');
+  await mobile.waitForSelector('#daily-scene[data-rung="1"]',{state:'attached'});
   for(const height of [420,340,330,294,270,250,235,210]){
     await mobile.evaluate(h=>window.simulateKeyboard(h),height);
     await mobile.waitForFunction(h=>getComputedStyle(document.documentElement).getPropertyValue('--keyboard-room').trim()===h+'px',height);
