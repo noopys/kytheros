@@ -311,8 +311,10 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #2a3270}th{color:
 // kytheros.app/carousel-adds: tracked link clicks, then every game that uses the carousel. Open to anyone (Logan's call).
 // One entry per site: rows for the same site (e.g. a game that called by name and later by address) are merged, and
 // requests with no game name and no site are left out. Each game shows the players it sent out and the players it got.
-async function adds(env) {
+async function adds(env, url) {
+  const t0 = Date.now();
   await ensure(env).catch((e) => console.error('carousel-adds: ensure failed', e)); // the tables exist already
+  const t1 = Date.now();
   const read = () => Promise.all([
     env.DB.prepare("SELECT * FROM carousel_sites WHERE src != 'carousel-page' ORDER BY last_seen DESC").all().then((r) => r.results || []),
     env.DB.prepare('SELECT * FROM carousel_links ORDER BY last_click DESC').all().then((r) => r.results || []),
@@ -327,6 +329,7 @@ async function adds(env) {
     }
   }
   const [rows, links, flows] = data;
+  const t2 = Date.now();
   const ago = (ms) => { const m = Math.round((Date.now() - ms) / 6e4); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   const siteOf = (s) => (BY_ID.has(s.src) ? BY_ID.get(s.src).hosts[0] : '') || hostOf(s.url || '') || clean(s.actual);
   const looksLikeHost = (t) => /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(t || '');
@@ -354,7 +357,7 @@ async function adds(env) {
     return `<li><b>${esc(g.name)}</b>${g.net && g.net.own ? ' <span class="tag">yours</span>' : ''}${g.approved ? ' <span class="tag on">in rows</span>' : ''}<br><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(shown)}</a>${g.verified ? '' : ' <span class="m">(not confirmed)</span>'}
 <div class="io"><span><b>${g.out}</b> clicks out</span><span><b>${g.in}</b> clicks in</span></div><span class="m">Last seen ${ago(g.last)} · ${g.loads} loads</span></li>`;
   }).join('');
-  return html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+  const res = html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Carousel adds</title><style>body{margin:0;background:#0b1030;color:#e9ecff;font:16px/1.45 system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:24px 16px 48px}
 h1{color:#ffd23f;font-size:22px;margin:0 0 4px}.m{color:#a3a9d6;font-size:14px}ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
 li{background:#1a1f45;border:2px solid #3a4378;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}a{color:#8fd3ff}
@@ -364,12 +367,19 @@ li{background:#1a1f45;border:2px solid #3a4378;border-radius:12px;padding:12px 1
 <ul>${li || '<li class="m">No games yet.</li>'}</ul>
 <h1 style="margin-top:28px">Carousel links clicked (${links.length})</h1><p class="m">Any kytheros.app/carousel/ link ending in four letters opens the carousel page and is counted here.</p>
 <ul>${links.map((l) => `<li><b>kytheros.app/carousel/${esc(l.code)}</b><br><span class="m">${l.clicks} ${l.clicks === 1 ? 'click' : 'clicks'} · last ${ago(l.last_click)}</span></li>`).join('') || '<li class="m">No link clicks yet.</li>'}</ul></main></body></html>`, 'no-store');
+  const timing = `setup;dur=${t1 - t0}, db;dur=${t2 - t1}, render;dur=${Date.now() - t2}`;
+  res.headers.set('server-timing', timing);
+  if (url && url.searchParams.has('timing')) {
+    const page = (await res.text()).replace('</main>', `<p class="m">Server: setup ${t1 - t0} ms, database ${t2 - t1} ms, page ${Date.now() - t2} ms</p></main>`);
+    return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'server-timing': timing } });
+  }
+  return res;
 }
 
 /** kytheros.app/carousel-adds. Returns a Response. */
 export async function handleCarouselAdds(request, env, url) {
   if (!env.DB) return new Response('not found', { status: 404 });
-  return adds(env);
+  return adds(env, url);
 }
 
 /** Routes /carousel and /carousel/*. Returns a Response or null. */
