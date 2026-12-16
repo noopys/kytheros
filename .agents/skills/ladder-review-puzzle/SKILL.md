@@ -5,6 +5,9 @@ description: Independently audit Ladder days, upcoming banks and gameplay change
 
 # Review Ladder puzzles
 
+Follow [Ladder’s local instructions](../../../games/ladder/AGENTS.md). For coverage use [ladder-compile-list](../../../games/ladder/.agents/skills/ladder-compile-list/SKILL.md). For the Three.js miniature and independent motion review use [ladder-animate](../../../games/ladder/.agents/skills/ladder-animate/SKILL.md).
+
+
 Use the actual bank, frozen sources, Worker responses and rendered game as evidence. For fixes see [Create a Ladder day](../ladder-create-puzzle/SKILL.md). Keep test plays local.
 
 ## Inventory every day

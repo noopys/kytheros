@@ -1,9 +1,12 @@
 ---
 name: ladder-create-puzzle
-description: Create or revise a Ladder daily puzzle in games/ladder, including the answer pool, clues, ordering rules, category wording and animated paper diorama. For an independent audit use ladder-review-puzzle.
+description: Create or revise a Ladder daily puzzle in games/ladder, including the answer pool, clues, ordering rules, category wording and mechanical Three.js diorama. For an independent audit use ladder-review-puzzle.
 ---
 
 # Create a Ladder day
+
+Follow [Ladder’s local instructions](../../../games/ladder/AGENTS.md). For coverage use [ladder-compile-list](../../../games/ladder/.agents/skills/ladder-compile-list/SKILL.md). For the Three.js miniature and independent motion review use [ladder-animate](../../../games/ladder/.agents/skills/ladder-animate/SKILL.md).
+
 
 Work in `games/ladder/`. Read `README.md`, `puzzles-sources.md`, and a neighboring day in `puzzles.mjs`. One Pacific date gets one category and one round.
 
@@ -21,9 +24,5 @@ Check the live day and the intended release date. Append days; never change `STA
 ## Match the controls and scene to the question
 
 Use **Submit** for either direction, without a directional arrow. Put the comparison in the rule and hint. For unknown input say “No match on this list. Try another answer.” Do not blame spelling. Keep strict-order and tie handling in the Worker. Use `score-words.mjs` for singular/plural category names across gameplay, results and shares.
-
-Build a distinct miniature in the `motion-*.mjs` modules. Wire the scene key and accessible phase labels into the page. Design the setting **and** the action: for wealth use an indoor vault with a turning wheel, retracting bolts and a door that opens only after the bolts clear. No grassy island, trees or stock outdoor backdrop under a money prop. Keep Ladder’s layered paper style, not voxel art. Show no answer names, values or sorted clues in the scene.
-
-Give the first and every later accepted answer a readable change. Vary the action beyond the opening beats. Stage anticipation, contact, response and settling at phone size. Preserve the new pose on reload and under reduced motion without forcing a replay. Keep layout changes local; do not redesign neighboring screens.
 
 Run [the independent review](../ladder-review-puzzle/SKILL.md) against the candidate and the full upcoming bank before shipping.
