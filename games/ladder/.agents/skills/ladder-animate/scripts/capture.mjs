@@ -75,6 +75,22 @@ try{
     assert.equal(await page.locator('.scene-move').count(),0);
     await page.waitForSelector('.modeled #miniature[data-pose="'+moves+'"][data-moving="false"]');
     await frame('restore');
+    // A fast player must still see the first action reach contact.
+    if(normal&&answers.length>=2){
+      await page.goto(origin+'/?preview='+day+'&reset=1');
+      await page.waitForSelector('.modeled #miniature[data-pose="0"]');
+      assert.equal(await play(answers[0]),200);
+      await page.waitForSelector('#miniature[data-moving="true"]');
+      await page.waitForTimeout(550);
+      await frame('quick-before');
+      assert.equal(await play(answers[1]),200);
+      await page.locator('#daily-scene[data-score="2"]').waitFor({state:'attached'});
+      assert.equal(await page.locator('#miniature').getAttribute('data-pose'),'1','Interrupted first action');
+      await frame('quick-after');
+      await page.waitForSelector('#miniature[data-pose="2"][data-moving="true"]');
+      await page.waitForSelector('#miniature[data-moving="false"]');
+      await frame('quick-settled');
+    }
     const video=page.video();
     await context.close();
     if(video){await video.saveAs(prefix+'turn.webm');await video.delete();}
