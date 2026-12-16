@@ -7,7 +7,7 @@
   ["parks",63,63,"desc","most → fewest"],
   ["lakes",5,5,"desc","largest → smallest"],
   ["basketball",560,426,"asc","fewest → most"],
-  ["cinema",200,200,"desc","highest → lowest"],
+  ["cinema",1160,1160,"desc","highest → lowest"],
   ["airports",100,100,"desc","most → fewest"],
   ["animation",10,10,"asc","earliest → latest"],
   ["money",3028,247,"desc","highest → lowest"]
