@@ -282,7 +282,12 @@ async function share(env,row,calendar){
   const base=env.PUBLIC_ORIGIN||CANONICAL;
   const url=base+'/s/'+code;
   const {title,scene}=puzzles[row.day-1]??{};
-  const text='Ladder #'+row.day+' · '+scoreText(row.score,scene)+(title?'\n'+title:'')+'\nCan you beat my score?\n'+url;
+  const round=roundFor(puzzles[row.day-1]);
+  const rule=round.ruleLabel||'highest → lowest';
+  const perfect=row.score===remainingCount(round.entries);
+  const prompt=perfect?'Perfect order! Can you match it?':'Can you beat my score?';
+  const text='Ladder #'+row.day+' · '+scoreText(row.score,scene)+' in order\n'+title+
+    '\n'+round.metric+' · '+rule+'\n'+prompt+'\n'+url;
   return json({code,url,text,date:dateFor(calendar.startMs,row.day)});
 }
 async function confirmShare(req,env,code,ctx){
@@ -305,7 +310,8 @@ function sharePage(base,code,result){
   const {title:topic,scene}=puzzles[result.day-1]??{};
   const score=scoreText(result.score,scene);
   const title='Ladder #'+result.day+' · '+score;
-  const description=(topic?topic+' · ':'')+score+'. Can you beat my score?';
+  const round=roundFor(puzzles[result.day-1]);
+  const description=[topic,round?.metric,round?.ruleLabel,score+' in order'].filter(Boolean).join(' · ');
   const meta='<meta property="og:title" content="'+escapeHtml(title)+'">'
     +'<meta property="og:description" content="'+escapeHtml(description)+'">'
     +'<meta property="og:url" content="'+escapeHtml(base+'/s/'+code)+'">'
@@ -342,9 +348,20 @@ async function route(req,env,ctx){
       if(!result)return err('Share not found.',404);
       const sharedPuzzle=puzzles[result.day-1];
       const date=dateFor(calendar.startMs,result.day);
-      return json({day:result.day,date,title:sharedPuzzle?.title??'Ladder',scene:sharedPuzzle?.scene??null,
+      return json({today:result.day===day,day:result.day,date,title:sharedPuzzle?.title??'Ladder',scene:sharedPuzzle?.scene??null,
         puzzle:sharedPuzzle?publicPuzzle(sharedPuzzle,result.day,date):null,
         unit:roundFor(sharedPuzzle)?.unit??'',score:result.score,status:result.status,steps:stepsOf(result)});
+    }
+    if(path==='/api/order'){
+      const number=dayParam(u.searchParams.get('day'));
+      const player=await playerOf(req);
+      if(!number||number>day||!player)return err('Finish the round first.',403);
+      const practice=u.searchParams.get('practice')==='1';
+      const saved=await selectRun(env,player,number,practice);
+      if(!saved||saved.finished_at===null)return err('Finish the round first.',403);
+      const played=roundFor(puzzles[number-1]);
+      const rows=played.entries.map(({name,value})=>({name,value}));
+      return json({rows:directionOf(played)==='asc'?rows.reverse():rows});
     }
     if(path==='/api/archive'){
       const unlocked=await archiveUnlocked(env,await playerOf(req));

@@ -517,13 +517,13 @@ test('privacy-conscious share is opt-in, idempotent, durable and spoiler-free in
   assert.equal(f.native.prepare('SELECT share_code FROM runs').get().share_code,null);
   const a=await post(), b=await post();
   assert.equal(a.data.url,b.data.url);
-  assert.equal(a.data.text,'Ladder #1 · 2 answers\nFixture\nCan you beat my score?\n'+a.data.url);
+  assert.equal(a.data.text,'Ladder #1 · 2 answers in order\nFixture\nSize · highest → lowest\nCan you beat my score?\n'+a.data.url);
   assert.doesNotMatch(a.data.text,/North Peak|Tiny|cm/);
   const url=new URL(a.data.url);
   const meta=await f.req(url.pathname);
   assert.match(meta.data,/og:description/);
   assert.match(meta.data,/Ladder #1 · 2 answers/);
-  assert.match(meta.data,/Fixture · 2 answers\. Can you beat my score\?/);
+  assert.match(meta.data,/Fixture · Size · 2 answers in order/);
   assert.equal((meta.data.match(/og:title/g)||[]).length,1);
   assert.equal((meta.data.match(/og:description/g)||[]).length,1);
   assert.doesNotMatch(meta.data,/North Peak|Tiny/);
@@ -568,4 +568,16 @@ test('archive unlock requires own finished share confirmation and never mutates 
   f.env.START_DATE='2026-05-01'; // archive stays available across subsequent days, including a depleted daily bank
   assert.equal((await f.req('/api/archive',{cookie})).data.unlocked,true);
   assert.equal((await f.req('/api/run?day=1',{cookie})).data.run.status,'stopped');
+});
+
+test('full order is sorted, private to a finisher and omits aliases',async()=>{
+  const f=fixture(2),a=await f.run(),b=await f.run();
+  const path='/api/order?day=2';
+  assert.equal((await f.req(path,{cookie:a.cookie})).status,403);
+  await f.guess(a.cookie,'north',0);
+  const result=await f.req(path,{cookie:a.cookie});
+  assert.deepEqual(result.data.rows.map(e=>e.value),[1,7,7,9]);
+  assert.equal(result.data.rows[0].aliases,undefined);
+  assert.equal((await f.req(path,{cookie:b.cookie})).status,403);
+  assert.equal((await f.req(path+'&practice=1',{cookie:a.cookie})).status,403);
 });

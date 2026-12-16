@@ -136,9 +136,11 @@ body.keys-tight main{padding-top:3px}
 
 <h2 id="result-title" tabindex="-1" aria-describedby="result-desc"></h2>
 <p id="result-desc" hidden></p>
-<div class="share-row"><button id="share" class="primary" type="button">Share my ladder<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6 6.5 10 3l4 3.5M4.5 10v5.5h11V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="notice" id="share-status" role="status"></p></div>
+<div class="share-row"><button id="share" class="primary" type="button"><span id="share-label">Share result</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6 6.5 10 3l4 3.5M4.5 10v5.5h11V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="notice" id="share-status" role="status"></p></div>
 <div class="comparison" id="result-comparison" hidden><dl class="score-grid" id="result-stats"></dl><p id="comparison-line" hidden></p><div id="score-distribution" hidden></div></div>
 <section class="result-section" aria-labelledby="records-title"><h3 class="result-heading" id="records-title">Your ladder</h3><ol class="ladder" id="records" role="list" aria-label="Your answers, newest first"></ol><p id="empty-run" hidden>No accepted answers this time.</p></section>
+<details class="fold" id="full-order"><summary id="order-label">Full order</summary>
+<p class="note" id="order-note"></p><ol class="ladder" id="all-answers"></ol></details>
 <details class="fold" id="best-section" hidden><summary id="best-title">Today’s best ladder <span id="best-count"></span></summary><ol class="ladder" id="best-orders" role="list" aria-label="Today’s best ladder, top answer first"></ol><p id="best-empty" hidden>No accepted answers yet.</p></details>
 ${archive.resultButton}
 <p id="archive-run-note" hidden>Archive games don’t count toward today’s ranks. <a href="/">Back to today’s ladder</a></p>
@@ -333,7 +335,7 @@ ${archive.html}
       airports:['served fewer passengers than','served more passengers than'],
       animation:['came out before','came out after'],
     }[scene]||['is smaller than','is larger than'];
-    return name+' '+verb[f?.reason==='smaller'?0:1]+' '+before+', so the ladder ended there.';
+    return name+' '+verb[f?.reason==='smaller'?0:1]+' '+before+', so your run ended.';
   }
   function untilMidnightPacific(){
     const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
@@ -400,9 +402,11 @@ ${archive.html}
     $('records').hidden=!$('records').children.length; $('empty-run').hidden=$('records').children.length>0;
     $('archive-run-note').hidden=!archiveMode;
     $('share').closest('.share-row').hidden=archiveMode;
+    $('share-label').textContent=navigator.share?'Share result':'Copy result & link';
+    $('order-label').textContent='Full order · '+amount(round.size)+' '+scoreWords[puzzle.scene][1];
     if(!archiveMode){refreshResultRanks();showRecommendations();window.LadderArchive?.refresh();tickFoot();}
     else {$('result-comparison').hidden=true;$('best-section').hidden=true;$('foot').textContent='A new ladder every midnight Pacific';}
-    if(opts.refocus)$('result-title').focus({preventScroll:true});
+    if(opts.refocus){$('result-title').focus({preventScroll:true});window.scrollTo(0,0);}
   }
   async function load(){
     view('loading'); $('load-status').textContent='Setting up today’s ladder…'; $('retry').hidden=true; $('back-to-daily').hidden=true;
@@ -414,7 +418,9 @@ ${archive.html}
         $('title').textContent=s.title||'A friend’s ladder';
         $('blurb').hidden=true;
         $('friend-title').textContent=scoreText(s.score,s.scene);
-        $('friend-desc').textContent='How many can you name in order?';
+        const rule=s.puzzle.rounds[0];
+        $('friend-desc').textContent=rule.metric+' · '+rule.ruleLabel;
+        if(s.today)document.querySelector('#friend a').textContent='Try the same challenge';
         if(Array.isArray(s.steps)&&s.steps.length){
           const detail=el('details',undefined,'fold');
           detail.append(el('summary','Show their ladder (spoilers)'));
@@ -533,7 +539,7 @@ ${archive.html}
   async function shareRun(){
     const button=$('share'),status=$('share-status');
     if(button.disabled)return;
-    button.disabled=true;
+    button.disabled=true;status.textContent='';
     try {
       if(!shareData){
         if(!shareRequest)shareRequest=request('/api/share',{day:run.day}).finally(()=>shareRequest=null);
@@ -541,13 +547,20 @@ ${archive.html}
       }
       if(!shareData?.url) throw new Error('The share link isn’t ready. Try again.');
       const cleanText=typeof shareData.text==='string'?shareData.text:'Ladder #'+puzzle.day+' · '+run.score+' points';
+      status.textContent='';
       if(navigator.share){
         try {await navigator.share({text:cleanText.replace(shareData.url,'').trim(),url:shareData.url});await confirmShare('Result shared.');return;}
         catch(e){if(e.name==='AbortError')return;}
       }
       await copyValue(cleanText.includes(shareData.url)?cleanText:cleanText+'\n'+shareData.url);
       await confirmShare('Result and link copied.');
-    }catch(err){status.textContent=err.message||'Couldn’t share this result.';}
+    }catch(err){
+      status.textContent=err.message||'Couldn’t share this result.';
+      if(shareData?.text){
+        const manual=el('textarea');manual.readOnly=true;manual.value=shareData.text;
+        manual.setAttribute('aria-label','Copy your result manually');status.append(manual);manual.select();
+      }
+    }
     finally{button.disabled=false;}
   }
   let composing=false;
@@ -566,6 +579,27 @@ ${archive.html}
   $('open-help').addEventListener('click',()=>$('help-dialog').showModal());
   for(const close of document.querySelectorAll('.close-dialog'))close.addEventListener('click',()=>close.closest('dialog').close());
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',ev=>{if(ev.target===dialog){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dialog.close();}});
+  $('full-order').addEventListener('toggle',async()=>{
+    const list=$('all-answers'), note=$('order-note');
+    if(!$('full-order').open||list.childElementCount||list.ariaBusy==='true')return;
+    list.ariaBusy='true';note.textContent='Loading the full order…';
+    try{
+      const {rows}=await request('/api/order?day='+run.day+(archiveMode?'&practice=1':''));
+      const picked=new Set(run.steps.map(step=>step.name));
+      const round=puzzle.rounds[0];
+      note.textContent=round.metric+' · '+round.ruleLabel+'. Your answers have a check mark.';
+      let rank=0;
+      const items=rows.map(({name,value},i)=>{
+        if(i===0||value!==rows[i-1].value)rank=i+1;
+        const item=el('li',undefined,'rung');
+        item.append(el('span',String(rank),'rung-n'),el('span',(picked.has(name)?'✓ ':'')+name,'rung-name'),el('span',rungValue(value,round.unit),'rung-val'));
+        if(picked.has(name))item.classList.add('picked');
+        return item;
+      });
+      list.replaceChildren(...items);
+    }catch{note.textContent='Couldn’t load the order. Close and reopen to retry.';}
+    finally{list.ariaBusy='false';}
+  });
   $('share').addEventListener('click',shareRun);
   setInterval(tickFoot,30000);
   keepSceneWithKeyboard();

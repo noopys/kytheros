@@ -79,6 +79,11 @@ body:is([data-view="result"],[data-view="friend"]) #title{font:650 16px/1.3 var(
 #result-desc,#friend-desc{max-width:32em;margin:0 auto 18px;color:var(--muted);font-size:15px;text-wrap:pretty}
 .share-row .primary{width:min(100%,340px)}
 #share-status{color:var(--moss)}
+#share-status textarea{display:block;width:100%;height:9em;margin-top:8px;font:inherit}
+#all-answers{max-height:55vh;overflow:auto;overscroll-behavior:contain}
+#all-answers .rung{grid-template-columns:4ch minmax(0,1fr) auto;content-visibility:auto;contain-intrinsic-size:auto 48px}
+#all-answers .picked{background:var(--moss-soft)}
+#order-note{margin:0 0 10px}
 .comparison,.result-section{margin-top:24px}
 .score-grid{display:grid;border-block:1px solid var(--line);padding:13px 0;margin:0;grid-auto-flow:column;grid-auto-columns:1fr}
 .score-grid>div+div{border-left:1px solid var(--line)}
