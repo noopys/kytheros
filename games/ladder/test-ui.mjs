@@ -32,6 +32,31 @@ const origin='http://localhost:'+server.address().port;
 const b=await chromium.launch({executablePath,args:[...new Set([...(chromeModule?.args||[]),'--no-sandbox'])]});
 try {
   const errors=[];
+  const sandbox=await b.newContext({viewport:{width:320,height:760},reducedMotion:'reduce'});
+  const preview=await sandbox.newPage();
+  preview.on('pageerror',e=>errors.push(e.message));
+  await preview.goto(origin+'/preview2');
+  await preview.waitForSelector('.modeled');
+  assert.match(await preview.locator('#edition').innerText(),/Preview · #3/);
+  await preview.fill('#guess','Mercury');
+  await preview.press('#guess','Enter');
+  await preview.waitForSelector('#trail li');
+  await preview.reload();
+  await preview.waitForSelector('#trail li');
+  await preview.goto(origin+'/preview');
+  await preview.waitForSelector('#guess');
+  assert.equal(await preview.locator('#trail li').count(),0);
+  await preview.goto(origin+'/preview2');
+  preview.once('dialog',dialog=>dialog.accept());
+  await preview.click('#advance');
+  await preview.waitForSelector('#result-title');
+  for(const id of ['share','full-order','ladder-result-archive','result-comparison'])
+    assert.ok(await preview.locator('#'+id).isHidden(),id);
+  await preview.getByText('Play again').click();
+  await preview.waitForSelector('#guess');
+  assert.equal(await preview.locator('#trail li').count(),0);
+  assert.deepEqual(await sandbox.cookies(),[]);
+  await sandbox.close();
   for(const width of [360,390,864]) {
     const context=await b.newContext({viewport:{width,height:844},deviceScaleFactor:1,reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
     const page=await context.newPage();

@@ -4,14 +4,14 @@ import * as THREE from 'three';
 // at y=0 so each subject can be posed directly, even on a restored game.
 const cream=0xffefd0, amber=0xffaf3e, red=0xd94731, ink=0x163249, steel=0x54748b;
 const clamp=x=>Math.max(0,Math.min(1,x));
-const ease=x=>(x=clamp(x), x*x*(3-2*x));
+const ease=x=>{const u=clamp(x);return u*u*(3-2*u);};
 const pulse=x=>Math.sin(Math.PI*clamp(x));
 const cycle=(score,path)=>path[score%path.length];
 const track=(score,beat,path)=>THREE.MathUtils.lerp(cycle(Math.max(0,score-1),path),cycle(score,path),ease(beat));
 const both=fn=>[-1,1].forEach(fn);
 
 function tools(kit){
-  const {mesh,mat,ball,group,rod,cyl,box}=kit;
+  const {mesh,mat,ball,group,cyl,box}=kit;
   const oval=(p,c,x,y,z,a,b,d)=>{const m=ball(p,c,.4,x,y,z);m.scale.set(a*2.5,b*2.5,d*2.5);return m;};
   const pipe=(p,c,r,pts)=>mesh(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(v=>new THREE.Vector3(...v))),pts.length*6,r,8),c);
   // Planar profiles with softened edges for fins, roofs and body panels.
@@ -32,6 +32,7 @@ function tools(kit){
   };
   const cloud=(p,x,y,z,s)=>{
     const a=group(p,x,y,z);a.scale.setScalar(s);
+    oval(a,0xc4d4db,0,-.061,0,.692,.108,.157);
     oval(a,cream,0,0,0,.71,.126,.17);
     oval(a,cream,-.23,.093,0,.22,.182,.15);
     oval(a,cream,.09,.158,0,.265,.288,.16);
@@ -52,7 +53,7 @@ function tools(kit){
 
 export function states({root,kit}){
   const {group,box,cyl,rod,ball}=kit;
-  const {plinth,profile,lamp}=tools(kit);
+  const {plinth,lamp}=tools(kit);
   const city=group(root);city.rotation.y=.13;
   plinth(city,8.32,4.18,0x68888c,amber);
   const light=lamp(0xffcd62),windows=[];
@@ -120,6 +121,12 @@ export function states({root,kit}){
     box(car,0xa6b8b3,1.31,.074,.54,0,.754,0);
     box(car,red,.27,.46,.044,0,.423,.35);
     for(const x of [-.53,-.294,-.063,.063,.294,.53])box(car,ink,Math.abs(x)<.12?.089:.188,.18,.037,x,.551,.361,.016);
+    for(let j=0;j<2;j++){
+      const side=(j+i)%2?1:-1;
+      ball(car,0xefaf7c,.041,side*(j?.531:.295),.576,.378);
+      box(car,ink,.087,.043,.044,side*(j?.531:.295),.618,.389,.019);
+      box(car,j?amber:0x3d8c93,.104,.084,.037,side*(j?.531:.295),.494,.386,.02);
+    }
     both(k=>{
       const wheel=group(car,k*.452,.104,.23);
       cyl(wheel,ink,.109,.109,.102,0,0,0,18).rotation.x=Math.PI/2;
@@ -130,8 +137,9 @@ export function states({root,kit}){
       both(k=>ball(car,light,.055,.71,.295,k*.21));
     }
   }
+  const stations=[-1.7,-.62,.6,1.72,.92,.02,-.94];
   return (score,t,beat)=>{
-    const x=track(score,beat,[-1.7,-.62,.6,1.72,.92,.02,-.94]);
+    const x=track(score,beat,stations);
     train.position.x=x;
     wheels.forEach(w=>w.rotation.z=-x/.109);
     flag.rotation.y=-.19+Math.sin(2.8*t)*.11+pulse(beat)*.26;
@@ -171,6 +179,13 @@ export function parks({root,kit}){
     rock(x-.11,z+.36,w*.58,h*.43,0x974329);
   }
   for(const [x,z,h] of [[-3.48,.03,1.6],[-3.13,.62,1.16],[-2.59,.91,.89],[-2.47,-.22,1.62],[-1.14,-.93,1.13],[-.52,-.47,.84],[-.51,.19,.55],[-.97,1.3,.65],[-1.47,1.47,.47],[1.15,-.31,.99],[1.61,.16,1.32],[2.23,.07,.78],[3.19,.14,1.74],[3.52,.71,1.22],[2.61,.97,.87],[1.82,1.28,.63],[1.39,1.43,.48]])pine(base,x,.043,z,h);
+  const bridge=group(base,.032,.181,1.284);
+  bridge.rotation.y=.282;
+  for(let i=-4;i<=4;i++)box(bridge,0xcc8050,.118,.051,.348,.124*i,-.018*i*i/4,0,.011);
+  both(k=>{
+    pipe(bridge,0x834528,.022,[[-.53,.152,k*.154],[0,.233,k*.154],[.53,.152,k*.154]]);
+    for(let i=-1;i<=1;i++)cyl(bridge,0x6b3e2a,.022,.026,.258,i*.51,.09-.081*i*i,k*.156,8);
+  });
   const tower=group(base,-1.63,.03,.35);
   for(const x of [-1,1])for(const z of [-1,1]){
     rod(tower,0x6b351d,.063,[x*.56,0,z*.56],[x*.388,1.95,z*.388]);
@@ -207,9 +222,10 @@ export function parks({root,kit}){
     }
     wings.push(joint);
   });
+  const flight=[.71,1.81,2.53,1.41,.73,1.46],altitude=[2.55,2.93,2.16,1.94,2.61,3.16];
   return (score,t,beat)=>{
-    eagle.position.set(track(score,beat,[.71,1.81,2.53,1.41,.73,1.46]),track(score,beat,[2.55,2.93,2.16,1.94,2.61,3.16])+.19*pulse(beat)+.045*Math.sin(1.5*t),.66+.58*pulse(beat));
-    eagle.rotation.y=.11-.33*Math.sin(score*1.47)-.29*pulse(beat);
+    eagle.position.set(track(score,beat,flight),track(score,beat,altitude)+.19*pulse(beat)+.045*Math.sin(1.5*t),.66+.58*pulse(beat));
+    eagle.rotation.y=.11-.33*Math.sin((score-(score?1-ease(beat):0))*1.47)-.29*pulse(beat);
     eagle.rotation.z=.1*Math.sin(t*1.36)+.2*pulse(beat);
     wings.forEach((wing,i)=>wing.rotation.z=(i?1:-1)*(.11*Math.sin(2*t)+pulse(beat)*.49*Math.sin(beat*Math.PI*5)));
     ripples.forEach((r,i)=>{r.scale.x=.3+.12*Math.sin(2.8*t+i);});
@@ -253,6 +269,9 @@ export function lakes({root,kit}){
   cyl(lighthouse,ink,.056,.46,.247,0,2.811,0);
   ball(lighthouse,amber,.068,0,2.972,0);
   const beacon=group(lighthouse,0,2.526,0);
+  const shaft=mat(0xffc042,{transparent:true,opacity:.17,emissive:0xffcc40,emissiveIntensity:.44,depthWrite:false});
+  const beam=cyl(beacon,shaft,.071,.441,1.888,0,0,1.24,18);
+  beam.rotation.x=-Math.PI/2;beam.castShadow=beam.receiveShadow=false;
   oval(beacon,lamp(0xfff6bb),0,0,.3,.097,.117,.077);
   const cabin=group(island,1.01,.308,-.01);cabin.rotation.y=-.35;
   box(cabin,cream,.847,.495,.76,0,.25,0);
@@ -281,16 +300,27 @@ export function lakes({root,kit}){
   cyl(ship,ink,.121,.121,.143,-1.537,1.206,0);
   rod(ship,ink,.022,[1.47,.973,0],[1.47,1.44,0]);rod(ship,ink,.018,[1.311,1.298,0],[1.625,1.298,0]);
   for(let i=0;i<5;i++)ball(ship,cream,.032,1.189+.157*i,.341,.405);
+  const wake=group(lake);
+  both(k=>{
+    const f=oval(wake,0xe0f9e7,-.603,.043,k*.528,.658,.022,.069);
+    f.rotation.y=k*.358;
+    const tail=oval(wake,0x92ded7,-.771,.03,k*.381,.45,.021,.04);
+    tail.rotation.y=k*.286;
+  });
   const foam=Array.from({length:7},(_,i)=>oval(ship,cream,-1.89+.052*i,.016,.099+i*.058,.199,.041,.069));
   const smoke=Array.from({length:4},()=>ball(ship,cream,.101,-1.537,1.31,0));
   const birds=[bird(lake,ink,-2.73,2.65,-.53,.78),bird(lake,ink,-1.92,2.23,-.43,.52)];
   cloud(lake,-.73,2.93,-.79,.88);
+  const berths=[-1.83,-1.19,-.58,.087,.75,1.5];
   return (score,t,beat)=>{
-    ship.position.x=track(score,beat,[-1.83,-1.19,-.58,.087,.75,1.5]);
+    ship.position.x=track(score,beat,berths);
     ship.position.y=.065+Math.sin(t*1.81)*.023;
     ship.rotation.z=.017*Math.sin(t*1.9)+.063*Math.sin(beat*Math.PI*2)*pulse(beat);
     ship.rotation.y=.07*Math.cos(t*.9);
-    beacon.rotation.y=t*1.15+beat*Math.PI*2;
+    wake.position.set(ship.position.x-1.55,0,.82);
+    wake.scale.x=Math.max(.04,clamp((ship.position.x+1.86)/1.84))*(1+.161*pulse(beat));
+    beacon.rotation.y=-1.37+Math.sin(t*.87+ease(beat)*Math.PI*2)*.947;
+    shaft.opacity=.103+.128*pulse(beat);
     smoke.forEach((m,i)=>{
       const k=(t*.52+i/4)%1;
       m.position.set(-1.54-.811*k,1.298+.589*k,0);m.scale.setScalar(Math.sin(k*Math.PI)*1.17);
@@ -303,7 +333,7 @@ export function lakes({root,kit}){
 
 export function basketball({root,kit}){
   const {box,group,rod,cyl,ball,ring,mat}=kit;
-  const {plinth,pipe,lamp,profile}=tools(kit);
+  const {plinth,pipe,lamp}=tools(kit);
   const court=group(root);court.rotation.y=.106;
   plinth(court,8.17,4.71,0x983722,cream);
   const wood=[0xeda351,0xe79a47,0xf3b062,0xde9447];
@@ -348,10 +378,27 @@ export function basketball({root,kit}){
   const hand=group(board,0,0,.28);
   box(hand,amber,.047,.331,.051,0,.108,0);
   ball(board,cream,.066,0,0,.307);
+  // The counter flips when the ball clears the net. The left bank tracks
+  // successful shots. The unopposed side stays at zero on a practice court.
+  const flaps=[],lamps=[],masks=[119,36,93,109,46,107,123,37,127,111];
+  const digit=(x,place,active)=>{
+    const pivot=group(board,x,.109,.252);
+    box(pivot,0x8e291d,.271,.471,.078,0,0,0,.019);
+    const segments=[];
+    for(let i=0;i<7;i++){
+      const cross=i%3===0;
+      const dx=cross?0:(i%3===1?-.079:.079);
+      const dy=cross?.175-i*.175/3:i<3?.09:-.09;
+      segments.push(box(pivot,cream,cross?.163:.039,cross?.042:.155,.023,dx,dy,.052,.006));
+    }
+    flaps.push({pivot,place,segments,active});
+  };
   both(k=>{
-    box(board,red,.717,.255,.046,k*.857,.168,.226);
-    for(let i=0;i<4;i++)ball(board,yellow,.064,k*(.573+.188*i),-.135,.233);
+    box(board,ink,.913,.551,.046,k*.944,.105,.228);
+    for(let i=0;i<3;i++)digit(k*.944+.283*(i-1),10**(2-i),k<0);
+    for(let i=0;i<4;i++)lamps.push(ball(board,yellow,.061,k*(.62+.212*i),-.295,.233));
   });
+  const unlit=mat(0x663c28);
   const assembly=group(court,1.67,0,-1.559);
   box(assembly,ink,1.21,.28,.981,0,.173,0);
   box(assembly,0x234e77,.512,1.48,.486,0,.963,0);
@@ -400,6 +447,18 @@ export function basketball({root,kit}){
     net.scale.y=1+.326*pulse((beat-.536)/.121)-.084*pulse((beat-.658)/.115);
     net.rotation.z=.095*pulse((beat-.625)/.29)*Math.sin(37*beat);
     hand.rotation.z=-Math.PI/6*(Math.max(0,score-1)+(score?ease((beat-.572)/.213):0));
+    flaps.forEach(({pivot,place,segments,active})=>{
+      const contact=ease((beat-.617)/.228);
+      const previous=Math.max(0,score-1);
+      const now=active?Math.floor(score/place):0, before=active?Math.floor(previous/place):0;
+      const mask=masks[(contact<.5?before:now)%10];
+      pivot.rotation.x=now===before?0:(contact<.5?contact:contact-1)*Math.PI;
+      segments.forEach((m,i)=>{m.visible=!!(mask&(1<<i));});
+    });
+    lamps.forEach((bulb,i)=>{
+      const chase=(beat-.568)*15-i%4;
+      bulb.material=beat===1||beat<.568||chase<0||chase>1.06?yellow:unlit;
+    });
     cheers.forEach(({fan,y},i)=>{
       const jump=pulse((beat-.546-i%3*.026)/.26);
       fan.position.y=y+jump*(.105+.047*(i%4));
@@ -452,7 +511,7 @@ export function airports({root,kit}){
   cloud(field,2.661,2.911,-1.42,1.093);
 
   // A revolved fuselage with swept lifting surfaces and folding landing gear.
-  const jet=group(field,-.8,.766,.903);
+  const jet=group(field,.76,.757,.882);
   const hull=[[-2.082,.021],[-1.922,.086],[-1.473,.208],[-1.105,.283],[-.731,.301],[1.293,.301],[1.585,.272],[1.799,.196],[1.936,.098],[1.978,.003]];
   mesh(jet,new THREE.LatheGeometry(hull.map(([x,r])=>new THREE.Vector2(r,x)),36),cream).rotation.z=-Math.PI/2;
   both(k=>{
@@ -478,28 +537,41 @@ export function airports({root,kit}){
   });
   profile(jet,red,[[-1.936,.05],[-2.116,.822],[-1.831,.822],[-1.217,.163]],.074,0);
   profile(jet,amber,[[-2.012,.44],[-2.049,.588],[-1.679,.639],[-1.574,.503]],.083,0);
-  const gear=group(jet,0,-.181,0);
-  for(const [x,z] of [[1.19,0],[-.466,.287],[-.466,-.287]]){
-    rod(gear,steel,.039,[x,0,z],[x,-.401,z]);
-    cyl(gear,ink,.101,.101,.116,x,-.402,z,16).rotation.x=Math.PI/2;
-    cyl(gear,steel,.055,.055,.126,x,-.402,z,14).rotation.x=Math.PI/2;
-  }
+  const bogies=[[1.19,0],[-.466,.287],[-.466,-.287]].map(([x,z])=>{
+    const hinge=group(jet,x,-.181,z);
+    rod(hinge,steel,.039,[0,0,0],[0,-.401,0]);
+    const tire=group(hinge,0,-.402,0);
+    cyl(tire,ink,.101,.101,.116,0,0,0,16).rotation.x=Math.PI/2;
+    cyl(tire,steel,.055,.055,.126,0,0,0,14).rotation.x=Math.PI/2;
+    box(tire,cream,.027,.081,.022,0,0,.062,.006);
+    return {hinge,tire,z};
+  });
   const glow=lamp(0xffed97),standby=bulbs[0].material;
+  // Keep the aircraft at a fixed point in the finder. Only the runway advances
+  // through the frame, so descent never sends a right-facing jet backwards.
+  const climbs=[0,.446,1.33,1.72,1.32,.383],attitudes=[0,.171,.237,.039,-.037,.039];
   return (score,t,beat)=>{
-    const h=track(score,beat,[0,.33,1.33,1.72,1.32,.383]);
-    const x=track(score,beat,[-1.24,-.534,.373,1.231,.42,-.418]);
-    const flying=ease(h/.424);
-    jet.position.set(x,.757+h+flying*.027*Math.sin(2.47*t),.882);
-    jet.rotation.set(.083*flying*Math.sin(2.147*t),-.083,track(score,beat,[0,.171,.237,.039,-.037,.039]));
-    gear.scale.y=1-.932*ease((h-.48)/.566);
-    radar.rotation.y=t*1.411+beat*Math.PI*2;
+    const landing=score>0&&score%6===0;
+    const lift=landing?clamp(beat/.73):beat;
+    const h=track(score,lift,climbs),flying=ease(h/.424);
+    const compression=landing ? .046*pulse((beat-.73)/.2) : 0;
+    const roll=ease(beat);
+    jet.position.y=.757+h-compression+flying*.027*Math.sin(2.47*t);
+    jet.rotation.set(.083*flying*Math.sin(2.147*t),-.083,track(score,lift,attitudes));
+    const fold=ease((h-.491)/.581);
+    bogies.forEach(({hinge,tire,z},i)=>{
+      hinge.rotation.z=(i?1:-1)*fold*Math.PI/2;
+      hinge.position.set(hinge.position.x,-.181+compression+fold*.137,z*(1-.62*fold));
+      tire.rotation.z=-Math.PI*10*roll;
+    });
+    radar.rotation.y=t*1.411+roll*Math.PI*2;
     dashes.forEach((m,i)=>{
-      const n=i-beat*4;
+      const n=i-roll*4;
       m.position.x=((n+11)%11-5)*.787;
       m.scale.x=clamp((4.127-Math.abs(m.position.x))/.212);
     });
     bulbs.forEach((m,i)=>{
-      m.material=(Math.abs(i-14*beat)<1.42||i===score%15)?glow:standby;
+      m.material=((beat>0&&beat<1&&Math.abs(i-14*roll)<1.42)||i===(beat<.5?Math.max(0,score-1):score)%15)?glow:standby;
     });
   };
 }
