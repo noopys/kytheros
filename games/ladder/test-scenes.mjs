@@ -130,6 +130,12 @@ try{
   await page.locator('#submit').click();
   await page.waitForSelector('#daily-scene.scene-move[data-phase="1"][data-rung="1"]',{state:'attached'});
   await page.waitForSelector('#miniature[data-moving="true"]');
+  await page.waitForTimeout(450);
+  await field.fill(tests[0].round.entries[1].name);
+  await page.locator('#submit').click();
+  await page.waitForSelector('#daily-scene[data-score="2"]',{state:'attached'});
+  await page.waitForSelector('#miniature[data-pose="1"][data-moving="true"]',{timeout:800});
+  await page.waitForSelector('#miniature[data-pose="2"][data-moving="true"]');
   await page.waitForSelector('#miniature[data-moving="false"]');
   await ctx.close();
 }finally{await browser.close();server.close();for(const d of databases)d.close();}

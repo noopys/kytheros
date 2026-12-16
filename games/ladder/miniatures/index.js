@@ -54,15 +54,25 @@ function mount(){
   const pad=new T.Mesh(new T.PlaneGeometry(Math.min(10,bounds.max.x-bounds.min.x+2),Math.min(6,bounds.max.z-bounds.min.z+1)),
     new T.MeshBasicMaterial({map:new T.CanvasTexture(contact),transparent:true,depthWrite:false}));
   pad.rotation.x=-Math.PI/2;pad.position.y=floor.position.y+.002;scene.add(pad);
-  let score=+stage.dataset.score, start=-Infinity, began=performance.now();
+  let score=+stage.dataset.score, target=score, beat=1, rate=1;
+  const began=performance.now();
   let frame=0, last=-Infinity, visible=true;
   function render(now){
     const still=reduced.matches;
-    const beat=still?1:Math.min(1,(now-start)/1650);
+    // Finish the current stroke before engaging the next. Accelerate only
+    // when answers queue up, keeping the input independent of the mechanism.
+    if(still){score=target;beat=1;}
+    else if(beat===1&&target>score){score++;beat=0;}
+    else if(beat<1){
+      const dt=Math.max(0,now-last);
+      const speed=Math.min(5,1+2*(target-score));
+      rate+=(speed-rate)*(1-Math.exp(-dt/130));
+      beat=Math.min(1,beat+dt*rate/1650);
+    }
     update(score,still?0:(now-began)/1000,Math.max(0,beat));
     renderer.render(scene,camera);
     canvas.dataset.pose=String(score);
-    canvas.dataset.moving=String(beat<1);
+    canvas.dataset.moving=String(beat<1||target>score);
     canvas.parentElement.classList.add('modeled');
     last=now;
   }
@@ -72,7 +82,7 @@ function mount(){
   function tick(now){
     frame=0;
     if(document.hidden||!visible||reduced.matches)return;
-    if(now-last>=(now-start<1650?15:40))render(now);
+    if(now-last>=(beat<1||score<target?15:40))render(now);
     schedule();
   }
   function resize(){
@@ -91,12 +101,15 @@ function mount(){
   view.observe(canvas);
   function move(){
     const next=+stage.dataset.score;
-    if(next===score)return;
-    score=next;
-    start=stage.classList.contains('scene-move')&&!reduced.matches?performance.now():-Infinity;
+    if(next===target)return;
+    if(next<target||!stage.classList.contains('scene-move')||document.hidden||!visible){
+      score=next;beat=1;
+    }
+    if(beat===1)rate=1;
+    target=next;
     render(performance.now());schedule();
   }
-  function change(){start=-Infinity;resize();}
+  function change(){score=target;beat=1;resize();}
   const scores=new MutationObserver(move);
   scores.observe(stage,{attributes:true,attributeFilter:['data-score']});
   document.addEventListener('visibilitychange',schedule);
