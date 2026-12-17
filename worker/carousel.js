@@ -13,6 +13,7 @@
 import '../src/game-carousel.js';
 import PAGE from './carousel-page.json';
 import { isBot } from './analytics.js';
+import { OPERATOR, CONTACT } from './legal.js';
 
 const ORIGIN = 'https://kytheros.app';
 const CRAWLER = /bot|crawl|spider|slurp|lighthouse|pagespeed|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|slack|inspectiontool|mediapartners|ia_archiver|archive\.org|iframely|scrapy/i;
@@ -320,6 +321,22 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #2a3270}th{color:
 // kytheros.app/carousel-adds: tracked link clicks, then every game that uses the carousel. Open to anyone (Logan's call).
 // One entry per site: rows for the same site (e.g. a game that called by name and later by address) are merged, and
 // requests with no game name and no site are left out. Each game shows the players it sent out and the players it got.
+// kytheros.app/carousel/privacy: what the carousel records, linked from /carousel. Keep it true when the recording changes.
+const PRIVACY_UPDATED = 'December 17, 2026';
+const privacyPage = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Games carousel privacy · Kytheros</title><meta name="description" content="What the games carousel records: no player data, only daily counts of clicks and card views.">
+<link rel="canonical" href="${ORIGIN}/carousel/privacy"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>html{background:#0b1030}body{margin:0;color:#eef0ff;font:500 17px/1.5 ui-rounded,system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:24px;color:#ffd23f;margin:0 0 6px}h2{font-size:18px;color:#b9b3ff;margin:24px 0 6px}p{margin:0 0 10px}.m{color:#a3a9d6;font-size:15px}a{color:#8fd3ff}</style></head><body><main>
+<h1>Games carousel privacy</h1><p class="m">Last updated ${PRIVACY_UPDATED}</p>
+<h2>Nothing about players</h2><p>The carousel keeps no information about the people who see it or click it. It sets no cookies and stores no IP addresses, accounts or device IDs.</p>
+<h2>What we count</h2><p>Each day we count how many times each game's carousel showed another game's card, and how many clicks went from one game to another. These are totals only.</p>
+<h2>What we keep about each game</h2><p>For each game that uses the carousel: its name, website and link, the picture and description it sends, when it first and last loaded the carousel, and how many times. This ranks the games, and the totals are shown at <a href="/carousel-adds">kytheros.app/carousel-adds</a>.</p>
+<h2>Hosting</h2><p>Kytheros runs on Cloudflare, which keeps request logs for a few days to run the site.</p>
+<h2>Other games</h2><p>A card takes you to that game's own site, where its own privacy policy applies.</p>
+<h2>Contact</h2><p>${OPERATOR} · <a href="mailto:${CONTACT}">${CONTACT}</a></p>
+<p class="m"><a href="/carousel">Back to the games carousel</a></p></main></body></html>`;
+
 async function adds(env, url) {
   const t0 = Date.now(), t1 = t0; // no table check up front: the tables exist, and the check cost ~300 ms on the first load after each deploy
   const read = () => Promise.all([
@@ -411,6 +428,7 @@ export async function handleCarousel(request, env, ctx, url) {
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   if (p === '/carousel' || p === '/carousel/') return html(PAGE.html);
+  if (p === '/carousel/privacy' || p === '/carousel/privacy/') return html(privacyPage());
   const code = p.match(/^\/carousel\/([a-zA-Z]{4})\/?$/);
   if (code) {
     const c = code[1].toLowerCase();
