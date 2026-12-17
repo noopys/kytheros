@@ -1,7 +1,7 @@
 // /privacy and /terms.
 import { CANONICAL as ORIGIN } from './domain.js';
-export const OPERATOR = 'Annapurna Games';
-export const CONTACT = 'e3szdsjy@mail.grokbot.com';
+const OPERATOR = 'Annapurna Games';
+const CONTACT = 'e3szdsjy@mail.grokbot.com';
 const UPDATED = 'December 5, 2026';
 const PRIVACY_UPDATED = 'December 5, 2026';
 const page = (title, desc, path, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8">

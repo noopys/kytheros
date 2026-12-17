@@ -13,7 +13,6 @@
 import '../src/game-carousel.js';
 import PAGE from './carousel-page.json';
 import { isBot } from './analytics.js';
-import { OPERATOR, CONTACT } from './legal.js';
 
 const ORIGIN = 'https://kytheros.app';
 const CRAWLER = /bot|crawl|spider|slurp|lighthouse|pagespeed|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|slack|inspectiontool|mediapartners|ia_archiver|archive\.org|iframely|scrapy/i;
@@ -334,7 +333,6 @@ h1{font-size:24px;color:#ffd23f;margin:0 0 6px}h2{font-size:18px;color:#b9b3ff;m
 <h2>What we keep about each game</h2><p>For each game that uses the carousel: its name, website and link, the picture and description it sends, when it first and last loaded the carousel, and how many times. This ranks the games, and the totals are shown at <a href="/carousel-adds">kytheros.app/carousel-adds</a>.</p>
 <h2>Hosting</h2><p>Kytheros runs on Cloudflare, which keeps request logs for a few days to run the site.</p>
 <h2>Other games</h2><p>A card takes you to that game's own site, where its own privacy policy applies.</p>
-<h2>Contact</h2><p>${OPERATOR} · <a href="mailto:${CONTACT}">${CONTACT}</a></p>
 <p class="m"><a href="/carousel">Back to the games carousel</a></p></main></body></html>`;
 
 async function adds(env, url) {
