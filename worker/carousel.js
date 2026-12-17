@@ -45,12 +45,13 @@ const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://pa
 //    game with no clicks starts near the front and then has to earn its place. Games that were in the carousel when it
 //    launched (first seen before LAUNCH) never got a boost: they joined an empty carousel, not a running one.
 //  - Every game ranks on the same score, Logan's own included; ties keep list order.
-//  - Never the requester itself. Outside games show once Logan turns them on from the stats page (carousel_sites.approved).
+//  - Never the requester itself. Outside games show on their own (Logan's call, Dec 17) once they call from their real site
+//    (confirmed, with a link); Logan can take one out from the stats page. carousel_sites.approved: 1 shown, 0 not yet, -1 taken out.
 const RANK_DAYS = 28, HALF_LIFE_DAYS = 7, NEW_DAYS = 7, LAUNCH = Date.parse('2026-12-14T12:00:00Z');
 async function pickGames(who, env) {
   const [sites, rank] = await Promise.all([joinedGames(env), rankInfo(env)]);
   const network = NETWORK.map((g) => withOwnLook(g, sites.get(g.id)));
-  const outside = [...sites.values()].filter((r) => r.approved && !BY_ID.has(r.src) && r.url && !isDevHost(hostOf(r.url)) && !isDevHost(r.actual)).map(outsideGame);
+  const outside = [...sites.values()].filter((r) => r.approved > 0 && !BY_ID.has(r.src) && !isRetired(r.src, r.actual) && r.url && !isDevHost(hostOf(r.url)) && !isDevHost(r.actual)).map(outsideGame);
   // A pinned game never shows in its own row: matched by id, by the site the request came from, or by the name it sent.
   const isPinSelf = (g) => g.id === who.src || g.id === who.fromSite || g.hosts.includes(who.actual) || g.hosts.includes(who.src) || slug(g.name) === who.src || g.id === slug(who.src);
   const pins = PINNED.filter((g) => Date.now() < g.until && !isPinSelf(g));
@@ -188,15 +189,18 @@ async function logViews(env, who, shown) {
   await env.DB.batch([
     ...shown.map((g) => bump(env, 'view', who.src, g.id)),
     // The first site to use a name keeps it: only requests from that same site can change its name, link, picture or text.
-    env.DB.prepare(`INSERT INTO carousel_sites (src, claimed, actual, verified, first_seen, last_seen, loads, url, image, description) VALUES (?1, ?2, ?3, ?4, ?5, ?5, 1, ?6, ?7, ?8)
+    env.DB.prepare(`INSERT INTO carousel_sites (src, claimed, actual, verified, first_seen, last_seen, loads, url, image, description, approved) VALUES (?1, ?2, ?3, ?4, ?5, ?5, 1, ?6, ?7, ?8, AUTO)
       ON CONFLICT (src) DO UPDATE SET last_seen = ?5, loads = loads + 1, first_seen = CASE WHEN ?9 = -1 AND DEVROW THEN ?5 ELSE first_seen END,
         claimed = CASE WHEN same THEN ?2 ELSE claimed END, url = CASE WHEN same AND ?6 IS NOT NULL THEN ?6 ELSE url END,
         image = CASE WHEN same THEN ?7 ELSE image END, description = CASE WHEN same THEN ?8 ELSE description END,
-        actual = CASE WHEN ?9 = 1 OR COALESCE(actual, '') = '' THEN ?3 ELSE actual END, verified = CASE WHEN same THEN MAX(verified, ?4) ELSE verified END`
+        actual = CASE WHEN ?9 = 1 OR COALESCE(actual, '') = '' THEN ?3 ELSE actual END, verified = CASE WHEN same THEN MAX(verified, ?4) ELSE verified END,
+        approved = CASE WHEN approved = 0 AND same AND AUTO = 1 THEN 1 ELSE approved END`
       // A network game (?9 = 1 or 0) can only be changed from its real site; any other game by the site that first used its name (?9 = -1).
-      .replace(/\bsame\b/g, `(?9 = 1 OR (?9 = -1 AND (COALESCE(actual, '') = '' OR actual = ?3 OR ${DEV_SQL})))`).replace('DEVROW', DEV_SQL).replace("COALESCE(actual, '') = '' THEN ?3", `COALESCE(actual, '') = '' OR (?9 = -1 AND ${DEV_SQL}) THEN ?3`))
+      .replace(/\bsame\b/g, `(?9 = 1 OR (?9 = -1 AND (COALESCE(actual, '') = '' OR actual = ?3 OR ${DEV_SQL})))`).replace('DEVROW', DEV_SQL).replace(/\bAUTO\b/g, '?10').replace("COALESCE(actual, '') = '' THEN ?3", `COALESCE(actual, '') = '' OR (?9 = -1 AND ${DEV_SQL}) THEN ?3`))
       // A network game's picture and line are only kept when the request came from its real site.
-      .bind(who.src, who.claimed, who.actual, verified, now, who.home || null, (trusted && who.image) || null, (trusted && who.description) || null, BY_ID.has(who.src) ? verified : -1),
+      .bind(who.src, who.claimed, who.actual, verified, now, who.home || null, (trusted && who.image) || null, (trusted && who.description) || null, BY_ID.has(who.src) ? verified : -1,
+        // Shown on its own: an outside game confirmed from its real site with a link, and not one Logan retired.
+        !BY_ID.has(who.src) && !isRetired(who.src, who.actual) && verified === 1 && who.home ? 1 : 0),
   ]);
 }
 
@@ -256,6 +260,7 @@ async function pagePreview(pageUrl) {
 
 // Any game a card can point at: a network game, or an outside game Logan has turned on.
 // Games taken out of the carousel (Logan, Dec 15). Kept only so a click from a page that still shows the old card lands on the game.
+const isRetired = (id, host) => RETIRED.has(id) || [...RETIRED.values()].some((g) => g.id === slug(id) || g.hosts.includes(host) || g.hosts.includes(id));
 const RETIRED = new Map([
   ['contexto', { id: 'contexto', name: 'Contexto', url: 'https://contexto.me/', hosts: ['contexto.me'] }],
   ['kabloom', { id: 'kabloom', name: 'Kabloom', url: 'https://kabloom.io/', hosts: ['kabloom.io'] }],
@@ -267,7 +272,7 @@ async function gameById(env, id) {
   if (PIN_BY_ID.has(id)) return PIN_BY_ID.get(id);
   if (RETIRED.has(id)) return RETIRED.get(id);
   const r = sites.get(id);
-  return r && r.approved && r.url ? outsideGame(r) : null;
+  return r && r.approved > 0 && r.url ? outsideGame(r) : null;
 }
 
 function keyOk(url, env) {
@@ -303,7 +308,7 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #2a3270}th{color:
 <h2>Sites using the carousel (${sites.length})</h2>${t(['Game or site', 'Seen from', 'First seen', 'Last seen', 'Loads', 'In rows'], sites.map((s) => {
   const known = BY_ID.has(s.src), pic = s.image || s.page_image, line = s.description || s.page_description;
   const show = known || s.src === 'carousel-page' ? '<span class="m">-</span>'
-    : `<form method="post" action="/carousel/stats/show?key=${encodeURIComponent(url.searchParams.get('key') || '')}&amp;src=${encodeURIComponent(s.src)}&amp;on=${s.approved ? 0 : 1}"><button>${s.approved ? 'Take out' : 'Show it'}</button></form>`;
+    : `<form method="post" action="/carousel/stats/show?key=${encodeURIComponent(url.searchParams.get('key') || '')}&amp;src=${encodeURIComponent(s.src)}&amp;on=${s.approved > 0 ? 0 : 1}"><button>${s.approved > 0 ? 'Take out' : 'Show it'}</button></form>`;
   return `<tr><td>${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<b>${esc(known ? name(s.src) : (s.claimed || s.src))}</b>${line ? `<br><span class="m">${esc(line)}</span>` : ''}</td><td>${s.url ? `<a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.actual)}</a>` : esc(s.actual || '?')}${s.verified ? '' : ' <span class="m">(not confirmed)</span>'}</td><td>${d(s.first_seen)}</td><td>${d(s.last_seen)}</td><td class="r">${s.loads}</td><td>${show}</td></tr>`;
 }))}
 <p class="m">Outside games appear in everyone's rows only after you press Show it. Their card uses the picture and line their tag sends, or their page's link preview.</p>
@@ -343,7 +348,7 @@ async function adds(env, url) {
     if (isDevHost(s.actual) || isDevHost(hostOf(s.url || ''))) continue; // recorded from a test machine before this was filtered
     const g = games.get(site) || { site, ids: new Set(), rows: [], loads: 0, last: 0, approved: 0, verified: 0, url: '' };
     g.ids.add(s.src); g.rows.push(s); g.loads += s.loads || 0; g.last = Math.max(g.last, s.last_seen || 0);
-    g.approved ||= s.approved ? 1 : 0; g.verified ||= s.verified ? 1 : 0; g.url ||= s.url || '';
+    g.approved ||= s.approved > 0 ? 1 : 0; g.verified ||= s.verified ? 1 : 0; g.url ||= s.url || '';
     games.set(site, g);
   }
   for (const g of games.values()) {
@@ -394,11 +399,11 @@ export async function handleCarousel(request, env, ctx, url) {
   if (p === '/carousel/stats/show' && request.method === 'POST') {
     if (!keyOk(url, env) || !env.DB) return new Response('not found', { status: 404 });
     await ensure(env);
-    const src = url.searchParams.get('src') || '', on = url.searchParams.get('on') === '1' ? 1 : 0;
+    const src = url.searchParams.get('src') || '', on = url.searchParams.get('on') === '1' ? 1 : -1; // -1: taken out by Logan, so it doesn't come back on its own
     const row = await env.DB.prepare('SELECT src, url FROM carousel_sites WHERE src = ?1').bind(src).first();
     if (row && !BY_ID.has(src)) {
       let pv = {};
-      if (on && row.url) { try { pv = await pagePreview(row.url); } catch {} }
+      if (on > 0 && row.url) { try { pv = await pagePreview(row.url); } catch {} }
       await env.DB.prepare('UPDATE carousel_sites SET approved = ?2, page_image = COALESCE(?3, page_image), page_description = COALESCE(?4, page_description) WHERE src = ?1')
         .bind(src, on, pv.image || null, pv.description || null).run();
     }
