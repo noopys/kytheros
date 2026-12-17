@@ -50,7 +50,7 @@ const RANK_DAYS = 28, HALF_LIFE_DAYS = 7, NEW_DAYS = 7, LAUNCH = Date.parse('202
 async function pickGames(who, env) {
   const [sites, rank] = await Promise.all([joinedGames(env), rankInfo(env)]);
   const network = NETWORK.map((g) => withOwnLook(g, sites.get(g.id)));
-  const outside = [...sites.values()].filter((r) => r.approved && !BY_ID.has(r.src) && r.url).map(outsideGame);
+  const outside = [...sites.values()].filter((r) => r.approved && !BY_ID.has(r.src) && r.url && !isDevHost(hostOf(r.url)) && !isDevHost(r.actual)).map(outsideGame);
   // A pinned game never shows in its own row: matched by id, by the site the request came from, or by the name it sent.
   const isPinSelf = (g) => g.id === who.src || g.id === who.fromSite || g.hosts.includes(who.actual) || g.hosts.includes(who.src) || slug(g.name) === who.src || g.id === slug(who.src);
   const pins = PINNED.filter((g) => Date.now() < g.until && !isPinSelf(g));
@@ -121,6 +121,12 @@ const httpsUrl = (s) => { try { const u = new URL(String(s || '').trim()); retur
 const text = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 const hostOf = (s) => { try { return new URL(s).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
+// A developer's own machine or private network (a game being tested before it goes live). Requests from these are never
+// recorded and their clicks never count, so a game under test never joins, shows or ranks; it joins from its real site.
+const isDevHost = (h) => { h = String(h || '').toLowerCase().replace(/^\[|\]$/g, '');
+  return !!h && (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.test') || h.endsWith('.internal')
+    || h === '0.0.0.0' || h === '::1' || /^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)
+    || /^169\.254\./.test(h) || /^f[cd][0-9a-f]{2}:/.test(h) || /^fe80:/.test(h)); };
 const idForHost = (h) => { for (const g of NETWORK) if (g.hosts.includes(h)) return g.id; return ''; };
 const clean = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9.\-]/g, '').slice(0, 80);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -158,7 +164,8 @@ function requester(request, url) {
     if (link && (!actual || sameSite(linkHost, actual))) { home = link; site = actual || linkHost; }
     else if (actual) home = `https://${clean(actual)}/`;
   }
-  return { src, claimed: label(isUrl ? claimedHost : raw) || src, actual: clean(site), verified, fromSite, image, description, home };
+  const dev = isDevHost(actual) || (!actual && isDevHost(hostOf(opt('link')))); // testing on localhost or a private network
+  return { src, claimed: label(isUrl ? claimedHost : raw) || src, actual: clean(site), verified, fromSite, image, description, home, dev };
 }
 
 // Tables are created on first use (same SQL as migrations/0021_carousel.sql, which is safe to apply later).
@@ -173,6 +180,8 @@ function ensure(env) {
 }
 const bump = (env, kind, src, dst) => env.DB.prepare('INSERT INTO carousel_counts (day, kind, src, dst, n) VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT (day, kind, src, dst) DO UPDATE SET n = n + 1').bind(today(), kind, src, dst);
 
+// The same test as isDevHost, for a site already stored (rows recorded from a test machine before it was filtered).
+const DEV_SQL = "(actual = 'localhost' OR actual LIKE '%.localhost' OR actual LIKE '%.local' OR actual LIKE '%.test' OR actual LIKE '127.%' OR actual LIKE '10.%' OR actual LIKE '192.168.%' OR actual = '0.0.0.0')";
 async function logViews(env, who, shown) {
   await ensure(env).catch((e) => console.error('carousel ensure failed before recording', who.src, e)); // the tables exist already; don't let this stop a new game being recorded
   const now = Date.now(), verified = who.verified ? 1 : 0, trusted = !BY_ID.has(who.src) || verified === 1;
@@ -180,12 +189,12 @@ async function logViews(env, who, shown) {
     ...shown.map((g) => bump(env, 'view', who.src, g.id)),
     // The first site to use a name keeps it: only requests from that same site can change its name, link, picture or text.
     env.DB.prepare(`INSERT INTO carousel_sites (src, claimed, actual, verified, first_seen, last_seen, loads, url, image, description) VALUES (?1, ?2, ?3, ?4, ?5, ?5, 1, ?6, ?7, ?8)
-      ON CONFLICT (src) DO UPDATE SET last_seen = ?5, loads = loads + 1,
+      ON CONFLICT (src) DO UPDATE SET last_seen = ?5, loads = loads + 1, first_seen = CASE WHEN ?9 = -1 AND DEVROW THEN ?5 ELSE first_seen END,
         claimed = CASE WHEN same THEN ?2 ELSE claimed END, url = CASE WHEN same AND ?6 IS NOT NULL THEN ?6 ELSE url END,
         image = CASE WHEN same THEN ?7 ELSE image END, description = CASE WHEN same THEN ?8 ELSE description END,
         actual = CASE WHEN ?9 = 1 OR COALESCE(actual, '') = '' THEN ?3 ELSE actual END, verified = CASE WHEN same THEN MAX(verified, ?4) ELSE verified END`
       // A network game (?9 = 1 or 0) can only be changed from its real site; any other game by the site that first used its name (?9 = -1).
-      .replace(/\bsame\b/g, "(?9 = 1 OR (?9 = -1 AND (COALESCE(actual, '') = '' OR actual = ?3)))"))
+      .replace(/\bsame\b/g, `(?9 = 1 OR (?9 = -1 AND (COALESCE(actual, '') = '' OR actual = ?3 OR ${DEV_SQL})))`).replace('DEVROW', DEV_SQL).replace("COALESCE(actual, '') = '' THEN ?3", `COALESCE(actual, '') = '' OR (?9 = -1 AND ${DEV_SQL}) THEN ?3`))
       // A network game's picture and line are only kept when the request came from its real site.
       .bind(who.src, who.claimed, who.actual, verified, now, who.home || null, (trusted && who.image) || null, (trusted && who.description) || null, BY_ID.has(who.src) ? verified : -1),
   ]);
@@ -331,6 +340,7 @@ async function adds(env, url) {
   for (const s of rows) {
     const site = siteOf(s);
     if (!site || s.src === 'unknown') continue; // no name and no site: nothing to show
+    if (isDevHost(s.actual) || isDevHost(hostOf(s.url || ''))) continue; // recorded from a test machine before this was filtered
     const g = games.get(site) || { site, ids: new Set(), rows: [], loads: 0, last: 0, approved: 0, verified: 0, url: '' };
     g.ids.add(s.src); g.rows.push(s); g.loads += s.loads || 0; g.last = Math.max(g.last, s.last_seen || 0);
     g.approved ||= s.approved ? 1 : 0; g.verified ||= s.verified ? 1 : 0; g.url ||= s.url || '';
@@ -417,7 +427,7 @@ export async function handleCarousel(request, env, ctx, url) {
     }));
     // A game may call this from its own server (no browser), so plain HTTP clients and an empty user agent count too.
     // Only crawlers and link-preview bots are left out.
-    if (!CRAWLER.test(request.headers.get('user-agent') || '') && env.DB) ctx.waitUntil(logViews(env, who, shown).catch((e) => console.error('carousel record failed', who.src, who.actual, e)));
+    if (!who.dev && !CRAWLER.test(request.headers.get('user-agent') || '') && env.DB) ctx.waitUntil(logViews(env, who, shown).catch((e) => console.error('carousel record failed', who.src, who.actual, e)));
     const res = jsonRes({ games });
     res.headers.set('x-carousel-sites', shown.sites || 'live'); // live, retry, cached or none: how the outside games were read
     res.headers.set('access-control-expose-headers', 'x-carousel-sites');
@@ -428,7 +438,8 @@ export async function handleCarousel(request, env, ctx, url) {
     const g = await gameById(env, url.searchParams.get('to') || '');
     if (!g) return Response.redirect(`${ORIGIN}/carousel`, 302);
     const src = clean(url.searchParams.get('from')) || 'unknown';
-    if (!isBot(request.headers.get('user-agent') || '') && env.DB && request.method === 'GET') ctx.waitUntil(ensure(env).then(() => bump(env, 'click', src, g.id).run()).catch(() => {}));
+    const fromDev = isDevHost(hostOf(request.headers.get('referer') || '')); // a click on a page being tested locally doesn't count
+    if (!fromDev && !isBot(request.headers.get('user-agent') || '') && env.DB && request.method === 'GET') ctx.waitUntil(ensure(env).then(() => bump(env, 'click', src, g.id).run()).catch(() => {}));
     const dest = g.own ? g.url + (g.url.includes('?') ? '&' : '?') + 'utm_source=' + encodeURIComponent(src) + '&utm_medium=carousel' : g.url;
     return new Response(null, { status: 302, headers: { location: dest, 'cache-control': 'no-store', 'referrer-policy': 'origin' } });
   }
