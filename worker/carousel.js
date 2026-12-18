@@ -45,7 +45,8 @@ const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://pa
 //    game with no clicks starts near the front and then has to earn its place. Games that were in the carousel when it
 //    launched (first seen before LAUNCH) never got a boost: they joined an empty carousel, not a running one.
 //  - One-time boost (Logan's call, Dec 17): Ladder and Paxle count as if each sent 50 players on Dec 18. It fades like
-//    real clicks (half a week later) and ends on Dec 25. Ladder also gets 100 more from Dec 18, 7:36 AM PT, for a week.
+//    real clicks (half a week later) and ends on Dec 25. Ladder also gets 100 more from Dec 18, 7:36 AM PT, for a week,
+//    and Kytheros loses 50 over the same week (a one-time penalty, Logan's call).
 //  - Every game ranks on the same score, Logan's own included; ties keep list order.
 //  - Never the requester itself. Outside games show on their own (Logan's call, Dec 17) once they call from their real site
 //    (confirmed, with a link); Logan can take one out from the stats page. carousel_sites.approved: 1 shown, 0 not yet, -1 taken out.
@@ -53,6 +54,7 @@ const RANK_DAYS = 28, HALF_LIFE_DAYS = 7, NEW_DAYS = 7, LAUNCH = Date.parse('202
 const EXTRA = [
   { ids: ['ladder', 'paxle'], clicks: 50, from: Date.parse('2026-12-18T01:30:00Z'), until: Date.parse('2026-12-25T01:30:00Z') },
   { ids: ['ladder'], clicks: 100, from: Date.parse('2026-12-18T15:36:00Z'), until: Date.parse('2026-12-25T15:36:00Z') },
+  { ids: ['kytheros'], clicks: -50, from: Date.parse('2026-12-18T15:37:00Z'), until: Date.parse('2026-12-25T15:37:00Z') },
 ];
 async function pickGames(who, env) {
   const [sites, rank] = await Promise.all([joinedGames(env), rankInfo(env)]);
