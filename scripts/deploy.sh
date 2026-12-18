@@ -45,8 +45,9 @@ json.dump({"kytheros_commit": sys.argv[1], "version": sys.argv[2], "rollback_ver
 PY
 # Ladder (games/ladder) is its own Worker. Deploy it whenever the live Worker isn't this commit's games/ladder, after its
 # backend tests pass. "Live" is read from https://ladder.kytheros.app/api/health (its build is the tree deployed below), not
-# from the sync file, which can say main is live when it isn't (the 15-second turn clock sat on main, undeployed, for two days).
-# A deploy by hand sets no build, so the next run here puts main back. A separate step: a Ladder failure never fails or rolls back the Kytheros deploy.
+# from the sync file, which can say main is live when it isn't. A deploy by hand sets no build, so the next run here puts main
+# back. Pushes to main deploy only the kytheros Worker (Cloudflare Workers Builds); Ladder goes live only when this script
+# runs or someone deploys it by hand (the 15-second turn clock sat on main, undeployed, from Dec 16 to 18). A separate step: a Ladder failure never fails or rolls back the Kytheros deploy.
 # "Current Version ID" is renamed in this output so the auto-deployer keeps reading the Kytheros version for its health check.
 LADDER_SYNC=/home/box/claude-inbox/ladder-sync-state.json
 LADDER_TREE=$(git rev-parse HEAD:games/ladder 2>/dev/null || true)
