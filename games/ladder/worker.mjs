@@ -394,7 +394,8 @@ async function route(req,env,ctx){
       const cookies=result.player===await playerOf(req)?[]:await shareLanding(req,db(env),ctx,code);
       return withCookies(html(sharePage(base,code,result)),cookies);
     }
-    if(path==='/api/health')return json({ok:!!round,day,date,days:puzzles.length}, round?200:503);
+    // build is the games/ladder tree scripts/deploy.sh shipped, so a deploy can tell whether main is really live.
+    if(path==='/api/health')return json({ok:!!round,day,date,days:puzzles.length,build:env.LADDER_BUILD||null}, round?200:503);
     if(path.startsWith('/api/share/')){
       const result=await readShare(env,path.slice('/api/share/'.length));
       if(!result)return err('Share not found.',404);

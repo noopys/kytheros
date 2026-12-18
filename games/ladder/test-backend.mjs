@@ -347,7 +347,10 @@ test('puzzle and health expose no answers; bank never cycles',async()=>{
   assert.doesNotMatch(JSON.stringify(a.data),/North Peak|Tiny|alias|source/);
   a=await f.req('/api/health');
   assert.equal(a.data.days,6);
+  assert.equal(a.data.build,null);
   assert.equal(a.status,200);
+  f.env.LADDER_BUILD='abc123';
+  assert.equal((await f.req('/api/health')).data.build,'abc123');
   f.env.START_DATE='2026-01-01';
   assert.equal((await f.req('/api/puzzle')).status,404);
   assert.equal((await f.req('/api/health')).status,503);

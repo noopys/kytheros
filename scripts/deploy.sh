@@ -43,19 +43,22 @@ import json, sys, datetime
 json.dump({"kytheros_commit": sys.argv[1], "version": sys.argv[2], "rollback_version": sys.argv[3], "deployed_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds")},
           open('/home/box/claude-inbox/kytheros-sync-state.json', 'w'), indent=1)
 PY
-# Ladder (games/ladder) is its own Worker. Deploy it when its code changed since the last Ladder deploy, after its backend
-# tests pass. A separate step: a Ladder failure never fails or rolls back the Kytheros deploy. "Current Version ID" is
-# renamed in this output so the auto-deployer keeps reading the Kytheros version for its health check.
+# Ladder (games/ladder) is its own Worker. Deploy it whenever the live Worker isn't this commit's games/ladder, after its
+# backend tests pass. "Live" is read from https://ladder.kytheros.app/api/health (its build is the tree deployed below), not
+# from the sync file, which can say main is live when it isn't (the 15-second turn clock sat on main, undeployed, for two days).
+# A deploy by hand sets no build, so the next run here puts main back. A separate step: a Ladder failure never fails or rolls back the Kytheros deploy.
+# "Current Version ID" is renamed in this output so the auto-deployer keeps reading the Kytheros version for its health check.
 LADDER_SYNC=/home/box/claude-inbox/ladder-sync-state.json
 LADDER_TREE=$(git rev-parse HEAD:games/ladder 2>/dev/null || true)
 ladder_log() { grep -v -i -E "token|secret" | sed 's/Current Version ID/Ladder version ID/' || true; }
-if [ -z "$LADDER_TREE" ] || [ "$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('tree',''))" "$LADDER_SYNC" 2>/dev/null)" = "$LADDER_TREE" ]; then
+LADDER_LIVE=$(curl -fsS --max-time 15 https://ladder.kytheros.app/api/health 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin).get('build') or '')" 2>/dev/null || true)
+if [ -z "$LADDER_TREE" ] || [ "$LADDER_LIVE" = "$LADDER_TREE" ]; then
   echo "ladder: unchanged, not deployed"
 elif [ "$ladder_built" != 1 ]; then
   echo "WARN: Ladder miniature build failed; Ladder not deployed"
 elif node -e "require('node:sqlite')" 2>/dev/null && ! (cd games/ladder && node --test test-backend.mjs test-bank.mjs > /tmp/ladder-test-$SHA.log 2>&1); then
   echo "WARN: ladder backend tests failed; Ladder not deployed (log /tmp/ladder-test-$SHA.log)"
-elif LOUT=$(LADDER_PREBUILT=1 "$WR" deploy -c games/ladder/wrangler.jsonc 2>&1); then
+elif LOUT=$(LADDER_PREBUILT=1 "$WR" deploy -c games/ladder/wrangler.jsonc --var "LADDER_BUILD:$LADDER_TREE" 2>&1); then
   echo "$LOUT" | ladder_log
   python3 - "$LADDER_TREE" "$FULL" "$LADDER_SYNC" <<'PY'
 import json, sys, datetime

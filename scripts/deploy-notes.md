@@ -1,3 +1,6 @@
+## Ladder deploys whenever its live build isn't main (2026-12-18)
+- `scripts/deploy.sh` now reads `build` from https://ladder.kytheros.app/api/health and deploys Ladder whenever it isn't this commit's `games/ladder` tree (`git rev-parse HEAD:games/ladder`), passing it as `--var LADDER_BUILD:<tree>`. The sync file is still written but no longer decides. Reason: the 15-second turn clock (3ce8081, Dec 16) was on main but never reached the live Worker. A hand deploy sets no build, so the next auto-deploy replaces it with main.
+
 ## Ladder deploys with Kytheros (2026-12-14)
 - `scripts/deploy.sh` now also deploys the Ladder Worker (`wrangler deploy -c games/ladder/wrangler.jsonc`) when `games/ladder` changed since its last deploy (`/home/box/claude-inbox/ladder-sync-state.json`) and `games/ladder/test-backend.mjs` passes. Separate step: prints `ladder: deployed`, `ladder: unchanged, not deployed` or a WARN, and never fails or rolls back Kytheros. Its "Current Version ID" line is printed as "Ladder version ID" so the auto-deployer's health check keeps reading the Kytheros version.
 - Before this, nothing in the repo deployed Ladder; it was uploaded by hand.
