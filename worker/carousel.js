@@ -45,12 +45,15 @@ const PREVIEW = { kytheros: 'https://kytheros.app/og-v2.png', paxle: 'https://pa
 //    game with no clicks starts near the front and then has to earn its place. Games that were in the carousel when it
 //    launched (first seen before LAUNCH) never got a boost: they joined an empty carousel, not a running one.
 //  - One-time boost (Logan's call, Dec 17): Ladder and Paxle count as if each sent 50 players on Dec 18. It fades like
-//    real clicks (half a week later) and ends on Dec 25.
+//    real clicks (half a week later) and ends on Dec 25. Ladder also gets 100 more from Dec 18, 7:36 AM PT, for a week.
 //  - Every game ranks on the same score, Logan's own included; ties keep list order.
 //  - Never the requester itself. Outside games show on their own (Logan's call, Dec 17) once they call from their real site
 //    (confirmed, with a link); Logan can take one out from the stats page. carousel_sites.approved: 1 shown, 0 not yet, -1 taken out.
 const RANK_DAYS = 28, HALF_LIFE_DAYS = 7, NEW_DAYS = 7, LAUNCH = Date.parse('2026-12-14T12:00:00Z');
-const EXTRA = { ids: ['ladder', 'paxle'], clicks: 50, from: Date.parse('2026-12-18T01:30:00Z'), until: Date.parse('2026-12-25T01:30:00Z') };
+const EXTRA = [
+  { ids: ['ladder', 'paxle'], clicks: 50, from: Date.parse('2026-12-18T01:30:00Z'), until: Date.parse('2026-12-25T01:30:00Z') },
+  { ids: ['ladder'], clicks: 100, from: Date.parse('2026-12-18T15:36:00Z'), until: Date.parse('2026-12-25T15:36:00Z') },
+];
 async function pickGames(who, env) {
   const [sites, rank] = await Promise.all([joinedGames(env), rankInfo(env)]);
   const network = NETWORK.map((g) => withOwnLook(g, sites.get(g.id)));
@@ -60,8 +63,8 @@ async function pickGames(who, env) {
   const pins = PINNED.filter((g) => Date.now() < g.until && !isPinSelf(g));
   const pinned = (g) => pins.some((p) => p.id === g.id || (g.hosts || []).some((h) => p.hosts.includes(h)));
   const list = [...network, ...outside].filter((g) => g.id !== who.src && g.id !== who.fromSite && !pinned(g));
-  const now = Date.now(), extra = (g) => EXTRA.ids.includes(g.id) && now >= EXTRA.from && now < EXTRA.until
-    ? EXTRA.clicks * Math.pow(0.5, (now - EXTRA.from) / 864e5 / HALF_LIFE_DAYS) : 0;
+  const now = Date.now(), extra = (g) => EXTRA.reduce((t, e) => t + (e.ids.includes(g.id) && now >= e.from && now < e.until
+    ? e.clicks * Math.pow(0.5, (now - e.from) / 864e5 / HALF_LIFE_DAYS) : 0), 0);
   const clicks = (g) => (rank.score.get(g.id) || 0) + extra(g);
   const top = Math.max(1, ...list.map((g) => rank.score.get(g.id) || 0)); // real clicks only (not the one-time boost); at least 1, so a new game still moves up when nobody has clicks yet
   const boost = (g) => {
